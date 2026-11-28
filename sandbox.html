@@ -626,6 +626,8 @@ body.tkfull #hclocks{margin-right:4px}
 .setmodal .actions{margin:0;padding:12px 20px;border-top:1px solid var(--line)}
 body.touch .setnavb{padding:11px 10px}
 @media (max-width:719px){.setwrap{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}.setnav{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:6px}.setnavb{width:auto;flex:none;margin:0 4px 0 0}.setnavb .snt span{display:none}.modal.setmodal{height:92vh}}
+/* v334 assign admissions */
+.asgpick{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}.asgpick .btn{min-height:44px;font-size:15px}
 /* v331 I/O log */
 .t-io .iotime{position:absolute;left:4px;bottom:1px;font:600 9.5px ui-monospace,Menlo,monospace;font-style:normal;opacity:.7}
 .ioat{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-bottom:8px;font-size:12.5px;font-weight:600}.ioat .muted{flex-basis:100%;font-weight:500}.ioat input{font:inherit;padding:3px 6px;border:1px solid var(--line2);border-radius:7px;background:var(--panel);color:var(--ink)}
@@ -1998,7 +2000,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '333';
+const APP_VERSION = '334';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -2346,6 +2348,11 @@ function asgTimerHTML(a){
 function tickAsg(){ document.querySelectorAll('[data-asg]').forEach(el => { const a = state.admits.find(x => x.id === el.dataset.asg); if(!a) return; const i = asgInfo(a); if(!i || i.seen) return;
   const t = asgHM(i.ms), c = 'asg ' + asgCls(i.ms); if(el.textContent !== t) el.textContent = t; if(el.className.trim() !== c.trim()) el.className = c; }); }
 const withNA = list => list.includes('N/A') ? list : [...list, 'N/A'];
+/* v334: on ward boards (Bellevue, Tisch, VA — day or night) an admission can be assigned to you or one of your interns */
+const ME = 'Me';
+const admitAssignOn = () => !typeOf(activeType).noAdmitIntern || !isIcuBoard();
+const assignOpts = () => [ME, ...(state.settings.interns || []).filter(x => x && x !== ME)];
+const assignLbl = v => v === ME ? 'Me' : v;
 const naTd = v => v === 'N/A' ? ' class="na"' : '';
 const admitOf = p => p && state.admits.find(a => (p.admitId && a.id === p.admitId) || a.patientId === p.id);
 const patientOfAdmit = a => a && state.patients.find(p => p.id === a.patientId);
@@ -4277,6 +4284,8 @@ function renderAdmits(){
       <div class="legend2"><span><i class="sg"></i> Phase done</span><span><i class="pd"></i> In progress</span><span><i class="no"></i> Not started</span></div>
     </div>
     ${soCardHTML(d)}
+    ${admitAssignOn() && todays.length ? (() => { const by = {}; todays.forEach(a => { const k = a.intern || ''; by[k] = (by[k] || 0) + 1; }); const order = [ME, ...(state.settings.interns || []), ...Object.keys(by)].filter((x, i, A) => A.indexOf(x) === i && by[x]);
+      return `<div class="card"><div class="cardhead"><h5>Assigned to</h5></div>${order.map(k => `<div class="teamrow"><span>${k ? esc(assignLbl(k)) : '<span class="muted">Not assigned yet</span>'}</span><b>${by[k]}</b></div>`).join('')}</div>`; })() : ''}
     ${Object.keys(byOrigin).length ? `<div class="card"><div class="cardhead"><h5>By origin</h5></div>${Object.entries(byOrigin).map(([o,n]) => `<div class="teamrow"><span>${esc(o)}</span><b>${n}</b></div>`).join('')}</div>` : ''}
     <div class="card"><div class="cardhead"><h5>Phases</h5></div><div class="muted" style="font-size:11.5px;line-height:1.45">${ADMIT_PHASES.map(ph => `<b style="color:var(--ink)">${ph.label}:</b> ${ph.keys.map(k => ADMIT_COLMAP[k].h).join(', ')}`).join('<br>')}</div></div>`;
   $('#admitWrap').classList.toggle('noside', !!ui.admitSideHidden);
@@ -4285,7 +4294,7 @@ function renderAdmits(){
   const admitNum = {};
   { const byDate = {}; state.admits.forEach(a => (byDate[a.date] = byDate[a.date] || []).push(a));
     Object.values(byDate).forEach(arr => { let n = 0; arr.filter(a => !isHold(a)).sort((x,y) => (x.seq||0) - (y.seq||0)).forEach(a => { if(!admitClosed(a)) admitNum[a.id] = ++n; }); }); }
-  const showIntern = !typeOf(activeType).noAdmitIntern;   // night shifts: you're the admitter, no intern column on Admissions
+  const showIntern = admitAssignOn();   // v334: wards — assign to yourself or an intern; ICU nights: you're the admitter, no column
   // Bed and Problem are frozen on the left (with the row's delete button); the rest scrolls.
   // frozen: SEQ (permanent entry number) · # (current count) · Bed · Problem
   const AF = [{w:34},{w:30},{w:96},{w:220}], afL = i => AF.slice(0,i).reduce((x,c) => x + c.w, 0);
@@ -4293,7 +4302,7 @@ function renderAdmits(){
   const F = [['Intern',96],['Origin',130],['Method',80],['Time in',86],['Arrived',150],['Time out',86]].filter(([t]) => (showIntern || t !== 'Intern') && (showArrivedCol() || t !== 'Arrived'));
   const W = Object.fromEntries(F);
   let h = `<table class="grid"><thead><tr class="g"><th ${af(0)}></th><th ${af(1)}></th><th colspan="2" class="stk last" style="left:${afL(2)}px;min-width:${AF[2].w + AF[3].w}px">Admission details</th><th colspan="${F.length}"></th>${ADMIT_PHASES.map(ph => `<th class="ph${ph.n}" colspan="${ph.keys.length}"><span class="phlbl">${ph.label} <span class="phsub">· ${ph.keys.length} items</span></span></th>`).join('')}<th colspan="${typeOf(activeType).tasks ? 5 : 4}"></th></tr><tr class="c"><th ${af(0).replace('class="stk', 'class="stk narrowth')} title="SEQ — entry number, permanent, never reused">SEQ</th><th ${af(1).replace('class="stk', 'class="stk narrowth')} title="# — current count, skips admissions that left AMA or were deleted">#</th><th ${af(2)}><span style="display:block;text-align:left">Bed</span></th><th ${af(3, true)}><span style="display:block;text-align:left">Problem</span></th>`;
-  F.forEach(([t]) => h += `<th class="l"${t === 'Arrived' ? ` title="When the patient physically arrived on your floor. ${esc(arrRuleTxt())}"` : t === 'Time in' ? ' title="When the admission was assigned to you"' : ''}>${t}</th>`);
+  F.forEach(([t]) => h += t === 'Intern' ? `<th class="l" title="Who’s doing this admission — you or one of your interns">Assigned to</th>` : `<th class="l"${t === 'Arrived' ? ` title="When the patient physically arrived on your floor. ${esc(arrRuleTxt())}"` : t === 'Time in' ? ' title="When the admission was assigned to you"' : ''}>${t}</th>`);
   ADMIT_PHASES.forEach(ph => ph.keys.forEach((k, i) => h += `<th class="ph${ph.n}${i === 0 ? ' phstart' : ''}">${esc(ADMIT_COLMAP[k].h)}</th>`));
   const withTasks = !!typeOf(activeType).tasks;
   h += `<th>Progress</th>${withTasks ? '<th title="Night tasks for this bed">Tasks</th>' : ''}<th>Census</th><th title="Signed out to a team in the morning">Sign Out</th><th class="l">Team</th></tr></thead><tbody>`;
@@ -4316,7 +4325,7 @@ function renderAdmits(){
       h += `<td colspan="${ADMIT_ITEMS.length}" class="holdcell"><div class="holdmsg">🌙 Moonlighter hold${a.mlBy ? ' from ' + esc(a.mlBy) : ''} — admission already done, no checklist</div></td>`;
       h += `<td style="padding:0 8px;white-space:nowrap"><span class="flag hold">Holding</span></td>`;
     } else {
-    if(showIntern) h += `<td${naTd(a.intern)} style="min-width:${W['Intern']}px">${selHTML('intern', a.intern, withNA(state.settings.interns), {kind:'a', id:a.id})}</td>`;
+    if(showIntern) h += `<td${naTd(a.intern)} style="min-width:${W['Intern']}px">${selHTML('intern', a.intern, withNA(assignOpts()), {kind:'a', id:a.id})}</td>`;
     h += `<td${naTd(a.origin)} style="min-width:${W['Origin']}px">${selHTML('origin', a.origin, withNA(ORIGIN_OPTS), {kind:'a', id:a.id})}</td>`;
     h += `<td${naTd(a.method)} style="min-width:${W['Method']}px">${selHTML('method', a.method, withNA(METHOD_OPTS), {kind:'a', id:a.id})}</td>`;
     h += `<td>${inp('timeIn','time',W['Time in'])}</td>`;
@@ -5317,17 +5326,26 @@ function soText(d){
   }).join('\n')).join('\n\n') : 'No admissions.');
 }
 document.addEventListener('click', e => { if(e.target.closest && e.target.closest('#copySO')) copyText(soText(state.boardDate)); });
-$('#addAdmit').addEventListener('click', () => {
+function addAdmitFlow(){
+  if(!admitAssignOn()) return addAdmitNow('');
+  const opts = assignOpts();
+  modal(`<h3>+ New admit — who’s taking it?</h3><div class="asgpick">${opts.map(o => `<button type="button" class="btn ${o === ME ? 'primary' : ''}" data-asg="${esc(o)}">${o === ME ? '🙋 Me' : esc(o)}<span class="muted small">${(() => { const n = state.admits.filter(a => a.date === state.boardDate && !isHold(a) && a.intern === o).length; return n ? ` · ${n} today` : ''; })()}</span></button>`).join('')}</div>
+    ${(state.settings.interns || []).length ? '' : '<p class="muted small">Add your interns in ⚙ Settings → Team to assign to them.</p>'}<p class="muted small">You can change it later in the Assigned to column.</p>`,
+    [['Decide later', '', () => { addAdmitNow(''); }], ['Cancel']],
+    m => m.addEventListener('click', e => { const b = e.target.closest('[data-asg]'); if(!b) return; closeModal(); addAdmitNow(b.dataset.asg); }));
+}
+$('#addAdmit').addEventListener('click', () => addAdmitFlow());
+function addAdmitNow(who){
   const t = new Date();
   mutate(() => {
     const seq = Math.max(0, ...state.admits.filter(x => x.date === state.boardDate && !isHold(x)).map(x => x.seq || 0)) + 1;
-    const a = {id:uid(), seq, createdAt:t.toISOString(), date:state.boardDate, bed:'', intern:'', problem:'', origin:'', method:'', team:state.settings.team, timeIn:`${pad(t.getHours())}:${pad(t.getMinutes())}`, timeOut:'', cells:blankCells(ADMIT_COLS)};
+    const a = {id:uid(), seq, createdAt:t.toISOString(), date:state.boardDate, bed:'', intern:who || '', problem:'', origin:'', method:'', team:state.settings.team, timeIn:`${pad(t.getHours())}:${pad(t.getMinutes())}`, timeOut:'', cells:blankCells(ADMIT_COLS)};
     state.admits.push(a); if(!typeOf(activeType).admitOnly) state.patients.push(newPatientFromAdmit(a));
   });
-  toast(typeOf(activeType).admitOnly ? 'New admission logged' : 'New admit added — it’s on the census too');
+  toast((typeOf(activeType).admitOnly ? 'New admission logged' : 'New admit added — it’s on the census too') + (who ? ` · assigned to ${assignLbl(who)}` : ''));
   ui.admitView = ui.admitView === 'all' ? 'all' : ui.admitView; renderAdmits();
   const inputs = document.querySelectorAll('#admitGrid input[data-field="bed"]'); [...inputs].find(i => !i.value)?.focus();
-});
+}
 $('#undoBtn').addEventListener('click', undo);
 $('#redoBtn').addEventListener('click', () => redo());
 $('#todoInd').addEventListener('click', () => todoPanel());
@@ -5777,7 +5795,7 @@ function admitValidation(){
     ${(() => { const n = state.admits.filter(a => !admitClosed(a) && !itemDone(a, 'signout')).length; return n ? `<p style="margin:0 0 8px;font-weight:600;color:var(--warn-ink)">${n} admission${n===1?'':'s'} not signed out yet.</p>` : ''; })()}`;
   list.forEach(({a,o}) => {
     const total = Object.values(o).reduce((n, v) => n + v.length, 0);
-    h += `<div class="vsec"><div class="vhead"><span><span class="seqtag">${aTag(a)}</span> <b>${esc(a.bed || '—')}</b>${isHold(a) ? ' <span class="holdtag">Moonlighter hold</span>' : ''}${a.intern && !typeOf(activeType).noAdmitIntern ? ` <span class="muted">· ${esc(a.intern)}</span>` : ''}${a.problem ? ` <span class="muted">· ${esc(a.problem)}</span>` : ''}${where(a)}</span>
+    h += `<div class="vsec"><div class="vhead"><span><span class="seqtag">${aTag(a)}</span> <b>${esc(a.bed || '—')}</b>${isHold(a) ? ' <span class="holdtag">Moonlighter hold</span>' : ''}${a.intern && admitAssignOn() ? ` <span class="muted">· ${esc(assignLbl(a.intern))}</span>` : ''}${a.problem ? ` <span class="muted">· ${esc(a.problem)}</span>` : ''}${where(a)}</span>
       <span class="vcount ${total ? '' : 'zero'}" title="Tasks not yet signed">${!isHold(a) && currentPhase(a) < 4 ? 'Phase ' + currentPhase(a) + ' · ' : ''}${fmtShort(a.date)} · ${total} open</span></div><div class="avrows">`;
     Object.entries(o).forEach(([label, cols]) => {
       if(!cols.length) return;
@@ -9228,6 +9246,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:334, d:'2026-11-28', items:['<b>Assign admissions</b> (ward boards — Bellevue, Tisch, VA, day or night): <b>+ New admit</b> asks who’s taking it — <b>🙋 Me</b> or one of your interns (or decide later). The Admissions table’s <b>Assigned to</b> column changes it any time, and the side panel counts admissions per person. The census Intern shows the same name.']},
   {v:333, d:'2026-11-28', items:['<b>Talking points removed</b> from Rounds — the 📝 card and the 📝 beside beds are gone, and any saved talking points were cleared.']},
   {v:332, d:'2026-11-27', items:['Command bar: on an ICU night (or the night half of a 24-hour shift), <b>outstanding</b> shows just what’s left on <b>🌙 Night rounds</b> — Note, Attest, Lab Ord, Handoff and Ord Rev aren’t counted. <b>outstanding am</b> / <b>pm</b> / <b>dispo</b> still work.']},
   {v:331, d:'2026-11-27', items:['<b>I/O log</b>: each time you change the I/O numbers it’s saved as a timestamped check (stamped now — or set the time at the top of the pop-up). The cell shows the latest net with its time (and how many checks); the pop-up lists every check this shift with ✕ to remove one; Rounds shows the trail, e.g. <b>22:00 +200 → 02:00 −400 → 05:00 −900</b>.', 'Fixing a typo within 15 minutes updates that check instead of adding another.']},
