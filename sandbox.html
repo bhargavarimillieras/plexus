@@ -1998,7 +1998,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '332';
+const APP_VERSION = '333';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -3161,7 +3161,7 @@ const ADMIT_SYNC = [
   {k:'vst', from:'visit', done:t => t === 'Yes' || t === 'N/A', on:c => !!c.t, set:c => { c.t = 'Yes'; }, clear:c => { c.t = ''; }},
   {k:'handoff', from:'handoff', done:t => ['Signed', 'N/A'].includes(t), on:c => !!c.t, set:c => { c.t = 'Yes'; }, clear:c => { c.t = ''; }}];
 // after a board is loaded: bring derived ticks up to date (new-admit Note / Visit / Handoff, auto pre-charted) and save if anything changed
-function afterLoad(){ try{ setTimeout(() => { try{ nightApply(); }catch(e){} }, 0); }catch(e){} try{ const before = JSON.stringify(state); stMigrate(); syncAdmitNotes(); autoPc(); try{ syncLabTasks(null); }catch(e){ console.warn("lab sync", e); } if(JSON.stringify(state) !== before) localStorage.setItem(storeKeyFor(activeType), JSON.stringify(state)); }catch(e){} }
+function afterLoad(){ try{ setTimeout(() => { try{ nightApply(); }catch(e){} }, 0); }catch(e){} try{ const before = JSON.stringify(state); stMigrate(); (state.patients || []).forEach(p => { if('talk' in p || 'talkAt' in p){ delete p.talk; delete p.talkAt; } });   /* v333: talking points retired */ syncAdmitNotes(); autoPc(); try{ syncLabTasks(null); }catch(e){ console.warn("lab sync", e); } if(JSON.stringify(state) !== before) localStorage.setItem(storeKeyFor(activeType), JSON.stringify(state)); }catch(e){} }
 function syncAdmitNotes(){
   state.patients.forEach(p => { if(p.status !== 'New') return; const a = admitOf(p); if(!a) return;
     ADMIT_SYNC.forEach(m => { const c = p.cells[m.k], ac = a.cells[m.from]; if(!c || !ac) return;
@@ -4989,7 +4989,6 @@ function presentHTML(p){
       ${sec('👥 Consults', cons.length ? `<ul>${cons.join('')}</ul>` : '')}
       ${sec('📋 Basics', basics.length ? `<dl>${basics.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : '')}
       ${evOn() ? sec('🌙 Overnight', evList(p).length ? `<ul>${evList(p).map(e => `<li><b>${esc(hhmmOf(e.t))}</b> ${esc(e.txt)}</li>`).join('')}</ul>` : '') : ''}
-      ${sec('📝 Talking points', p.talk ? `<div class="pz-talk">${esc(p.talk).replace(/\n/g, '<br>')}</div>` : '')}
       ${sec('☐ Still open', open.length ? `<ul>${open.join('')}</ul>` : '')}
       ${sec('⏰ Tasks', tasks.length ? `<ul>${tasks.join('')}</ul>` : '')}
     </div>`;
@@ -5077,7 +5076,7 @@ function renderRounds(){
     ${fl.length || n !== null ? `<div class="rflags">${hdPill(p, true)}${fl.map(([l,t]) => l === 'xfer' ? `<button class="flag xfer" data-act="xfer" data-id="${p.id}">${esc(t)}</button>` : `<span class="flag ${l}">${esc(t)}</span>`).join('')}</div>` : ''}
     <div class="rtodos ${patientTodos(p.id).length ? '' : 'empty'}" id="rTodos"><h4><span>⏰ To-dos${patientTodos(p.id).length ? '' : ' <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:500">— none for this patient</span>'}</span><button class="btn sm" data-tdedit="${p.id}">+ Add / edit ${scLabel('todo')}</button></h4>
       ${patientTodos(p.id).map(t => todoRowHTML(t, false)).join('')}</div>
-    <div class="rtalk">${evCardHTML(p)}${talkHTML(p)}</div>
+    <div class="rtalk">${evCardHTML(p)}</div>
     ${rdLeaveCard(p) ? `<div class="rleave">${rdLeaveCard(p)}</div>` : ''}
     ${sections}
     <div class="rnav"><button class="btn" data-r="prev" ${i <= 0 ? 'disabled' : ''}>← ${i > 0 ? esc(list[i-1].bed || 'Previous') : 'Previous'}</button>
@@ -5114,7 +5113,7 @@ function renderRoundsSplit(){
 </div>
     <div class="rs-filtrow"><span class="seg rfilt" role="group" aria-label="Show">${[['all', 'All'], ['notd', 'To discuss'], ['open', 'Open boxes']].map(([k, l]) => `<button type="button" data-rfilt="${k}" class="${rFilter() === k ? 'on' : ''}">${l}</button>`).join('')}</span></div>
     <div class="rs-list">${list.map((q, j) => `${ord === 'intern' && (j === 0 || list[j-1].intern !== q.intern) ? `<div class="rs-grp">${esc(q.intern || 'Unassigned')} · ${list.filter(x => x.intern === q.intern).length}</div>` : ''}
-      <button type="button" class="rs-pi ${q.id === rounds.id ? 'on' : ''} ${rdSeen(q) ? 'dsc' : ''}" data-rgo="${q.id}"><span class="rs-bed">${esc(q.bed || '—')}${rdSeen(q) ? ' <i class="rs-ck" title="Discussed">💬</i>' : ''}<i class="rs-talk" title="Has talking points" ${q.talk ? '' : 'hidden'}>📝</i></span>
+      <button type="button" class="rs-pi ${q.id === rounds.id ? 'on' : ''} ${rdSeen(q) ? 'dsc' : ''}" data-rgo="${q.id}"><span class="rs-bed">${esc(q.bed || '—')}${rdSeen(q) ? ' <i class="rs-ck" title="Discussed">💬</i>' : ''}</span>
         <span class="rs-dots">${isPc(q) ? '<i class="rs-d pc" title="Pre-charted"></i>' : ''}${rsFlagged(q) ? '<i class="rs-d fl" title="Flagged"></i>' : ''}</span><span class="rs-hd">${rLeftBadge(q)}</span>
         <span class="rs-one">${esc(q.problem || '')}</span><span class="rs-int">${hospDay(q) !== null ? 'HD' + hospDay(q) + ' · ' : ''}${esc(q.intern || '')}</span></button>`).join('')}</div>
     <div class="rs-key"><i class="rs-d pc"></i> pre-charted &nbsp;<i class="rs-d fl"></i> flag &nbsp;💬 discussed</div></aside>`;
@@ -5148,7 +5147,7 @@ function renderRoundsSplit(){
       ${rdLeaveCard(p)}
       ${(() => { const f = rFocus(), fc = f === 'night' ? CHUNK.night : CHUNKS.find(c => c.k === f); return (fc ? ckCard(fc) : '') + (rGlanceCx() ? `<div class="rs-card rs-col rs-glcard" data-rglx="1" role="button" tabindex="0" title="Tap to open"><div class="rs-cardh"><span>▸ At a glance</span></div></div>` : `<div class="rs-card rs-glcard"><div class="rs-cardh"><span class="rs-cxh" data-rglx="0" role="button" title="Collapse">▾ At a glance</span></div><div class="rs-glance">${glance}</div></div>`) + (f === 'night' ? '' : CHUNKS.filter(c => c !== fc).map(ckCard).join('')); })()}
     </div>
-    <div class="rs-plancol">${evCardHTML(p)}${talkHTML(p)}<div class="rs-card rs-plan"><div class="rs-cardh">Plan from rounds <span class="rs-cnt">${todos.length ? todos.length + ' open' : ''}</span></div>
+    <div class="rs-plancol">${evCardHTML(p)}<div class="rs-card rs-plan"><div class="rs-cardh">Plan from rounds <span class="rs-cnt">${todos.length ? todos.length + ' open' : ''}</span></div>
       <div class="rs-todos" id="rTodos">${todos.map(t => todoRowHTML(t, false)).join('') || '<div class="muted small" style="padding:6px 2px">Nothing yet.</div>'}</div>
       <div class="rs-quick">${RS_QUICK.map(q => `<button type="button" data-rsq="${esc(q)}">+ ${esc(q.replace(': ', ''))}</button>`).join('')}</div>
       <textarea id="rsAdd" data-pid="${p.id}" rows="2" placeholder="Type a to-do (e.g. “echo today”, “cards recs 2pm”) — Enter adds it"></textarea>
@@ -9229,6 +9228,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:333, d:'2026-11-28', items:['<b>Talking points removed</b> from Rounds — the 📝 card and the 📝 beside beds are gone, and any saved talking points were cleared.']},
   {v:332, d:'2026-11-27', items:['Command bar: on an ICU night (or the night half of a 24-hour shift), <b>outstanding</b> shows just what’s left on <b>🌙 Night rounds</b> — Note, Attest, Lab Ord, Handoff and Ord Rev aren’t counted. <b>outstanding am</b> / <b>pm</b> / <b>dispo</b> still work.']},
   {v:331, d:'2026-11-27', items:['<b>I/O log</b>: each time you change the I/O numbers it’s saved as a timestamped check (stamped now — or set the time at the top of the pop-up). The cell shows the latest net with its time (and how many checks); the pop-up lists every check this shift with ✕ to remove one; Rounds shows the trail, e.g. <b>22:00 +200 → 02:00 −400 → 05:00 −900</b>.', 'Fixing a typo within 15 minutes updates that check instead of adding another.']},
   {v:330, d:'2026-11-27', items:['Rounds has one layout now — the <b>Split</b> view (patient list on the left, the patient on the right). The Classic layout and the Classic / Split switch are gone.']},
