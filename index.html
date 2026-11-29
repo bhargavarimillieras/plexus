@@ -2021,7 +2021,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '341';
+const APP_VERSION = '342';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -2377,8 +2377,9 @@ const withNA = list => list.includes('N/A') ? list : [...list, 'N/A'];
 /* v334: on ward boards (Bellevue, Tisch, VA — day or night) an admission can be assigned to you or one of your interns */
 const ME = 'Myself';   // v341 (was 'Me')
 const admitAssignOn = () => true;   // v341: every board, ICU included
-const assignOpts = () => [ME, ...(state.settings.interns || []).filter(x => x && x !== ME)];
-const assignLbl = v => v;
+const assignOpts = () => [ME, ...(state.settings.residents || []).filter(x => x && x !== ME), ...(state.settings.interns || []).filter(x => x && x !== ME)];
+const isResident = v => (state.settings.residents || []).includes(v);
+const assignLbl = v => isResident(v) ? `${v} (resident)` : v;
 const naTd = v => v === 'N/A' ? ' class="na"' : '';
 const admitOf = p => p && state.admits.find(a => (p.admitId && a.id === p.admitId) || a.patientId === p.id);
 const patientOfAdmit = a => a && state.patients.find(p => p.id === a.patientId);
@@ -5363,8 +5364,8 @@ document.addEventListener('click', e => { if(e.target.closest && e.target.closes
 function addAdmitFlow(){
   if(!admitAssignOn()) return addAdmitNow('');
   const opts = assignOpts();
-  modal(`<h3>+ New admit — who’s taking it?</h3><div class="asgpick">${opts.map(o => `<button type="button" class="btn ${o === ME ? 'primary' : ''}" data-asg="${esc(o)}">${o === ME ? '🙋 Myself' : esc(o)}<span class="muted small">${(() => { const n = state.admits.filter(a => a.date === state.boardDate && !isHold(a) && a.intern === o).length; return n ? ` · ${n} today` : ''; })()}</span></button>`).join('')}</div>
-    ${(state.settings.interns || []).length ? '' : '<p class="muted small">Add your interns in ⚙ Settings → Team to assign to them.</p>'}<p class="muted small">You can change it later in the Assigned to column.</p>`,
+  modal(`<h3>+ New admit — who’s taking it?</h3><div class="asgpick">${opts.map(o => `<button type="button" class="btn ${o === ME ? 'primary' : ''}" data-asg="${esc(o)}">${o === ME ? '🙋 Myself' : isResident(o) ? `🩺 ${esc(o)}` : esc(o)}<span class="muted small">${(() => { const n = state.admits.filter(a => a.date === state.boardDate && !isHold(a) && a.intern === o).length; return n ? ` · ${n} today` : ''; })()}</span></button>`).join('')}</div>
+    ${(state.settings.interns || []).length || (state.settings.residents || []).length ? '' : `<p class="muted small">Add your interns${isIcuBoard() ? ' and co-residents' : ''} in ⚙ Settings → Team to assign to them.</p>`}<p class="muted small">You can change it later in the Assigned to column.</p>`,
     [['Decide later', '', () => { addAdmitNow(''); }], ['Cancel']],
     m => m.addEventListener('click', e => { const b = e.target.closest('[data-asg]'); if(!b) return; closeModal(); addAdmitNow(b.dataset.asg); }));
 }
@@ -5564,6 +5565,8 @@ function settings(){
     <label class="f">Interns <span class="muted" style="font-weight:400">— cap = max patients for that intern (e.g. lower for a sub-intern); leave blank for no cap</span></label>
     <div id="sInternList" class="ilist">${s.interns.map(n => internRowHTML(n, (s.internCaps || {})[n])).join('')}</div>
     <button class="btn sm" id="sAddIntern" type="button">+ Add intern</button>
+    ${isIcuBoard() || (s.residents || []).length ? `<label class="f" style="margin-top:12px">Other residents <span class="muted" style="font-weight:400">— co-residents who split admissions with you; they can be assigned admissions but aren’t treated as interns (no intern column, caps or sign-in)</span></label>
+    <textarea id="sResidents" rows="2" placeholder="One per line or separated by commas — e.g. Resident B, Resident C" style="width:100%;box-sizing:border-box;font:inherit;padding:7px 9px;border:1px solid var(--line2);border-radius:8px;background:var(--panel);color:var(--ink)">${esc((s.residents || []).join(', '))}</textarea>` : ''}
 </section><section class="setpane" data-pane="flags" hidden><h4>🚩 Flags &amp; timers</h4><p class="muted small">When cells turn orange or red and when flags appear. T&amp;S turns orange the day before it expires and red once expired; Last BM turns red after the “no BM” days.</p>
     <div style="display:flex;gap:10px">
       <div style="flex:1"><label class="f">T&amp;S valid (hours)</label><input type="number" id="sTs" min="1" value="${s.tsHours}"></div>
@@ -5669,6 +5672,7 @@ function settings(){
           [...state.patients, ...state.admits].forEach(x => { if(x.intern === r.orig) x.intern = r.name; });
           if(ui.intern === r.orig){ ui.intern = r.name; saveUI(); } } });
         s.interns = keep.map(r => r.name);
+        if($('#sResidents')) s.residents = [...new Set($('#sResidents').value.split(/[\n,;]+/).map(x => x.trim()).filter(x => x && x !== ME && !s.interns.includes(x)))];   // v342
         s.internCaps = Object.fromEntries(keep.filter(r => r.cap > 0).map(r => [r.name, r.cap]));
         s.tsHours = Math.max(1, +$('#sTs').value || 72);
         s.bmDays = Math.max(1, +$('#sBm').value || 2);
@@ -9334,6 +9338,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:342, d:'2026-11-29', items:['ICU boards: ⚙ Settings → Team has <b>Other residents</b> — co-residents who split admissions with you. They show up (🩺) in <b>Assigned to</b> and the <b>+ New admit</b> question, but not as interns.']},
   {v:341, d:'2026-11-29', items:['Admissions: the <b>Assigned to</b> dropdown is on <b>every</b> board now (ICU too) — pick <b>Myself</b> or any intern on the board. <b>+ New admit</b> asks the same.']},
   {v:340, d:'2026-11-29', items:['The switch-board icon next to the rotation name is now a 🚀 — tap it to head back to the launch screen.']},
   {v:339, d:'2026-11-29', items:['Rounds: acuity is a small dropdown beside the bed (same as the census) instead of a row of buttons.']},
