@@ -1998,7 +1998,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '333';
+const APP_VERSION = '335';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -2755,6 +2755,7 @@ function mutate(fn, {render=true, label=null, cat='system'} = {}){
   if(prev) syncLinked(prev);
   try{ if(prev) carryTaskBeds(prev); }catch(e){}
   try{ syncLabTasks(prev); }catch(e){ console.warn('lab sync', e); }
+  try{ pruneTodoAlerts(); }catch(e){}
   try{ stampPhases(prev); }catch(e){}
   abkDirty = true;
   try{ logAdd(label ? [{cat, msg:label}] : diffStates(prev, state)); }catch(e){}
@@ -6443,6 +6444,11 @@ function checkTodos(){
   if(fresh.length || due.length) { if(!pop && !modalEl && ui.tab === 'census') renderCensus(); if(rounds.open && !pop) renderRounds(); }
   if(ui.tab === 'tasks' && !tkPop && !(document.activeElement && document.activeElement.closest('#tkList'))) renderTasks();
 }
+/* v335: a task completed, deleted or pushed later anywhere (Tasks tab, Rounds, census, command bar) takes its floating reminder with it;
+   a snoozed / rescheduled one pops up again when it's due */
+function pruneTodoAlerts(){ const box = document.querySelector('.tdalerts'); if(!box || !state) return;
+  box.querySelectorAll('.tdalert').forEach(el => { const t = (state.todos || []).find(x => x.id === el.dataset.td);
+    if(!t || t.done){ el.remove(); return; } if(todoState(t) !== 'over'){ el.remove(); alertedTodos.delete(t.id); } }); }
 function showTodoAlert(t){
   let box = document.querySelector('.tdalerts'); if(!box){ box = document.createElement('div'); box.className = 'tdalerts'; document.body.appendChild(box); }
   const el = document.createElement('div'); el.className = `tdalert pri-${t.pri || 'routine'}`; el.dataset.td = t.id;
@@ -6453,7 +6459,7 @@ function showTodoAlert(t){
   el.addEventListener('click', e => {
     const b = e.target.closest('button'); if(!b) return;
     if(b.hasAttribute('data-done')) updateTodo(t.id, {done:true});
-    else if(b.dataset.snz){ const d = new Date(Math.max(Date.now(), new Date(t.due).getTime()) + b.dataset.snz * 60000); updateTodo(t.id, {due:localISO(d)}); toast(`Snoozed to ${pad(d.getHours())}:${pad(d.getMinutes())}`); }
+    else if(b.dataset.snz){ const d = new Date(Math.max(Date.now(), new Date(t.due).getTime()) + b.dataset.snz * 60000); updateTodo(t.id, {due:localISO(d)}); alertedTodos.delete(t.id); toast(`Snoozed to ${pad(d.getHours())}:${pad(d.getMinutes())}`); }
     else if(b.hasAttribute('data-open')){ if(rounds.open) closeRounds(); todoEditor(t.pid); }
     el.remove();
   });
@@ -9228,6 +9234,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:335, d:'2026-11-28', items:['Completing a task anywhere (Tasks tab, timeline, Rounds, census, command bar) now also closes its floating ⏰ reminder in the corner — so does deleting it or moving it later.', 'Fix: a reminder you snoozed (+15m / +1h) now pops up again when the new time comes.']},
   {v:333, d:'2026-11-28', items:['<b>Talking points removed</b> from Rounds — the 📝 card and the 📝 beside beds are gone, and any saved talking points were cleared.']},
   {v:332, d:'2026-11-27', items:['Command bar: on an ICU night (or the night half of a 24-hour shift), <b>outstanding</b> shows just what’s left on <b>🌙 Night rounds</b> — Note, Attest, Lab Ord, Handoff and Ord Rev aren’t counted. <b>outstanding am</b> / <b>pm</b> / <b>dispo</b> still work.']},
   {v:331, d:'2026-11-27', items:['<b>I/O log</b>: each time you change the I/O numbers it’s saved as a timestamped check (stamped now — or set the time at the top of the pop-up). The cell shows the latest net with its time (and how many checks); the pop-up lists every check this shift with ✕ to remove one; Rounds shows the trail, e.g. <b>22:00 +200 → 02:00 −400 → 05:00 −900</b>.', 'Fixing a typo within 15 minutes updates that check instead of adding another.']},
