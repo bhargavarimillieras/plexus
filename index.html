@@ -2021,7 +2021,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '340';
+const APP_VERSION = '341';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -2375,10 +2375,10 @@ function tickAsg(){ document.querySelectorAll('[data-asg]').forEach(el => { cons
   const t = asgHM(i.ms), c = 'asg ' + asgCls(i.ms); if(el.textContent !== t) el.textContent = t; if(el.className.trim() !== c.trim()) el.className = c; }); }
 const withNA = list => list.includes('N/A') ? list : [...list, 'N/A'];
 /* v334: on ward boards (Bellevue, Tisch, VA — day or night) an admission can be assigned to you or one of your interns */
-const ME = 'Me';
-const admitAssignOn = () => !typeOf(activeType).noAdmitIntern || !isIcuBoard();
+const ME = 'Myself';   // v341 (was 'Me')
+const admitAssignOn = () => true;   // v341: every board, ICU included
 const assignOpts = () => [ME, ...(state.settings.interns || []).filter(x => x && x !== ME)];
-const assignLbl = v => v === ME ? 'Me' : v;
+const assignLbl = v => v;
 const naTd = v => v === 'N/A' ? ' class="na"' : '';
 const admitOf = p => p && state.admits.find(a => (p.admitId && a.id === p.admitId) || a.patientId === p.id);
 const patientOfAdmit = a => a && state.patients.find(p => p.id === a.patientId);
@@ -3196,7 +3196,7 @@ const ADMIT_SYNC = [
   {k:'vst', from:'visit', done:t => t === 'Yes' || t === 'N/A', on:c => !!c.t, set:c => { c.t = 'Yes'; }, clear:c => { c.t = ''; }},
   {k:'handoff', from:'handoff', done:t => ['Signed', 'N/A'].includes(t), on:c => !!c.t, set:c => { c.t = 'Yes'; }, clear:c => { c.t = ''; }}];
 // after a board is loaded: bring derived ticks up to date (new-admit Note / Visit / Handoff, auto pre-charted) and save if anything changed
-function afterLoad(){ try{ setTimeout(() => { try{ nightApply(); }catch(e){} }, 0); }catch(e){} try{ const before = JSON.stringify(state); stMigrate(); (state.patients || []).forEach(p => { if(p.cells && !p.cells.acuity) p.cells.acuity = {t:'', s:''}; }); (state.patients || []).forEach(p => { if('talk' in p || 'talkAt' in p){ delete p.talk; delete p.talkAt; } });   /* v333: talking points retired */ syncAdmitNotes(); autoPc(); try{ syncLabTasks(null); }catch(e){ console.warn("lab sync", e); } if(JSON.stringify(state) !== before) localStorage.setItem(storeKeyFor(activeType), JSON.stringify(state)); }catch(e){} }
+function afterLoad(){ try{ setTimeout(() => { try{ nightApply(); }catch(e){} }, 0); }catch(e){} try{ const before = JSON.stringify(state); stMigrate(); (state.admits || []).forEach(a => { if(a.intern === 'Me') a.intern = ME; }); (state.patients || []).forEach(p => { if(p.intern === 'Me') p.intern = ME; }); (state.patients || []).forEach(p => { if(p.cells && !p.cells.acuity) p.cells.acuity = {t:'', s:''}; }); (state.patients || []).forEach(p => { if('talk' in p || 'talkAt' in p){ delete p.talk; delete p.talkAt; } });   /* v333: talking points retired */ syncAdmitNotes(); autoPc(); try{ syncLabTasks(null); }catch(e){ console.warn("lab sync", e); } if(JSON.stringify(state) !== before) localStorage.setItem(storeKeyFor(activeType), JSON.stringify(state)); }catch(e){} }
 function syncAdmitNotes(){
   state.patients.forEach(p => { if(p.status !== 'New') return; const a = admitOf(p); if(!a) return;
     ADMIT_SYNC.forEach(m => { const c = p.cells[m.k], ac = a.cells[m.from]; if(!c || !ac) return;
@@ -5363,7 +5363,7 @@ document.addEventListener('click', e => { if(e.target.closest && e.target.closes
 function addAdmitFlow(){
   if(!admitAssignOn()) return addAdmitNow('');
   const opts = assignOpts();
-  modal(`<h3>+ New admit — who’s taking it?</h3><div class="asgpick">${opts.map(o => `<button type="button" class="btn ${o === ME ? 'primary' : ''}" data-asg="${esc(o)}">${o === ME ? '🙋 Me' : esc(o)}<span class="muted small">${(() => { const n = state.admits.filter(a => a.date === state.boardDate && !isHold(a) && a.intern === o).length; return n ? ` · ${n} today` : ''; })()}</span></button>`).join('')}</div>
+  modal(`<h3>+ New admit — who’s taking it?</h3><div class="asgpick">${opts.map(o => `<button type="button" class="btn ${o === ME ? 'primary' : ''}" data-asg="${esc(o)}">${o === ME ? '🙋 Myself' : esc(o)}<span class="muted small">${(() => { const n = state.admits.filter(a => a.date === state.boardDate && !isHold(a) && a.intern === o).length; return n ? ` · ${n} today` : ''; })()}</span></button>`).join('')}</div>
     ${(state.settings.interns || []).length ? '' : '<p class="muted small">Add your interns in ⚙ Settings → Team to assign to them.</p>'}<p class="muted small">You can change it later in the Assigned to column.</p>`,
     [['Decide later', '', () => { addAdmitNow(''); }], ['Cancel']],
     m => m.addEventListener('click', e => { const b = e.target.closest('[data-asg]'); if(!b) return; closeModal(); addAdmitNow(b.dataset.asg); }));
@@ -9334,6 +9334,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:341, d:'2026-11-29', items:['Admissions: the <b>Assigned to</b> dropdown is on <b>every</b> board now (ICU too) — pick <b>Myself</b> or any intern on the board. <b>+ New admit</b> asks the same.']},
   {v:340, d:'2026-11-29', items:['The switch-board icon next to the rotation name is now a 🚀 — tap it to head back to the launch screen.']},
   {v:339, d:'2026-11-29', items:['Rounds: acuity is a small dropdown beside the bed (same as the census) instead of a row of buttons.']},
   {v:338, d:'2026-11-29', items:['ICU boards: a fourth acuity tag, <b>⚫ Critically Ill</b> (listed first in Acuity order and on the Overview). Command bar: <b>10E05 critical</b>.']},
