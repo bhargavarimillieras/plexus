@@ -1903,7 +1903,7 @@ body.touch .lrow{padding:14px 16px}
             <label class="tmrow"><input type="checkbox" id="groupIntern"> Group by intern</label>
             <label class="tmrow">Sort <select id="sortSel" title="Re-sort the census">
               <option value="">Choose…</option><option value="bed">By bed</option><option value="intern">By intern, then bed</option>
-              <option value="edd">By EDD (soonest first)</option><option value="status">By status (New first)</option><option value="admit">By admit date (newest first)</option>
+              <option value="acuity">By acuity (sickest first), then bed</option><option value="edd">By EDD (soonest first)</option><option value="status">By status (New first)</option><option value="admit">By admit date (newest first)</option>
             </select></label>
             <button class="tmrow tmbtn" id="layoutBtn">Layout… <span class="muted">columns, sections, fill the screen</span></button>
           </div></div>
@@ -2021,7 +2021,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '342';
+const APP_VERSION = '343';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -5274,10 +5274,11 @@ const SORTS = {
   edd: (a,b) => (isISO(a.cells.edd.t) ? a.cells.edd.t : '9999') .localeCompare(isISO(b.cells.edd.t) ? b.cells.edd.t : '9999') || bedCmp(a,b),
   status: (a,b) => STATUS_OPTS.indexOf(a.status) - STATUS_OPTS.indexOf(b.status) || bedCmp(a,b),
   admit: (a,b) => (b.admitDate||'').localeCompare(a.admitDate||'') || bedCmp(a,b),
+  acuity: (a,b) => { const r = p => acuOf(p) ? ACU[acuOf(p)].rank : 3; return r(a) - r(b) || bedCmp(a,b); },   // v343: Critically Ill → Hotspot → Watcher → Stable → untagged
 };
 $('#sortSel').addEventListener('change', e => {
   const k = e.target.value; e.target.value = ''; if(!SORTS[k]) return;
-  mutate(() => state.patients.sort(SORTS[k]), {label:`Re-sorted the census (${({bed:'by bed', intern:'by intern, then bed', edd:'by EDD', status:'by status', admit:'by admit date'})[k]})`, cat:'census'});
+  mutate(() => state.patients.sort(SORTS[k]), {label:`Re-sorted the census (${({bed:'by bed', intern:'by intern, then bed', edd:'by EDD', status:'by status', admit:'by admit date', acuity:'by acuity, then bed'})[k]})`, cat:'census'});
   toast('Census re-sorted', true);
 });
 $('#groupIntern').addEventListener('change', e => { ui.groupBy = e.target.checked ? 'intern' : ''; saveUI(); renderCensus(); });
@@ -9338,6 +9339,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:343, d:'2026-11-29', items:['Census → View → Sort: <b>By acuity</b> — Critically Ill, Hotspot, Watcher, Stable, then untagged; same tag sorted by bed.']},
   {v:342, d:'2026-11-29', items:['ICU boards: ⚙ Settings → Team has <b>Other residents</b> — co-residents who split admissions with you. They show up (🩺) in <b>Assigned to</b> and the <b>+ New admit</b> question, but not as interns.']},
   {v:341, d:'2026-11-29', items:['Admissions: the <b>Assigned to</b> dropdown is on <b>every</b> board now (ICU too) — pick <b>Myself</b> or any intern on the board. <b>+ New admit</b> asks the same.']},
   {v:340, d:'2026-11-29', items:['The switch-board icon next to the rotation name is now a 🚀 — tap it to head back to the launch screen.']},
