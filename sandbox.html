@@ -2021,7 +2021,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '339';
+const APP_VERSION = '340';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -4535,7 +4535,7 @@ function renderChromeInner(){
     $('#boardDate').title = shiftLabel(d, state.settings.shift); }
   renderShiftPill(); renderTodoInd(); tickClocks();
   { const k = scLabel('bulkAdd'), plain = k.replace(/<[^>]+>/g, ''); const e2 = $('#bulkKey2'); if(e2) e2.innerHTML = k; const b = $('#bulkPt'); if(b) b.dataset.tip = `Bulk Add patients${plain ? '\nShortcut: ' + plain : ''}`; }
-  { const T = typeOf(activeType); $('#shiftLabel').innerHTML = `${T.icon} ${esc(T.label)} <span class="sw" aria-label="Switch board">⇆</span>`;
+  { const T = typeOf(activeType); $('#shiftLabel').innerHTML = `${T.icon} ${esc(T.label)} <span class="sw" aria-label="Back to the launch screen — switch board" title="Back to the launch screen">🚀</span>`;
     const sl = $('#siteLogo'), lg = SITE_LOGO[T.site]; if(sl){ sl.hidden = !lg; sl.dataset.site = lg ? T.site : ''; const im = sl.querySelector('img');
       if(lg && im.getAttribute('src') !== lg.src){ im.src = lg.src; im.alt = lg.alt; sl.title = lg.alt; } }
     const hb = $('#hdrBlock'), bn = isRot(activeType) ? rotBlock(ROTS[activeType]) : '';
@@ -8782,7 +8782,7 @@ function moreSheet(){
     <button class="row" data-do="cmdbar"><span class="ic">⌘</span>Command bar</button>
     ${$('#tabs button[data-tab=census]').hidden ? '' : ''}
     <h5>Shift</h5>
-    <button class="row" data-do="switch"><span class="ic">⇆</span>Switch board…<span class="sub">${esc(typeOf(activeType).label)}</span></button>
+    <button class="row" data-do="switch"><span class="ic">🚀</span>Switch board…<span class="sub">${esc(typeOf(activeType).label)}</span></button>
     ${nextStart() ? `<button class="row" data-do="newDayBtn"><span class="ic">▶</span>${esc(startLabel(nextStart()))}</button>` : ''}
     <button class="row" data-do="endShiftBtn"><span class="ic">✓</span>Wrap up</button>
     ${isRot(activeType) ? '<button class="row" data-do="sched"><span class="ic">🗓</span>Edit schedule</button>' : ''}
@@ -9334,6 +9334,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:340, d:'2026-11-29', items:['The switch-board icon next to the rotation name is now a 🚀 — tap it to head back to the launch screen.']},
   {v:339, d:'2026-11-29', items:['Rounds: acuity is a small dropdown beside the bed (same as the census) instead of a row of buttons.']},
   {v:338, d:'2026-11-29', items:['ICU boards: a fourth acuity tag, <b>⚫ Critically Ill</b> (listed first in Acuity order and on the Overview). Command bar: <b>10E05 critical</b>.']},
   {v:337, d:'2026-11-29', items:['<b>Acuity tag</b> — 🟢 Stable · 🟠 Watcher · 🔴 Hotspot, on every board. New <b>Acuity</b> column right of EDD; it stays with the patient until you change it.', 'Tagged patients get a colored edge by the bed on the census and in Rounds. In Rounds: tap Stable / Watcher / Hotspot beside the bed, and <b>Acuity</b> order puts hotspots, then watchers, first.', 'Overview: a <b>Hotspots &amp; watchers</b> panel (tap one to open it in Rounds). Command bar: <b>10E05 hotspot</b> / <b>watcher</b> / <b>stable</b> (… <b>off</b> clears it).']},
