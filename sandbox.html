@@ -626,6 +626,18 @@ body.tkfull #hclocks{margin-right:4px}
 .setmodal .actions{margin:0;padding:12px 20px;border-top:1px solid var(--line)}
 body.touch .setnavb{padding:11px 10px}
 @media (max-width:719px){.setwrap{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}.setnav{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:6px}.setnavb{width:auto;flex:none;margin:0 4px 0 0}.setnavb .snt span{display:none}.modal.setmodal{height:92vh}}
+/* v337 acuity */
+.acutd{min-width:118px}.acusel{font:600 13px inherit;font-family:inherit;border:1px solid var(--line2);border-radius:8px;padding:4px 6px;background:var(--panel);color:var(--ink);width:100%;min-height:32px}
+.acusel.acu-S{background:#E6F4EA;border-color:#81C995;color:#137333}.acusel.acu-W{background:#FEEFC3;border-color:#F29900;color:#7a4a00}.acusel.acu-H{background:#FCE8E6;border-color:#D93025;color:#a50e0e}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .acusel.acu-S{background:#173d24;color:#9be3b0}:root:not([data-theme="light"]) .acusel.acu-W{background:#4a3313;color:#ffcf8a}:root:not([data-theme="light"]) .acusel.acu-H{background:#4a1714;color:#f6aea9}}
+:root[data-theme="dark"] .acusel.acu-S{background:#173d24;color:#9be3b0}:root[data-theme="dark"] .acusel.acu-W{background:#4a3313;color:#ffcf8a}:root[data-theme="dark"] .acusel.acu-H{background:#4a1714;color:#f6aea9}
+td.stk.acu-W{box-shadow:inset 5px 0 0 #F29900}td.stk.acu-H{box-shadow:inset 5px 0 0 #D93025}td.stk.acu-S{box-shadow:inset 5px 0 0 #81C995}
+.rs-pi.acu-W{box-shadow:inset 4px 0 0 #F29900}.rs-pi.acu-H{box-shadow:inset 4px 0 0 #D93025}.rs-pi.acu-S{box-shadow:inset 4px 0 0 #81C995}
+.acuseg{display:inline-flex;gap:3px;margin-left:12px;vertical-align:middle}.acuseg button{border:1px solid var(--line2);background:var(--panel);color:var(--muted);border-radius:999px;padding:2px 9px;font:700 11.5px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer;min-height:26px}
+.acuseg button.on.acu-S{background:#34A853;border-color:#34A853;color:#fff}.acuseg button.on.acu-W{background:#F29900;border-color:#F29900;color:#1a1a1a}.acuseg button.on.acu-H{background:#D93025;border-color:#D93025;color:#fff}
+.acuL{display:flex;flex-wrap:wrap;gap:8px}.acuP{display:grid;grid-template-columns:auto auto;gap:2px 10px;text-align:left;border:1px solid var(--line2);background:var(--panel);color:var(--ink);border-radius:10px;padding:7px 12px 7px 14px;cursor:pointer;font:inherit}
+.acuP b{font:700 14px ui-monospace,Menlo,monospace}.acuP .muted{grid-column:1 / -1;font-size:12px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acuP.acu-H{box-shadow:inset 5px 0 0 #D93025}.acuP.acu-W{box-shadow:inset 5px 0 0 #F29900}
 /* v336 task list / edit / clash */
 .cmdwarn{background:#FFF4E5;color:#8a4b00;border-radius:7px;padding:3px 8px;margin:0 0 4px;font-size:12.5px}
 .btlist{display:flex;flex-direction:column;gap:2px;margin:4px 0 8px}.btrow{display:grid;grid-template-columns:52px minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:6px 4px;border-bottom:1px solid var(--line)}
@@ -2005,7 +2017,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '336';
+const APP_VERSION = '337';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -2243,6 +2255,10 @@ const typeInfo = t => TYPES[t] || FIXED_TYPES[t] || {label:t || '—', help:''};
 const isStatusType = t => t === 'status' || t === 'statusChoice';
 const hasOpts = t => t === 'choice' || t === 'statusChoice' || t === 'ldt';
 const O = (label, color='') => ({label, color});
+/* v337: 🟢 Stable / 🟠 Watcher / 🔴 Hotspot — stays with the patient (not reset each day) */
+const ACU = {Stable:{k:'S', cls:'acu-S', ic:'🟢', rank:2}, Watcher:{k:'W', cls:'acu-W', ic:'🟠', rank:1}, Hotspot:{k:'H', cls:'acu-H', ic:'🔴', rank:0}};
+const acuOf = p => { const v = p && p.cells && p.cells.acuity && p.cells.acuity.t; return ACU[v] ? v : ''; };
+const acuCls = p => acuOf(p) ? ACU[acuOf(p)].cls : '';
 const OPT_COLORS = [['','None'],['green','Green'],['yellow','Yellow'],['orange','Orange'],['red','Red'],['blue','Blue'],['purple','Purple'],['grey','Grey']];
 
 const DC_OPTS = () => [O('Signed','green'),O('Pended','orange'),O('Incomplete','red')];
@@ -2261,7 +2277,7 @@ const GROUPS = [
     {k:'proc',h:'Proc',type:'proc',fixedType:true,size:'mid'},{k:'cons',h:'Consults',type:'cons',fixedType:true,size:'mid'},{k:'sw',h:'SW',type:'choice',fixedType:true,opts:[O('Complete','green'),O('N/A')]},
     {k:'pt',h:'PT',type:'choice',fixedType:true,size:'mid',opts:[O('Pending','orange'),O('Home','green'),O('Home w/ services','green'),O('Acute Rehab','blue'),O('SAR','blue'),O('LTACH','blue'),O('Signed off','green'),O('N/A')]},
     {k:'ot',h:'OT',type:'choice',fixedType:true,size:'mid',opts:[O('Pending','orange'),O('Home','green'),O('Home w/ services','green'),O('Acute Rehab','blue'),O('SAR','blue'),O('LTACH','blue'),O('Signed off','green'),O('N/A')]}]},
-  {k:'edd', label:'EDD', tab:'fixed', cols:[{k:'edd',h:'EDD',type:'date',fixedType:true}]},
+  {k:'edd', label:'EDD', tab:'fixed', cols:[{k:'edd',h:'EDD',type:'date',fixedType:true},{k:'acuity',h:'Acuity',type:'choice',fixedType:true,opts:[O('Stable','green'),O('Watcher','orange'),O('Hotspot','red')]}]},   // v337: acuity tag
   {k:'dc', label:'Discharge — on the Discharges tab', tab:'dc', cols:[
     {k:'dcint',h:'DC Instructions',type:'choice',size:'mid',opts:DC_OPTS()},
     {k:'dcmdr',h:'DC Med Rec',type:'choice',size:'mid',opts:DC_OPTS()},
@@ -3175,7 +3191,7 @@ const ADMIT_SYNC = [
   {k:'vst', from:'visit', done:t => t === 'Yes' || t === 'N/A', on:c => !!c.t, set:c => { c.t = 'Yes'; }, clear:c => { c.t = ''; }},
   {k:'handoff', from:'handoff', done:t => ['Signed', 'N/A'].includes(t), on:c => !!c.t, set:c => { c.t = 'Yes'; }, clear:c => { c.t = ''; }}];
 // after a board is loaded: bring derived ticks up to date (new-admit Note / Visit / Handoff, auto pre-charted) and save if anything changed
-function afterLoad(){ try{ setTimeout(() => { try{ nightApply(); }catch(e){} }, 0); }catch(e){} try{ const before = JSON.stringify(state); stMigrate(); (state.patients || []).forEach(p => { if('talk' in p || 'talkAt' in p){ delete p.talk; delete p.talkAt; } });   /* v333: talking points retired */ syncAdmitNotes(); autoPc(); try{ syncLabTasks(null); }catch(e){ console.warn("lab sync", e); } if(JSON.stringify(state) !== before) localStorage.setItem(storeKeyFor(activeType), JSON.stringify(state)); }catch(e){} }
+function afterLoad(){ try{ setTimeout(() => { try{ nightApply(); }catch(e){} }, 0); }catch(e){} try{ const before = JSON.stringify(state); stMigrate(); (state.patients || []).forEach(p => { if(p.cells && !p.cells.acuity) p.cells.acuity = {t:'', s:''}; }); (state.patients || []).forEach(p => { if('talk' in p || 'talkAt' in p){ delete p.talk; delete p.talkAt; } });   /* v333: talking points retired */ syncAdmitNotes(); autoPc(); try{ syncLabTasks(null); }catch(e){ console.warn("lab sync", e); } if(JSON.stringify(state) !== before) localStorage.setItem(storeKeyFor(activeType), JSON.stringify(state)); }catch(e){} }
 function syncAdmitNotes(){
   state.patients.forEach(p => { if(p.status !== 'New') return; const a = admitOf(p); if(!a) return;
     ADMIT_SYNC.forEach(m => { const c = p.cells[m.k], ac = a.cells[m.from]; if(!c || !ac) return;
@@ -3756,11 +3772,11 @@ function gridHTML(patients, {ro=false} = {}){
   let h = `<table class="grid ${ro?'ro':''}"><thead><tr class="g">`;
   h += `<th class="stk last" colspan="1" style="${stkStyle(0)}"></th>`;
   for(let i=1;i<STK.length;i++) h += `<th class="stk ${i===STK.length-1?'last':''}" style="${stkStyle(i)}"></th>`;
-  h += `<th colspan="2"></th>`;
+  h += `<th colspan="3"></th>`;
   visGroups.forEach(g => h += `<th class="g-${g.k}" colspan="${g.cols.length}">${esc(g.label)}</th>`);
   h += `</tr><tr class="c">`;
   ['#','Bed','Intern','HD','Problem'].forEach((t,i) => h += `<th class="stk ${i===4?'last l':''}" style="${stkStyle(i)}" ${t === 'HD' ? 'title="Hospital day (admission day = HD 1)"' : ''}>${t}</th>`);
-  h += `<th class="l">Status</th><th class="l">${esc(colCfg('edd').h)}</th>`;
+  h += `<th class="l">Status</th><th class="l">${esc(colCfg('edd').h)}</th><th class="l">Acuity</th>`;
   visGroups.forEach(g => g.cols.forEach(c => h += c.k === '_rv' ? `<th class="g-${g.k} rvh" data-ck="_rv" title="AM boxes marked Needs revisit or Panic — tap one to update it">↻ Revisit</th>` : `<th class="g-${g.k}" data-ck="${c.k}">${esc(colCfg(c.k).h)}</th>`));
   h += `</tr></thead><tbody>`;
   let lastIntern = null;
@@ -3774,12 +3790,12 @@ function gridHTML(patients, {ro=false} = {}){
     h += `<tr class="${p.status==='Discharge'?'dc':''}" data-id="${p.id}" data-intern="${esc(p.intern||'')}">`;
     h += `<td class="stk" style="${stkStyle(0)}"><div class="seqc"><span>${ri+1}</span>${ro?'':`<button type="button" class="rsel ${rowSel.has(p.id) ? 'on' : ''}" data-rsel="${p.id}" aria-pressed="${rowSel.has(p.id)}" title="Select (then choose Left hospital, Remove… above the table)" aria-label="Select ${esc(p.bed || 'patient')}"></button>`}</div></td>`;
     const allDone = openCount(p) === 0;   // every AM, PM and SW / PT / OT box done (N/A and Lab holiday count; Services and Dispo notes are optional)
-    h += `<td class="stk ${allDone ? 'alldone' : ''}" style="${stkStyle(1)}" ${allDone ? 'title="All boxes done for today"' : ''}><div class="bedpc">${bedBoxHTML('p', p, ro, ro ? 60 : 56)}${stMarks(p)}</div></td>`;
+    h += `<td class="stk ${allDone ? 'alldone' : ''} ${acuCls(p)}" style="${stkStyle(1)}" ${allDone ? 'title="All boxes done for today"' : ''}><div class="bedpc">${bedBoxHTML('p', p, ro, ro ? 60 : 56)}${stMarks(p)}</div></td>`;
     h += `<td class="stk" style="${stkStyle(2)}">${selHTML('intern', p.intern, state.settings.interns, {ro, kind:'p', id:p.id})}</td>`;
     h += `<td class="stk hdtd" style="${stkStyle(3)}">${hdCell(p, ro)}</td>`;
     h += `<td class="stk last" style="${stkStyle(4)}"><div class="probwrap">${probBtn('p', p, ro)}${(fl.length || !ro) ? `<div class="flags">${flagsHTML(p, fl, ro)}</div>` : ''}</div></td>`;
     h += `<td style="min-width:100px">${selHTML('status', p.status, STATUS_OPTS, {blank:false, ro, kind:'p', id:p.id})}</td>`;
-    h += `<td style="min-width:138px">${eddHTML(p, ro)}</td>`;
+    h += `<td style="min-width:138px">${eddHTML(p, ro)}</td><td class="acutd">${acuHTML(p, ro)}</td>`;
     let ci = 0;
     visGroups.forEach(g => g.cols.forEach(c => {
       if(c.k === '_rv'){ h += `<td>${revisitCellHTML(p)}</td>`; ci++; return; }
@@ -3933,6 +3949,7 @@ const asOfTip = () => `You’re pre-charting ${fmtNoYear(state.boardDate)}. EDD,
 const dClr = has => `<button type="button" class="dclr" data-dclr tabindex="-1" title="Clear this date" aria-label="Clear this date" ${has ? '' : 'hidden'}>✕</button>`;
 /* EDD: a date, or “Unknown” */
 const eddUnknown = p => p.cells.edd.t === 'Unknown';
+const acuHTML = (p, ro) => `<select class="acusel ${acuCls(p)}" data-field="cell:acuity" data-kind="p" data-id="${p.id}" ${ro ? 'disabled' : ''} title="Acuity — Stable / Watcher / Hotspot" aria-label="Acuity"><option value="">—</option>${Object.keys(ACU).map(a => `<option value="${a}" ${acuOf(p) === a ? 'selected' : ''}>${ACU[a].ic} ${a}</option>`).join('')}</select>`;
 function eddHTML(p, ro, cls = 'cell'){
   if(eddUnknown(p)) return `<span class="dwrap"><button type="button" class="eddunk" ${ro ? 'disabled' : `data-eddset="${p.id}"`} title="EDD unknown${ro ? '' : ' — tap to set a date'}">Unknown</button></span>`;
   const t = isISO(p.cells.edd.t) ? p.cells.edd.t : '';
@@ -4065,14 +4082,14 @@ function renderDischarges(){
   const section = (title, list, emptyMsg) => {
     let h = `<div class="dchead">${title} <span class="muted">· ${list.length} patient${list.length===1?'':'s'}</span></div>`;
     if(!list.length) return h + `<div class="empty" style="padding:14px">${emptyMsg}</div>`;
-    h += `<table class="grid"><thead><tr class="c solo"><th class="l">Bed</th><th class="l">Intern</th><th class="l">Problem</th><th class="l">Status</th><th class="l">${esc(colCfg('edd').h)}</th>`;
+    h += `<table class="grid"><thead><tr class="c solo"><th class="l">Bed</th><th class="l">Intern</th><th class="l">Problem</th><th class="l">Status</th><th class="l">${esc(colCfg('edd').h)}</th><th class="l">Acuity</th>`;
     cols.forEach(k => h += `<th class="${DC_KEYS.includes(k)?'g-dc':'l'}">${esc(colCfg(k).h)}</th>`);
     h += `<th>Signed</th><th></th></tr></thead><tbody>`;
     list.forEach(p => {
       const n = dcSigned(p);
       h += `<tr data-id="${p.id}"><td style="padding:0 8px;font-weight:700;white-space:nowrap">${esc(p.bed||'—')}</td><td style="padding:0 8px;white-space:nowrap">${esc(p.intern)}</td><td style="padding:0 8px;min-width:180px">${esc(p.problem)}</td>`;
       h += `<td style="min-width:104px">${selHTML('status', p.status, STATUS_OPTS, {blank:false, kind:'p', id:p.id})}</td>`;
-      h += `<td style="min-width:138px">${eddHTML(p, false)}</td>`;
+      h += `<td style="min-width:138px">${eddHTML(p, false)}</td><td class="acutd">${acuHTML(p, false)}</td>`;
       cols.forEach(k => h += ctlHTML(p, k));
       h += `<td style="padding:0 8px;white-space:nowrap">${n === DC_KEYS.length ? '<span class="flag ready">Ready for DC</span>' : `<b>${n}/${DC_KEYS.length}</b>`}</td>`;
       h += `<td style="padding:0 8px;white-space:nowrap">${leftBtn(p, true)}</td></tr>`;
@@ -4560,6 +4577,9 @@ function renderAll(){
 /* ---------- cell data access ---------- */
 function rowOf(kind,id){ return (kind==='p' ? state.patients : state.admits).find(x => x.id === id); }
 function colOf(kind,k){ return kind==='p' ? colCfg(k) : admitCfg(k); }
+function acuSet(pid, a){ const p = rowOf('p', pid); if(!p) return; mutate(() => { const q = rowOf('p', pid); q.cells.acuity = {...(q.cells.acuity || {}), t:a || ''}; }, {label:`${p.bed || 'Patient'}: ${a ? 'tagged ' + a : 'acuity tag cleared'}`}); }
+function ovAcuHTML(){ const L = state.patients.filter(p => acuOf(p) === 'Hotspot' || acuOf(p) === 'Watcher').sort((a, b) => ACU[acuOf(a)].rank - ACU[acuOf(b)].rank || bedCmp(a, b)); if(!state.patients.length || colHidden('acuity')) return '';
+  return `<div class="hp s12 acupanel"><div class="hph"><h4>Hotspots &amp; watchers</h4><span class="n">${L.length}</span></div>${L.length ? `<div class="acuL">${L.map(p => `<button type="button" class="acuP ${acuCls(p)}" data-ovround="${p.id}" data-ovfocus="auto"><b>${esc(p.bed || '—')}</b><span>${ACU[acuOf(p)].ic} ${acuOf(p)}</span><span class="muted">${esc(p.problem || '')}</span></button>`).join('')}</div>` : '<div class="muted small">No one tagged Watcher or Hotspot. Tag patients in the Acuity column, at the top of a patient in Rounds, or with <b>10E05 hotspot</b>.</div>'}</div>`; }
 function setCell(kind,id,k,patch){
   mutate(() => {
     const r = rowOf(kind,id); if(!r) return; Object.assign(r.cells[k], patch);
@@ -5031,6 +5051,7 @@ function roundsList(){
   let list = filteredPatients();
   { const rf = rFilter(); if(rf !== 'all') list = list.filter(p => p.id === rounds.id || (rf === 'notd' ? p.status !== 'New' && !rdSeen(p) : p.status !== 'New' && rLeft(p) > 0)); }
   if(roundsOrder() === 'bed') return list.slice().sort(bedCmp);
+  if(roundsOrder() === 'acuity'){ const r = p => acuOf(p) ? ACU[acuOf(p)].rank : 3; return list.slice().sort((a, b) => r(a) - r(b) || bedCmp(a, b)); }
   if(roundsOrder() === 'intern'){
     const order = [...state.settings.interns, ...new Set(list.map(p => p.intern).filter(i => i && !state.settings.interns.includes(i)))];
     const rank = i => { const n = order.indexOf(i); return n < 0 ? 1e6 : n; };
@@ -5061,7 +5082,7 @@ function renderRounds(){
   const strip = list.length ? `<div class="rstrip" role="tablist" aria-label="Patients">${list.map((q, j) => `${ord === 'intern' && (j === 0 || list[j-1].intern !== q.intern) ? `<span class="rsi">${esc(q.intern || 'Unassigned')}</span>` : ''}<button type="button" class="rchip ${q.id === rounds.id ? 'on' : ''} ${rdSeen(q) ? 'seen' : ''}" data-rgo="${q.id}" title="${esc((q.problem || '') + (rdSeen(q) ? ' — discussed' : ''))}">${rdSeen(q) ? '✓ ' : ''}${esc(q.bed || '—')}</button>`).join('')}</div>` : '';
   const bar = `<div class="rbar"><h3>Rounds</h3><span class="rcount">${list.length ? `${i+1} / ${list.length}` : '0 patients'}</span>
     <span class="rseen" title="Patients discussed on rounds today (separate from the Visit box) — new admits aren't counted">✓ ${seenN}/${dTot} discussed</span>${rFocus() === 'night' ? '<span class="rs-nightlbl">🌙 Night rounds</span>' : ''}${rWorkHTML(list)}
-    <span class="seg rord" role="group" aria-label="Order">${[['intern', 'By intern'], ['bed', 'By bed'], ['list', 'Census order']].map(([k, l]) => `<button type="button" data-rord="${k}" class="${ord === k ? 'on' : ''}">${l}</button>`).join('')}</span>
+    <span class="seg rord" role="group" aria-label="Order">${[['intern', 'By intern'], ['acuity', 'By acuity'], ['bed', 'By bed'], ['list', 'Census order']].map(([k, l]) => `<button type="button" data-rord="${k}" class="${ord === k ? 'on' : ''}">${l}</button>`).join('')}</span>
     <span class="seg rview" role="group" aria-label="Layout"><button type="button" data-rview="classic" class="on">Classic</button><button type="button" data-rview="split">Split</button></span>
     ${list.length ? `<select id="rJump" title="Jump to a patient">${list.map((p,j) => `<option value="${p.id}" ${j===i?'selected':''}>${j+1}. ${esc(p.bed || '(no bed)')} — ${esc(p.intern || 'unassigned')}${p.problem ? ' · ' + esc(p.problem) : ''}</option>`).join('')}</select>` : ''}
     ${filt.length ? `<span class="muted small">Following the Census filter: ${esc(filt.join(' · '))}</span>` : ''}
@@ -5125,11 +5146,11 @@ function renderRoundsSplit(){
   const list = roundsList(), body = $('#roundsBody'), ord = roundsOrder(), seenN = list.filter(rdSeen).length, dTot = list.filter(q => q.status !== 'New').length;
   let i = list.findIndex(p => p.id === rounds.id); if(i < 0 && list.length){ i = 0; rounds.id = list[0].id; }
   const rail = `<aside class="rs-rail"><div class="rs-railhd"><div class="rs-row"><b>Rounds</b><span class="rseen" title="New admits aren't counted">✓ ${seenN}/${dTot} discussed</span></div>${list.length ? `<div class="rs-row rs-workrow">${rWorkHTML(list)}</div>` : ''}
-      <span class="seg rord" role="group" aria-label="Order">${[['intern', 'Intern'], ['bed', 'Bed'], ['list', 'List']].map(([k, l]) => `<button type="button" data-rord="${k}" class="${ord === k ? 'on' : ''}">${l}</button>`).join('')}</span>
+      <span class="seg rord" role="group" aria-label="Order">${[['intern', 'Intern'], ['acuity', 'Acuity'], ['bed', 'Bed'], ['list', 'List']].map(([k, l]) => `<button type="button" data-rord="${k}" class="${ord === k ? 'on' : ''}">${l}</button>`).join('')}</span>
 </div>
     <div class="rs-filtrow"><span class="seg rfilt" role="group" aria-label="Show">${[['all', 'All'], ['notd', 'To discuss'], ['open', 'Open boxes']].map(([k, l]) => `<button type="button" data-rfilt="${k}" class="${rFilter() === k ? 'on' : ''}">${l}</button>`).join('')}</span></div>
-    <div class="rs-list">${list.map((q, j) => `${ord === 'intern' && (j === 0 || list[j-1].intern !== q.intern) ? `<div class="rs-grp">${esc(q.intern || 'Unassigned')} · ${list.filter(x => x.intern === q.intern).length}</div>` : ''}
-      <button type="button" class="rs-pi ${q.id === rounds.id ? 'on' : ''} ${rdSeen(q) ? 'dsc' : ''}" data-rgo="${q.id}"><span class="rs-bed">${esc(q.bed || '—')}${rdSeen(q) ? ' <i class="rs-ck" title="Discussed">💬</i>' : ''}</span>
+    <div class="rs-list">${list.map((q, j) => `${ord === 'intern' && (j === 0 || list[j-1].intern !== q.intern) ? `<div class="rs-grp">${esc(q.intern || 'Unassigned')} · ${list.filter(x => x.intern === q.intern).length}</div>` : ''}${ord === 'acuity' && (j === 0 || acuOf(list[j-1]) !== acuOf(q)) ? `<div class="rs-grp">${acuOf(q) ? ACU[acuOf(q)].ic + ' ' + acuOf(q) : 'Not tagged'} · ${list.filter(x => acuOf(x) === acuOf(q)).length}</div>` : ''}
+      <button type="button" class="rs-pi ${q.id === rounds.id ? 'on' : ''} ${rdSeen(q) ? 'dsc' : ''} ${acuCls(q)}" data-rgo="${q.id}" ${acuOf(q) ? `title="${acuOf(q)}"` : ''}><span class="rs-bed">${esc(q.bed || '—')}${rdSeen(q) ? ' <i class="rs-ck" title="Discussed">💬</i>' : ''}</span>
         <span class="rs-dots">${isPc(q) ? '<i class="rs-d pc" title="Pre-charted"></i>' : ''}${rsFlagged(q) ? '<i class="rs-d fl" title="Flagged"></i>' : ''}</span><span class="rs-hd">${rLeftBadge(q)}</span>
         <span class="rs-one">${esc(q.problem || '')}</span><span class="rs-int">${hospDay(q) !== null ? 'HD' + hospDay(q) + ' · ' : ''}${esc(q.intern || '')}</span></button>`).join('')}</div>
     <div class="rs-key"><i class="rs-d pc"></i> pre-charted &nbsp;<i class="rs-d fl"></i> flag &nbsp;💬 discussed</div></aside>`;
@@ -5154,7 +5175,7 @@ function renderRoundsSplit(){
   const nx = rdNext(list, i) || (i < list.length - 1 ? list[i + 1] : null);
   const todos = patientTodos(p.id);
   body.innerHTML = `<div class="rs">${rail}<section class="rs-main">
-    <div class="rs-hd2"><div class="rs-id"><div class="rs-bigbed">${esc(p.bed || '(no bed)')}</div><div class="muted">${esc(p.intern || 'Unassigned')}${n !== null ? ' · HD ' + n : ''}${isISO(p.cells.edd.t) ? ' · EDD ' + esc(fmtShort(p.cells.edd.t)) : ''}</div>${rPtWork(p)}</div>
+    <div class="rs-hd2"><div class="rs-id"><div class="rs-bigbed">${esc(p.bed || '(no bed)')}<span class="acuseg" role="group" aria-label="Acuity">${Object.keys(ACU).map(a => `<button type="button" class="${ACU[a].cls} ${acuOf(p) === a ? 'on' : ''}" data-acu="${p.id}|${a}" title="${a}${acuOf(p) === a ? ' — tap again to clear' : ''}">${a}</button>`).join('')}</span></div><div class="muted">${esc(p.intern || 'Unassigned')}${n !== null ? ' · HD ' + n : ''}${isISO(p.cells.edd.t) ? ' · EDD ' + esc(fmtShort(p.cells.edd.t)) : ''}</div>${rPtWork(p)}</div>
       <div class="rs-oneliner"><label class="rs-gl">Problems</label>${probBtn('p', p, false)}
         ${fl.length ? `<div class="rs-flags">${fl.map(([l, t]) => l === 'xfer' ? `<button class="flag xfer" data-act="xfer" data-id="${p.id}">${esc(t)}</button>` : `<span class="flag ${l}">${esc(t)}</span>`).join('')}</div>` : ''}</div>
       <div class="rs-act"><button type="button" class="rseenbtn rpcbtn ${isPc(p) ? 'on' : ''}" ${p.status === 'New' ? `disabled title="${NA_NEW}"` : ''} data-rpc="${p.id}" title="${isPc(p) ? 'Pre-charted — tap to undo' : 'Mark pre-charted (same as the ✓ on the census)'}">${isPc(p) ? '✓ Pre-charted' : '○ Mark pre-charted'}</button><button type="button" class="rseenbtn ${rdSeen(p) ? 'on' : ''}" ${p.status === 'New' ? `disabled title="${NA_NEW}"` : ''} data-rseen="${p.id}" title="${rdSeen(p) ? 'Discussed on rounds today — tap to undo' : 'Mark discussed on rounds (separate from the Visit box)'}">💬 ${rdSeen(p) ? 'Discussed' : 'Mark discussed'}</button><button class="btn" data-r="close" title="Close (Esc)">✕</button></div></div>
@@ -5195,6 +5216,7 @@ $('#roundsBody').addEventListener('click', e => {
   const tc = e.target.closest('[data-talkclr]'); if(tc){ const q = rowOf('p', tc.dataset.talkclr); if(q){ clearTimeout(talkT); mutate(() => { q.talk = ''; q.talkAt = ''; }, {label:`Cleared talking points — ${q.bed || 'patient'}`, cat:'rounds'}); renderRounds(); } return; }
   const v = e.target.closest('[data-rview]'); if(v){ ui.roundsView = v.dataset.rview; saveUI(); closePop(); renderRounds(); return; }
   const q = e.target.closest('[data-rsq]'); if(q){ const t = $('#rsAdd'); if(t){ t.value = q.dataset.rsq; t.focus(); t.setSelectionRange(t.value.length, t.value.length); } return; }
+  const ac = e.target.closest('[data-acu]'); if(ac){ const [pid, a] = ac.dataset.acu.split('|'); acuSet(pid, acuOf(rowOf('p', pid)) === a ? '' : a); renderRounds(); return; }
   const o = e.target.closest('[data-rord]'); if(o){ ui.roundsOrder = o.dataset.rord; saveUI(); renderRounds(); const c = document.querySelector('#roundsBody .rchip.on'); if(c) c.scrollIntoView({block:'nearest', inline:'center'}); return; }
   const pb = e.target.closest('[data-rpc]'); if(pb){ togglePc(pb.dataset.rpc); renderRounds(); return; }
   const sb = e.target.closest('[data-rseen]'); if(sb){ const q = rowOf('p', sb.dataset.rseen), on = !rdSeen(q); rdMark(q, on);
@@ -7988,6 +8010,9 @@ function cmdParse(input){
   if(ent.p && /^(event|ev|evt|overnight)$/i.test(fw[0])){ if(!evOn()) return {err:'Overnight events are for night boards'};
     const raw = fw.slice(1).join(' '), pe = evParse(raw); if(!pe.txt) return {err:`What happened? e.g. <b>${esc(ent.p.bed)} event hypotensive → 500 LR</b> (or start with a time: 02:10 …)`};
     return {html:`🌙 <b>${esc(ent.p.bed)}</b> · <b>${esc(hhmmOf(pe.t))}</b> ${esc(pe.txt)}`, run:() => { evAdd(ent.p.id, raw); cmdPulse('p', ent.p.id); return `${ent.p.bed}: event logged`; }}; }
+  if(ent.p && fw.length <= 2 && /^(stable|watcher|watch|hotspot|hot|unstable)$/i.test(fw[0]) && (fw.length === 1 || /^(off|clear|remove)$/i.test(fw[1]))){   // v337
+    const a = /^stab/i.test(fw[0]) ? 'Stable' : /^watch/i.test(fw[0]) ? 'Watcher' : 'Hotspot', off = fw.length === 2;
+    return {html:`${off ? 'Clear the tag on' : `${ACU[a].ic} Tag`} <b>${esc(ent.p.bed)}</b>${off ? '' : ` as <b>${a}</b>`}${acuOf(ent.p) && !off ? ` <span class="muted">(was ${acuOf(ent.p)})</span>` : ''}`, run:() => { acuSet(ent.p.id, off ? '' : a); cmdPulse('p', ent.p.id); return `${ent.p.bed}: ${off ? 'tag cleared' : a}`; }}; }
   { const ln = ent.p ? (cmdGtt(ent, fw) || cmdLine(ent, fw) || cmdCons(ent, fw)) : null; if(ln) return ln; }
   const f = cmdField(ent, fw);
   if(!f){ const q = nw(fw[0]); const L = cmdFieldList(ent).filter(x => x.name.startsWith(q) || x.name.includes(q));
@@ -8213,7 +8238,7 @@ function cmdHelp(){
   const ex = [['ED15L visit complete', 'Tick Visit (also: ED15L visit — no word needed)'], ['ED15L visit undo', 'Untick it'], ['ED-21 medrec pended', 'Set an Admissions dropdown — signed, pended, incomplete, N/A, clear'],
     ['ED-21 dvt heparin', 'Diet / DVT PPx — any option, first letters are enough'], ['ED-21 team GM2', 'Admission fields: team, timein, arrived, problem, from'], ['ED-21 bed 14E05/01', 'New bed (ED → floor) — the tasks move with the patient'], ['14E12/02 arrived now', 'Tisch: patient is on the floor (or arrived 21:40)'],
     ['7W05 vitals done', 'Census status — the words or numbers in that column’s pop-up (reviewed, revisit, pending, panic, N/A, ALOC…)'], ['7W05 labrev revisit K 3.2', 'Status with a note'], ['7W05 edd tomorrow', 'Dates — today, tomorrow, +2, 10/30'],
-    ['7W05 dest home', 'Census dropdowns'], ['10N62 PIV L forearm 11/23/26', 'Add a line / drain / tube to the Avatar (picc, foley, art, cvc R IJ…; no date = today)'], ['10N62 foley out', 'Mark it removed (add a date if it wasn’t today)'], ['10N62 cards 11/25', 'Consults: add or update the last note date (no date = today)'], ['10N62 renal off', 'Consult signed off (… on to undo, … remove to delete)'], ['10N62 gtt levo', 'Start a drip (… off to stop it)'], ['10N62 event hypotensive → 500 LR', 'Night boards: log an overnight event (stamped now; start with 02:10 for another time)'], ['events', 'All overnight events, ready to copy for handoff'], ['7W05', 'Just a bed: jump to it'], ['task ED-21 04:00 H/H !', 'New task (! urgent, !! emergent)'], ['done ED-21 H/H', 'Tick a task off'], ['pc 7W05', 'Pre-charted ✓ (just “pc” shows who’s left)'], ['outstanding', 'What’s left to check off, patient by patient — or “outstanding am”, “outstanding 7W05”'], ['snooze ED-21 lactate 30', 'Push a task back'], ['10E05 tasks', 'That patient’s open tasks — tap one to edit'], ['10E05 edit BMP 4pm', 'Move a task (+30 / +1h work too)'], ['10E05 edit BMP > repeat BMP + Mg', 'Reword it (time and > wording together works too)'],
+    ['7W05 dest home', 'Census dropdowns'], ['10N62 PIV L forearm 11/23/26', 'Add a line / drain / tube to the Avatar (picc, foley, art, cvc R IJ…; no date = today)'], ['10N62 foley out', 'Mark it removed (add a date if it wasn’t today)'], ['10N62 cards 11/25', 'Consults: add or update the last note date (no date = today)'], ['10N62 renal off', 'Consult signed off (… on to undo, … remove to delete)'], ['10N62 gtt levo', 'Start a drip (… off to stop it)'], ['10N62 event hypotensive → 500 LR', 'Night boards: log an overnight event (stamped now; start with 02:10 for another time)'], ['events', 'All overnight events, ready to copy for handoff'], ['7W05', 'Just a bed: jump to it'], ['task ED-21 04:00 H/H !', 'New task (! urgent, !! emergent)'], ['done ED-21 H/H', 'Tick a task off'], ['pc 7W05', 'Pre-charted ✓ (just “pc” shows who’s left)'], ['outstanding', 'What’s left to check off, patient by patient — or “outstanding am”, “outstanding 7W05”'], ['snooze ED-21 lactate 30', 'Push a task back'], ['10E05 tasks', 'That patient’s open tasks — tap one to edit'], ['10E05 hotspot', 'Acuity tag — stable / watcher / hotspot (… off clears it)'], ['10E05 edit BMP 4pm', 'Move a task (+30 / +1h work too)'], ['10E05 edit BMP > repeat BMP + Mg', 'Reword it (time and > wording together works too)'],
     ['admit ED-14 sepsis', 'New admission'], ['hold ED-30 CAP from Dr K', 'New moonlighter hold'], ['go census', 'Change tab — overview, census, admits, discharges, transfers, tasks, history, analytics, log (just “tasks” or “go adm” works too)']];
   modal(`<h3>Command bar</h3><p class="muted" style="margin-top:-4px">Open with <kbd>Ctrl</kbd>+<kbd>K</kbd> or <kbd>:</kbd>. Beds can be typed without dashes or slashes (<b>ed15l</b>, <b>14e1202</b>); column names can be shortened (<b>ed</b>, <b>pl</b>, <b>mr</b>, <b>so</b>). You see what will happen before Enter, and <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes it.</p>
     <table class="sctab">${ex.map(([c, d]) => `<tr><td><code class="cmdcode">${esc(c)}</code></td><td>${esc(d)}</td></tr>`).join('')}</table>
@@ -8496,6 +8521,7 @@ function renderOverview(){
         ${kpi('census', 'Needs attention', att.length ? (panic ? 'red' : 'amb') : '', `${att.length}`, att.length ? `${panic ? `<span class="r">${panic} panic / order</span> · ` : ''}${esc(att[0].p.bed || '')}: ${esc(att[0].f[0][1])}` : 'Nothing flagged')}
 `)}
     <div class="hubgrid">
+      ${ovAcuHTML()}
       ${ovWorkHTML()}
       <div class="hp s8"><div class="hph"><h4>Admissions pipeline</h4><span class="n">${adm.length}</span><a href="#" data-ovgo="admits">Admissions →</a></div>
         <div class="lanes">${lane('wait', 'Not seen')}${lane('p1', 'Phase 1')}${lane('p2', 'Phase 2')}${lane('p3', 'Phase 3')}${lane('done', 'Done')}</div></div>
@@ -9302,6 +9328,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:337, d:'2026-11-29', items:['<b>Acuity tag</b> — 🟢 Stable · 🟠 Watcher · 🔴 Hotspot, on every board. New <b>Acuity</b> column right of EDD; it stays with the patient until you change it.', 'Tagged patients get a colored edge by the bed on the census and in Rounds. In Rounds: tap Stable / Watcher / Hotspot beside the bed, and <b>Acuity</b> order puts hotspots, then watchers, first.', 'Overview: a <b>Hotspots &amp; watchers</b> panel (tap one to open it in Rounds). Command bar: <b>10E05 hotspot</b> / <b>watcher</b> / <b>stable</b> (… <b>off</b> clears it).']},
   {v:336, d:'2026-11-28', items:['Command bar: <b>10E05 tasks</b> lists that patient’s open tasks (tap one to edit, or ✓ it).', '<b>10E05 edit BMP 4pm</b> moves a task (16:30, +30, +1h work too); <b>10E05 edit BMP &gt; repeat BMP + Mg</b> rewords it; both at once works. Several matches → pick from the list.', '<b>⚠ Similar-task warning</b>: scheduling a task within an hour of a similar one for the same patient (two lab draws, two “K” rechecks…) warns you — in the command bar before you press Enter, and anywhere else after you save.']},
   {v:335, d:'2026-11-28', items:['Completing a task anywhere (Tasks tab, timeline, Rounds, census, command bar) now also closes its floating ⏰ reminder in the corner — so does deleting it or moving it later.', 'Fix: a reminder you snoozed (+15m / +1h) now pops up again when the new time comes.']},
   {v:334, d:'2026-11-28', items:['<b>Assign admissions</b> (ward boards — Bellevue, Tisch, VA, day or night): <b>+ New admit</b> asks who’s taking it — <b>🙋 Me</b> or one of your interns (or decide later). The Admissions table’s <b>Assigned to</b> column changes it any time, and the side panel counts admissions per person. The census Intern shows the same name.']},
