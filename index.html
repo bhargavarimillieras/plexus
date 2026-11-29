@@ -2021,7 +2021,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '343';
+const APP_VERSION = '344';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -5040,11 +5040,11 @@ function openPresent(id){
   modal(`<div class="pz" id="pzBody">${presentHTML(list[i])}</div>`, [['← Prev', '', () => { go(-1); return false; }], ['Next →', '', () => { go(1); return false; }], ['Close', 'primary', () => { if(rounds.open && list[i]) roundsTo(list[i].id); }]], m => { m.classList.add('wide', 'pzmodal'); });
   function go(d){ if(!list.length) return; i = (i + d + list.length) % list.length; const b = $('#pzBody'); if(b){ b.innerHTML = presentHTML(list[i]); b.scrollTop = 0; } }
 }
-function talkSave(id, v){ clearTimeout(talkT); talkT = setTimeout(() => { const p = rowOf('p', id); if(!p || (p.talk || '') === v) return;
-  mutate(() => { const q = rowOf('p', id); q.talk = v; q.talkAt = v ? localISO() : ''; }, {render:false, label:`Talking points — ${p.bed || 'patient'}`, cat:'rounds'});
+function talkSave(id, v){ clearTimeout(talkT); talkT = setTimeout(() => { const p = rowOf('p', id); if(!p || (p.scratch || '') === v) return;
+  mutate(() => { const q = rowOf('p', id); q.scratch = v; q.scratchAt = v ? localISO() : ''; }, {render:false, label:`Talking points — ${p.bed || 'patient'}`, cat:'rounds'});
   document.querySelectorAll(`#roundsBody [data-rgo="${id}"] .rs-talk`).forEach(x => x.hidden = !v); }, 500); }
-const talkHTML = p => `<div class="rs-card rs-talkcard"><div class="rs-cardh"><span>📝 Talking points</span>${p.talk ? `<button type="button" class="linkbtn" data-talkclr="${p.id}">Clear</button>` : ''}</div>
-  <textarea class="rs-talkta" data-talk="${p.id}" rows="3" placeholder="What you want to bring up on rounds — not a task, no names. Saved with this patient until you clear it.">${esc(p.talk || '')}</textarea>${p.talkAt ? `<div class="muted small">Edited ${esc(agoText(p.talkAt))}</div>` : ''}</div>`;
+const talkHTML = p => `<div class="rs-card rs-talkcard"><div class="rs-cardh"><span>📝 Scratchpad</span>${p.scratch ? `<button type="button" class="linkbtn" data-talkclr="${p.id}">Clear</button>` : ''}</div>
+  <textarea class="rs-talkta" data-talk="${p.id}" rows="3" placeholder="Notes to yourself, questions for the day team… (no names or identifiers). Clears when you start the next shift.">${esc(p.scratch || '')}</textarea>${p.scratchAt ? `<div class="muted small">Edited ${esc(agoText(p.scratchAt))}</div>` : ''}</div>`;
 /* Rounds order: by intern (each intern's patients together), by bed, or as listed on the Census.
    Each patient you leave with Next is marked ✓ seen for the day; Next then goes to the next one not yet seen, so after jumping out of
    order (tap a bed in the strip) you pick up where you left off. ← → keys still step one by one. */
@@ -5188,9 +5188,9 @@ function renderRoundsSplit(){
     <div class="rs-body"><div class="rs-colL">
       <div class="rs-focus" role="group" aria-label="Focus">${nightOnly() ? `<span class="rs-nightlbl">🌙 Night rounds</span><span class="muted small">everything except ${[...NIGHT_EXCL].filter(k => COLMAP[k]).map(k => colCfg(k).h).join(', ')}</span>` : `<span class="muted small">Focus</span><span class="seg">${[['auto', `Auto${rFocusPref() === 'auto' ? ' · ' + (rFocus() === 'all' ? 'All' : CHUNK[rFocus()].name.replace(/ rounds/i, '')) : ''}`], ['am', 'AM'], ['pm', 'PM'], ['dispo', 'Dispo'], ...(nightRoundsAvail() ? [['night', '🌙 Night']] : []), ['all', 'All']].map(([k, l]) => `<button type="button" data-rfocus="${k}" class="${rFocusPref() === k ? 'on' : ''}">${esc(l)}</button>`).join('')}</span>`}</div>
       ${rdLeaveCard(p)}
-      ${(() => { const f = rFocus(), fc = f === 'night' ? CHUNK.night : CHUNKS.find(c => c.k === f); return (fc ? ckCard(fc) : '') + (rGlanceCx() ? `<div class="rs-card rs-col rs-glcard" data-rglx="1" role="button" tabindex="0" title="Tap to open"><div class="rs-cardh"><span>▸ At a glance</span></div></div>` : `<div class="rs-card rs-glcard"><div class="rs-cardh"><span class="rs-cxh" data-rglx="0" role="button" title="Collapse">▾ At a glance</span></div><div class="rs-glance">${glance}</div></div>`) + (f === 'night' ? '' : CHUNKS.filter(c => c !== fc).map(ckCard).join('')); })()}
+      ${(() => { const f = rFocus(), fc = f === 'night' ? CHUNK.night : CHUNKS.find(c => c.k === f); const gl = (rGlanceCx() ? `<div class="rs-card rs-col rs-glcard" data-rglx="1" role="button" tabindex="0" title="Tap to open"><div class="rs-cardh"><span>▸ At a glance</span></div></div>` : `<div class="rs-card rs-glcard"><div class="rs-cardh"><span class="rs-cxh" data-rglx="0" role="button" title="Collapse">▾ At a glance</span></div><div class="rs-glance">${glance}</div></div>`) + (f === 'night' ? '' : CHUNKS.filter(c => c !== fc).map(ckCard).join('')); return f === 'night' ? gl + (fc ? ckCard(fc) : '') : (fc ? ckCard(fc) : '') + gl + (f === 'night' ? '' : '')})()}
     </div>
-    <div class="rs-plancol">${evCardHTML(p)}<div class="rs-card rs-plan"><div class="rs-cardh">Plan from rounds <span class="rs-cnt">${todos.length ? todos.length + ' open' : ''}</span></div>
+    <div class="rs-plancol">${talkHTML(p)}${evCardHTML(p)}<div class="rs-card rs-plan"><div class="rs-cardh">Plan from rounds <span class="rs-cnt">${todos.length ? todos.length + ' open' : ''}</span></div>
       <div class="rs-todos" id="rTodos">${todos.map(t => todoRowHTML(t, false)).join('') || '<div class="muted small" style="padding:6px 2px">Nothing yet.</div>'}</div>
       <div class="rs-quick">${RS_QUICK.map(q => `<button type="button" data-rsq="${esc(q)}">+ ${esc(q.replace(': ', ''))}</button>`).join('')}</div>
       <textarea id="rsAdd" data-pid="${p.id}" rows="2" placeholder="Type a to-do (e.g. “echo today”, “cards recs 2pm”) — Enter adds it"></textarea>
@@ -5206,7 +5206,7 @@ function rsAddTodo(pid, text){ text = (text || '').trim(); const p = rowOf('p', 
     {label:`Task added on rounds — ${p.bed || 'patient'}: “${text}”`, cat:'tasks'});
   renderRounds(); const t = $('#rsAdd'); if(t) t.focus(); }
 $('#roundsBody').addEventListener('input', e => { const t = e.target.closest && e.target.closest('[data-talk]'); if(t){ t.style.height = 'auto'; t.style.height = Math.min(320, t.scrollHeight + 2) + 'px'; talkSave(t.dataset.talk, t.value); } });
-$('#roundsBody').addEventListener('focusout', e => { const t = e.target.closest && e.target.closest('[data-talk]'); if(t){ clearTimeout(talkT); talkT = null; const p = rowOf('p', t.dataset.talk); if(p && (p.talk || '') !== t.value) { mutate(() => { p.talk = t.value; p.talkAt = t.value ? localISO() : ''; }, {render:false, label:`Talking points — ${p.bed || 'patient'}`, cat:'rounds'}); } } });
+$('#roundsBody').addEventListener('focusout', e => { const t = e.target.closest && e.target.closest('[data-talk]'); if(t){ clearTimeout(talkT); talkT = null; const p = rowOf('p', t.dataset.scratch); if(p && (p.scratch || '') !== t.value) { mutate(() => { p.scratch = t.value; p.scratchAt = t.value ? localISO() : ''; }, {render:false, label:`Talking points — ${p.bed || 'patient'}`, cat:'rounds'}); } } });
 $('#roundsBody').addEventListener('keydown', e => { const ei = e.target.closest && e.target.closest('[data-evadd]');
   if(ei && e.key === 'Enter'){ e.preventDefault(); e.stopPropagation(); const pid = ei.dataset.evadd; if(evAdd(pid, ei.value)){ renderRounds(); const n = document.querySelector(`#roundsBody [data-evadd="${pid}"]`); if(n) n.focus(); toast('Event logged'); } return; } }, true);
 $('#roundsBody').addEventListener('keydown', e => { if(e.target.id === 'rsAdd' && e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); rsAddTodo(e.target.dataset.pid, e.target.value); } });
@@ -5219,7 +5219,7 @@ $('#roundsBody').addEventListener('click', e => {
   const fo = e.target.closest('[data-rfocus]'); if(fo){ try{ localStorage.setItem(RFOCUS_KEY, fo.dataset.rfocus); }catch(err){} rounds.cx = {}; renderRounds(); return; }
   const rf = e.target.closest('[data-rfilt]'); if(rf){ try{ localStorage.setItem(RFILT_KEY, rf.dataset.rfilt); }catch(err){} renderRounds(); return; }
   const cx = !e.target.closest('.tc,button:not([data-rcx]),select,input,textarea') && e.target.closest('[data-rcx]'); if(cx){ const k = cx.dataset.rcx; rounds.cx[k] = !cx.classList.contains('rs-col'); renderRounds(); return; }
-  const tc = e.target.closest('[data-talkclr]'); if(tc){ const q = rowOf('p', tc.dataset.talkclr); if(q){ clearTimeout(talkT); mutate(() => { q.talk = ''; q.talkAt = ''; }, {label:`Cleared talking points — ${q.bed || 'patient'}`, cat:'rounds'}); renderRounds(); } return; }
+  const tc = e.target.closest('[data-talkclr]'); if(tc){ const q = rowOf('p', tc.dataset.talkclr); if(q){ clearTimeout(talkT); mutate(() => { q.scratch = ''; q.scratchAt = ''; }, {label:`Cleared scratchpad — ${q.bed || 'patient'}`, cat:'rounds'}); renderRounds(); } return; }
   const v = e.target.closest('[data-rview]'); if(v){ ui.roundsView = v.dataset.rview; saveUI(); closePop(); renderRounds(); return; }
   const q = e.target.closest('[data-rsq]'); if(q){ const t = $('#rsAdd'); if(t){ t.value = q.dataset.rsq; t.focus(); t.setSelectionRange(t.value.length, t.value.length); } return; }
   const ac = e.target.closest('[data-acu]'); if(ac){ const [pid, a] = ac.dataset.acu.split('|'); acuSet(pid, acuOf(rowOf('p', pid)) === a ? '' : a); renderRounds(); return; }
@@ -5461,6 +5461,7 @@ function newDay(target){
         }
         state.patients.forEach(p => {
           if(p.status === 'New') p.status = 'Existing';
+          delete p.scratch; delete p.scratchAt;   // v344: the scratchpad is per shift
           DAILY_KEYS.forEach(k => { if(colCfg(k).type === 'ldt') return; const g = colCfg(k).type === 'io' && p.cells[k] && ioNum(p.cells[k].goal) ? p.cells[k].goal : null;
             p.cells[k] = g === null ? {s:'', t:''} : {s:'', t:'', goal:g}; if(p.comments) delete p.comments[k]; });   // an I/O goal carries over   // lines/drains/tubes stay in
           const nc = colCfg('note');
@@ -9339,6 +9340,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:344, d:'2026-11-29', items:['Rounds: a <b>📝 Scratchpad</b> at the top of the right column — jot notes or questions for the day team while you take sign-out. Saved with the patient; cleared when you start the next shift. No icon in the bed list.', 'Night rounds: <b>At a glance</b> now sits above the Night rounds checklist.']},
   {v:343, d:'2026-11-29', items:['Census → View → Sort: <b>By acuity</b> — Critically Ill, Hotspot, Watcher, Stable, then untagged; same tag sorted by bed.']},
   {v:342, d:'2026-11-29', items:['ICU boards: ⚙ Settings → Team has <b>Other residents</b> — co-residents who split admissions with you. They show up (🩺) in <b>Assigned to</b> and the <b>+ New admit</b> question, but not as interns.']},
   {v:341, d:'2026-11-29', items:['Admissions: the <b>Assigned to</b> dropdown is on <b>every</b> board now (ICU too) — pick <b>Myself</b> or any intern on the board. <b>+ New admit</b> asks the same.']},
