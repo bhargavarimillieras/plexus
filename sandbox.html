@@ -2039,7 +2039,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '354';
+const APP_VERSION = '355';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -3471,11 +3471,11 @@ const GTT_GROUPS = [['Vasopressors', ['Epinephrine', 'Norepinephrine', 'Vasopres
   ['Anti-HTN', ['Nicardipine', 'Nitroglycerin', 'Nitroprusside', 'Esmolol'], 'htn'],
   ['Diuretics', ['Lasix', 'Bumex'], 'diur'],
   ['Endocrine', ['Insulin'], 'endo'],
-  ['Sedation', ['Versed', 'Propofol', 'Precedex', 'Ativan'], 'sed'],
+  ['Sedation', ['Versed', 'Propofol', 'Precedex', 'Ativan', 'Ketamine'], 'sed'],
   ['Analgesia', ['Morphine', 'Dilaudid', 'Fentanyl'], 'anal'],
   ['Anti-arrhythmics', ['Amiodarone', 'Lidocaine', 'Diltiazem'], 'arr']];
 const GTT_SHORT = {Epinephrine:'Epi', Norepinephrine:'Norepi', Vasopressin:'Vaso', Phenylephrine:'Phenyl', 'Angiotensin II':'Ang II', Dopamine:'Dopa', Dobutamine:'Dobut', Milrinone:'Milri',
-  Nicardipine:'Nicard', Nitroglycerin:'Nitro', Nitroprusside:'Nipride', Fentanyl:'Fent', Propofol:'Prop', Precedex:'Dex', Amiodarone:'Amio', Adenosine:'Adeno', Lidocaine:'Lido', Diltiazem:'Dilt'};
+  Nicardipine:'Nicard', Nitroglycerin:'Nitro', Nitroprusside:'Nipride', Fentanyl:'Fent', Propofol:'Prop', Precedex:'Dex', Ketamine:'Ket', Amiodarone:'Amio', Adenosine:'Adeno', Lidocaine:'Lido', Diltiazem:'Dilt'};
 const gttItems = cell => (cell && Array.isArray(cell.items)) ? cell.items : [];
 const gttCat = n => { const l = String(n).toLowerCase(), g = GTT_GROUPS.find(g => g[1].some(x => x.toLowerCase() === l)); return g ? g[2] : 'oth'; };
 const gttLabel = it => it.k;
@@ -3487,7 +3487,7 @@ const gttSummary = cell => cell && cell.t === 'N/A' ? 'N/A' : gttItems(cell).map
 // census cell: "Norepi · Vaso · Prop" (no doses — nursing titrates them)
 const gttCellTxt = cell => gttItems(cell).map(it => GTT_SHORT[it.k] || it.k).join(' · ');
 // other names people type for each drip (generic ↔ brand ↔ slang)
-const GTT_ALIAS = {Epinephrine:'epi adrenaline', Norepinephrine:'norepi levophed levo ne', Vasopressin:'vaso pitressin', Phenylephrine:'phenyl neo neosynephrine', 'Angiotensin II':'ang ii giapreza at2', Dopamine:'dopa',
+const GTT_ALIAS = {Ketamine:'ketamine ket ketalar', Epinephrine:'epi adrenaline', Norepinephrine:'norepi levophed levo ne', Vasopressin:'vaso pitressin', Phenylephrine:'phenyl neo neosynephrine', 'Angiotensin II':'ang ii giapreza at2', Dopamine:'dopa',
   Dobutamine:'dobut dobu', Milrinone:'milri', Nicardipine:'nicard cardene', Nitroglycerin:'nitro ntg tng', Nitroprusside:'nipride snp', Esmolol:'brevibloc', Lasix:'furosemide', Bumex:'bumetanide',
   Insulin:'insulin gtt', Versed:'midazolam', Propofol:'diprivan prop', Precedex:'dexmedetomidine dex', Ativan:'lorazepam', Morphine:'mso4', Dilaudid:'hydromorphone', Fentanyl:'fent',
   Amiodarone:'amio', Lidocaine:'lido', Diltiazem:'dilt cardizem'};
@@ -9443,6 +9443,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:355, d:'2026-11-30', items:['GTT (drips): <b>Ketamine</b> is a default under Sedation (shows as “Ket”). Command bar: <b>10E05 gtt ketamine</b>.']},
   {v:354, d:'2026-11-30', items:['Tasks: the row of quick-task chips (F/u labs, Vitals check, UOP check…) is gone — type tasks yourself. Typing still suggests tasks <b>you</b> have entered before.']},
   {v:353, d:'2026-11-30', items:['The <b>Avatar</b> pop-up is wider and shorter — each line, tube or drain sits on one row (name · date · side · site).']},
   {v:352, d:'2026-11-30', items:['Top bar: the <b>✓ Wrap up</b> button is gone. If you ever need it: type <b>wrap up</b> in the command bar, or on the iPad, More ⋯ → Wrap up.']},
