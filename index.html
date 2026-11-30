@@ -889,7 +889,7 @@ body.touch .rs-xc input{width:20px;height:20px}
 #tkBedSel{max-width:260px;font-weight:700}
 body.touch #tkBedSel{font-size:15px;padding:8px}#tkTeam{width:130px}#tkText{flex:1;min-width:260px}#tkTime{width:92px}
 .tkline input:focus{outline:2px solid var(--focus);outline-offset:-1px}
-.tkchips{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.tkchips[hidden]{display:none}.tkchips{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
 .tkchip{border:1px solid var(--line2);background:var(--head);border-radius:14px;padding:3px 10px;font-size:12px;cursor:pointer;color:var(--ink)}
 .tkchip:hover{background:var(--hover)}.tkchip.edit{background:none;color:var(--muted)}
 .tkhint{min-height:18px;margin-top:6px;font-size:12.5px;font-weight:600;color:var(--info-ink)}
@@ -2001,7 +2001,7 @@ body.touch .lrow{padding:14px 16px}
             <button class="btn primary" id="tkAdd">Add <kbd>↵</kbd></button>
             <button class="btn" id="tkNextPt" title="Clear the bed for the next patient (team resets to the board's team)">Next patient</button>
           </div>
-          <div class="tkchips" id="tkChips"></div>
+          <div class="tkchips" id="tkChips" hidden></div>
           <div class="tkhints"><div class="tkhint" id="tkHint"></div><div class="tklinkhint" id="tkLink"></div><button type="button" class="linkbtn tkbulk" id="tkBulk" title="Paste the census you're covering (Shift+N)">⇪ Bulk Add census patients <span class="btnkey" id="bulkKey2"></span></button></div>
         </div>
         <div class="tkbar"><div class="tkstats" id="tkStats"></div><div class="spacer"></div><span id="tkFilter" class="muted small"></span>
@@ -2039,7 +2039,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '353';
+const APP_VERSION = '354';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -6915,7 +6915,7 @@ function syncBedSel(){ const bed = $('#tkBed'), bsel = $('#tkBedSel'); if(!bed |
 function renderTasks(){
   const wrap = $('#view-tasks'); if(!wrap || !state.todos) return;
   const chips = state.settings.taskChips || DEFAULT_CHIPS;
-  $('#tkChips').innerHTML = chips.map(c => `<button type="button" class="tkchip" data-chip="${esc(c)}">${esc(c)}</button>`).join('') + `<button type="button" class="tkchip edit" id="tkChipEdit" title="Edit these quick tasks">✎</button>`;
+  $('#tkChips').hidden = true; $('#tkChips').innerHTML = '';   // v354: quick-task chip row removed — tasks are typed
   const beds = [...new Set([...state.patients.map(p => p.bed).filter(Boolean), ...state.admits.filter(a => a.date === state.boardDate).map(a => a.bed).filter(Boolean), ...taskList().map(t => todoWhere(t)).filter(Boolean)])].sort((a, b) => a.localeCompare(b, undefined, {numeric:true}));
   fillBedSel(); try{ taskSuggest(); }catch(e){}
   $('#tkBeds').innerHTML = beds.map(b => { const p = censusByBed(b), a = !p && admitByBed(b); return `<option value="${esc(b)}"${p ? ` label="On census · ${esc([p.intern, p.problem].filter(Boolean).join(' · '))}"` : a ? ` label="${esc(admLabel(a))}"` : ''}>`; }).join('');
@@ -8981,7 +8981,7 @@ function recentVals(col, max = 12){ const seen = new Map(), add = v => { v = Str
 function recentTasks(max = 20){ const n = new Map(); (state.todos || []).slice().reverse().forEach(t => { const v = String(t.text || '').trim(); if(!v || t.lab) return; const k = v.toLowerCase(); n.set(k, {v, c:(n.get(k) || {c:0}).c + 1}); });
   return [...n.values()].sort((a, b) => b.c - a.c).slice(0, max).map(x => x.v); }
 function taskSuggest(){ let dl = $('#tkRecent'); if(!dl){ dl = document.createElement('datalist'); dl.id = 'tkRecent'; document.body.appendChild(dl); }
-  const chips = state.settings.taskChips || DEFAULT_CHIPS; dl.innerHTML = [...new Set([...recentTasks(), ...chips])].map(v => `<option value="${esc(v)}">`).join(''); }
+  const chips = state.settings.taskChips || DEFAULT_CHIPS; dl.innerHTML = [...new Set([...recentTasks()])].map(v => `<option value="${esc(v)}">`).join(''); }
 
 // ---- 3 · touch navigation ----
 // Split Rounds: swipe left / right on the patient to go to the next / previous one
@@ -9443,6 +9443,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:354, d:'2026-11-30', items:['Tasks: the row of quick-task chips (F/u labs, Vitals check, UOP check…) is gone — type tasks yourself. Typing still suggests tasks <b>you</b> have entered before.']},
   {v:353, d:'2026-11-30', items:['The <b>Avatar</b> pop-up is wider and shorter — each line, tube or drain sits on one row (name · date · side · site).']},
   {v:352, d:'2026-11-30', items:['Top bar: the <b>✓ Wrap up</b> button is gone. If you ever need it: type <b>wrap up</b> in the command bar, or on the iPad, More ⋯ → Wrap up.']},
   {v:351, d:'2026-11-30', items:['⚙ Settings → Team (ICU boards): <b>Other residents</b> are added one per row with <b>+ Add resident</b> and ✕ to remove — like interns. Renaming one updates their admissions.']},
