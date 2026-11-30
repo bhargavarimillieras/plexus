@@ -87,6 +87,7 @@ header.fit2 #hcNow{display:none}
 header.fit3 #hclocks{display:none}
 header.fit4 #teamWrap{display:none}
 header.fit5 #endShiftBtn,header.fit5 #newDayBtn{padding-left:8px;padding-right:8px;font-size:12px}
+#endShiftBtn{display:none!important}   /* v352: Wrap up lives in More (⋯) and the command bar (wrap up), not the top bar */
 header.fit6 .tabs button{padding-left:4px;padding-right:4px}
 .hbtn{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:30px;min-width:30px;padding:0 7px;border:1px solid var(--line2);border-radius:6px;background:var(--panel);color:var(--ink);cursor:pointer;font-weight:600;font-size:12px;white-space:nowrap;position:relative}
 .hbtn:hover{background:var(--hover)}
@@ -2032,7 +2033,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '351';
+const APP_VERSION = '352';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -9436,6 +9437,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:352, d:'2026-11-30', items:['Top bar: the <b>✓ Wrap up</b> button is gone. If you ever need it: type <b>wrap up</b> in the command bar, or on the iPad, More ⋯ → Wrap up.']},
   {v:351, d:'2026-11-30', items:['⚙ Settings → Team (ICU boards): <b>Other residents</b> are added one per row with <b>+ Add resident</b> and ✕ to remove — like interns. Renaming one updates their admissions.']},
   {v:350, d:'2026-11-30', items:['Command bar: a task at <b>several set times</b> in one go — <b>10E27 task 10 pm/2 am/5 am tele check</b> (or 22:00, 02:00, 05:00). One task per time, in order across midnight, linked together like a repeat.']},
   {v:349, d:'2026-11-30', items:['Avatar: <b>Intraosseous (IO)</b> is a default vascular access — R / L, tibial or humeral; shows as “IO” on the census. Command bar: <b>10E05 IO R tibial</b>.']},
