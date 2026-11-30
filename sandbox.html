@@ -2032,7 +2032,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '350';
+const APP_VERSION = '351';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -5593,6 +5593,7 @@ function renderBackupIndInner(){
 }
 
 /* ---------- settings & backup ---------- */
+const resRowHTML = name => `<div class="irow" data-orig="${esc(name)}"><input type="text" data-rname value="${esc(name)}" placeholder="Resident name"><button class="ib" type="button" data-rrm title="Remove this resident">✕</button></div>`;   // v351
 const internRowHTML = (name, cap) => `<div class="irow" data-orig="${esc(name)}"><input type="text" data-iname value="${esc(name)}" placeholder="Intern name"><label class="icap">Cap <input type="number" data-icap min="0" value="${cap > 0 ? cap : ''}" placeholder="—"></label><button class="ib" type="button" data-irm title="Remove this intern">✕</button></div>`;
 function settings(){
   const s = state.settings;
@@ -5607,8 +5608,9 @@ function settings(){
     <label class="f">Interns <span class="muted" style="font-weight:400">— cap = max patients for that intern (e.g. lower for a sub-intern); leave blank for no cap</span></label>
     <div id="sInternList" class="ilist">${s.interns.map(n => internRowHTML(n, (s.internCaps || {})[n])).join('')}</div>
     <button class="btn sm" id="sAddIntern" type="button">+ Add intern</button>
-    ${isIcuBoard() || (s.residents || []).length ? `<label class="f" style="margin-top:12px">Other residents <span class="muted" style="font-weight:400">— co-residents who split admissions with you; they can be assigned admissions but aren’t treated as interns (no intern column, caps or sign-in)</span></label>
-    <textarea id="sResidents" rows="2" placeholder="One per line or separated by commas — e.g. Resident B, Resident C" style="width:100%;box-sizing:border-box;font:inherit;padding:7px 9px;border:1px solid var(--line2);border-radius:8px;background:var(--panel);color:var(--ink)">${esc((s.residents || []).join(', '))}</textarea>` : ''}
+    ${isIcuBoard() || (s.residents || []).length ? `<label class="f" style="margin-top:14px">Other residents <span class="muted" style="font-weight:400">— ICU co-residents who split admissions with you; they can be assigned admissions but aren’t interns (no intern column, caps or sign-in)</span></label>
+    <div id="sResList" class="ilist">${(s.residents || []).map(n => resRowHTML(n)).join('')}</div>
+    <button class="btn sm" id="sAddRes" type="button">+ Add resident</button>` : ''}
 </section><section class="setpane" data-pane="flags" hidden><h4>🚩 Flags &amp; timers</h4><p class="muted small">When cells turn orange or red and when flags appear. T&amp;S turns orange the day before it expires and red once expired; Last BM turns red after the “no BM” days.</p>
     <div style="display:flex;gap:10px">
       <div style="flex:1"><label class="f">T&amp;S valid (hours)</label><input type="number" id="sTs" min="1" value="${s.tsHours}"></div>
@@ -5714,7 +5716,9 @@ function settings(){
           [...state.patients, ...state.admits].forEach(x => { if(x.intern === r.orig) x.intern = r.name; });
           if(ui.intern === r.orig){ ui.intern = r.name; saveUI(); } } });
         s.interns = keep.map(r => r.name);
-        if($('#sResidents')) s.residents = [...new Set($('#sResidents').value.split(/[\n,;]+/).map(x => x.trim()).filter(x => x && x !== ME && !s.interns.includes(x)))];   // v342
+        if($('#sResList')){ const rr = [...document.querySelectorAll('#sResList .irow')].map(r => ({orig:r.dataset.orig || '', name:r.querySelector('[data-rname]').value.trim()})).filter(r => r.name && r.name !== ME && !s.interns.includes(r.name));
+          rr.forEach(r => { if(r.orig && r.orig !== r.name) state.admits.forEach(a => { if(a.intern === r.orig) a.intern = r.name; }); state.patients.forEach(p => { if(r.orig && r.orig !== r.name && p.intern === r.orig) p.intern = r.name; }); });
+          s.residents = [...new Set(rr.map(r => r.name))]; }   // v351: one row per resident
         s.internCaps = Object.fromEntries(keep.filter(r => r.cap > 0).map(r => [r.name, r.cap]));
         s.tsHours = Math.max(1, +$('#sTs').value || 72);
         s.bmDays = Math.max(1, +$('#sBm').value || 2);
@@ -5739,6 +5743,10 @@ function settings(){
       m.querySelector('#bKeys').onclick = () => { closeModal(); shortcutEditor(); };
       m.querySelector('#bDiag').onclick = () => { closeModal(); diagnostics(); };
       const il = m.querySelector('#sInternList');
+      const rl = m.querySelector('#sResList');
+      if(rl){ m.querySelector('#sAddRes').onclick = () => { rl.insertAdjacentHTML('beforeend', resRowHTML('')); rl.lastElementChild.querySelector('[data-rname]').focus(); };
+        rl.addEventListener('click', e => { const x = e.target.closest('[data-rrm]'); if(x) x.closest('.irow').remove(); });
+        rl.addEventListener('keydown', e => { if(e.key === 'Enter' && e.target.matches('[data-rname]')){ e.preventDefault(); m.querySelector('#sAddRes').click(); } }); }
       m.querySelector('#sAddIntern').onclick = () => { il.insertAdjacentHTML('beforeend', internRowHTML('', '')); il.lastElementChild.querySelector('[data-iname]').focus(); };
       il.addEventListener('click', e => { const b = e.target.closest('[data-irm]'); if(b) b.closest('.irow').remove(); });
       il.addEventListener('keydown', e => { if(e.key === 'Enter' && e.target.matches('[data-iname],[data-icap]')){ e.preventDefault(); m.querySelector('#sAddIntern').click(); } });
@@ -9428,6 +9436,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:351, d:'2026-11-30', items:['⚙ Settings → Team (ICU boards): <b>Other residents</b> are added one per row with <b>+ Add resident</b> and ✕ to remove — like interns. Renaming one updates their admissions.']},
   {v:350, d:'2026-11-30', items:['Command bar: a task at <b>several set times</b> in one go — <b>10E27 task 10 pm/2 am/5 am tele check</b> (or 22:00, 02:00, 05:00). One task per time, in order across midnight, linked together like a repeat.']},
   {v:349, d:'2026-11-30', items:['Avatar: <b>Intraosseous (IO)</b> is a default vascular access — R / L, tibial or humeral; shows as “IO” on the census. Command bar: <b>10E05 IO R tibial</b>.']},
   {v:348, d:'2026-11-29', items:['<b>Admissions</b> checklist boxes now work like the census status boxes: a colored tile — tap it for numbered choices (Signed · Pended · Incomplete · N/A, or the Diet / DVT lists), or with it focused type <b>1–4</b>; Delete clears. Comments work as before.']},
