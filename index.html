@@ -400,6 +400,9 @@ tr.rowpulse td{animation:pulse 1.6s ease-out}
 .btn.danger-solid{background:var(--bad-ink);border-color:var(--bad-ink);color:#fff}
 .flag.newadmit{background:#4285F4;color:#fff}
 #admitGrid td.oc select.cell{font-weight:600}
+#admitGrid .atile{display:block;width:100%;min-height:30px;border:0;background:transparent;color:inherit;font:600 13px inherit;font-family:inherit;text-align:center;cursor:pointer;padding:4px 6px;border-radius:6px}
+#admitGrid .atile:focus-visible{outline:2px solid var(--focus,#1a73e8);outline-offset:-2px}#admitGrid .atile:hover{box-shadow:inset 0 0 0 1px var(--line2)}#admitGrid .atph{color:var(--muted);font-weight:400}
+.apop{position:absolute;z-index:60;min-width:220px;max-width:340px}.apop .row2{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
 .leftbtn{border:1px solid var(--line2);background:var(--panel);color:var(--muted);border-radius:9px;font-size:10.5px;font-weight:700;padding:0 7px;cursor:pointer;line-height:16px;display:none}
 tr:hover .leftbtn,.leftbtn.always,.leftbtn.confirm{display:inline-block}
 .probwrap{position:relative}
@@ -2029,7 +2032,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '347';
+const APP_VERSION = '348';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -4273,8 +4276,31 @@ function admitCtl(a, k){
   const cfg = admitCfg(k), v = a.cells[k].t;
   const list = withNA(cfg.opts.map(o => o.label)); if(v && !list.includes(v)) list.unshift(v);
   const o = optOf(cfg, v);
-  return `<td class="${v === 'N/A' ? 'na' : o && o.color ? 'oc oc-'+o.color : ''}" style="min-width:${cfg.from ? 128 : 112}px"><select class="cell" data-field="acell:${k}" data-kind="a" data-id="${a.id}"><option value=""></option>${list.map(x => `<option${x===v?' selected':''}>${esc(x)}</option>`).join('')}</select></td>`;
+  // v348: a colored tile like the census status cells — tap for numbered choices, or type 1–${list.length} while it's focused
+  return `<td class="${v === 'N/A' ? 'na' : o && o.color ? 'oc oc-'+o.color : ''}" style="min-width:${cfg.from ? 128 : 112}px"><button type="button" class="atile" data-field="acell:${k}" data-kind="a" data-id="${a.id}" data-apick="${k}" title="${esc(cfg.h)}: ${esc(v || 'not set')} — tap to change, or type 1–${list.length}">${v ? esc(v) : '<span class="atph">—</span>'}</button></td>`;
 }
+const OC_HEX = {green:'#34A853', yellow:'#FBBC04', orange:'#FB8C00', red:'#EA4335', blue:'#4285F4', purple:'#9900FF', teal:'#12B5CB', pink:'#E91E63', grey:'#9AA0A6', gray:'#9AA0A6'};
+function admitOpts(k, v){ const cfg = admitCfg(k), list = withNA(cfg.opts.map(o => o.label)); if(v && !list.includes(v)) list.unshift(v); return list.map(x => { const o = optOf(cfg, x); return {label:x, hex:x === 'N/A' ? '#999999' : o && o.color ? (OC_HEX[o.color] || '#9AA0A6') : '#9AA0A6'}; }); }
+function admitSet(id, k, val){ const r = rowOf('a', id); if(!r || (r.cells[k].t || '') === val) return; const from = ADMIT_COLMAP[k].from;
+  mutate(() => { r.cells[k].t = val; const p = patientOfAdmit(r); if(from && p) p.cells[from].t = val; }, {label:`${r.bed || 'Admission'}: ${ADMIT_COLMAP[k].h} → ${val || 'cleared'}`}); }
+let aPop = null;
+function closeAPop(){ if(aPop){ aPop.remove(); aPop = null; } }
+function openAPop(btn){ closeAPop(); const id = btn.dataset.id, k = btn.dataset.apick, r = rowOf('a', id); if(!r) return; const v = r.cells[k].t || '', L = admitOpts(k, v);
+  aPop = document.createElement('div'); aPop.className = 'pop apop';
+  aPop.innerHTML = `<h4>${esc(ADMIT_COLMAP[k].h)} <span class="muted">· ${esc(r.bed || 'admission')}</span></h4><div class="chips">${L.map((x, i) => `<button type="button" class="chip ${x.label === v ? 'on' : ''}" data-aval="${esc(x.label)}"><i style="background:${x.hex};color:#fff">${i + 1}</i>${esc(x.label)}</button>`).join('')}</div>
+    <div class="row2"><button type="button" class="btn sm" data-aval="">Clear</button><span class="muted small">Keys 1–${L.length} · Esc closes</span></div>`;
+  document.body.appendChild(aPop); const b = btn.getBoundingClientRect(), w = aPop.offsetWidth, h = aPop.offsetHeight;
+  aPop.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, b.left)) + 'px'; aPop.style.top = (b.bottom + h + 8 > window.innerHeight ? Math.max(8, b.top - h - 6) : b.bottom + 6) + window.scrollY + 'px';
+  aPop._btn = btn; aPop._k = k; aPop._id = id; aPop._L = L;
+  aPop.addEventListener('click', e => { const c = e.target.closest('[data-aval]'); if(!c) return; const val = c.dataset.aval; closeAPop(); admitSet(id, k, val); refocusA(id, k); }); }
+const refocusA = (id, k) => setTimeout(() => { const n = document.querySelector(`#admitGrid [data-apick="${k}"][data-id="${id}"]`); if(n) n.focus(); }, 30);
+document.addEventListener('click', e => { const t = e.target.closest('#admitGrid [data-apick]'); if(t){ e.preventDefault(); if(aPop && aPop._btn === t){ closeAPop(); return; } openAPop(t); return; } if(aPop && !e.target.closest('.apop')) closeAPop(); });
+document.addEventListener('keydown', e => { const t = document.activeElement && document.activeElement.closest && document.activeElement.closest('#admitGrid [data-apick]');
+  if(e.key === 'Escape' && aPop){ e.preventDefault(); closeAPop(); return; }
+  if(!t || e.ctrlKey || e.metaKey || e.altKey) return; const n = +e.key; const L = admitOpts(t.dataset.apick, (rowOf('a', t.dataset.id) || {cells:{}}).cells[t.dataset.apick]?.t || '');
+  if(n >= 1 && n <= L.length){ e.preventDefault(); closeAPop(); admitSet(t.dataset.id, t.dataset.apick, L[n - 1].label); refocusA(t.dataset.id, t.dataset.apick); }
+  else if((e.key === 'Backspace' || e.key === 'Delete')){ e.preventDefault(); closeAPop(); admitSet(t.dataset.id, t.dataset.apick, ''); refocusA(t.dataset.id, t.dataset.apick); }
+  else if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openAPop(t); } }, true);
 function phaseCell(a){
   const st = phaseStats(a), cur = currentPhase(a);
   if(cur === 4) return '<span class="flag ready">Admit Complete</span>';
@@ -9378,6 +9404,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:348, d:'2026-11-29', items:['<b>Admissions</b> checklist boxes now work like the census status boxes: a colored tile — tap it for numbered choices (Signed · Pended · Incomplete · N/A, or the Diet / DVT lists), or with it focused type <b>1–4</b>; Delete clears. Comments work as before.']},
   {v:347, d:'2026-11-29', items:['<b>Partly done</b> tasks: mark a task partially complete and its chip turns <b>orange</b> — it stays open (and still reminds you). <b>Partial</b> in the timeline pop-up, the half-circle button on task rows (Tasks list, Rounds, census), or <b>10E05 partial BMP</b>. ✓ Complete clears it; tap it again to unmark.']},
   {v:346, d:'2026-11-29', items:['Tasks · Timeline: <b>drag a task chip</b> left or right along its row to move it to a new time — a bubble shows the time as you go (snaps to 5 min, or 15 when zoomed out). A tap still opens it; Esc cancels a drag.']},
   {v:345, d:'2026-11-29', items:['<b>Consults</b>: an <b>N/A</b> button next to Clear — marks “no consults needed” (grey N/A). Adding a service later replaces it.']},
