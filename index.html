@@ -847,6 +847,12 @@ body.touch .rs-xc input{width:20px;height:20px}
 .tlm.done{background:var(--head);color:var(--muted);text-decoration:line-through}.tlm.done b{text-decoration:none;background:#34A853;color:#fff}
 .tlm.sm{position:static;height:20px;max-width:calc(var(--nt) - 14px);font-size:11px;padding:0 7px}
 .pop.tkpop{width:380px;max-width:calc(100vw - 16px)}
+.pop.ldtpop:has(.ldtlist:not(.gttlist)){width:680px;max-width:calc(100vw - 16px)}
+.pop.ldtpop .ldtlist:not(.gttlist){max-height:min(46vh,460px)}
+.pop.ldtpop .ldtrow{grid-template-columns:20px minmax(110px,150px) 128px 46px minmax(0,1fr);column-gap:8px}
+.pop.ldtpop .ldtrow > .ldtloc{grid-column:5;grid-row:1;margin:0}
+.pop.ldtpop .ldtrow > .ldtrmb{grid-column:2/-1}
+@media (max-width:719px){.pop.ldtpop .ldtrow{grid-template-columns:20px 1fr 128px 46px}.pop.ldtpop .ldtrow > .ldtloc{grid-column:2/-1;grid-row:auto}}
 .tkpop .row2{flex-wrap:wrap;gap:8px;align-items:center}.tkpop .row2 > span{flex-wrap:wrap}.tkpop .row2 .btn{white-space:nowrap}.tkpop .row2 [data-pdone]{margin-left:auto}
 .tkedit{display:grid;grid-template-columns:110px 1fr;gap:8px 12px;align-items:center;min-width:min(520px,80vw)}
 .tkedit label.f{margin:0;font-weight:700}.tkedit #teOther{grid-column:2}.tkedit .tecb{grid-column:1/-1;font-size:13px;display:flex;gap:6px;align-items:center}
@@ -2033,7 +2039,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '352';
+const APP_VERSION = '353';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -4675,7 +4681,7 @@ function openPop(cellEl, focusEditor=false){
   const r = rowOf(kind,id); if(!r) return;
   const col = colOf(kind,k), cell = r.cells[k];
   lastFocus = {kind,id,col:k};
-  const el = document.createElement('div'); el.className = 'pop';
+  const el = document.createElement('div'); el.className = 'pop' + (col.type === 'ldt' ? ' ldtpop' : '');   // v353: Avatar pop is wide, two columns
   const who = kind==='p' ? (r.bed||'(no bed)') : `Admit ${r.bed||''}`;
   const statusy = isStatusType(col.type);
   const optKey = kind==='p' ? k : col.from;   // which column's option list to edit
@@ -9437,6 +9443,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:353, d:'2026-11-30', items:['The <b>Avatar</b> pop-up is wider and shorter — lines, tubes and drains in two columns.']},
   {v:352, d:'2026-11-30', items:['Top bar: the <b>✓ Wrap up</b> button is gone. If you ever need it: type <b>wrap up</b> in the command bar, or on the iPad, More ⋯ → Wrap up.']},
   {v:351, d:'2026-11-30', items:['⚙ Settings → Team (ICU boards): <b>Other residents</b> are added one per row with <b>+ Add resident</b> and ✕ to remove — like interns. Renaming one updates their admissions.']},
   {v:350, d:'2026-11-30', items:['Command bar: a task at <b>several set times</b> in one go — <b>10E27 task 10 pm/2 am/5 am tele check</b> (or 22:00, 02:00, 05:00). One task per time, in order across midnight, linked together like a repeat.']},
