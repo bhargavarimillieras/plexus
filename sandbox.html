@@ -626,6 +626,7 @@ body.tkfull #hclocks{margin-right:4px}
 .setmodal .actions{margin:0;padding:12px 20px;border-top:1px solid var(--line)}
 body.touch .setnavb{padding:11px 10px}
 @media (max-width:719px){.setwrap{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}.setnav{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:6px}.setnavb{width:auto;flex:none;margin:0 4px 0 0}.setnavb .snt span{display:none}.modal.setmodal{height:92vh}}
+.t-cons.cons-na{background:var(--na-bg,#eceff1);color:var(--na-ink,#78909c);font-weight:600}
 /* v337 acuity */
 .acutd{min-width:118px}.acusel{font:600 13px inherit;font-family:inherit;border:1px solid var(--line2);border-radius:8px;padding:4px 6px;background:var(--panel);color:var(--ink);width:100%;min-height:32px}
 .acusel.acu-S{background:#E6F4EA;border-color:#81C995;color:#137333}.acusel.acu-W{background:#FEEFC3;border-color:#F29900;color:#7a4a00}.acusel.acu-H{background:#FCE8E6;border-color:#D93025;color:#a50e0e}
@@ -2021,7 +2022,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '344';
+const APP_VERSION = '345';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -3630,7 +3631,8 @@ function cellHTML0(cell, col, kind, id, ri, ci, ro){
     return `<div class="tc t-gtt gtt-${st} ${col.size||''}" ${ro ? '' : 'tabindex="0"'} data-kind="${kind}" data-id="${id}" data-col="${col.k}" data-ri="${ri}" data-ci="${ci}" title="${esc(col.h + ': ' + (its.length ? its.map(i => i.k + (i.dvt ? ' (HEP GTT, from DVT PPx)' : '')).join('; ') : 'no drips'))}"><span class="txt">${esc(txt)}</span></div>`;
   }
   if(col.type === 'cons'){
-    const its = consSorted(cell), act = its.filter(i => !i.off), off = its.filter(i => i.off), st = !its.length ? 'none' : 'on';
+    const its = consSorted(cell), act = its.filter(i => !i.off), off = its.filter(i => i.off), na = !its.length && cell.t === 'N/A', st = na ? 'na' : !its.length ? 'none' : 'on';
+    if(na) return `<div class="tc t-cons cons-na ${col.size||''}" ${ro ? '' : 'tabindex="0"'} data-kind="${kind}" data-id="${id}" data-col="${col.k}" data-ri="${ri}" data-ci="${ci}" title="${esc(col.h)}: N/A — no consults needed"><span class="txt">N/A</span></div>`;   // v345
     const h = act.map(i => consStale(i) ? `<span class="cons-stale" title="No ${esc(consShort(i.k))} note since ${esc(fmtShort(i.d))}">${esc(consShort(i.k))}</span>` : esc(consShort(i.k))).join(' · ') + (act.length && off.length ? ' · ' : '') + off.map(i => `<s class="ldtgone">${esc(consShort(i.k))}</s>`).join(' ');
     return `<div class="tc t-cons cons-${st} ${col.size||''}" ${ro ? '' : 'tabindex="0"'} data-kind="${kind}" data-id="${id}" data-col="${col.k}" data-ri="${ri}" data-ci="${ci}" title="${esc(col.h + ': ' + (its.length ? consSummary(cell) : 'no consults'))}"><span class="txt">${h}</span></div>`;
   }
@@ -4700,7 +4702,7 @@ function openPop(cellEl, focusEditor=false){
     const rv = statusy ? [] : recentVals(col.k).filter(v => v !== cell.t);
     body += `<div class="ed"><input type="text" data-ed value="${esc(cell.t)}" placeholder="${statusy?'Comment (optional)':'Type here'}" enterkeyhint="done" ${rv.length ? 'list="edRecent"' : ''}>${rv.length ? `<datalist id="edRecent">${rv.map(v => `<option value="${esc(v)}">`).join('')}</datalist>` : ''}</div>`;
   }
-  const left = statusy ? `<button class="btn sm" data-clear>Clear status</button>` : col.type === 'io' ? `<span style="display:flex;gap:6px"><button class="btn sm" data-clearval>Clear</button><button class="btn sm ${cell.t === 'N/A' ? 'primary' : ''}" data-iona title="I/O not being tracked for this patient">N/A</button></span>` : `<button class="btn sm" data-clearval>Clear</button>`;
+  const left = statusy ? `<button class="btn sm" data-clear>Clear status</button>` : col.type === 'io' ? `<span style="display:flex;gap:6px"><button class="btn sm" data-clearval>Clear</button><button class="btn sm ${cell.t === 'N/A' ? 'primary' : ''}" data-iona title="I/O not being tracked for this patient">N/A</button></span>` : col.type === 'cons' ? `<span style="display:flex;gap:6px"><button class="btn sm" data-clearval>Clear</button><button class="btn sm ${cell.t === 'N/A' && !consItems(cell).length ? 'primary' : ''}" data-consna title="No consults needed for this patient">N/A</button></span>` : `<button class="btn sm" data-clearval>Clear</button>`;
   const editLink = (hasOpts(col.type) && optKey) ? `<button class="linkbtn" data-editopts="${optKey}">Edit options…</button>` : '';
   el.innerHTML = `<h4><b>${esc(col.h)}</b> · ${esc(who)}</h4>${body}
     <div class="row2">${left}<span style="display:flex;gap:8px;align-items:center">${editLink}<button class="btn sm primary" data-done>Done</button></span></div>`;
@@ -4750,6 +4752,7 @@ function openPop(cellEl, focusEditor=false){
     if(b.hasAttribute('data-clearval')){ finish(col.type === 'ldt' || col.type === 'gtt' || col.type === 'cons' ? {t:'', s:'', items:[]} : col.type === 'proc' ? {t:'', s:'', d:'', items:[]} : col.type === 'io' ? {t:'', s:'', in:undefined, out:undefined} : {t:'', s:''}); return; }
     if(b.hasAttribute('data-today')){ finish({t:state.boardDate}); return; }
     if(b.dataset.iodel){ const rr = rowOf(kind, id), c = rr ? rr.cells[k] : null; if(c){ const L = ioLog(c).filter(e => e.id !== b.dataset.iodel), top = L[L.length - 1] || {}; finish({log:L, in:ioNum(top.in) ? top.in : undefined, out:ioNum(top.out) ? top.out : undefined}); toast('I/O check removed'); } return; }
+    if(b.hasAttribute('data-consna')){ finish({t:'N/A', s:'', items:[]}); return; }
     if(b.hasAttribute('data-iona')){ finish({t:'N/A', s:'', in:undefined, out:undefined, goal:undefined, log:[]}); return; }
     const labRe = edit => { const box = el.querySelector('.labchips'); if(!box) return; const tmp = document.createElement('div'); tmp.innerHTML = labChipsHTML(edEl.value, edit);
       const row = el.querySelector('.labaddrow'); if(row) row.remove(); box.replaceWith(...tmp.childNodes); const ni = el.querySelector('[data-labnew]'); if(ni){ ni.focus(); ni.addEventListener('keydown', ev => { if(ev.key === 'Enter'){ ev.preventDefault(); ev.stopPropagation(); el.querySelector('[data-labaddgo]').click(); } }); } };
@@ -9340,6 +9343,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:345, d:'2026-11-29', items:['<b>Consults</b>: an <b>N/A</b> button next to Clear — marks “no consults needed” (grey N/A). Adding a service later replaces it.']},
   {v:344, d:'2026-11-29', items:['Rounds: a <b>📝 Scratchpad</b> at the top of the right column — jot notes or questions for the day team while you take sign-out. Saved with the patient; cleared when you start the next shift. No icon in the bed list.', 'Night rounds: <b>At a glance</b> now sits above the Night rounds checklist.']},
   {v:343, d:'2026-11-29', items:['Census → View → Sort: <b>By acuity</b> — Critically Ill, Hotspot, Watcher, Stable, then untagged; same tag sorted by bed.']},
   {v:342, d:'2026-11-29', items:['ICU boards: ⚙ Settings → Team has <b>Other residents</b> — co-residents who split admissions with you. They show up (🩺) in <b>Assigned to</b> and the <b>+ New admit</b> question, but not as interns.']},
