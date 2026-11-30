@@ -823,7 +823,12 @@ body.touch .rs-xc input{width:20px;height:20px}
 .rleave{margin:10px 0}.rleave .rs-card{border:1px solid var(--line);border-left-width:4px;border-radius:10px;padding:10px 12px;margin-bottom:8px}.tlh.sub{font-weight:600;opacity:.75}
 .tlzoom{display:flex;align-items:center;gap:6px}.tlzoom[hidden]{display:none}.tlzoom .seg button{padding:4px 9px}
 .tlpast{position:absolute;top:0;bottom:0;background:rgba(127,135,150,.09)}
-.tltrack .tlm:not(.done){touch-action:none;cursor:grab}.tlm.tldrag{cursor:grabbing;z-index:6;box-shadow:0 4px 14px rgba(0,0,0,.25);opacity:.92}
+.tltrack .tlm:not(.done){touch-action:none;cursor:grab}
+.tlm.partial{background:#FFE0B2 !important;border-color:#FB8C00 !important;color:#7a3e00 !important}.tlm.partial::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;border:1.5px solid currentColor;background:linear-gradient(90deg,currentColor 50%,transparent 50%);flex:0 0 auto}
+.halfc{display:inline-block;width:10px;height:10px;border-radius:50%;border:1.5px solid currentColor;background:linear-gradient(90deg,currentColor 50%,transparent 50%);vertical-align:-1px}
+.partb{border:1px solid var(--line2);background:var(--panel);color:var(--muted);border-radius:7px;width:26px;height:26px;padding:0;font-size:14px;cursor:pointer;flex:0 0 auto}.partb.on{background:#FB8C00;border-color:#FB8C00;color:#fff}.partb.ph{visibility:hidden}
+.tkrow.partial,.tdrow.partial{background:color-mix(in srgb,#FB8C00 13%,transparent)}.partbtn.on{background:#FB8C00;border-color:#FB8C00;color:#fff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tlm.partial{background:#4a2e0b !important;color:#ffcc80 !important}}:root[data-theme="dark"] .tlm.partial{background:#4a2e0b !important;color:#ffcc80 !important}.tlm.tldrag{cursor:grabbing;z-index:6;box-shadow:0 4px 14px rgba(0,0,0,.25);opacity:.92}
 .tldragtip{position:absolute;transform:translate(-50%,-110%);background:#1a73e8;color:#fff;font:800 11px ui-monospace,Menlo,monospace;padding:2px 6px;border-radius:7px;z-index:7;pointer-events:none;white-space:nowrap}
 .tlnow{position:absolute;top:0;bottom:0;width:2px;background:#EA4335;z-index:2}
 .tlnow span{position:sticky;top:30px;display:inline-block;transform:translateX(-50%);margin-top:-1px;background:#EA4335;color:#fff;font-size:10px;font-weight:800;padding:0 5px;border-radius:7px;font-style:normal}
@@ -2024,7 +2029,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '346';
+const APP_VERSION = '347';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -6403,8 +6408,8 @@ const byDuePri = (a, b) => (a.due || '9999').localeCompare(b.due || '9999') || p
 const priBtn = (t, attr) => `<button class="pribtn ${t.pri || 'routine'}" ${attr} title="Priority: ${PRI[t.pri || ''].label} — click to change (routine → urgent → emergent)">${t.pri ? PRI[t.pri].label.toUpperCase() : '!'}</button>`;
 function todoRowHTML(t, withWho){
   const st = todoState(t), p = todoPatient(t);
-  return `<div class="tdrow ${st} pri-${t.pri || 'routine'}" data-td="${t.id}">
-    <label class="tdchk"><input type="checkbox" data-tdone ${t.done ? 'checked' : ''}><span>${t.done ? '✓' : ''}</span></label>${priBtn(t, 'data-tdpri')}
+  return `<div class="tdrow ${st} ${partCls(t)} pri-${t.pri || 'routine'}" data-td="${t.id}">
+    <label class="tdchk"><input type="checkbox" data-tdone ${t.done ? 'checked' : ''}><span>${t.done ? '✓' : ''}</span></label>${t.done ? '' : `<button type="button" class="partb ${t.partial ? 'on' : ''}" data-tdpart title="${t.partial ? 'Partly done — tap to unmark' : 'Mark partly done'}"><i class="halfc"></i></button>`}${priBtn(t, 'data-tdpri')}
     ${withWho ? `<button class="tdwho" data-tdjump="${t.id}" title="${p ? 'Go to this patient' : 'Not linked to a census patient'}">${esc(todoWhere(t))}${p && p.intern ? `<span>${esc(p.intern)}</span>` : ''}</button>` : ''}
     <input type="text" class="tdtext" data-tdtext value="${esc(t.text)}" ${t.done ? 'disabled' : ''}>
     <span class="tddue ${st}" title="${t.due ? new Date(t.due).toLocaleString() : 'No due time'}">${esc(t.done ? 'done ' + hhmmOf(t.doneAt) : dueLabel(t))}</span>
@@ -6422,6 +6427,7 @@ function wireTodoRows(root, rerender){
   });
   root.addEventListener('click', e => {
     const row = e.target.closest('[data-td]');
+    if(e.target.closest('[data-tdpart]') && row){ togglePartial(row.dataset.td); rerender(); return; }
     if(e.target.closest('[data-tdpri]') && row){ const t = state.todos.find(x => x.id === row.dataset.td); if(t){ updateTodo(t.id, {pri:nextPri(t.pri || '')}); rerender(); } return; }
     if(e.target.closest('[data-tddel]') && row){ deleteTodo(row.dataset.td); rerender(); toast('To-do deleted', true); return; }
     if(e.target.closest('[data-tdfull]') && row){ const t = state.todos.find(x => x.id === row.dataset.td), pid = t && t.pid, inOne = !!root.closest('.modal') && !!root.closest('.modal').querySelector('#tdList');
@@ -6781,13 +6787,13 @@ function timelineHTML(list){
   const LANE = 26;
   const rowHTML = k => {
     const L = rows[k], tm = L.filter(t => t.due).sort(byDue), nt = L.filter(t => !t.due), p = todoPatient(L[0]) || admitByBed(todoWhere(L[0])), team = (L.find(t => t.team) || {}).team;
-    const lanes = []; const marks = tm.map(t => { const x = X(t.due), w = Math.min(190, 30 + (t.text.length + 6) * 6.4); let ln = lanes.findIndex(end => x >= end + 4); if(ln < 0){ ln = lanes.length; lanes.push(0); } lanes[ln] = x + w;
+    const lanes = []; const marks = tm.map(t => { const x = X(t.due), w = Math.min(204, 30 + (t.text.length + 6) * 6.4 + (t.partial && !t.done ? 14 : 0)); let ln = lanes.findIndex(end => x >= end + 4); if(ln < 0){ ln = lanes.length; lanes.push(0); } lanes[ln] = x + w;
       const st = todoState(t);
-      return `<button class="tlm ${st} pri-${t.pri || 'routine'}" data-tlm="${t.id}" style="left:${x}px;top:${ln * LANE + 4}px;max-width:${w}px" title="${esc(`${t.pri ? PRI[t.pri].label.toUpperCase() + ' · ' : ''}${hhmmOf(t.due)} · ${todoWhere(t)} — ${t.text}${t.result ? '\n→ ' + t.result : ''}${t.done ? '\n(done ' + hhmmOf(t.doneAt) + ')' : ''}`)}"><b>${t.done ? '✓' : hhmmOf(t.due)}</b>${t.pri ? `<i class="tlpri">${PRI[t.pri].g}</i>` : ''}${esc(t.text)}</button>`; }).join('');
+      return `<button class="tlm ${st} ${partCls(t)} pri-${t.pri || 'routine'}" data-tlm="${t.id}" style="left:${x}px;top:${ln * LANE + 4}px;max-width:${w}px" title="${esc(`${t.pri ? PRI[t.pri].label.toUpperCase() + ' · ' : ''}${hhmmOf(t.due)} · ${todoWhere(t)} — ${t.text}${t.result ? '\n→ ' + t.result : ''}${t.done ? '\n(done ' + hhmmOf(t.doneAt) + ')' : ''}`)}"><b>${t.done ? '✓' : hhmmOf(t.due)}</b>${t.pri ? `<i class="tlpri">${PRI[t.pri].g}</i>` : ''}${esc(t.text)}</button>`; }).join('');
     const h = Math.max(Math.max(1, lanes.length) * LANE + 8, 50, nt.length * 23 + 8), open = L.filter(t => !t.done).length;
     return `<div class="tlrow" style="height:${h}px"><div class="tllab"><button class="tkbed ${p ? 'linked' : ''}" data-tkbed="${esc(k)}">${esc(todoWhere(L[0]))}</button><span class="tlsub">${open ? `${open} open` : 'done ✓'}${p && p.problem ? ' · ' + esc(p.problem) : ''}</span></div>
       <div class="tltrack" style="width:${W}px">${marks}</div>
-      <div class="tlnt">${nt.map(t => `<button class="tlm sm ${todoState(t)} pri-${t.pri || 'routine'}" data-tlm="${t.id}" title="${esc(t.text)}">${t.done ? '✓ ' : ''}${esc(t.text)}</button>`).join('')}</div></div>`;
+      <div class="tlnt">${nt.map(t => `<button class="tlm sm ${todoState(t)} ${partCls(t)} pri-${t.pri || 'routine'}" data-tlm="${t.id}" title="${esc(t.text)}">${t.done ? '✓ ' : ''}${esc(t.text)}</button>`).join('')}</div></div>`;
   };
   return `<div class="tl" style="--lw:${LW}px;--nt:${NT}px">
     <div class="tlhead"><div class="tllab">Bed</div><div class="tltrack" style="width:${W}px">${hours}</div><div class="tlnt">No time</div></div>
@@ -6803,7 +6809,7 @@ function openTkPop(btn, id){
     <div class="ed"><input type="text" data-pres value="${esc(t.result || '')}" placeholder="Result / note"></div>
     <div class="ed"><label class="muted small">Time</label><input type="text" data-ptime class="hhmm" inputmode="numeric" maxlength="5" value="${t.due ? hhmmOf(t.due) : ''}" placeholder="HH:MM" style="width:90px"></div>
     <div class="row2"><span style="display:flex;gap:6px">${t.done ? '' : '<button class="btn sm" data-psnz="15">+15</button><button class="btn sm" data-psnz="60">+1h</button>'}<button class="btn sm" data-pedit>✎ Edit…</button><button class="btn sm danger" data-pdel>Delete</button></span>
-      <button class="btn sm primary" data-pdone>${t.done ? 'Reopen' : '✓ Complete'}</button></div>`;
+      <span style="display:flex;gap:6px;margin-left:auto">${t.done ? '' : `<button class="btn sm ${t.partial ? 'partbtn on' : 'partbtn'}" data-ppart title="Partly done — keeps it open, turns it orange"><i class="halfc"></i> ${t.partial ? 'Partial ✓' : 'Partial'}</button>`}<button class="btn sm primary" data-pdone>${t.done ? 'Reopen' : '✓ Complete'}</button></span></div>`;
   document.body.appendChild(tkPop);
   const r = btn.getBoundingClientRect(), w = tkPop.offsetWidth, h = tkPop.offsetHeight;
   let x = Math.min(r.left, innerWidth - w - 8), y = r.bottom + 6; if(y + h > innerHeight - 8) y = Math.max(8, r.top - h - 6);
@@ -6816,6 +6822,7 @@ function openTkPop(btn, id){
   tkPop.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); if(commit()) closeTkPop(); } });
   tkPop.addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return;
     if(b.dataset.ppri !== undefined){ closeTkPop(); tkUpdate(id, {pri:b.dataset.ppri}); return; }
+    if(b.hasAttribute('data-ppart')){ const rv = res.value.trim(); closeTkPop(); if(rv !== (t.result || '')) tkUpdate(id, {result:rv}); togglePartial(id); return; }
     if(b.hasAttribute('data-pdone')){ const rv = res.value.trim(); closeTkPop(); tkUpdate(id, {done:!t.done, ...(rv !== (t.result || '') ? {result:rv} : {})}); return; }
     if(b.dataset.psnz){ const base = t.due ? Math.max(Date.now(), new Date(t.due).getTime()) : Date.now(), d = new Date(base + b.dataset.psnz * 60000); closeTkPop(); tkUpdate(id, {due:localISO(d)}); toast(`Snoozed to ${pad(d.getHours())}:${pad(d.getMinutes())}`); return; }
     if(b.hasAttribute('data-pedit')){ closeTkPop(); editTaskModal(id); return; }
@@ -6877,8 +6884,8 @@ function renderTasks(){
   $('#tkFilter').innerHTML = tkUI.bed ? `Showing <b>${esc(tkUI.bed)}</b> <button class="linkbtn" id="tkClearFilter">show all</button>` : '';
   const admitOnly = !!typeOf(activeType).admitOnly;
   const row = (t, showBed) => { const s = todoState(t), p = todoPatient(t), ad = !p && admitByBed(todoWhere(t));
-    return `<div class="tkrow ${s} pri-${t.pri || 'routine'}" data-tk="${t.id}">
-      <label class="tdchk"><input type="checkbox" data-tkdone ${t.done ? 'checked' : ''}><span>${t.done ? '✓' : ''}</span></label>${priBtn(t, 'data-tkpri')}
+    return `<div class="tkrow ${s} ${partCls(t)} pri-${t.pri || 'routine'}" data-tk="${t.id}">
+      <label class="tdchk"><input type="checkbox" data-tkdone ${t.done ? 'checked' : ''}><span>${t.done ? '✓' : ''}</span></label>${t.done ? '<span class="partb ph"></span>' : `<button type="button" class="partb ${t.partial ? 'on' : ''}" data-tkpart title="${t.partial ? 'Partly done — tap to unmark' : 'Mark partly done'}"><i class="halfc"></i></button>`}${priBtn(t, 'data-tkpri')}
       <input class="tktime hhmm" data-tktime inputmode="numeric" maxlength="5" value="${t.due ? hhmmOf(t.due) : ''}" placeholder="HH:MM" title="${t.due ? new Date(t.due).toLocaleString() : 'No time — type HH:MM (24-hour)'}">
       ${showBed ? `<button class="tkbed ${p || ad ? 'linked' : ''}" data-tkbed="${esc(bedKey(t))}" title="${p ? `On census: ${esc([p.intern, p.problem].filter(Boolean).join(' · '))} — click to show only this bed` : ad ? `${esc(admLabel(ad))} — click to show only this bed` : 'Not on the census — click to show only this bed'}">${esc(todoWhere(t))}</button>${t.team ? `<span class="tkteam">${esc(t.team)}</span>` : ''}` : ''}
       ${admitOnly ? (ad ? `<span class="tkadm" title="${esc(admLabel(ad))}">${aTag(ad)}</span>` : '<span class="tkadm none" title="No admission logged for this bed">—</span>') : `<button class="tklink ${p ? 'on' : ''}" data-tklink title="${p ? 'Linked to the census patient — click to change' : 'Link to a census patient'}">${p ? '🔗' : '⛓'}</button>`}
@@ -6984,7 +6991,9 @@ async function tkDelete(t){
   mutate(() => { state.todos = state.todos.filter(x => !ids.has(x.id)); }, {label:`Deleted ${ids.size > 1 ? `${ids.size} repeats of` : 'task'} “${t.text}” — ${todoWhere(t)}`, cat:'todo'});
   toast(ids.size > 1 ? `Repeats stopped — ${ids.size} tasks removed` : 'Task deleted', true);
 }
-function tkUpdate(id, patch, label){ mutate(() => { const t = state.todos.find(x => x.id === id); if(!t) return; Object.assign(t, patch); if('done' in patch) t.doneAt = patch.done ? localISO() : ''; if('due' in patch) alertedTodos.delete(id); }, label ? {label, cat:'todo'} : undefined); }
+function tkUpdate(id, patch, label){ mutate(() => { const t = state.todos.find(x => x.id === id); if(!t) return; Object.assign(t, patch); if('done' in patch){ t.doneAt = patch.done ? localISO() : ''; if(patch.done) delete t.partial; } if('due' in patch) alertedTodos.delete(id); }, label ? {label, cat:'todo'} : undefined); }
+const partCls = t => t && t.partial && !t.done ? 'partial' : '';   // v347: ◐ partially complete — still open, shown orange
+function togglePartial(id){ const t = state.todos.find(x => x.id === id); if(!t || t.done) return; tkUpdate(id, {partial:!t.partial}, `${t.partial ? 'Partial mark removed' : 'Partly done'} — ${todoWhere(t)}: “${t.text}”`); toast(t.partial ? `Partly done — ${t.text}` : `Partial mark removed — ${t.text}`); }
 function signBackText(){
   const all = taskList(); if(!all.length) return 'No night tasks.';
   // on an admitting board, group by the team each admission went to (Admissions tab → Team), so each day team gets its own block
@@ -7078,6 +7087,7 @@ function editChips(){
     const af = e.target.closest('[data-tkaddfor]'); if(af){ bed.value = af.dataset.tkaddfor; team.value = af.dataset.team || (state.settings.team || ''); if(team.value !== (state.settings.team || '')) team.dataset.touched = '1'; else delete team.dataset.touched; preview(); txt.focus(); txt.scrollIntoView({block:'nearest'}); return; }
     const r = e.target.closest('[data-tk]'); if(!r) return; const id = r.dataset.tk, t = state.todos.find(x => x.id === id); if(!t) return;
     if(e.target.closest('[data-tklink]')){ linkTaskModal(id); return; }
+    if(e.target.closest('[data-tkpart]')){ togglePartial(id); return; }
     if(e.target.closest('[data-tkpri]')){ const np = nextPri(t.pri || ''); tkUpdate(id, {pri:np}); toast(`Priority: ${PRI[np].label}`); return; }
     if(e.target.closest('[data-tkdel]')){ tkDelete(t); return; }
     if(e.target.closest('[data-tkedit]')){ editTaskModal(id); return; }
@@ -7897,6 +7907,7 @@ const CMD_VERBS = [
   ['task', 'task ED-21 04:00 H/H check !', 'New task — time as 04:00, 0400, 4am or “in 30 min”; ! urgent, !! emergent; repeat with q1h / q30m, and ×6 for how many'],
   ['done', 'done ED-21 H/H', 'Tick off a task for a bed (words narrow it down)'],
   ['tasks', '10E05 tasks', 'One patient’s open tasks — tap one to edit'],
+  ['partial', '10E05 partial BMP', 'Mark a task partly done (orange) — it stays open'],
   ['edit', '10E05 edit BMP 4pm', 'Change a task’s time (4pm, 16:30, +30, +1h) and/or wording (… > new wording)'],
   ['snooze', 'snooze ED-21 H/H 30', 'Push a task back — minutes, or 1h (default 15)'],
   ['undo', 'undo', 'Undo the last change'], ['redo', 'redo', 'Redo'],
@@ -7911,7 +7922,8 @@ function cmdParse(input){
   const words = s.split(/\s+/), v = words[0].toLowerCase(), rest = words.slice(1), ents = cmdEntities();
   // v329: "todo …" = "task …", and the bed can come first: "10E05 task 3pm BMP"
   if(/^(todo|td)$/.test(v) && rest.length) return cmdParse('task ' + rest.join(' '));
-  { const LW = /^(tasks|todos)$/i, EW = /^(edit|move|change|rename|retime)$/i; for(const n of [1, 2]){ if(words.length > n && (LW.test(words[n]) || EW.test(words[n])) && !LW.test(words[0]) && !EW.test(words[0])){ const b = cmdBed(words.slice(0, n), ents); if(b.ent && b.used === n) return cmdParse([LW.test(words[n]) && words.length === n + 1 ? 'tasks' : LW.test(words[n]) ? 'task' : 'edit', ...words.slice(0, n), ...words.slice(n + 1)].join(' ')); } } }
+  { const LW = /^(tasks|todos)$/i, EW = /^(edit|move|change|rename|retime)$/i, PW = /^(partial|part|partly)$/i;
+    for(const n of [1, 2]){ if(words.length > n + 1 && PW.test(words[n]) && !PW.test(words[0])){ const b = cmdBed(words.slice(0, n), ents); if(b.ent && b.used === n) return cmdParse(['partial', ...words.slice(0, n), ...words.slice(n + 1)].join(' ')); } } for(const n of [1, 2]){ if(words.length > n && (LW.test(words[n]) || EW.test(words[n])) && !LW.test(words[0]) && !EW.test(words[0])){ const b = cmdBed(words.slice(0, n), ents); if(b.ent && b.used === n) return cmdParse([LW.test(words[n]) && words.length === n + 1 ? 'tasks' : LW.test(words[n]) ? 'task' : 'edit', ...words.slice(0, n), ...words.slice(n + 1)].join(' ')); } } }
   { const TW = /^(task|todo|td)$/i; for(const n of [1, 2]){ if(words.length > n && TW.test(words[n]) && !TW.test(words[0])){ const b = cmdBed(words.slice(0, n), ents); if(b.ent && b.used === n) return cmdParse(['task', ...words.slice(0, n), ...words.slice(n + 1)].join(' ')); } } }
   if(v === '?' || v === 'help' || v === 'commands') return {html:'Show every command', run:() => { cmdHelp(); return ''; }, nav:true};
   if(v === 'undo') return {html:'Undo the last change', run:() => { undo(); return ''; }};
@@ -7993,7 +8005,7 @@ function cmdParse(input){
     const pt0 = plan(L[0]), cl = pt0.due || pt0.text ? taskClash(b.ent.bed, pt0.due || L[0].due, pt0.text || L[0].text, [L[0].id]) : [];
     return {html:`✎ <b>${esc(b.ent.bed)}</b> · ${desc(L[0])}${L.length > 1 ? ` <span class="muted">· ${L.length - 1} more match — pick below</span>` : ''}${clashHTML(cl)}`, run:act(L[0]), sugg:L.length > 1 ? L.map(t => ({label:`✎ ${desc(t)}`, run:act(t)})) : []};
   }
-  if(v === 'task' || v === 'done' || v === 'snooze'){
+  if(v === 'task' || v === 'done' || v === 'snooze' || v === 'partial'){
     if(!typeOf(activeType).tasks && v !== 'task'){ /* tasks also exist as to-dos on day boards */ }
     if(!rest.length) return {err:v === 'task' ? 'task <bed> [time] <what> [! / !!]' : `${v} <bed> [words from the task]`, sugg:ents.slice(0, 8).map(e => ({label:`${esc(e.bed)} <span class="muted">${esc(entSub(e))}</span>`, fill:`${v} ${e.bed} `}))};
     const b = cmdBed(rest, ents);
@@ -8025,6 +8037,8 @@ function cmdParse(input){
       if(D.length && v === 'done') return {already:true, err:`Already done — ${esc(b.ent.bed)} · <b>${esc(D[0].text)}</b> was ticked off${D[0].doneAt ? ' at ' + hhmmOf(D[0].doneAt) : ''}${D.length > 1 ? ` (${D.length} matching tasks, all done)` : ''}. Nothing changed.`};
       return {err:`No open task for ${esc(b.ent.bed)}${tw.length ? ' matching “' + esc(tw.join(' ')) + '”' : ''}${D.length ? ' — it’s already done' : ''}`};
     }
+    if(v === 'partial'){ const pa = t => () => { if(!t.partial) togglePartial(t.id); return `Partly done — ${todoWhere(t)}: ${t.text}`; };
+      return {html:`<i class="halfc"></i> Partly done · <b>${esc(b.ent.bed)}</b> · ${cmdTaskLbl(L[0])}${L.length > 1 ? ` <span class="muted">· ${L.length - 1} more match — ↓ to pick</span>` : ''}`, run:pa(L[0]), sugg:L.length > 1 ? L.map(t => ({label:`<i class="halfc"></i> ${cmdTaskLbl(t)}`, run:pa(t)})) : []}; }
     const act = t => v === 'done' ? (() => { tkUpdate(t.id, {done:true}, `Task done — ${todoWhere(t)}: “${t.text}”`); return `Done — ${todoWhere(t)}: ${t.text}`; })
       : (() => { const base = t.due ? Math.max(Date.now(), new Date(t.due).getTime()) : Date.now(), d = new Date(base + mins * 60000); tkUpdate(t.id, {due:localISO(d)}); return `Snoozed to ${pad(d.getHours())}:${pad(d.getMinutes())} — ${t.text}`; });
     return {html:`${v === 'done' ? '✓ Done' : `⏰ Snooze ${mins} min`} · <b>${esc(b.ent.bed)}</b> · ${cmdTaskLbl(L[0])}${L.length > 1 ? ` <span class="muted">· ${L.length - 1} more match — ↓ to pick</span>` : ''}`,
@@ -9364,6 +9378,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:347, d:'2026-11-29', items:['<b>Partly done</b> tasks: mark a task partially complete and its chip turns <b>orange</b> — it stays open (and still reminds you). <b>Partial</b> in the timeline pop-up, the half-circle button on task rows (Tasks list, Rounds, census), or <b>10E05 partial BMP</b>. ✓ Complete clears it; tap it again to unmark.']},
   {v:346, d:'2026-11-29', items:['Tasks · Timeline: <b>drag a task chip</b> left or right along its row to move it to a new time — a bubble shows the time as you go (snaps to 5 min, or 15 when zoomed out). A tap still opens it; Esc cancels a drag.']},
   {v:345, d:'2026-11-29', items:['<b>Consults</b>: an <b>N/A</b> button next to Clear — marks “no consults needed” (grey N/A). Adding a service later replaces it.']},
   {v:344, d:'2026-11-29', items:['Rounds: a <b>📝 Scratchpad</b> at the top of the right column — jot notes or questions for the day team while you take sign-out. Saved with the patient; cleared when you start the next shift. No icon in the bed list.', 'Night rounds: <b>At a glance</b> now sits above the Night rounds checklist.']},
