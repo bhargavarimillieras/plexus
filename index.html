@@ -823,6 +823,8 @@ body.touch .rs-xc input{width:20px;height:20px}
 .rleave{margin:10px 0}.rleave .rs-card{border:1px solid var(--line);border-left-width:4px;border-radius:10px;padding:10px 12px;margin-bottom:8px}.tlh.sub{font-weight:600;opacity:.75}
 .tlzoom{display:flex;align-items:center;gap:6px}.tlzoom[hidden]{display:none}.tlzoom .seg button{padding:4px 9px}
 .tlpast{position:absolute;top:0;bottom:0;background:rgba(127,135,150,.09)}
+.tltrack .tlm:not(.done){touch-action:none;cursor:grab}.tlm.tldrag{cursor:grabbing;z-index:6;box-shadow:0 4px 14px rgba(0,0,0,.25);opacity:.92}
+.tldragtip{position:absolute;transform:translate(-50%,-110%);background:#1a73e8;color:#fff;font:800 11px ui-monospace,Menlo,monospace;padding:2px 6px;border-radius:7px;z-index:7;pointer-events:none;white-space:nowrap}
 .tlnow{position:absolute;top:0;bottom:0;width:2px;background:#EA4335;z-index:2}
 .tlnow span{position:sticky;top:30px;display:inline-block;transform:translateX(-50%);margin-top:-1px;background:#EA4335;color:#fff;font-size:10px;font-weight:800;padding:0 5px;border-radius:7px;font-style:normal}
 .tlrow{display:flex;border-bottom:1px solid var(--line);position:relative;z-index:1}
@@ -2022,7 +2024,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '345';
+const APP_VERSION = '346';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -6761,7 +6763,7 @@ function shiftWindow(timed){
   timed.forEach(t => { const x = new Date(t.due); if(x < a){ a = new Date(x); a.setMinutes(0, 0, 0); } if(x >= b){ b = new Date(x); b.setMinutes(0, 0, 0); b.setHours(b.getHours() + 1); } });
   return [a, b];
 }
-let tkPop = null;
+let tkPop = null, tlGeom = null;
 function closeTkPop(){ if(tkPop){ tkPop.remove(); tkPop = null; } }
 function timelineHTML(list){
   const timed = list.filter(t => t.due), [a, b] = shiftWindow(timed), span = b - a;
@@ -6772,6 +6774,7 @@ function timelineHTML(list){
   const keys = Object.keys(rows).sort((x, y) => x.localeCompare(y, undefined, {numeric:true}));
   let hours = ''; for(let t = new Date(a); t <= b; t.setMinutes(t.getMinutes() + lstep)){ if(lstep === 120 && t.getHours() % 2) continue; hours += `<span class="tlh ${t.getMinutes() ? 'sub' : ''}" style="left:${X(t)}px">${pad(t.getHours())}:${pad(t.getMinutes())}</span>`; }
   const now = Date.now(), nowX = now >= a && now <= b ? X(now) : null;
+  tlGeom = {a:a.getTime(), span, W0, OFF, pxH};   // v346: for dragging a task to a new time
   let grid = ''; for(let t = new Date(a); t <= b; t.setMinutes(t.getMinutes() + Math.min(step, 60))) grid += `<i class="tlline ${t.getMinutes() ? 'sub' : t.getHours() === 0 ? 'mid' : ''}" style="left:${X(t)}px"></i>`;
   if(nowX !== null) grid += `<i class="tlpast" style="left:${OFF}px;width:${nowX - OFF}px"></i><i class="tlnow" style="left:${nowX}px"></i>`;
   if(nowX !== null) hours += `<span class="tlnowlab" style="left:${nowX}px">${pad(new Date().getHours())}:${pad(new Date().getMinutes())}</span>`;
@@ -7049,6 +7052,24 @@ function editChips(){
   $('#tkClearDone').onclick = () => { const n = taskList().filter(t => t.done && (!t.pid || t.src === 'tasks' || t.lab)).length; if(!n){ toast('No finished tasks to clear'); return; }
     mutate(() => { state.todos = state.todos.filter(t => !(t.done && (!t.pid || t.src === 'tasks' || t.lab))); }, {label:`Cleared ${n} finished task${n===1?'':'s'}`, cat:'todo'}); toast(`${n} finished task${n===1?'':'s'} cleared`, true); };
   const L = $('#view-tasks');
+  /* v346: drag a task chip along its row to move it to a new time (snaps to 5 min, or 15 when zoomed out). A tap still opens it. */
+  let tlDrag = null, tlSwallow = false;
+  L.addEventListener('pointerdown', e => { const mk = e.target.closest('.tltrack [data-tlm]'); if(!mk || tkUI.view !== 'timeline' || !tlGeom || e.button > 0) return;
+    const t = state.todos.find(x => x.id === mk.dataset.tlm); if(!t || t.done || !t.due) return;
+    tlDrag = {mk, t, x0:e.clientX, l0:parseFloat(mk.style.left) || 0, id:e.pointerId, on:false, due:null}; });
+  L.addEventListener('pointermove', e => { const d = tlDrag; if(!d || e.pointerId !== d.id) return; const dx = e.clientX - d.x0;
+    if(!d.on){ if(Math.abs(dx) < 7) return; d.on = true; closeTkPop(); try{ d.mk.setPointerCapture(e.pointerId); }catch(err){} d.mk.classList.add('tldrag'); d.tip = document.createElement('span'); d.tip.className = 'tldragtip'; d.mk.parentElement.appendChild(d.tip); }
+    e.preventDefault(); const g = tlGeom, snap = (g.pxH >= 130 ? 5 : 15) * 60e3, left = Math.max(g.OFF, Math.min(g.OFF + g.W0, d.l0 + dx));
+    const ms = Math.round((g.a + (left - g.OFF) / g.W0 * g.span) / snap) * snap, x = g.OFF + (ms - g.a) / g.span * g.W0; d.due = new Date(ms);
+    d.mk.style.left = x + 'px'; d.tip.style.left = x + 'px'; d.tip.style.top = d.mk.style.top; d.tip.textContent = `${pad(d.due.getHours())}:${pad(d.due.getMinutes())}`; });
+  const tlEnd = (e, cancel) => { const d = tlDrag; if(!d || (e && e.pointerId !== d.id)) return; tlDrag = null; if(!d.on) return;
+    tlSwallow = true; setTimeout(() => { tlSwallow = false; }, 350); if(d.tip) d.tip.remove(); d.mk.classList.remove('tldrag');
+    if(cancel || !d.due || localISO(d.due) === d.t.due){ d.mk.style.left = d.l0 + 'px'; return; }
+    const was = hhmmOf(d.t.due), to = localISO(d.due); tkUI.tlScroll = false;
+    tkUpdate(d.t.id, {due:to}, `Task moved — ${todoWhere(d.t)}: “${d.t.text}” ${was} → ${hhmmOf(to)}`); toast(`${todoWhere(d.t)}: ${d.t.text} → ${hhmmOf(to)}`); };
+  L.addEventListener('pointerup', e => tlEnd(e)); L.addEventListener('pointercancel', e => tlEnd(e, true));
+  document.addEventListener('keydown', e => { if(e.key === 'Escape' && tlDrag && tlDrag.on) tlEnd(null, true); });
+  L.addEventListener('click', e => { if(tlSwallow && e.target.closest('[data-tlm]')){ e.stopPropagation(); e.preventDefault(); } }, true);
   L.addEventListener('click', e => {
     const mk = e.target.closest('[data-tlm]'); if(mk){ openTkPop(mk, mk.dataset.tlm); return; }
     if(e.target.id === 'tkClearFilter'){ tkUI.bed = ''; renderTasks(); return; }
@@ -9343,6 +9364,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:346, d:'2026-11-29', items:['Tasks · Timeline: <b>drag a task chip</b> left or right along its row to move it to a new time — a bubble shows the time as you go (snaps to 5 min, or 15 when zoomed out). A tap still opens it; Esc cancels a drag.']},
   {v:345, d:'2026-11-29', items:['<b>Consults</b>: an <b>N/A</b> button next to Clear — marks “no consults needed” (grey N/A). Adding a service later replaces it.']},
   {v:344, d:'2026-11-29', items:['Rounds: a <b>📝 Scratchpad</b> at the top of the right column — jot notes or questions for the day team while you take sign-out. Saved with the patient; cleared when you start the next shift. No icon in the bed list.', 'Night rounds: <b>At a glance</b> now sits above the Night rounds checklist.']},
   {v:343, d:'2026-11-29', items:['Census → View → Sort: <b>By acuity</b> — Critically Ill, Hotspot, Watcher, Stable, then untagged; same tag sorted by bed.']},
