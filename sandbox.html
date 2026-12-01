@@ -4611,7 +4611,8 @@ function renderHistory(){
 function fitHeader(){ const h = document.querySelector('header.top'); if(!h) return; for(let i = 1; i <= 6; i++) h.classList.remove('fit' + i);
   for(let i = 1; i <= 6; i++){ if(h.offsetHeight <= 70) break; h.classList.add('fit' + i); } }
 { let fr = 0; window.addEventListener('resize', () => { cancelAnimationFrame(fr); fr = requestAnimationFrame(fitHeader); }); }
-function renderChrome(){ renderChromeInner(); try{ fitHeader(); }catch(e){} }
+let tkLastTab = null;   // v363: Tasks always opens on Timeline
+function renderChrome(){ let tkRe = false; try{ if(ui.tab === 'tasks' && tkLastTab !== 'tasks' && typeof tkUI !== 'undefined'){ tkRe = tkUI.view !== 'timeline'; tkUI.view = 'timeline'; tkUI.tlScroll = true; } tkLastTab = ui.tab; }catch(e){} renderChromeInner(); if(tkRe){ try{ renderTasks(); }catch(e){} } try{ fitHeader(); }catch(e){} }
 function renderChromeInner(){
   state.settings.shift = typeOf(activeType).night ? 'night' : 'day';
   const night = state.settings.shift === 'night';
@@ -6862,7 +6863,7 @@ function diagnostics(){
    Tasks are the same records as to-dos (state.todos) with a typed bed, an optional team and a result,
    so alerts, the clock button, Undo and the activity log all work for them too. */
 const DEFAULT_CHIPS = ['F/u labs','Vitals check','UOP check','Recheck K/Mg','Repeat lactate','F/u blood cx','Check FSG','Reassess pain','Reassess mental status','F/u imaging','Call family'];
-const tkUI = {view:(() => { try{ return localStorage.getItem(`${KEY_PREFIX}.tkView`) || 'time'; }catch(e){ return 'time'; } })(), showDone:true, bed:'',
+const tkUI = {view:'timeline',   // v363: Tasks always opens on Timeline showDone:true, bed:'',
   zoom:(() => { try{ return +localStorage.getItem(`${KEY_PREFIX}.tlZoom`) || 0; }catch(e){ return 0; } })(), tlScroll:true};   // v296: timeline zoom — 0 = whole shift, else hours on screen
 const TL_ZOOMS = [0, 8, 4, 2, 1];
 // score candidate times: nearest to now, preferring the future
@@ -9641,7 +9642,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
-  {v:363, d:'2026-12-01', items:['⏰ Tasks more than <b>2 hours overdue</b> now flash in their red pill (Tasks list, Timeline chips, Rounds to-dos and the task pop-up).']},
+  {v:363, d:'2026-12-01', items:['⏰ Tasks more than <b>2 hours overdue</b> now flash in their red pill (Tasks list, Timeline chips, Rounds to-dos and the task pop-up).', '<b>Tasks opens on Timeline</b> every time — By time / By patient are still a tap away for that visit.']},
   {v:362, d:'2026-12-01', items:['🫀 Fick tasks in <b>Timeline</b> view: tap the task chip and the pop-up has the 🫀 Fick button too.']},
   {v:361, d:'2026-12-01', items:['🫀 Fick: <b>PA catheter</b> in Avatar now counts as an S-G catheter (as do S-G catheter and Swan-Ganz).', 'Fick tasks on ICU boards always show the 🫀 Fick button. If it’s grey, tap it to see why (task not linked to a patient, or no S-G / PA catheter in Avatar). Tasks typed with a bed number but not linked are matched to that bed.']},
   {v:360, d:'2026-12-01', items:['🫀 <b>Fick from the task</b>: any task named “Fick”, “Ficks”, “Fick labs” etc. gets a 🫀 Fick button (Tasks screen and Rounds to-dos) for ICU patients with an S-G catheter — opens the calculator straight away. Saving ticks the task done (untick the box in the calculator to leave it open). If the S-G is out, the button opens the history instead.']},
