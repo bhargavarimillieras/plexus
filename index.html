@@ -631,6 +631,41 @@ body.tkfull #hclocks{margin-right:4px}
 body.touch .setnavb{padding:11px 10px}
 @media (max-width:719px){.setwrap{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}.setnav{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:6px}.setnavb{width:auto;flex:none;margin:0 4px 0 0}.setnavb .snt span{display:none}.modal.setmodal{height:92vh}}
 .t-cons.cons-na{background:var(--na-bg,#eceff1);color:var(--na-ink,#78909c);font-weight:600}
+/* v357 fick */
+.rs-fick{border-left:4px solid #C62828}.fkgrid,.fkout{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:6px 0}
+.fkv{border:1px solid var(--line);border-radius:8px;padding:4px 7px;display:flex;flex-direction:column;background:var(--panel)}.fkv span{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.03em}.fkv b{font:800 16px ui-monospace,Menlo,monospace}.fkv small{font-size:10.5px;color:var(--muted)}
+.fkv.bad{border-color:#D93025;background:color-mix(in srgb,#D93025 10%,var(--panel))}.fkv.bad b{color:#c5221f}.fkv.warn{border-color:#F29900;background:color-mix(in srgb,#F29900 10%,var(--panel))}
+.fkar{font-style:normal;font-size:10px;margin-left:3px;opacity:.7}.fktrail{display:flex;flex-wrap:wrap;gap:4px 6px;font-size:12px;color:var(--muted);margin:2px 0 6px}.fktrail b{font:700 11.5px ui-monospace,Menlo,monospace;color:var(--ink)}.fktrail i{font-style:normal;opacity:.6}
+.fkbtns{display:flex;gap:6px;flex-wrap:wrap}.fkwide{grid-column:1/-1}
+.modal.fkmodal{width:min(720px,96vw)}.modal.fkwideM{width:min(980px,96vw)}
+.fksetup{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px}
+.fksetup label{display:flex;gap:6px;align-items:center;font-weight:700;font-size:13px}.fksetup input{width:76px}
+.fkin{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.fkin label{display:flex;flex-direction:column;gap:2px;font-weight:700;font-size:12.5px}.fkin small{font-weight:500;color:var(--muted);font-size:10.5px}
+.fkin .fkat{grid-column:1/-1;flex-direction:row;align-items:center;gap:8px}
+.fkmodal input[type=number],.fkmodal input[type=datetime-local]{font:inherit;font-size:15px;padding:6px 8px;border:1px solid var(--line2);border-radius:8px;background:var(--panel);color:var(--ink);box-sizing:border-box;width:100%}
+.fksetup input[type=number]{width:84px}
+.fkmodal [hidden]{display:none!important}
+.fkio{margin-top:6px;padding:6px 8px;border:1px solid var(--line);border-left:4px solid #C62828;border-radius:8px;background:var(--panel)}.pop .fkio{margin-top:10px}
+.fkioh{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:4px}.fkrm{font-size:11.5px;font-weight:700;color:#b26a00}
+.fkpills{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}.fkp{font-size:11.5px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 8px;background:var(--bg)}.fkp b{font:800 12.5px ui-monospace,Menlo,monospace;color:var(--ink)}
+.fkp.bad{border-color:#D93025;color:#c5221f}.fkp.bad b{color:#c5221f}.fkp.warn{border-color:#F29900;color:#b26a00}.fkp.warn b{color:#b26a00}
+.t-io .iofk{position:absolute;right:3px;top:1px;font-size:9px;font-style:normal;line-height:1}
+.fkdet{margin:4px 0 8px}.fkdet summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--accent,#1a73e8)}
+.fksteps{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;font-size:12.5px;padding:8px 10px;background:var(--bg);border-radius:8px;margin-top:6px;text-align:left;white-space:normal}
+.fkst{display:contents}.fkst>b{font-weight:800;color:var(--muted)}.fkst span{font-variant-numeric:tabular-nums}.fkst small{display:block;color:var(--muted);font-size:11px}.fkans{font:800 12.5px ui-monospace,Menlo,monospace;color:var(--ink)}
+.fkcaret{border:0;background:none;font-size:13px;cursor:pointer;padding:0 6px 0 0;color:var(--muted)}.fkstrow td{background:var(--bg);text-align:left!important;white-space:normal!important}
+.fkchart{margin:4px 0 10px}.fkchips{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}.fkchip{font:700 12px inherit;font-family:inherit;border:1px solid var(--line2);background:var(--panel);color:var(--ink);border-radius:999px;padding:4px 10px;cursor:pointer}.fkchip.on{background:#C62828;border-color:#C62828;color:#fff}
+.fkchctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:4px}.fkref{font-size:12px;display:flex;gap:4px;align-items:center}
+.fkplot{position:relative;width:100%;touch-action:pan-y}.fkplot svg{display:block;max-width:100%;height:auto}
+.fkgridl{stroke:var(--line);stroke-width:1}.fkax{font:600 11px ui-monospace,Menlo,monospace;fill:var(--muted)}.fkline{fill:none;stroke:#C62828;stroke-width:2.2;stroke-linejoin:round}
+.fkpt{fill:var(--panel);stroke:#C62828;stroke-width:2}.fkpt.bad{fill:#D93025}.fkpt.warn{fill:#F29900}.fkpt.hl{stroke-width:3.5;r:7}
+.fkrefl{stroke-dasharray:5 4;stroke-width:1.3}.fkrefl.bad{stroke:#D93025}.fkrefl.warn{stroke:#F29900}.fkreft.bad{fill:#D93025}.fkreft.warn{fill:#b26a00}.fkguide{stroke:var(--muted);stroke-dasharray:3 3}
+.fktip{position:absolute;transform:translate(-50%,-100%);background:var(--ink);color:var(--panel);border-radius:6px;padding:4px 8px;font-size:12px;pointer-events:none;white-space:nowrap;display:flex;flex-direction:column}
+.fktip[hidden]{display:none}
+.modal:has(.fktable){width:min(1100px,96vw);max-width:96vw}
+@media (max-width:719px){.fkin,.fkgrid,.fkout{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fktable{overflow:auto;max-height:60vh}.fktable table{border-collapse:collapse;width:100%;font-size:12.5px}.fktable th,.fktable td{padding:5px 7px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.fktable th:first-child,.fktable td:first-child{text-align:left}
+.fktable td.bad{color:#c5221f;font-weight:800}.fktable td.warn{color:#b26a00;font-weight:700}.fktable .fkact{text-align:right}
 /* v337 acuity */
 .acutd{min-width:118px}.acusel{font:600 13px inherit;font-family:inherit;border:1px solid var(--line2);border-radius:8px;padding:4px 6px;background:var(--panel);color:var(--ink);width:100%;min-height:32px}
 .acusel.acu-S{background:#E6F4EA;border-color:#81C995;color:#137333}.acusel.acu-W{background:#FEEFC3;border-color:#F29900;color:#7a4a00}.acusel.acu-H{background:#FCE8E6;border-color:#D93025;color:#a50e0e}
@@ -2039,7 +2074,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '356';
+const APP_VERSION = '358';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -3643,7 +3678,7 @@ function cellHTML0(cell, col, kind, id, ri, ci, ro){
     const g = ioNum(cell.goal) ? cell.goal : null;
     const st = n === null ? (txt ? 'part' : 'none') : g !== null ? (ioGoalMet(n, g) ? 'met' : 'miss') : n < 0 ? 'neg' : n > 0 ? 'pos' : 'even';
     const title = `${col.h}: ${ioText(cell) || (legacy ? legacy.label + ' (old status)' : 'not entered')}${cell.t && cell.t !== 'N/A' ? ' — ' + cell.t : ''}`;
-    return `<div class="tc t-io io-${st} ${col.size||''}" ${ro ? '' : 'tabindex="0"'} data-kind="${kind}" data-id="${id}" data-col="${col.k}" data-ri="${ri}" data-ci="${ci}" title="${esc(title)}${ioLog(cell).length > 1 ? ' · ' + ioLog(cell).length + ' updates' : ''}"><span class="txt">${esc(txt)}</span>${ioLast(cell) && ioLast(cell).at ? `<i class="iotime">${esc(hhmmOf(ioLast(cell).at))}${ioLog(cell).length > 1 ? ' ·' + ioLog(cell).length : ''}</i>` : ''}${g !== null ? `<i class="iogoal">◎${esc(g === 0 ? 'even' : ioSigned(g).replace(' ', ''))}</i>` : ''}</div>`;
+    return `<div class="tc t-io io-${st} ${col.size||''}" ${ro ? '' : 'tabindex="0"'} data-kind="${kind}" data-id="${id}" data-col="${col.k}" data-ri="${ri}" data-ci="${ci}" title="${esc(title)}${ioLog(cell).length > 1 ? ' · ' + ioLog(cell).length + ' updates' : ''}"><span class="txt">${esc(txt)}</span>${kind === 'p' && (() => { const q = rowOf('p', id); return q && fickOn(q) && fickSorted(q).length; })() ? '<i class="iofk" title="Fick sets logged — open I/O">🫀</i>' : ''}${ioLast(cell) && ioLast(cell).at ? `<i class="iotime">${esc(hhmmOf(ioLast(cell).at))}${ioLog(cell).length > 1 ? ' ·' + ioLog(cell).length : ''}</i>` : ''}${g !== null ? `<i class="iogoal">◎${esc(g === 0 ? 'even' : ioSigned(g).replace(' ', ''))}</i>` : ''}</div>`;
   }
   if(col.type === 'gtt'){
     const pr = kind === 'p' ? rowOf('p', id) : null, hep = hepOn(pr);
@@ -4720,6 +4755,7 @@ function openPop(cellEl, focusEditor=false){
       <div class="ed"><input type="text" data-ionote value="${esc(cell.t === 'N/A' ? '' : cell.t || '')}" placeholder="Note (optional)"></div>
       <div class="muted" style="font-size:11px;margin-top:5px">mL, or litres with “L” (1.2L). Add amounts with + (800+450). Running totals so far this shift.</div>
       ${iol.length ? `<div class="iolog"><div class="iolh">I/O log · ${iol.length} check${iol.length === 1 ? '' : 's'}</div>${iol.map((e, i) => `<div class="iolr ${i ? '' : 'cur'}"><b>${e.at ? esc(hhmmOf(e.at)) : 'earlier'}</b><span>${esc(ioEntryTxt(e))}</span><span class="ioln ${ioNum(e.in) && ioNum(e.out) ? (e.in - e.out < 0 ? 'neg' : e.in - e.out > 0 ? 'pos' : '') : ''}">${esc(ioNetTxt(e))}</span><button type="button" class="ib" data-iodel="${e.id}" title="Remove this check">✕</button></div>`).join('')}</div>` : ''}`;
+    if(kind === 'p') body += fickIoHTML(rowOf('p', id));
   } else if(col.type === 'gtt'){
     body += gttPopHTML(cell, kind === 'p' ? rowOf('p', id) : null);
   } else if(col.type === 'cons'){
@@ -5051,6 +5087,147 @@ function evParse(txt){ let t = new Date(), m = String(txt).match(/^(\d{1,2}:\d{2
 function evAdd(pid, raw){ const {t, txt} = evParse(raw); if(!txt) return false; const p = rowOf('p', pid); if(!p) return false;
   mutate(() => { const q = rowOf('p', pid); const cut = addDays(state.boardDate, -7); q.events = [...(q.events || []).filter(e => String(e.t).slice(0, 10) >= cut), {id:uid(), t, txt}]; }, {label:`${p.bed || 'Patient'}: overnight event — ${txt}`, cat:'rounds'}); return true; }
 function evDel(pid, eid){ const p = rowOf('p', pid); if(!p) return; mutate(() => { const q = rowOf('p', pid); q.events = (q.events || []).filter(e => e.id !== eid); }, {label:`${p.bed || 'Patient'}: overnight event removed`, cat:'rounds'}); }
+/* v357: 🫀 Fick — ICU patients with an S-G catheter. Time-stamped sets; age / BSA remembered per patient.
+   CO = BSA × VO2 / (13.4 × Hgb × (SaO2 − SvO2)/100), VO2 = 125 mL/min/m² if age < 70 else 110. CI = CO/BSA. SVR = (MAP−CVP)×80/CO.
+   PVR = (mPAP−PCWP)/CO. PAPi = (PASP−PADP)/CVP. CPO = MAP×CO/451. API = (SBP−DBP)/PCWP. */
+const FICK_IN = [['cvp','CVP','mmHg'], ['pasp','PASP','mmHg'], ['padp','PADP','mmHg'], ['mpap','mPAP','mmHg'], ['pcwp','PCWP','mmHg · optional'], ['svo2','SvO₂','% · mixed venous (PA port)'], ['sbp','SBP','mmHg'], ['dbp','DBP','mmHg'], ['map','MAP','mmHg · blank = calculated'], ['hgb','Hgb','g/dL'], ['sao2','SaO₂','% · ABG or SpO₂']];
+const fnum = v => { const n = parseFloat(v); return isFinite(n) ? n : null; };
+const hasSG = p => ldtItems(p.cells && p.cells.avatar).some(it => !it.rm && /^(s-?g|swan)/i.test(it.k || ''));
+const fickOn = p => isIcuBoard() && (hasSG(p) || !!(p.fick && (p.fick.log || []).length));
+const fickBSA = f => { if(!f) return null; if(f.bsaMode === 'calc'){ const h = fnum(f.ht), w = fnum(f.wt); return h && w ? Math.sqrt(h * w / 3600) : null; } return fnum(f.bsa); };
+function fickCalc(e, f){ if(e && e.sbsa != null) f = {bsa:e.sbsa, age:e.sage, bsaMode:'direct'}; const g = k => fnum(e[k]), bsa = fickBSA(f), age = fnum(f && f.age), hgb = g('hgb'), sa = g('sao2'), sv = g('svo2'), cvp = g('cvp');
+  let map = g('map'), mapCalc = false; if(map === null && g('sbp') !== null && g('dbp') !== null){ map = (g('sbp') + 2 * g('dbp')) / 3; mapCalc = true; }
+  const r = {map, mapCalc, vo2:age === null ? null : age < 70 ? 125 : 110, bsa};
+  r.co = bsa && r.vo2 && hgb && sa !== null && sv !== null && sa > sv ? bsa * r.vo2 / (13.4 * hgb * (sa - sv) / 100) : null;
+  r.ci = r.co && bsa ? r.co / bsa : null;
+  r.svr = r.co && map !== null && cvp !== null ? (map - cvp) * 80 / r.co : null;
+  r.pvr = r.co && g('mpap') !== null && g('pcwp') !== null ? (g('mpap') - g('pcwp')) / r.co : null;
+  r.papi = g('pasp') !== null && g('padp') !== null && cvp ? (g('pasp') - g('padp')) / cvp : null;
+  r.cpo = r.co && map !== null ? map * r.co / 451 : null;
+  r.api = g('sbp') !== null && g('dbp') !== null && g('pcwp') ? (g('sbp') - g('dbp')) / g('pcwp') : null;
+  r.miss = [!bsa && 'BSA', age === null && 'age', !hgb && 'Hgb', sa === null && 'SaO₂', sv === null && 'SvO₂'].filter(Boolean); return r; }
+const FICK_OUT = [['co','CO','L/min',2], ['ci','CI','L/min/m²',2], ['svr','SVR','dyn·s/cm⁵',0], ['pvr','PVR','WU',1], ['cpo','CPO','W',2], ['papi','PAPi','',1], ['api','API','',1]];
+const fickFlag = (k, v) => v === null ? '' : (k === 'ci' && v < 2.2) || (k === 'cpo' && v < 0.6) || (k === 'papi' && v < 0.9) ? 'bad' : (k === 'svr' && (v > 1200 || v < 800)) || (k === 'pvr' && v > 3) || (k === 'ci' && v < 2.5) ? 'warn' : '';
+function fickSteps(e, f){ const r = fickCalc(e, f), n = (v, d) => v === null || v === undefined || v === '' ? '?' : (+v).toFixed(d).replace(/\.0+$/, ''), g = k => fnum(e[k]);
+  const L = [], add = (h, body) => L.push(`<div class="fkst"><b>${h}</b><span>${body}</span></div>`), need = w => `<i class="muted">needs ${w}</i>`, ans = (v, d, u) => `<b class="fkans">${fickFmt(v, d)}${u ? ' ' + u : ''}</b>`;
+  const ht = e.sbsa != null ? e.sht : (f && f.bsaMode === 'calc' ? f.ht : null), wt = e.sbsa != null ? e.swt : (f && f.bsaMode === 'calc' ? f.wt : null);
+  add('BSA', r.bsa ? (fnum(ht) && fnum(wt) ? `Mosteller √(height ${n(ht, 1)} cm × weight ${n(wt, 1)} kg ÷ 3600) = ${ans(r.bsa, 2, 'm²')}` : `entered = ${ans(r.bsa, 2, 'm²')}`) : need('BSA'));
+  const age = e.sbsa != null ? e.sage : f && f.age; let vo2t = null;
+  add('VO₂', r.vo2 ? `age ${n(age, 0)} ${fnum(age) < 70 ? '<' : '≥'} 70 → assumed ${r.vo2} mL/min/m²${r.bsa ? ` × BSA ${n(r.bsa, 2)} = ${ans(vo2t = r.vo2 * r.bsa, 1, 'mL O₂/min')}` : ''}` : need('age'));
+  const hgb = g('hgb'), sa = g('sao2'), sv = g('svo2'), dif = hgb && sa !== null && sv !== null ? 13.4 * hgb * (sa - sv) / 100 : null;
+  add('A–V O₂ difference', dif !== null ? `13.4 × Hgb ${n(hgb, 1)} × (SaO₂ ${n(sa, 1)} − SvO₂ ${n(sv, 1)}) ÷ 100 = ${ans(dif, 1, 'mL O₂/L blood')}<small>13.4 = 1.34 mL O₂ per g Hgb × 10 (dL → L)</small>` : need('Hgb, SaO₂, SvO₂'));
+  add('CO', r.co ? `VO₂ ${n(vo2t, 1)} ÷ A–V difference ${n(dif, 1)} = ${ans(r.co, 2, 'L/min')}` : need([!vo2t && 'VO₂', dif === null && 'A–V difference'].filter(Boolean).join(', ') || 'SaO₂ > SvO₂'));
+  add('CI', r.ci ? `CO ${n(r.co, 2)} ÷ BSA ${n(r.bsa, 2)} = ${ans(r.ci, 2, 'L/min/m²')}` : need('CO'));
+  add('MAP', r.map === null ? need('MAP or SBP/DBP') : r.mapCalc ? `(SBP ${n(g('sbp'), 0)} + 2 × DBP ${n(g('dbp'), 0)}) ÷ 3 = ${ans(r.map, 0, 'mmHg')}` : `entered = ${ans(r.map, 0, 'mmHg')}`);
+  add('SVR', r.svr !== null ? `(MAP ${n(r.map, 0)} − CVP ${n(g('cvp'), 0)}) × 80 ÷ CO ${n(r.co, 2)} = ${ans(r.svr, 0, 'dyn·s/cm⁵')}` : need('MAP, CVP, CO'));
+  add('PVR', r.pvr !== null ? `(mPAP ${n(g('mpap'), 0)} − PCWP ${n(g('pcwp'), 0)}) ÷ CO ${n(r.co, 2)} = ${ans(r.pvr, 1, 'WU')}` : need('mPAP, PCWP, CO'));
+  add('CPO', r.cpo !== null ? `MAP ${n(r.map, 0)} × CO ${n(r.co, 2)} ÷ 451 = ${ans(r.cpo, 2, 'W')}` : need('MAP, CO'));
+  add('PAPi', r.papi !== null ? `(PASP ${n(g('pasp'), 0)} − PADP ${n(g('padp'), 0)}) ÷ CVP ${n(g('cvp'), 0)} = ${ans(r.papi, 1)}` : need('PASP, PADP, CVP'));
+  add('API', r.api !== null ? `(SBP ${n(g('sbp'), 0)} − DBP ${n(g('dbp'), 0)}) ÷ PCWP ${n(g('pcwp'), 0)} = ${ans(r.api, 1)}` : need('SBP, DBP, PCWP'));
+  return `<div class="fksteps">${L.join('')}</div>`; }
+const fickFmt = (v, d) => v === null || v === undefined ? '—' : (+v).toFixed(d);
+const fickEpic = (e, r) => [`PCWP ${e.pcwp !== '' && e.pcwp != null ? e.pcwp : 'n/a'}`, `SvO2 ${e.svo2}%`, `CO ${fickFmt(r.co, 2)}`, `CI ${fickFmt(r.ci, 2)}`, `SVR ${fickFmt(r.svr, 0)}`].join(' · ');
+const fickCanNew = p => isIcuBoard() && hasSG(p);
+const fickSorted = p => ((p.fick || {}).log || []).slice().sort((a, b) => String(a.at).localeCompare(String(b.at)));
+function fickIoHTML(p){ if(!p || !fickOn(p)) return ''; const f = p.fick || {}, L = fickSorted(p), last = L[L.length - 1], sg = hasSG(p);
+  const r = last ? fickCalc(last, f) : null, prev = L.length > 1 ? fickCalc(L[L.length - 2], f) : null;
+  const arrow = k => !prev || r[k] === null || prev[k] === null ? '' : r[k] > prev[k] * 1.03 ? '<i class="fkar">▲</i>' : r[k] < prev[k] * 0.97 ? '<i class="fkar">▼</i>' : '';
+  return `<div class="fkio"><div class="fkioh"><b>🫀 Fick</b><span class="muted small">${last ? `${esc(fmtShort(last.at.slice(0, 10)))} ${esc(hhmmOf(last.at))} · ${L.length} set${L.length === 1 ? '' : 's'}` : 'no sets yet'}</span>${sg ? '' : '<span class="fkrm">S-G removed · history only</span>'}</div>
+    ${r ? `<div class="fkpills">${FICK_OUT.map(([k, l, u, d]) => `<span class="fkp ${fickFlag(k, r[k])}">${l} <b>${fickFmt(r[k], d)}</b>${arrow(k)}</span>`).join('')}</div>` : ''}
+    <div class="fkbtns">${sg ? `<button type="button" class="btn sm primary" data-fick="${p.id}">＋ New Fick</button>` : ''}${L.length ? `<button type="button" class="btn sm" data-fickh="${p.id}">History &amp; trend</button>` : ''}</div></div>`; }
+function fickCardHTML(p){ if(!fickOn(p)) return ''; const f = p.fick || {}, L = (f.log || []).slice().sort((a, b) => String(a.at).localeCompare(String(b.at))), last = L[L.length - 1];
+  const r = last ? fickCalc(last, f) : null, prev = L.length > 1 ? fickCalc(L[L.length - 2], f) : null;
+  const arrow = k => !prev || r[k] === null || prev[k] === null ? '' : r[k] > prev[k] * 1.03 ? '<i class="fkar">▲</i>' : r[k] < prev[k] * 0.97 ? '<i class="fkar">▼</i>' : '';
+  return `<div class="rs-card rs-fick"><div class="rs-cardh"><span>🫀 Fick</span><span class="muted small">${last ? `${esc(fmtShort(last.at.slice(0, 10)))} ${esc(hhmmOf(last.at))} · ${L.length} set${L.length === 1 ? '' : 's'}` : 'no sets yet'}</span></div>
+    ${r ? `<div class="fkgrid">${FICK_OUT.map(([k, l, u, d]) => `<div class="fkv ${fickFlag(k, r[k])}"><span>${l}</span><b>${fickFmt(r[k], d)}${arrow(k)}</b></div>`).join('')}</div>
+      ${L.length > 1 ? `<div class="fktrail">CI ${L.slice(-5).map(e => `<span><b>${esc(hhmmOf(e.at))}</b> ${fickFmt(fickCalc(e, f).ci, 2)}</span>`).join('<i>→</i>')}</div>` : ''}` : `<div class="muted small">Log a set of numbers to calculate CO / CI, SVR, PVR, CPO, PAPi and API.</div>`}
+    <div class="fkbtns"><button type="button" class="btn sm primary" data-fick="${p.id}">＋ New Fick</button>${L.length ? `<button type="button" class="btn sm" data-fickh="${p.id}">History &amp; trend</button>` : ''}</div></div>`; }
+function fickSaveSetup(pid, patch){ mutate(() => { const q = rowOf('p', pid); q.fick = {...(q.fick || {}), ...patch, log:(q.fick && q.fick.log) || []}; }, {render:false}); }
+function fickModal(pid){ const p = rowOf('p', pid); if(!p) return; if(!hasSG(p)){ toast('Add an S-G catheter in Avatar to chart a new Fick'); if(fickSorted(p).length) fickHistory(pid); return; } const f = {...(p.fick || {})}, L = (f.log || []).slice().sort((a, b) => String(a.at).localeCompare(String(b.at))), last = L[L.length - 1] || {};
+  const now = localISO(new Date());
+  modal(`<h3>🫀 Fick · ${esc(p.bed || 'patient')}</h3>
+    <div class="fksetup"><label>Age <input type="number" inputmode="numeric" data-fs="age" value="${esc(f.age ?? '')}" placeholder="yrs"></label>
+      <span class="seg fkbsa"><button type="button" data-bsam="direct" class="${f.bsaMode !== 'calc' ? 'on' : ''}">Enter BSA</button><button type="button" data-bsam="calc" class="${f.bsaMode === 'calc' ? 'on' : ''}">From height / weight</button></span>
+      <label class="fk-d" ${f.bsaMode === 'calc' ? 'hidden' : ''}>BSA <input type="number" step="0.01" inputmode="decimal" data-fs="bsa" value="${esc(f.bsa ?? '')}" placeholder="m²"></label>
+      <label class="fk-c" ${f.bsaMode === 'calc' ? '' : 'hidden'}>Height <input type="number" inputmode="decimal" data-fs="ht" value="${esc(f.ht ?? '')}" placeholder="cm"></label>
+      <label class="fk-c" ${f.bsaMode === 'calc' ? '' : 'hidden'}>Weight <input type="number" inputmode="decimal" data-fs="wt" value="${esc(f.wt ?? '')}" placeholder="kg"></label>
+      <span class="fk-c muted small" ${f.bsaMode === 'calc' ? '' : 'hidden'} id="fkBsaOut"></span>
+      <span class="muted small" id="fkVo2"></span></div>
+    <div class="fkin"><label class="fkat">Time <input type="datetime-local" data-fe="at" value="${esc(now.slice(0, 16))}"></label>
+      ${FICK_IN.map(([k, l, u]) => `<label><span>${l}</span><input type="number" step="any" inputmode="decimal" data-fe="${k}" value="${esc((k === 'hgb' || k === 'sao2') && last[k] != null ? last[k] : '')}"><small>${u}</small></label>`).join('')}</div>
+    <div class="fkout" id="fkOut"></div><details class="fkdet"><summary>Show step-by-step calculation</summary><div id="fkSteps"></div></details>
+    <p class="muted small">Hgb and SaO₂ start from the last set — change them if they’re different. Age and BSA are saved with this patient; each set keeps the BSA it was entered with.</p>`,
+    [['Cancel'], ['History &amp; trend', '', () => { setTimeout(() => fickHistory(pid), 0); }], ['Save set', 'primary', m => {
+      const md = modalEl.querySelector('.modal'), e = {id:uid()}; md.querySelectorAll('[data-fe]').forEach(i => { e[i.dataset.fe] = i.value; }); e.at = e.at ? localISO(new Date(e.at)) : now;
+      const setup = fickSetupFrom(md); if(!FICK_IN.some(([k]) => fnum(e[k]) !== null)){ toast('Enter some numbers first'); return false; }
+      FICK_IN.forEach(([k]) => { e[k] = fnum(e[k]) === null ? '' : fnum(e[k]); }); e.sbsa = fickBSA(setup); e.sage = fnum(setup.age); if(setup.bsaMode === 'calc'){ e.sht = setup.ht; e.swt = setup.wt; }
+      mutate(() => { const q = rowOf('p', pid); q.fick = {...(q.fick || {}), ...setup}; q.fick.log = [...(q.fick.log || []), e]; }, {label:`${p.bed}: Fick set logged ${hhmmOf(e.at)}`, cat:'rounds'});
+      const r = fickCalc(e, {...f, ...setup}); toast(`Fick saved — CO ${fickFmt(r.co, 2)} · CI ${fickFmt(r.ci, 2)}`); if(typeof renderRounds === 'function' && $('#rounds') && !$('#rounds').hidden) renderRounds(); }]],
+    md => { md.classList.add('fkmodal');
+      const draw = () => { const setup = fickSetupFrom(md), e = {}; md.querySelectorAll('[data-fe]').forEach(i => { e[i.dataset.fe] = i.value; }); const r = fickCalc(e, setup);
+        const bo = md.querySelector('#fkBsaOut'); if(bo) bo.textContent = setup.bsaMode === 'calc' ? (fickBSA(setup) ? `BSA ${fickBSA(setup).toFixed(2)} m² (Mosteller)` : '') : '';
+        md.querySelector('#fkVo2').textContent = r.vo2 ? `VO₂ assumed ${r.vo2} mL/min/m² (age ${fnum(setup.age) < 70 ? '< 70' : '≥ 70'})` : '';
+        md.querySelector('#fkSteps').innerHTML = fickSteps(e, setup); md.querySelector('#fkOut').innerHTML = `${FICK_OUT.map(([k, l, u, d]) => `<div class="fkv ${fickFlag(k, r[k])}"><span>${l}</span><b>${fickFmt(r[k], d)}</b><small>${u}</small></div>`).join('')}
+          ${r.mapCalc ? `<div class="muted small fkwide">MAP calculated from SBP / DBP: ${fickFmt(r.map, 0)}</div>` : ''}${r.miss.length ? `<div class="muted small fkwide">CO needs: ${r.miss.join(', ')}</div>` : ''}`; };
+      md.addEventListener('input', draw);
+      md.addEventListener('click', e => { const b = e.target.closest('[data-bsam]'); if(!b) return; md.querySelectorAll('[data-bsam]').forEach(x => x.classList.toggle('on', x === b));
+        md.querySelectorAll('.fk-d').forEach(x => x.hidden = b.dataset.bsam === 'calc'); md.querySelectorAll('.fk-c').forEach(x => x.hidden = b.dataset.bsam !== 'calc'); md.dataset.bsam = b.dataset.bsam; draw(); });
+      md.dataset.bsam = f.bsaMode === 'calc' ? 'calc' : 'direct'; draw(); setTimeout(() => { const i = md.querySelector(f.age ? '[data-fe="cvp"]' : '[data-fs="age"]'); if(i) i.focus(); }, 30); }); }
+const FICK_CH = [['ci','CI','L/min/m²',2], ['co','CO','L/min',2], ['svr','SVR','dyn·s/cm⁵',0], ['pvr','PVR','WU',1], ['cpo','CPO','W',2], ['papi','PAPi','',1], ['api','API','',1], ['svo2','SvO₂','%',1], ['cvp','CVP','mmHg',0], ['pcwp','PCWP','mmHg',0], ['mpap','mPAP','mmHg',0], ['map','MAP','mmHg',0]];
+const FICK_REF = {ci:[[2.2,'bad'],[2.5,'warn']], cpo:[[0.6,'bad']], papi:[[0.9,'bad']], svr:[[800,'warn'],[1200,'warn']], pvr:[[3,'warn']]};
+let fkChartK = 'ci', fkChartR = 'all', fkChartRef = false;
+const fickChartShell = () => `<div class="fkchart"><div class="fkchips">${FICK_CH.map(([k, l]) => `<button type="button" class="fkchip" data-fkm="${k}">${l}</button>`).join('')}</div>
+  <div class="fkchctl"><span class="seg fkrng">${[['all','All'],['168','7 d'],['72','72 h'],['24','24 h']].map(([k, l]) => `<button type="button" data-fkr="${k}">${l}</button>`).join('')}</span><label class="fkref"><input type="checkbox" data-fkref> Fit reference lines</label><span class="muted small" data-fkinfo></span></div>
+  <div class="fkplot"><svg data-fksvg role="img" aria-label="Fick trend chart"></svg><div class="fktip" hidden></div></div></div>`;
+function fickChartWire(md, p){ const f = p.fick || {}, wrap = md.querySelector('.fkchart'), svg = wrap.querySelector('[data-fksvg]'), tip = wrap.querySelector('.fktip'); let pts = [];
+  const val = (e, k) => { if(['co','ci','svr','pvr','cpo','papi','api','map'].includes(k)) return fickCalc(e, f)[k]; return fnum(e[k]); };
+  const niceStep = raw => { const m = Math.pow(10, Math.floor(Math.log10(raw))), x = raw / m; return (x <= 1 ? 1 : x <= 2 ? 2 : x <= 2.5 ? 2.5 : x <= 5 ? 5 : 10) * m; };
+  const draw = () => { const def = FICK_CH.find(x => x[0] === fkChartK) || FICK_CH[0], [k, lab, unit, dp] = def, all = fickSorted(p);
+    wrap.querySelectorAll('[data-fkm]').forEach(b => b.classList.toggle('on', b.dataset.fkm === k)); wrap.querySelectorAll('[data-fkr]').forEach(b => b.classList.toggle('on', b.dataset.fkr === fkChartR));
+    const refs = FICK_REF[k] || [], rc = wrap.querySelector('[data-fkref]'); rc.checked = fkChartRef; rc.parentNode.hidden = !refs.length;
+    const tLast = all.length ? new Date(all[all.length - 1].at).getTime() : 0, cut = fkChartR === 'all' ? -Infinity : tLast - (+fkChartR) * 3600e3;
+    pts = all.map(e => ({e, t:new Date(e.at).getTime(), v:val(e, k)})).filter(x => x.v !== null && isFinite(x.v) && x.t >= cut);
+    const W = Math.max(280, wrap.clientWidth || 700), H = W < 500 ? 200 : 240, pl = 52, pr = 16, pt = 14, pb = 34, iw = W - pl - pr, ih = H - pt - pb;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('width', W); svg.setAttribute('height', H); tip.hidden = true;
+    const info = wrap.querySelector('[data-fkinfo]'); info.textContent = `${lab}${unit ? ' (' + unit + ')' : ''} · ${pts.length} point${pts.length === 1 ? '' : 's'}`;
+    if(!pts.length){ svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" class="fkax">No ${esc(lab)} values in this range</text>`; return; }
+    let lo = Math.min(...pts.map(x => x.v)), hi = Math.max(...pts.map(x => x.v));
+    if(fkChartRef) refs.forEach(([y]) => { lo = Math.min(lo, y); hi = Math.max(hi, y); });
+    if(hi - lo < 1e-9){ const d = Math.abs(hi) * 0.1 || 1; lo -= d; hi += d; } else { const pad = (hi - lo) * 0.12; lo -= pad; hi += pad; }
+    if(lo < 0 && Math.min(...pts.map(x => x.v)) >= 0 && !(fkChartRef && refs.some(([y]) => y < 0))) lo = Math.max(lo, 0);
+    const step = niceStep((hi - lo) / 5); lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
+    const sd = Math.max(0, -Math.floor(Math.log10(step) + 1e-9)) + (String(step).includes('.5') && step < 1 ? 1 : 0);
+    const t0 = pts[0].t, t1 = pts[pts.length - 1].t, X = t => t1 === t0 ? pl + iw / 2 : pl + (t - t0) / (t1 - t0) * iw, Y = v => pt + (hi - v) / (hi - lo) * ih;
+    let g = ''; for(let y = lo; y <= hi + step / 2; y += step){ g += `<line x1="${pl}" x2="${W - pr}" y1="${Y(y)}" y2="${Y(y)}" class="fkgridl"/><text x="${pl - 6}" y="${Y(y) + 4}" text-anchor="end" class="fkax">${y.toFixed(sd)}</text>`; }
+    refs.forEach(([y, c]) => { if(y >= lo && y <= hi) g += `<line x1="${pl}" x2="${W - pr}" y1="${Y(y)}" y2="${Y(y)}" class="fkrefl ${c}"/><text x="${W - pr - 2}" y="${Y(y) - 3}" text-anchor="end" class="fkax fkreft ${c}">${y}</text>`; });
+    const sameDay = new Date(t0).toDateString() === new Date(t1).toDateString(), tl = t => { const d = new Date(t), iso = localISO(d); return sameDay ? hhmmOf(iso) : `${fmtShort(iso.slice(0, 10))} ${hhmmOf(iso)}`; };
+    const nx = Math.min(pts.length, W < 500 ? 3 : 6), xs = nx <= 1 ? [t0] : Array.from({length:nx}, (_, i) => t0 + (t1 - t0) * i / (nx - 1));
+    xs.forEach((t, i) => { g += `<text x="${X(t)}" y="${H - 10}" text-anchor="${nx > 1 && i === 0 ? 'start' : nx > 1 && i === nx - 1 ? 'end' : 'middle'}" class="fkax">${esc(tl(t))}</text>`; });
+    const path = pts.map((q, i) => `${i ? 'L' : 'M'}${X(q.t).toFixed(1)},${Y(q.v).toFixed(1)}`).join('');
+    svg.innerHTML = `${g}<path d="${path}" class="fkline"/>${pts.map((q, i) => `<circle cx="${X(q.t)}" cy="${Y(q.v)}" r="5" class="fkpt ${fickFlag(k, q.v)}" data-i="${i}"/>`).join('')}<line class="fkguide" y1="${pt}" y2="${pt + ih}" x1="-10" x2="-10"/>`;
+    svg._geom = {X, Y, k, lab, unit, dp, W}; };
+  const show = ev => { if(!pts.length || !svg._geom) return; const {X, Y, lab, unit, dp, k} = svg._geom, bx = svg.getBoundingClientRect(), sx = (ev.clientX - bx.left) * (svg._geom.W / bx.width);
+    let best = 0; pts.forEach((q, i) => { if(Math.abs(X(q.t) - sx) < Math.abs(X(pts[best].t) - sx)) best = i; }); const q = pts[best], gl = svg.querySelector('.fkguide');
+    gl.setAttribute('x1', X(q.t)); gl.setAttribute('x2', X(q.t)); svg.querySelectorAll('.fkpt').forEach((c, i) => c.classList.toggle('hl', i === best));
+    tip.innerHTML = `<b>${esc(fmtShort(q.e.at.slice(0, 10)))} ${esc(hhmmOf(q.e.at))}</b><span>${esc(lab)} ${fickFmt(q.v, dp)}${unit ? ' ' + esc(unit) : ''}</span>`; tip.hidden = false;
+    const px = X(q.t) * bx.width / svg._geom.W, py = Y(q.v) * bx.height / svg.getAttribute('height'); tip.style.left = Math.min(Math.max(px, 60), bx.width - 60) + 'px'; tip.style.top = Math.max(py - 8, 0) + 'px'; };
+  svg.addEventListener('pointermove', show); svg.addEventListener('pointerdown', show); svg.addEventListener('pointerleave', () => { tip.hidden = true; });
+  wrap.addEventListener('click', e => { const m = e.target.closest('[data-fkm]'), r = e.target.closest('[data-fkr]'); if(m){ fkChartK = m.dataset.fkm; draw(); } else if(r){ fkChartR = r.dataset.fkr; draw(); } });
+  wrap.querySelector('[data-fkref]').addEventListener('change', e => { fkChartRef = e.target.checked; draw(); });
+  if(window.ResizeObserver){ let w0 = 0; new ResizeObserver(() => { const w = wrap.clientWidth; if(Math.abs(w - w0) > 4){ w0 = w; draw(); } }).observe(wrap); }
+  requestAnimationFrame(draw); }
+function fickSetupFrom(md){ const v = k => (md.querySelector(`[data-fs="${k}"]`) || {}).value; return {age:fnum(v('age')), bsa:fnum(v('bsa')), ht:fnum(v('ht')), wt:fnum(v('wt')), bsaMode:md.dataset.bsam === 'calc' ? 'calc' : 'direct'}; }
+function fickHistory(pid){ const p = rowOf('p', pid); if(!p) return; const f = p.fick || {}, L = (f.log || []).slice().sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  const NC = FICK_OUT.length + 7, row = e => { const r = fickCalc(e, f); return `<tr><td class="mono"><button type="button" class="fkcaret" data-fkstep="${e.id}" title="Show step-by-step calculation" aria-expanded="false">▸</button><b>${esc(fmtShort(e.at.slice(0, 10)))} ${esc(hhmmOf(e.at))}</b></td>${FICK_OUT.map(([k, l, u, d]) => `<td class="${fickFlag(k, r[k])}">${fickFmt(r[k], d)}</td>`).join('')}<td>${esc(e.svo2)}</td><td>${esc(e.cvp)}</td><td>${esc(e.pcwp === '' ? '—' : e.pcwp)}</td><td>${esc(r.map === null ? '' : Math.round(r.map))}</td><td>${esc(e.hgb)}</td>
+    <td class="fkact"><button type="button" class="ib" data-fkcopy="${e.id}" title="Copy for Epic">📋</button><button type="button" class="ib" data-fkdel="${e.id}" title="Remove this set">✕</button></td></tr><tr class="fkstrow" data-fksr="${e.id}" hidden><td colspan="${NC}">${fickSteps(e, f)}</td></tr>`; };
+  modal(`<h3>🫀 Fick trend · ${esc(p.bed || 'patient')}</h3>${hasSG(p) ? '' : '<p class="fkrm">S-G catheter removed — history is read-only. Re-add it in Avatar to chart new sets.</p>'}<p class="muted small">Age ${esc(f.age ?? '—')} · BSA ${fickBSA(f) ? fickBSA(f).toFixed(2) + ' m²' : '—'}${f.bsaMode === 'calc' ? ` (from ${esc(f.ht)} cm / ${esc(f.wt)} kg)` : ''} · newest first</p>
+    ${L.length ? fickChartShell() : ''}${L.length ? `<div class="fktable"><table><thead><tr><th>Time</th>${FICK_OUT.map(([k, l]) => `<th>${l}</th>`).join('')}<th>SvO₂</th><th>CVP</th><th>PCWP</th><th>MAP</th><th>Hgb</th><th></th></tr></thead><tbody>${L.map(row).join('')}</tbody></table></div>` : '<p class="muted">No sets yet.</p>'}`,
+    [['Close'], ...(hasSG(p) ? [['＋ New Fick', 'primary', () => { setTimeout(() => fickModal(pid), 0); }]] : [])],
+    md => { md.classList.add('fkmodal', 'fkwideM'); if(L.length) fickChartWire(md, p); md.addEventListener('click', e => { const c = e.target.closest('[data-fkcopy]'), d = e.target.closest('[data-fkdel]'), st = e.target.closest('[data-fkstep]');
+      if(st){ const tr = md.querySelector(`[data-fksr="${st.dataset.fkstep}"]`); if(tr){ tr.hidden = !tr.hidden; st.textContent = tr.hidden ? '▸' : '▾'; st.setAttribute('aria-expanded', String(!tr.hidden)); } return; }
+      if(c){ const en = L.find(x => x.id === c.dataset.fkcopy); copyText(fickEpic(en, fickCalc(en, f))); toast('Copied for Epic'); }
+      if(d){ mutate(() => { const q = rowOf('p', pid); q.fick.log = (q.fick.log || []).filter(x => x.id !== d.dataset.fkdel); }, {label:`${p.bed}: Fick set removed`, cat:'rounds'}); closeModal(); setTimeout(() => fickHistory(pid), 0); if($('#rounds') && !$('#rounds').hidden) renderRounds(); } }); }); }
+document.addEventListener('click', e => { const a = e.target.closest('[data-fick]'), h = e.target.closest('[data-fickh]'); if((a || h) && pop) closePop(true); if(a){ e.preventDefault(); fickModal(a.dataset.fick); } else if(h){ e.preventDefault(); fickHistory(h.dataset.fickh); } });
 const evCardHTML = p => !evOn() ? '' : `<div class="rs-card rs-evcard"><div class="rs-cardh"><span>🌙 Overnight events</span><span class="rs-cnt">${evList(p).length || ''}</span></div>
   <div class="evlist">${evList(p).map(e => `<div class="evrow"><b>${esc(hhmmOf(e.t))}</b><span>${esc(e.txt)}</span><button type="button" class="ib" data-evdel="${p.id}|${e.id}" title="Remove">✕</button></div>`).join('') || '<div class="muted small">Nothing yet tonight.</div>'}</div>
   <input type="text" class="evin" data-evadd="${p.id}" placeholder="What happened? Enter logs it now (start with 02:10 to backdate)" enterkeyhint="done" autocomplete="off"></div>`;
@@ -5214,7 +5391,7 @@ function renderRoundsSplit(){
     const g = ioNum(c.goal) ? esc(ioGoalTxt(ioNet(c), c.goal)) : '', L = ioLog(c), lt = ioLast(c);
     const trail = L.length > 1 ? `<div class="rs-iotrail">${L.map(e => `<span><b>${e.at ? esc(hhmmOf(e.at)) : 'earlier'}</b> ${esc(ioNetTxt(e) || ioEntryTxt(e))}</span>`).join('<i>→</i>')}</div>` : '';
     return parts.length || g ? `<div class="rs-iodet">${parts.join('<span style="display:inline-block;width:14px"></span>')}${parts.length && g ? ' · ' : ''}${g ? `<span class="${ioNet(c) !== null && ioGoalMet(ioNet(c), c.goal) ? 'met' : 'miss'}">${g}</span>` : ''}${lt && lt.at ? ` <span class="muted small">as of ${esc(hhmmOf(lt.at))}</span>` : ''}</div>${trail}` : ''; };
-  const glance = RS_GLANCE.filter(k => COLMAP[k] && !colHidden(k)).map(k => `<span class="rs-gl">${esc(colCfg(k).h)}</span><div class="rs-gv ${k === 'io' ? 'rs-io' : ''} ${k === 'gtt' || k === 'cons' ? 'rs-gtt' : ''}">${k === 'cons' && consItems(p.cells.cons).length ? `<div class="tc t-cons rs-gttdet" tabindex="0" data-kind="p" data-id="${p.id}" data-col="cons" data-ri="0" data-ci="0" title="Edit consults">${consPills(p.cells.cons)}</div>` : k === 'gtt' && gttShown(p.cells.gtt, p).length ? `<div class="tc t-gtt rs-gttdet" tabindex="0" data-kind="p" data-id="${p.id}" data-col="gtt" data-ri="0" data-ci="0" title="Edit drips">${gttPills(p.cells.gtt, p)}</div>${cm.gtt ? `<div class="rcmt">${esc(cm.gtt)}</div>` : ''}` : tile(k)}${k === 'io' ? ioDet(p.cells.io) : ''}</div>`).join('');
+  const glance = RS_GLANCE.filter(k => COLMAP[k] && !colHidden(k)).map(k => `<span class="rs-gl">${esc(colCfg(k).h)}</span><div class="rs-gv ${k === 'io' ? 'rs-io' : ''} ${k === 'gtt' || k === 'cons' ? 'rs-gtt' : ''}">${k === 'cons' && consItems(p.cells.cons).length ? `<div class="tc t-cons rs-gttdet" tabindex="0" data-kind="p" data-id="${p.id}" data-col="cons" data-ri="0" data-ci="0" title="Edit consults">${consPills(p.cells.cons)}</div>` : k === 'gtt' && gttShown(p.cells.gtt, p).length ? `<div class="tc t-gtt rs-gttdet" tabindex="0" data-kind="p" data-id="${p.id}" data-col="gtt" data-ri="0" data-ci="0" title="Edit drips">${gttPills(p.cells.gtt, p)}</div>${cm.gtt ? `<div class="rcmt">${esc(cm.gtt)}</div>` : ''}` : tile(k)}${k === 'io' ? ioDet(p.cells.io) + fickIoHTML(p) : ''}</div>`).join('');
   const ckCard = c => { const all = chunkKeys(c.k), show = all.filter(k => !RS_GLANCE.includes(k)); if(!show.length) return '';
     const fk = c.k === 'pm' ? followKeys(p) : [], doneK = k => isDone(colCfg(k), p.cells[k] || {}) || (c.k === 'am' && isFollow(p, k)) || (c.k === 'night' && newCovers(p, k));
     const req = all.filter(k => !OPTIONAL_KEYS.has(k)), done = req.filter(doneK).length, inGl = all.filter(k => RS_GLANCE.includes(k)).map(k => colCfg(k).h);
@@ -8127,6 +8304,8 @@ function cmdParse(input){
     const a = /^stab/i.test(fw[0]) ? 'Stable' : /^watch/i.test(fw[0]) ? 'Watcher' : /^(crit|ci)/i.test(fw[0]) ? 'Critically Ill' : 'Hotspot', off = fw.length === 2 && !/^ill$/i.test(fw[1]);
     if(a === 'Critically Ill' && !isIcuBoard()) return {err:'Critically Ill is for ICU boards — use hotspot here'};
     return {html:`${off ? 'Clear the tag on' : `${ACU[a].ic} Tag`} <b>${esc(ent.p.bed)}</b>${off ? '' : ` as <b>${a}</b>`}${acuOf(ent.p) && !off ? ` <span class="muted">(was ${acuOf(ent.p)})</span>` : ''}`, run:() => { acuSet(ent.p.id, off ? '' : a); cmdPulse('p', ent.p.id); return `${ent.p.bed}: ${off ? 'tag cleared' : a}`; }}; }
+  if(ent.p && fw.length === 1 && /^(fick|ficks|co)$/i.test(fw[0])){ if(!isIcuBoard()) return {err:'Fick is on ICU boards'}; if(!hasSG(ent.p) && !fickSorted(ent.p).length) return {err:`${ent.p.bed}: no S-G catheter in Avatar — add one to chart Ficks`};
+    return {html:`🫀 Fick · <b>${esc(ent.p.bed)}</b>${hasSG(ent.p) ? '' : ' <span class="muted">(S-G removed — opens history)</span>'}`, run:() => { if(hasSG(ent.p)) fickModal(ent.p.id); else fickHistory(ent.p.id); return ''; }}; }
   { const ln = ent.p ? (cmdGtt(ent, fw) || cmdLine(ent, fw) || cmdCons(ent, fw)) : null; if(ln) return ln; }
   const f = cmdField(ent, fw);
   if(!f){ const q = nw(fw[0]); const L = cmdFieldList(ent).filter(x => x.name.startsWith(q) || x.name.includes(q));
@@ -8353,7 +8532,7 @@ function cmdHelp(){
   const ex = [['ED15L visit complete', 'Tick Visit (also: ED15L visit — no word needed)'], ['ED15L visit undo', 'Untick it'], ['ED-21 medrec pended', 'Set an Admissions dropdown — signed, pended, incomplete, N/A, clear'],
     ['ED-21 dvt heparin', 'Diet / DVT PPx — any option, first letters are enough'], ['ED-21 team GM2', 'Admission fields: team, timein, arrived, problem, from'], ['ED-21 bed 14E05/01', 'New bed (ED → floor) — the tasks move with the patient'], ['14E12/02 arrived now', 'Tisch: patient is on the floor (or arrived 21:40)'],
     ['7W05 vitals done', 'Census status — the words or numbers in that column’s pop-up (reviewed, revisit, pending, panic, N/A, ALOC…)'], ['7W05 labrev revisit K 3.2', 'Status with a note'], ['7W05 edd tomorrow', 'Dates — today, tomorrow, +2, 10/30'],
-    ['7W05 dest home', 'Census dropdowns'], ['10N62 PIV L forearm 11/23/26', 'Add a line / drain / tube to the Avatar (picc, foley, art, cvc R IJ…; no date = today)'], ['10N62 foley out', 'Mark it removed (add a date if it wasn’t today)'], ['10N62 cards 11/25', 'Consults: add or update the last note date (no date = today)'], ['10N62 renal off', 'Consult signed off (… on to undo, … remove to delete)'], ['10N62 gtt levo', 'Start a drip (… off to stop it)'], ['10N62 event hypotensive → 500 LR', 'Night boards: log an overnight event (stamped now; start with 02:10 for another time)'], ['events', 'All overnight events, ready to copy for handoff'], ['7W05', 'Just a bed: jump to it'], ['task ED-21 04:00 H/H !', 'New task (! urgent, !! emergent)'], ['done ED-21 H/H', 'Tick a task off'], ['pc 7W05', 'Pre-charted ✓ (just “pc” shows who’s left)'], ['outstanding', 'What’s left to check off, patient by patient — or “outstanding am”, “outstanding 7W05”'], ['snooze ED-21 lactate 30', 'Push a task back'], ['10E27 task 10 pm/2 am/5 am tele check', 'One task at several set times (/ or , between them)'], ['10E05 tasks', 'That patient’s open tasks — tap one to edit'], ['10E05 hotspot', 'Acuity tag — stable / watcher / hotspot (… off clears it)'], ['10E05 edit BMP 4pm', 'Move a task (+30 / +1h work too)'], ['10E05 edit BMP > repeat BMP + Mg', 'Reword it (time and > wording together works too)'],
+    ['7W05 dest home', 'Census dropdowns'], ['10N62 PIV L forearm 11/23/26', 'Add a line / drain / tube to the Avatar (picc, foley, art, cvc R IJ…; no date = today)'], ['10N62 foley out', 'Mark it removed (add a date if it wasn’t today)'], ['10N62 cards 11/25', 'Consults: add or update the last note date (no date = today)'], ['10N62 renal off', 'Consult signed off (… on to undo, … remove to delete)'], ['10N62 gtt levo', 'Start a drip (… off to stop it)'], ['10N62 event hypotensive → 500 LR', 'Night boards: log an overnight event (stamped now; start with 02:10 for another time)'], ['events', 'All overnight events, ready to copy for handoff'], ['7W05', 'Just a bed: jump to it'], ['task ED-21 04:00 H/H !', 'New task (! urgent, !! emergent)'], ['done ED-21 H/H', 'Tick a task off'], ['pc 7W05', 'Pre-charted ✓ (just “pc” shows who’s left)'], ['outstanding', 'What’s left to check off, patient by patient — or “outstanding am”, “outstanding 7W05”'], ['snooze ED-21 lactate 30', 'Push a task back'], ['10E27 task 10 pm/2 am/5 am tele check', 'One task at several set times (/ or , between them)'], ['10E05 tasks', 'That patient’s open tasks — tap one to edit'], ['10E05 hotspot', 'Acuity tag — stable / watcher / hotspot (… off clears it)'], ['10E26 fick', 'ICU: log / view Fick numbers (CO, CI, SVR, PVR, CPO, PAPi, API)'], ['10E05 edit BMP 4pm', 'Move a task (+30 / +1h work too)'], ['10E05 edit BMP > repeat BMP + Mg', 'Reword it (time and > wording together works too)'],
     ['admit ED-14 sepsis', 'New admission'], ['hold ED-30 CAP from Dr K', 'New moonlighter hold'], ['go census', 'Change tab — overview, census, admits, discharges, transfers, tasks, history, analytics, log (just “tasks” or “go adm” works too)']];
   modal(`<h3>Command bar</h3><p class="muted" style="margin-top:-4px">Open with <kbd>Ctrl</kbd>+<kbd>K</kbd> or <kbd>:</kbd>. Beds can be typed without dashes or slashes (<b>ed15l</b>, <b>14e1202</b>); column names can be shortened (<b>ed</b>, <b>pl</b>, <b>mr</b>, <b>so</b>). You see what will happen before Enter, and <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes it.</p>
     <table class="sctab">${ex.map(([c, d]) => `<tr><td><code class="cmdcode">${esc(c)}</code></td><td>${esc(d)}</td></tr>`).join('')}</table>
@@ -9443,6 +9622,8 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:358, d:'2026-12-01', items:['<b>🫀 Fick moved to the I/O column</b> — under I/O in Rounds’ At a glance, and inside the I/O pop-up on the census (a small 🫀 on the I/O cell means sets are logged).', '<b>New Fick only with an S-G catheter</b> in Avatar. If the catheter is removed, the history stays readable (no new sets).', '<b>Step-by-step working</b>: tap ▸ on any set in History (or “Show step-by-step calculation” while entering) to see each formula with that set’s numbers.', '<b>Trend graph</b> in History &amp; trend: pick CI, CO, SVR, PVR, CPO, PAPi, API, SvO₂, CVP, PCWP, mPAP or MAP; the scale fits the data automatically; tap a point for its time and value; range All / 7 d / 72 h / 24 h; optional reference lines (e.g. CI 2.2).']},
+  {v:357, d:'2026-12-01', items:['<b>🫀 Fick</b> (ICU boards, patients with an S-G catheter): a card in Rounds — <b>＋ New Fick</b> takes CVP, PASP, PADP, mPAP, PCWP, SvO₂, SBP, DBP, MAP, Hgb and SaO₂ and calculates CO, CI, SVR, PVR, CPO, PAPi and API as you type. Every set is time-stamped; <b>History &amp; trend</b> shows them all with 📋 Copy for Epic.', 'Age and BSA are saved per patient — enter BSA, or height + weight (Mosteller). VO₂ is assumed 125 mL/min/m² under 70, 110 at 70+. Command bar: <b>10E26 fick</b>.']},
   {v:356, d:'2026-11-30', items:['GTT (drips): medications are listed <b>A→Z</b> within each group (Vasopressors, Sedation, Analgesia…).']},
   {v:355, d:'2026-11-30', items:['GTT (drips): <b>Ketamine</b> is a default under Sedation (shows as “Ket”). Command bar: <b>10E05 gtt ketamine</b>.']},
   {v:354, d:'2026-11-30', items:['Tasks: the row of quick-task chips (F/u labs, Vitals check, UOP check…) is gone — type tasks yourself. Typing still suggests tasks <b>you</b> have entered before.']},
