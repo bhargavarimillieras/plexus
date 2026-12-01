@@ -2074,7 +2074,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '358';
+const APP_VERSION = '359';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -5153,12 +5153,12 @@ function fickModal(pid){ const p = rowOf('p', pid); if(!p) return; if(!hasSG(p))
       <label class="fk-c" ${f.bsaMode === 'calc' ? '' : 'hidden'}>Weight <input type="number" inputmode="decimal" data-fs="wt" value="${esc(f.wt ?? '')}" placeholder="kg"></label>
       <span class="fk-c muted small" ${f.bsaMode === 'calc' ? '' : 'hidden'} id="fkBsaOut"></span>
       <span class="muted small" id="fkVo2"></span></div>
-    <div class="fkin"><label class="fkat">Time <input type="datetime-local" data-fe="at" value="${esc(now.slice(0, 16))}"></label>
+    <div class="fkin"><label class="fkat">Time <input type="datetime-local" data-fe="at" value="${esc(now.slice(0, 16))}" max="${esc(localISO(new Date()).slice(0, 16))}"></label>
       ${FICK_IN.map(([k, l, u]) => `<label><span>${l}</span><input type="number" step="any" inputmode="decimal" data-fe="${k}" value="${esc((k === 'hgb' || k === 'sao2') && last[k] != null ? last[k] : '')}"><small>${u}</small></label>`).join('')}</div>
     <div class="fkout" id="fkOut"></div><details class="fkdet"><summary>Show step-by-step calculation</summary><div id="fkSteps"></div></details>
     <p class="muted small">Hgb and SaO₂ start from the last set — change them if they’re different. Age and BSA are saved with this patient; each set keeps the BSA it was entered with.</p>`,
     [['Cancel'], ['History &amp; trend', '', () => { setTimeout(() => fickHistory(pid), 0); }], ['Save set', 'primary', m => {
-      const md = modalEl.querySelector('.modal'), e = {id:uid()}; md.querySelectorAll('[data-fe]').forEach(i => { e[i.dataset.fe] = i.value; }); e.at = e.at ? localISO(new Date(e.at)) : now;
+      const md = modalEl.querySelector('.modal'), e = {id:uid()}; md.querySelectorAll('[data-fe]').forEach(i => { e[i.dataset.fe] = i.value; }); e.at = e.at ? localISO(new Date(e.at)) : now; if(new Date(e.at).getTime() > Date.now() + 60e3){ toast('That time is in the future — pick now or earlier'); const ai = md.querySelector('[data-fe="at"]'); if(ai){ ai.max = localISO(new Date()).slice(0, 16); ai.focus(); } return false; }
       const setup = fickSetupFrom(md); if(!FICK_IN.some(([k]) => fnum(e[k]) !== null)){ toast('Enter some numbers first'); return false; }
       FICK_IN.forEach(([k]) => { e[k] = fnum(e[k]) === null ? '' : fnum(e[k]); }); e.sbsa = fickBSA(setup); e.sage = fnum(setup.age); if(setup.bsaMode === 'calc'){ e.sht = setup.ht; e.swt = setup.wt; }
       mutate(() => { const q = rowOf('p', pid); q.fick = {...(q.fick || {}), ...setup}; q.fick.log = [...(q.fick.log || []), e]; }, {label:`${p.bed}: Fick set logged ${hhmmOf(e.at)}`, cat:'rounds'});
@@ -5169,7 +5169,7 @@ function fickModal(pid){ const p = rowOf('p', pid); if(!p) return; if(!hasSG(p))
         md.querySelector('#fkVo2').textContent = r.vo2 ? `VO₂ assumed ${r.vo2} mL/min/m² (age ${fnum(setup.age) < 70 ? '< 70' : '≥ 70'})` : '';
         md.querySelector('#fkSteps').innerHTML = fickSteps(e, setup); md.querySelector('#fkOut').innerHTML = `${FICK_OUT.map(([k, l, u, d]) => `<div class="fkv ${fickFlag(k, r[k])}"><span>${l}</span><b>${fickFmt(r[k], d)}</b><small>${u}</small></div>`).join('')}
           ${r.mapCalc ? `<div class="muted small fkwide">MAP calculated from SBP / DBP: ${fickFmt(r.map, 0)}</div>` : ''}${r.miss.length ? `<div class="muted small fkwide">CO needs: ${r.miss.join(', ')}</div>` : ''}`; };
-      md.addEventListener('input', draw);
+      md.addEventListener('input', draw); md.addEventListener('focusin', e => { if(e.target.matches('[data-fe="at"]')) e.target.max = localISO(new Date()).slice(0, 16); });
       md.addEventListener('click', e => { const b = e.target.closest('[data-bsam]'); if(!b) return; md.querySelectorAll('[data-bsam]').forEach(x => x.classList.toggle('on', x === b));
         md.querySelectorAll('.fk-d').forEach(x => x.hidden = b.dataset.bsam === 'calc'); md.querySelectorAll('.fk-c').forEach(x => x.hidden = b.dataset.bsam !== 'calc'); md.dataset.bsam = b.dataset.bsam; draw(); });
       md.dataset.bsam = f.bsaMode === 'calc' ? 'calc' : 'direct'; draw(); setTimeout(() => { const i = md.querySelector(f.age ? '[data-fe="cvp"]' : '[data-fs="age"]'); if(i) i.focus(); }, 30); }); }
@@ -9622,6 +9622,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:359, d:'2026-12-01', items:['🫀 Fick: the set time can’t be in the future — the picker stops at now, and Save refuses a future time.']},
   {v:358, d:'2026-12-01', items:['<b>🫀 Fick moved to the I/O column</b> — under I/O in Rounds’ At a glance, and inside the I/O pop-up on the census (a small 🫀 on the I/O cell means sets are logged).', '<b>New Fick only with an S-G catheter</b> in Avatar. If the catheter is removed, the history stays readable (no new sets).', '<b>Step-by-step working</b>: tap ▸ on any set in History (or “Show step-by-step calculation” while entering) to see each formula with that set’s numbers.', '<b>Trend graph</b> in History &amp; trend: pick CI, CO, SVR, PVR, CPO, PAPi, API, SvO₂, CVP, PCWP, mPAP or MAP; the scale fits the data automatically; tap a point for its time and value; range All / 7 d / 72 h / 24 h; optional reference lines (e.g. CI 2.2).']},
   {v:357, d:'2026-12-01', items:['<b>🫀 Fick</b> (ICU boards, patients with an S-G catheter): a card in Rounds — <b>＋ New Fick</b> takes CVP, PASP, PADP, mPAP, PCWP, SvO₂, SBP, DBP, MAP, Hgb and SaO₂ and calculates CO, CI, SVR, PVR, CPO, PAPi and API as you type. Every set is time-stamped; <b>History &amp; trend</b> shows them all with 📋 Copy for Epic.', 'Age and BSA are saved per patient — enter BSA, or height + weight (Mosteller). VO₂ is assumed 125 mL/min/m² under 70, 110 at 70+. Command bar: <b>10E26 fick</b>.']},
   {v:356, d:'2026-11-30', items:['GTT (drips): medications are listed <b>A→Z</b> within each group (Vasopressors, Sedation, Analgesia…).']},
