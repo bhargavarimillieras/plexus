@@ -759,7 +759,14 @@ html[data-night] .toast{background:#1c2129;color:#c3c8d0;box-shadow:0 0 0 1px #2
 /* v317 overnight events */
 .rs-evcard{border-left:4px solid #5C6BC0}.evlist{display:flex;flex-direction:column;gap:4px;margin:4px 0 8px}
 .evrow{display:grid;grid-template-columns:46px 1fr auto;gap:8px;align-items:baseline;font-size:14px}.evrow b{font:700 13px ui-monospace,Menlo,monospace;color:#3949AB}
-.evrow .ib{opacity:.5}.evrow:hover .ib{opacity:1}
+.evrow .ib{opacity:.5}.evrow:hover .ib{opacity:1}.evacts{display:flex;gap:2px}.evrow.editing{background:rgba(92,107,192,.12);border-radius:6px}
+.rs-evcard .rs-cardh{display:flex;align-items:center;gap:8px}.evemrb{margin-left:auto}
+.evsec{font-weight:800;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:12px 0 4px}.evsec span{text-transform:none;letter-spacing:0;font-weight:500;margin-left:6px}
+.evpick{display:grid;grid-template-columns:auto 46px 1fr auto;gap:8px;align-items:center;padding:4px 0;font-size:14px}.evpick b{font:700 13px ui-monospace,Menlo,monospace;color:#3949AB}
+.evprev{width:100%;box-sizing:border-box;font:13.5px ui-monospace,Menlo,monospace;border:1px solid var(--line2);border-radius:9px;padding:8px 10px;background:var(--panel);color:var(--ink)}
+.evqform{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:end;margin-top:10px}.evqform label{display:flex;flex-direction:column;font-size:12px;font-weight:700;color:var(--muted)}
+.evtl{display:inline-block;margin-top:3px;border:1px solid #9FA8DA;background:transparent;color:#3949AB;border-radius:999px;font:700 11.5px inherit;font-family:inherit;padding:1px 8px;cursor:pointer}
+.evtkp{margin-left:8px;border-color:#5C6BC0;color:#3949AB}.evall .evbed{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.evallb{margin-left:auto;display:flex;gap:4px}.stev[data-evq]{cursor:pointer}
 .evin{width:100%;box-sizing:border-box;border:1px solid var(--line2);border-radius:9px;padding:8px 10px;font:14px inherit;font-family:inherit;background:var(--panel);color:var(--ink)}
 .stev{font-style:normal;font-size:10px;margin-left:3px}
 .evall{border-top:1px solid var(--line);padding:8px 0}.evall:first-of-type{border-top:0}.evbed{margin-bottom:4px}
@@ -2080,7 +2087,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '365';
+const APP_VERSION = '366';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -3885,7 +3892,7 @@ const pcCount = () => { const L = pcPool(); return {n:L.filter(isPc).length, of:
 const NA_NEW = 'New admit — not needed on the day they come in';
 const pcBtn = (p, ro) => ro ? '' : p.status === 'New' ? `<button type="button" class="pcchk off" disabled title="${NA_NEW}" aria-label="Pre-charted: not needed for a new admit">✓</button>` : `<button type="button" class="pcchk ${isPc(p) ? 'on' : ''}" data-pc="${p.id}" title="${isPc(p) ? 'Pre-charted' : 'Mark pre-charted'} for ${esc(fmtNoYear(state.boardDate))} — clears when the next day starts" aria-label="${isPc(p) ? 'Pre-charted' : 'Not pre-charted'}: ${esc(p.bed || 'patient')}" aria-pressed="${isPc(p)}">✓</button>`;
 // census bed cell: quiet marks only (change them from the selection menu, or in Rounds)
-const stMarks = p => `<span class="stmarks">${isPc(p) ? '<i class="stpc" title="Pre-charted today"></i>' : ''}${rdSeen(p) ? '<i class="strd" title="Discussed on rounds today">💬</i>' : ''}${evOn() && evList(p).length ? `<i class="stev" title="${evList(p).length} overnight event${evList(p).length === 1 ? '' : 's'}">🌙${evList(p).length}</i>` : ''}</span>`;
+const stMarks = p => `<span class="stmarks">${isPc(p) ? '<i class="stpc" title="Pre-charted today"></i>' : ''}${rdSeen(p) ? '<i class="strd" title="Discussed on rounds today">💬</i>' : ''}${evOn() && evList(p).length ? `<i class="stev" data-evq="${p.id}" role="button" title="${evList(p).length} overnight event${evList(p).length === 1 ? '' : 's'} — tap to view / add">🌙${evList(p).length}</i>` : ''}</span>`;
 function togglePc(id){ const p = rowOf('p', id); if(!p) return; const on = !isPc(p);
   mutate(() => { const q = rowOf('p', id); delete q.pcAuto; if(on){ q.pc = state.boardDate; delete q.pcOff; } else { delete q.pc; q.pcOff = state.boardDate; } }, {label:`${p.bed || 'Patient'}: ${on ? 'pre-charted ✓' : 'pre-charted tick removed'} (${fmtNoYear(state.boardDate)})`, cat:'census'}); }
 // 💬 discussed on rounds — the same mark as Rounds mode's “Mark discussed”, resets each day
@@ -5091,13 +5098,63 @@ function probEdit(kind, id){ const r = rowOf(kind, id); if(!r) return; let L = p
       draw(); }); }
 document.addEventListener('click', e => { const b = e.target.closest('[data-probedit]'); if(!b || b.disabled) return; e.preventDefault(); e.stopPropagation(); const [k, id] = b.dataset.probedit.split('|'); probEdit(k, id); }, true);
 /* v317: 🌙 Overnight events — a timestamped log per patient on night boards, collected into one list for the morning handoff */
-const evOn = () => !!typeOf(activeType).night;
+const evOn = () => { if(typeOf(activeType).night) return true; try{ const b = boardHours(); return !b.off && (b.base === 'night' || b.base === '24h'); }catch(e){ return false; } };   // v366: 24-hour shifts too
 function evWindow(){ let a, b; try{ a = shiftStartDate(); b = shiftEndDate(); }catch(e){ return null; } return [new Date(a.getTime() - 3 * 3600e3), new Date(b.getTime() + 4 * 3600e3)]; }
 const evList = p => { const w = evWindow(); return (p.events || []).filter(e => !w || (new Date(e.t) >= w[0] && new Date(e.t) <= w[1])).sort((x, y) => String(x.t).localeCompare(String(y.t))); };
 function evParse(txt){ let t = new Date(), m = String(txt).match(/^(\d{1,2}:\d{2}|\d{4}|\d{1,2}(?::\d{2})?\s?(?:am|pm|a|p))\s+/i);
   if(m){ const d = parseTimeInput(m[1].replace(/^(\d{2})(\d{2})$/, '$1:$2')); if(d){ t = d; txt = txt.slice(m[0].length); } } return {t:localISO(t), txt:String(txt).trim()}; }
 function evAdd(pid, raw){ const {t, txt} = evParse(raw); if(!txt) return false; const p = rowOf('p', pid); if(!p) return false;
   mutate(() => { const q = rowOf('p', pid); const cut = addDays(state.boardDate, -7); q.events = [...(q.events || []).filter(e => String(e.t).slice(0, 10) >= cut), {id:uid(), t, txt}]; }, {label:`${p.bed || 'Patient'}: overnight event — ${txt}`, cat:'rounds'}); return true; }
+function evAddAt(pid, t, txt){ txt = String(txt || '').trim(); const p = rowOf('p', pid); if(!p || !txt) return false;
+  mutate(() => { const q = rowOf('p', pid); const cut = addDays(state.boardDate, -7); q.events = [...(q.events || []).filter(e => String(e.t).slice(0, 10) >= cut), {id:uid(), t, txt}]; }, {label:`${p.bed || 'Patient'}: overnight event — ${txt}`, cat:'rounds'}); return true; }
+function evEdit(pid, eid, t, txt){ txt = String(txt || '').trim(); const p = rowOf('p', pid); if(!p || !txt) return false;
+  mutate(() => { const q = rowOf('p', pid); q.events = (q.events || []).map(e => e.id === eid ? {...e, t, txt} : e); }, {label:`${p.bed || 'Patient'}: overnight event edited — ${txt}`, cat:'rounds'}); return true; }
+const evRange = () => `${fmtShort(state.boardDate)}–${fmtShort(addDays(state.boardDate, 1))}`;
+// v366 #2: lines suggested from what's already in Plexus (Fick sets, I/O checks, finished tasks with a result) during tonight's window
+function evSuggest(p){ const w = evWindow(), inW = iso => { if(!iso) return false; const d = new Date(iso); return !isNaN(d) && (!w || (d >= w[0] && d <= w[1])); }, S = [];
+  try{ fickSorted(p).filter(e => inW(e.at)).forEach(e => { const r = fickCalc(e, p.fick || {}); if(r.co === null && r.ci === null) return;
+    S.push({k:'fk' + e.id, t:e.at, src:'🫀 Fick', txt:`Fick: CO ${fickFmt(r.co, 2)} / CI ${fickFmt(r.ci, 2)}${r.svr !== null ? ` · SVR ${fickFmt(r.svr, 0)}` : ''}${fnum(e.svo2) !== null ? ` · SvO₂ ${e.svo2}%` : ''}${r.cpo !== null ? ` · CPO ${fickFmt(r.cpo, 2)}` : ''}`}); }); }catch(e){}
+  ioLog(p.cells && p.cells.io).filter(e => inW(e.at)).forEach(e => { const n = ioNetTxt(e); S.push({k:'io' + e.id, t:e.at, src:'💧 I/O', txt:`I/O: ${ioEntryTxt(e)}${n ? ` · net ${n}` : ''}`}); });
+  (state.todos || []).filter(t => t.done && t.result && inW(t.doneAt) && (todoPatient(t) || {}).id === p.id).forEach(t => S.push({k:'tk' + t.id, t:t.doneAt, src:'✓ Task', txt:`${t.text} — ${t.result}`}));
+  const have = new Set(evList(p).map(e => e.txt)); return S.filter(x => !have.has(x.txt)).sort((a, b) => String(a.t).localeCompare(String(b.t))); }
+function evEmrText(p, L){ if(!L.length) return `Overnight events (${evRange()}): No acute events overnight.`;
+  return `Overnight events (${evRange()}):\n` + L.slice().sort((a, b) => String(a.t).localeCompare(String(b.t))).map(e => `- ${hhmmOf(e.t)} ${e.txt}`).join('\n'); }
+// v366 #1: copy one patient's events for the note
+function evEmrModal(pid){ const p = rowOf('p', pid); if(!p) return; const E = evList(p), S = evSuggest(p);
+  const row = (kind, x, on) => `<label class="evpick"><input type="checkbox" data-evinc="${kind}|${esc(x.id || x.k)}" ${on ? 'checked' : ''}><b>${esc(hhmmOf(x.t))}</b><span>${esc(x.txt)}${x.src ? ` <i class="muted small">${esc(x.src)}</i>` : ''}</span>${kind === 'sg' ? `<button type="button" class="btn sm" data-evlogsg="${esc(x.k)}" title="Add this line to the event log">＋ Log</button>` : ''}</label>`;
+  modal(`<h3>📋 Overnight events for the EMR · ${esc(p.bed || 'patient')}</h3>
+    <div class="evsec">Logged events</div>${E.length ? E.map(e => row('ev', e, true)).join('') : '<p class="muted small">None logged — the note will say “No acute events overnight.”</p>'}
+    ${S.length ? `<div class="evsec">From Plexus data <span class="muted small">tick to include · ＋ Log adds it to the event log</span></div>${S.map(x => row('sg', x, false)).join('')}` : ''}
+    <div class="evsec">Text to paste <span class="muted small">edit freely — ticking boxes rebuilds it</span></div><textarea class="evprev" data-evprev rows="7"></textarea>`,
+    [['Close'], ['📋 Copy', 'primary', () => { const v = modalEl.querySelector('[data-evprev]').value; copyText(v); toast('Copied — paste into the note'); }]],
+    md => { md.classList.add('evemrm'); const build = () => { const L = []; md.querySelectorAll('[data-evinc]:checked').forEach(c => { const [k, id] = c.dataset.evinc.split('|'); const x = k === 'ev' ? E.find(e => e.id === id) : S.find(y => y.k === id); if(x) L.push(x); }); md.querySelector('[data-evprev]').value = evEmrText(p, L); };
+      md.addEventListener('change', e => { if(e.target.matches('[data-evinc]')) build(); });
+      md.addEventListener('click', e => { const b = e.target.closest('[data-evlogsg]'); if(!b) return; e.preventDefault(); const x = S.find(y => y.k === b.dataset.evlogsg); if(x && evAddAt(pid, x.t, x.txt)){ closeModal(); setTimeout(() => evEmrModal(pid), 0); toast('Added to the event log'); } });
+      build(); }); }
+// v366 #3/#5: quick add / edit from anywhere
+function evQuick(pid, eid){ const p = rowOf('p', pid); if(!p) return; const E = evList(p), ed = eid ? (p.events || []).find(e => e.id === eid) : null;
+  modal(`<h3>🌙 Overnight events · ${esc(p.bed || 'patient')}${p.problem ? ` <span class="muted small">${esc(p.problem)}</span>` : ''}</h3>
+    <div class="evlist">${E.map(e => `<div class="evrow ${ed && ed.id === e.id ? 'editing' : ''}"><b>${esc(hhmmOf(e.t))}</b><span>${esc(e.txt)}</span><span class="evacts"><button type="button" class="ib" data-evqedit="${e.id}" title="Edit">✎</button><button type="button" class="ib" data-evqdel="${e.id}" title="Remove">✕</button></span></div>`).join('') || '<div class="muted small">Nothing logged yet.</div>'}</div>
+    <div class="evqform"><label>${ed ? 'Edit' : 'New'} · time <input type="time" data-evqt value="${esc(hhmmOf(ed ? ed.t : localISO(new Date())))}"></label><input type="text" class="evin" data-evqx value="${esc(ed ? ed.txt : '')}" placeholder="What happened? e.g. hypotensive 80s/40s → 500 LR" enterkeyhint="done" autocomplete="off"></div>
+    <p class="muted small">Keep it clinical — no names, MRNs or DOBs. Times before noon count as the next morning on a night shift.</p>`,
+    [ed ? ['Cancel edit', '', () => { setTimeout(() => evQuick(pid), 0); }] : ['Close'], ['📋 For EMR', '', () => { setTimeout(() => evEmrModal(pid), 0); }], [ed ? 'Save changes' : 'Log event', 'primary', () => evQuickSave(pid, ed)]],
+    md => { md.classList.add('evqm'); const x = md.querySelector('[data-evqx]'); setTimeout(() => { x.focus(); if(ed) x.select(); }, 30);
+      x.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); if(evQuickSave(pid, ed) !== false) closeModal(); } });
+      md.addEventListener('click', e => { const a = e.target.closest('[data-evqedit]'), d = e.target.closest('[data-evqdel]');
+        if(a){ e.preventDefault(); closeModal(); setTimeout(() => evQuick(pid, a.dataset.evqedit), 0); }
+        else if(d){ e.preventDefault(); evDel(pid, d.dataset.evqdel); closeModal(); setTimeout(() => evQuick(pid), 0); } }); }); }
+function evQuickSave(pid, ed){ const md = modalEl && modalEl.querySelector('.modal'); if(!md) return false; const txt = md.querySelector('[data-evqx]').value.trim(), tv = md.querySelector('[data-evqt]').value;
+  if(!txt){ toast('What happened?'); md.querySelector('[data-evqx]').focus(); return false; }
+  const d = tv ? parseTimeInput(tv) : new Date(); if(!d){ toast('Check the time'); return false; }
+  if(d.getTime() > Date.now() + 60e3){ toast('That time is in the future — pick now or earlier'); return false; }
+  const t = localISO(d), w = evWindow(); if(w && (d < w[0] || d > w[1])){ toast('That time is outside this shift — check the time'); return false; } if(ed) evEdit(pid, ed.id, t, txt); else evAddAt(pid, t, txt);
+  toast(ed ? 'Event updated' : `🌙 ${p0(pid)} · logged ${hhmmOf(t)}`); if(typeof renderRounds === 'function' && $('#rounds') && !$('#rounds').hidden) renderRounds(); }
+const p0 = pid => (rowOf('p', pid) || {}).bed || 'Event';
+document.addEventListener('click', e => { const q = e.target.closest('.stev[data-evq]'); if(!q) return; e.preventDefault(); e.stopPropagation(); evQuick(q.dataset.evq); }, true);
+document.addEventListener('click', e => { const q = e.target.closest('[data-evq]'), m = e.target.closest('[data-evemr]'), ed = e.target.closest('[data-evedit]');
+  if(q){ e.preventDefault(); if(pop) closePop(true); if(q.closest('.modal')) closeModal(); setTimeout(() => evQuick(q.dataset.evq), 0); }
+  else if(m){ e.preventDefault(); if(m.closest('.modal')) closeModal(); setTimeout(() => evEmrModal(m.dataset.evemr), 0); }
+  else if(ed){ e.preventDefault(); const [pid, eid] = ed.dataset.evedit.split('|'); evQuick(pid, eid); } });
 function evDel(pid, eid){ const p = rowOf('p', pid); if(!p) return; mutate(() => { const q = rowOf('p', pid); q.events = (q.events || []).filter(e => e.id !== eid); }, {label:`${p.bed || 'Patient'}: overnight event removed`, cat:'rounds'}); }
 /* v357: 🫀 Fick — ICU patients with an S-G catheter. Time-stamped sets; age / BSA remembered per patient.
    CO = BSA × VO2 / (13.4 × Hgb × (SaO2 − SvO2)/100), VO2 = 125 mL/min/m² if age < 70 else 110. CI = CO/BSA. SVR = (MAP−CVP)×80/CO.
@@ -5263,14 +5320,14 @@ document.addEventListener('click', e => { const io = e.target.closest('[data-iot
     const anchor = io.isConnected ? io : (document.querySelector(`[data-tlm="${tid}"]`) || document.querySelector(`[data-tk="${tid}"]`) || document.body);
     if(pop) closePop(true); ioTaskCtx = {tid, pid}; setTimeout(() => { openPop({dataset:{kind:'p', id:pid, col:'io'}, getBoundingClientRect:() => anchor.getBoundingClientRect()}); ioTaskCtx = null; }, 0); return; }
   const fn = e.target.closest('[data-fknote]'); if(fn){ e.preventDefault(); toast(fn.dataset.fknote); return; } const a = e.target.closest('[data-fick]'), h = e.target.closest('[data-fickh]'); if((a || h) && pop) closePop(true); if(a){ e.preventDefault(); if(a.closest('.modal') && a.dataset.fktask) closeModal(); fickModal(a.dataset.fick, a.dataset.fktask); } else if(h){ e.preventDefault(); fickHistory(h.dataset.fickh); } });
-const evCardHTML = p => !evOn() ? '' : `<div class="rs-card rs-evcard"><div class="rs-cardh"><span>🌙 Overnight events</span><span class="rs-cnt">${evList(p).length || ''}</span></div>
-  <div class="evlist">${evList(p).map(e => `<div class="evrow"><b>${esc(hhmmOf(e.t))}</b><span>${esc(e.txt)}</span><button type="button" class="ib" data-evdel="${p.id}|${e.id}" title="Remove">✕</button></div>`).join('') || '<div class="muted small">Nothing yet tonight.</div>'}</div>
-  <input type="text" class="evin" data-evadd="${p.id}" placeholder="What happened? Enter logs it now (start with 02:10 to backdate)" enterkeyhint="done" autocomplete="off"></div>`;
+const evCardHTML = p => !evOn() ? '' : `<div class="rs-card rs-evcard"><div class="rs-cardh"><span>🌙 Overnight events</span><span class="rs-cnt">${evList(p).length || ''}</span><button type="button" class="btn sm evemrb" data-evemr="${p.id}" title="Copy this patient’s overnight events for the note">📋 For EMR</button></div>
+  <div class="evlist">${evList(p).map(e => `<div class="evrow"><b>${esc(hhmmOf(e.t))}</b><span>${esc(e.txt)}</span><span class="evacts"><button type="button" class="ib" data-evedit="${p.id}|${e.id}" title="Edit time / text">✎</button><button type="button" class="ib" data-evdel="${p.id}|${e.id}" title="Remove">✕</button></span></div>`).join('') || '<div class="muted small">Nothing yet tonight.</div>'}</div>
+  <input type="text" class="evin" data-evadd="${p.id}" placeholder="What happened? Enter logs it now (start with 02:10 to backdate) · no names / MRNs" enterkeyhint="done" autocomplete="off"></div>`;
 function evAllText(){ const ps = state.patients.filter(p => evList(p).length);
   if(!ps.length) return '';
   return `Overnight events — ${typeOf(activeType).label} · ${fmtNoYear(state.boardDate)}\n` + ps.map(p => `${p.bed || '—'}${p.problem ? ' — ' + p.problem : ''}\n` + evList(p).map(e => `  ${hhmmOf(e.t)}  ${e.txt}`).join('\n')).join('\n'); }
-function evShowAll(){ const ps = state.patients.filter(p => evList(p).length);
-  modal(`<h3>🌙 Overnight events</h3>${ps.length ? ps.map(p => `<div class="evall"><div class="evbed"><b>${esc(p.bed || '—')}</b> <span class="muted">${esc(p.problem || '')}</span></div>${evList(p).map(e => `<div class="evrow"><b>${esc(hhmmOf(e.t))}</b><span>${esc(e.txt)}</span></div>`).join('')}</div>`).join('') : '<p class="muted">No overnight events logged on this board yet.</p>'}`,
+function evShowAll(){ const ps = state.patients.filter(p => evList(p).length), all = state.patients.filter(p => p.bed);
+  modal(`<h3>🌙 Overnight events</h3>${all.map(p => `<div class="evall"><div class="evbed"><b>${esc(p.bed || '—')}</b> <span class="muted">${esc(p.problem || '')}</span><span class="evallb"><button type="button" class="btn sm" data-evq="${p.id}">＋ / ✎</button><button type="button" class="btn sm" data-evemr="${p.id}">📋 For EMR</button></span></div>${evList(p).map(e => `<div class="evrow"><b>${esc(hhmmOf(e.t))}</b><span>${esc(e.txt)}</span></div>`).join('') || '<div class="muted small">No events logged</div>'}</div>`).join('')}`,
     [['Close'], ...(ps.length ? [['📋 Copy for handoff', 'primary', () => { copyText(evAllText()); toast('Overnight events copied'); return false; }]] : [])]); }
 /* v316: Present — the patient laid out the way you'd present them, read-only, big type */
 function presentHTML(p){
@@ -7059,7 +7116,7 @@ function timelineHTML(list){
       const st = todoState(t);
       return `<button class="tlm ${st} ${od2c(t)} ${partCls(t)} pri-${t.pri || 'routine'}" data-tlm="${t.id}" style="left:${x}px;top:${ln * LANE + 4}px;max-width:${w}px" title="${esc(`${t.pri ? PRI[t.pri].label.toUpperCase() + ' · ' : ''}${hhmmOf(t.due)} · ${todoWhere(t)} — ${t.text}${t.result ? '\n→ ' + t.result : ''}${t.done ? '\n(done ' + hhmmOf(t.doneAt) + ')' : ''}`)}"><b>${t.done ? '✓' : hhmmOf(t.due)}</b>${t.pri ? `<i class="tlpri">${PRI[t.pri].g}</i>` : ''}${esc(t.text)}</button>`; }).join('');
     const h = Math.max(Math.max(1, lanes.length) * LANE + 8, 50, nt.length * 23 + 8), open = L.filter(t => !t.done).length;
-    return `<div class="tlrow" style="height:${h}px"><div class="tllab"><button class="tkbed ${p ? 'linked' : ''}" data-tkbed="${esc(k)}">${esc(todoWhere(L[0]))}</button><span class="tlsub">${open ? `${open} open` : 'done ✓'}${p && p.problem ? ' · ' + esc(p.problem) : ''}</span></div>
+    return `<div class="tlrow" style="height:${h}px"><div class="tllab"><button class="tkbed ${p ? 'linked' : ''}" data-tkbed="${esc(k)}">${esc(todoWhere(L[0]))}</button><span class="tlsub">${open ? `${open} open` : 'done ✓'}${p && p.problem ? ' · ' + esc(p.problem) : ''}</span>${p && evOn() ? `<button type="button" class="evtl" data-evq="${p.id}" title="Overnight events — log or view">🌙${evList(p).length ? ' ' + evList(p).length : ' +'}</button>` : ''}</div>
       <div class="tltrack" style="width:${W}px">${marks}</div>
       <div class="tlnt">${nt.map(t => `<button class="tlm sm ${todoState(t)} ${od2c(t)} ${partCls(t)} pri-${t.pri || 'routine'}" data-tlm="${t.id}" title="${esc(t.text)}">${t.done ? '✓ ' : ''}${esc(t.text)}</button>`).join('')}</div></div>`;
   };
@@ -7071,7 +7128,7 @@ function openTkPop(btn, id){
   closeTkPop(); const t = state.todos.find(x => x.id === id); if(!t) return;
   const st = todoState(t), p = todoPatient(t);
   tkPop = document.createElement('div'); tkPop.className = 'pop tkpop';
-  tkPop.innerHTML = `<h4><b>${esc(todoWhere(t))}</b>${t.team ? ` · ${esc(t.team)}` : ''}${p && p.problem ? ` <span class="muted">· ${esc(p.problem)}</span>` : ''}</h4>
+  tkPop.innerHTML = `<h4><b>${esc(todoWhere(t))}</b>${t.team ? ` · ${esc(t.team)}` : ''}${p && p.problem ? ` <span class="muted">· ${esc(p.problem)}</span>` : ''}${p && evOn() ? `<button type="button" class="btn sm evtkp" data-evq="${p.id}" title="Log an overnight event for ${esc(p.bed || 'this patient')}">🌙 Event</button>` : ''}</h4>
     <div class="tkpt"><span class="tddue ${st} ${od2c(t)}">${esc(t.done ? 'done ' + hhmmOf(t.doneAt) : dueLabel(t))}</span> ${esc(t.text)}${t.done ? '' : taskQuickBtns(t)}</div>
     <div class="seg tkpri" style="margin-bottom:6px">${['', 'urgent', 'emergent'].map(p => `<button type="button" data-ppri="${p}" class="${(t.pri || '') === p ? 'on' : ''}">${PRI[p].label}</button>`).join('')}</div>
     <div class="ed"><input type="text" data-pres value="${esc(t.result || '')}" placeholder="Result / note"></div>
@@ -7089,7 +7146,7 @@ function openTkPop(btn, id){
   tkPop.addEventListener('mousedown', e => e.stopPropagation());
   tkPop.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); if(commit()) closeTkPop(); } });
   tkPop.addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return;
-    if(b.matches('[data-fick],[data-fickh],[data-iotask]')){ commit(); closeTkPop(); return; }
+    if(b.matches('[data-fick],[data-fickh],[data-iotask],[data-evq]')){ commit(); closeTkPop(); return; }
     if(b.dataset.ppri !== undefined){ closeTkPop(); tkUpdate(id, {pri:b.dataset.ppri}); return; }
     if(b.hasAttribute('data-ppart')){ const rv = res.value.trim(); closeTkPop(); if(rv !== (t.result || '')) tkUpdate(id, {result:rv}); togglePartial(id); return; }
     if(b.hasAttribute('data-pdone')){ const rv = res.value.trim(); closeTkPop(); tkUpdate(id, {done:!t.done, ...(rv !== (t.result || '') ? {result:rv} : {})}); return; }
@@ -8337,7 +8394,7 @@ function cmdParse(input){
   const ent = b.ent, fw = words.slice(b.used);
   if(!fw.length) return {nav:true, html:`Go to <b>${esc(ent.bed)}</b> <span class="muted">${esc(entSub(ent))}</span> — or add a column: visit, medrec, vitals…`, run:() => { cmdJump(ent); return ''; },
     sugg:cmdFieldList(ent).slice(0, 40).map(x => ({label:`${esc(x.label)} <span class="muted">${esc(x.cur)}</span>`, fill:`${ent.bed} ${x.name} `}))};
-  if(ent.p && /^(event|ev|evt|overnight)$/i.test(fw[0])){ if(!evOn()) return {err:'Overnight events are for night boards'};
+  if(ent.p && /^(event|ev|evt|overnight)$/i.test(fw[0])){ if(!evOn()) return {err:'Overnight events are for night and 24-hour boards'};
     const raw = fw.slice(1).join(' '), pe = evParse(raw); if(!pe.txt) return {err:`What happened? e.g. <b>${esc(ent.p.bed)} event hypotensive → 500 LR</b> (or start with a time: 02:10 …)`};
     return {html:`🌙 <b>${esc(ent.p.bed)}</b> · <b>${esc(hhmmOf(pe.t))}</b> ${esc(pe.txt)}`, run:() => { evAdd(ent.p.id, raw); cmdPulse('p', ent.p.id); return `${ent.p.bed}: event logged`; }}; }
   if(ent.p && fw.length <= 2 && /^(stable|watcher|watch|hotspot|hot|unstable|critical|crit|critically|ci)$/i.test(fw[0]) && (fw.length === 1 || /^(off|clear|remove|ill)$/i.test(fw[1]))){   // v337
@@ -9662,6 +9719,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:366, d:'2026-12-01', items:['🌙 <b>Overnight events, upgraded</b> — now on 24-hour ICU shifts as well as nights.', '<b>📋 For EMR</b> (Rounds events card, or the <b>events</b> list): copies one patient’s events ready for the note — “Overnight events (12/1–12/2): - 02:10 …”, or “No acute events overnight.” when there are none.', '<b>From Plexus data</b>: the EMR copy offers tonight’s Fick sets, I/O checks and finished tasks with a result as lines to tick in (or ＋ Log to add them to the event log).', '<b>Log from anywhere</b>: 🌙 under each bed in Timeline, 🌙 Event in the task pop-up, tap the 🌙 count on the census, or the command bar.', '<b>Edit</b> any event’s time or text (✎).']},
   {v:365, d:'2026-12-01', items:['💧 <b>Log I/O from the task</b>: tasks mentioning I/O (“I/O check”, “I&amp;O”, “ins and outs”) get a 💧 Log I/O button — Tasks list, Timeline pop-up and Rounds to-dos. It opens the same I/O pop-up as the census (time, intake, output, net, goal, trail). Logging a new check ticks the task done (untick the box to leave it open).']},
   {v:364, d:'2026-12-01', items:['🫀 <b>Edit a Fick set</b>: ✎ on any row in History &amp; trend opens it with all its values, time and age / BSA — change anything and Save changes. Results, trend and Epic copy update. Works even after the S-G is removed (for corrections).']},
   {v:363, d:'2026-12-01', items:['⏰ Tasks more than <b>2 hours overdue</b> now flash in their red pill (Tasks list, Timeline chips, Rounds to-dos and the task pop-up).', '<b>Tasks opens on Timeline</b> every time — By time / By patient are still a tap away for that visit.']},
