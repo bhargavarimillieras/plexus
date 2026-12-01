@@ -631,6 +631,24 @@ body.tkfull #hclocks{margin-right:4px}
 body.touch .setnavb{padding:11px 10px}
 @media (max-width:719px){.setwrap{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}.setnav{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:6px}.setnavb{width:auto;flex:none;margin:0 4px 0 0}.setnavb .snt span{display:none}.modal.setmodal{height:92vh}}
 .t-cons.cons-na{background:var(--na-bg,#eceff1);color:var(--na-ink,#78909c);font-weight:600}
+/* v357 fick */
+.rs-fick{border-left:4px solid #C62828}.fkgrid,.fkout{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:6px 0}
+.fkv{border:1px solid var(--line);border-radius:8px;padding:4px 7px;display:flex;flex-direction:column;background:var(--panel)}.fkv span{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.03em}.fkv b{font:800 16px ui-monospace,Menlo,monospace}.fkv small{font-size:10.5px;color:var(--muted)}
+.fkv.bad{border-color:#D93025;background:color-mix(in srgb,#D93025 10%,var(--panel))}.fkv.bad b{color:#c5221f}.fkv.warn{border-color:#F29900;background:color-mix(in srgb,#F29900 10%,var(--panel))}
+.fkar{font-style:normal;font-size:10px;margin-left:3px;opacity:.7}.fktrail{display:flex;flex-wrap:wrap;gap:4px 6px;font-size:12px;color:var(--muted);margin:2px 0 6px}.fktrail b{font:700 11.5px ui-monospace,Menlo,monospace;color:var(--ink)}.fktrail i{font-style:normal;opacity:.6}
+.fkbtns{display:flex;gap:6px;flex-wrap:wrap}.fkwide{grid-column:1/-1}
+.modal.fkmodal{width:min(720px,96vw)}.modal.fkwideM{width:min(980px,96vw)}
+.fksetup{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px}
+.fksetup label{display:flex;gap:6px;align-items:center;font-weight:700;font-size:13px}.fksetup input{width:76px}
+.fkin{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.fkin label{display:flex;flex-direction:column;gap:2px;font-weight:700;font-size:12.5px}.fkin small{font-weight:500;color:var(--muted);font-size:10.5px}
+.fkin .fkat{grid-column:1/-1;flex-direction:row;align-items:center;gap:8px}
+.fkmodal input[type=number],.fkmodal input[type=datetime-local]{font:inherit;font-size:15px;padding:6px 8px;border:1px solid var(--line2);border-radius:8px;background:var(--panel);color:var(--ink);box-sizing:border-box;width:100%}
+.fksetup input[type=number]{width:84px}
+.fkmodal [hidden]{display:none!important}
+.modal:has(.fktable){width:min(1100px,96vw);max-width:96vw}
+@media (max-width:719px){.fkin,.fkgrid,.fkout{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fktable{overflow:auto;max-height:60vh}.fktable table{border-collapse:collapse;width:100%;font-size:12.5px}.fktable th,.fktable td{padding:5px 7px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.fktable th:first-child,.fktable td:first-child{text-align:left}
+.fktable td.bad{color:#c5221f;font-weight:800}.fktable td.warn{color:#b26a00;font-weight:700}.fktable .fkact{text-align:right}
 /* v337 acuity */
 .acutd{min-width:118px}.acusel{font:600 13px inherit;font-family:inherit;border:1px solid var(--line2);border-radius:8px;padding:4px 6px;background:var(--panel);color:var(--ink);width:100%;min-height:32px}
 .acusel.acu-S{background:#E6F4EA;border-color:#81C995;color:#137333}.acusel.acu-W{background:#FEEFC3;border-color:#F29900;color:#7a4a00}.acusel.acu-H{background:#FCE8E6;border-color:#D93025;color:#a50e0e}
@@ -2039,7 +2057,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '356';
+const APP_VERSION = '357';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -5051,6 +5069,78 @@ function evParse(txt){ let t = new Date(), m = String(txt).match(/^(\d{1,2}:\d{2
 function evAdd(pid, raw){ const {t, txt} = evParse(raw); if(!txt) return false; const p = rowOf('p', pid); if(!p) return false;
   mutate(() => { const q = rowOf('p', pid); const cut = addDays(state.boardDate, -7); q.events = [...(q.events || []).filter(e => String(e.t).slice(0, 10) >= cut), {id:uid(), t, txt}]; }, {label:`${p.bed || 'Patient'}: overnight event — ${txt}`, cat:'rounds'}); return true; }
 function evDel(pid, eid){ const p = rowOf('p', pid); if(!p) return; mutate(() => { const q = rowOf('p', pid); q.events = (q.events || []).filter(e => e.id !== eid); }, {label:`${p.bed || 'Patient'}: overnight event removed`, cat:'rounds'}); }
+/* v357: 🫀 Fick — ICU patients with an S-G catheter. Time-stamped sets; age / BSA remembered per patient.
+   CO = BSA × VO2 / (13.4 × Hgb × (SaO2 − SvO2)/100), VO2 = 125 mL/min/m² if age < 70 else 110. CI = CO/BSA. SVR = (MAP−CVP)×80/CO.
+   PVR = (mPAP−PCWP)/CO. PAPi = (PASP−PADP)/CVP. CPO = MAP×CO/451. API = (SBP−DBP)/PCWP. */
+const FICK_IN = [['cvp','CVP','mmHg'], ['pasp','PASP','mmHg'], ['padp','PADP','mmHg'], ['mpap','mPAP','mmHg'], ['pcwp','PCWP','mmHg · optional'], ['svo2','SvO₂','% · mixed venous (PA port)'], ['sbp','SBP','mmHg'], ['dbp','DBP','mmHg'], ['map','MAP','mmHg · blank = calculated'], ['hgb','Hgb','g/dL'], ['sao2','SaO₂','% · ABG or SpO₂']];
+const fnum = v => { const n = parseFloat(v); return isFinite(n) ? n : null; };
+const hasSG = p => ldtItems(p.cells && p.cells.avatar).some(it => !it.rm && /^(s-?g|swan)/i.test(it.k || ''));
+const fickOn = p => isIcuBoard() && (hasSG(p) || !!(p.fick && (p.fick.log || []).length));
+const fickBSA = f => { if(!f) return null; if(f.bsaMode === 'calc'){ const h = fnum(f.ht), w = fnum(f.wt); return h && w ? Math.sqrt(h * w / 3600) : null; } return fnum(f.bsa); };
+function fickCalc(e, f){ if(e && e.sbsa != null) f = {bsa:e.sbsa, age:e.sage, bsaMode:'direct'}; const g = k => fnum(e[k]), bsa = fickBSA(f), age = fnum(f && f.age), hgb = g('hgb'), sa = g('sao2'), sv = g('svo2'), cvp = g('cvp');
+  let map = g('map'), mapCalc = false; if(map === null && g('sbp') !== null && g('dbp') !== null){ map = (g('sbp') + 2 * g('dbp')) / 3; mapCalc = true; }
+  const r = {map, mapCalc, vo2:age === null ? null : age < 70 ? 125 : 110, bsa};
+  r.co = bsa && r.vo2 && hgb && sa !== null && sv !== null && sa > sv ? bsa * r.vo2 / (13.4 * hgb * (sa - sv) / 100) : null;
+  r.ci = r.co && bsa ? r.co / bsa : null;
+  r.svr = r.co && map !== null && cvp !== null ? (map - cvp) * 80 / r.co : null;
+  r.pvr = r.co && g('mpap') !== null && g('pcwp') !== null ? (g('mpap') - g('pcwp')) / r.co : null;
+  r.papi = g('pasp') !== null && g('padp') !== null && cvp ? (g('pasp') - g('padp')) / cvp : null;
+  r.cpo = r.co && map !== null ? map * r.co / 451 : null;
+  r.api = g('sbp') !== null && g('dbp') !== null && g('pcwp') ? (g('sbp') - g('dbp')) / g('pcwp') : null;
+  r.miss = [!bsa && 'BSA', age === null && 'age', !hgb && 'Hgb', sa === null && 'SaO₂', sv === null && 'SvO₂'].filter(Boolean); return r; }
+const FICK_OUT = [['co','CO','L/min',2], ['ci','CI','L/min/m²',2], ['svr','SVR','dyn·s/cm⁵',0], ['pvr','PVR','WU',1], ['cpo','CPO','W',2], ['papi','PAPi','',1], ['api','API','',1]];
+const fickFlag = (k, v) => v === null ? '' : (k === 'ci' && v < 2.2) || (k === 'cpo' && v < 0.6) || (k === 'papi' && v < 0.9) ? 'bad' : (k === 'svr' && (v > 1200 || v < 800)) || (k === 'pvr' && v > 3) || (k === 'ci' && v < 2.5) ? 'warn' : '';
+const fickFmt = (v, d) => v === null || v === undefined ? '—' : (+v).toFixed(d);
+const fickEpic = (e, r) => [`PCWP ${e.pcwp !== '' && e.pcwp != null ? e.pcwp : 'n/a'}`, `SvO2 ${e.svo2}%`, `CO ${fickFmt(r.co, 2)}`, `CI ${fickFmt(r.ci, 2)}`, `SVR ${fickFmt(r.svr, 0)}`].join(' · ');
+function fickCardHTML(p){ if(!fickOn(p)) return ''; const f = p.fick || {}, L = (f.log || []).slice().sort((a, b) => String(a.at).localeCompare(String(b.at))), last = L[L.length - 1];
+  const r = last ? fickCalc(last, f) : null, prev = L.length > 1 ? fickCalc(L[L.length - 2], f) : null;
+  const arrow = k => !prev || r[k] === null || prev[k] === null ? '' : r[k] > prev[k] * 1.03 ? '<i class="fkar">▲</i>' : r[k] < prev[k] * 0.97 ? '<i class="fkar">▼</i>' : '';
+  return `<div class="rs-card rs-fick"><div class="rs-cardh"><span>🫀 Fick</span><span class="muted small">${last ? `${esc(fmtShort(last.at.slice(0, 10)))} ${esc(hhmmOf(last.at))} · ${L.length} set${L.length === 1 ? '' : 's'}` : 'no sets yet'}</span></div>
+    ${r ? `<div class="fkgrid">${FICK_OUT.map(([k, l, u, d]) => `<div class="fkv ${fickFlag(k, r[k])}"><span>${l}</span><b>${fickFmt(r[k], d)}${arrow(k)}</b></div>`).join('')}</div>
+      ${L.length > 1 ? `<div class="fktrail">CI ${L.slice(-5).map(e => `<span><b>${esc(hhmmOf(e.at))}</b> ${fickFmt(fickCalc(e, f).ci, 2)}</span>`).join('<i>→</i>')}</div>` : ''}` : `<div class="muted small">Log a set of numbers to calculate CO / CI, SVR, PVR, CPO, PAPi and API.</div>`}
+    <div class="fkbtns"><button type="button" class="btn sm primary" data-fick="${p.id}">＋ New Fick</button>${L.length ? `<button type="button" class="btn sm" data-fickh="${p.id}">History &amp; trend</button>` : ''}</div></div>`; }
+function fickSaveSetup(pid, patch){ mutate(() => { const q = rowOf('p', pid); q.fick = {...(q.fick || {}), ...patch, log:(q.fick && q.fick.log) || []}; }, {render:false}); }
+function fickModal(pid){ const p = rowOf('p', pid); if(!p) return; const f = {...(p.fick || {})}, L = (f.log || []).slice().sort((a, b) => String(a.at).localeCompare(String(b.at))), last = L[L.length - 1] || {};
+  const now = localISO(new Date());
+  modal(`<h3>🫀 Fick · ${esc(p.bed || 'patient')}</h3>
+    <div class="fksetup"><label>Age <input type="number" inputmode="numeric" data-fs="age" value="${esc(f.age ?? '')}" placeholder="yrs"></label>
+      <span class="seg fkbsa"><button type="button" data-bsam="direct" class="${f.bsaMode !== 'calc' ? 'on' : ''}">Enter BSA</button><button type="button" data-bsam="calc" class="${f.bsaMode === 'calc' ? 'on' : ''}">From height / weight</button></span>
+      <label class="fk-d" ${f.bsaMode === 'calc' ? 'hidden' : ''}>BSA <input type="number" step="0.01" inputmode="decimal" data-fs="bsa" value="${esc(f.bsa ?? '')}" placeholder="m²"></label>
+      <label class="fk-c" ${f.bsaMode === 'calc' ? '' : 'hidden'}>Height <input type="number" inputmode="decimal" data-fs="ht" value="${esc(f.ht ?? '')}" placeholder="cm"></label>
+      <label class="fk-c" ${f.bsaMode === 'calc' ? '' : 'hidden'}>Weight <input type="number" inputmode="decimal" data-fs="wt" value="${esc(f.wt ?? '')}" placeholder="kg"></label>
+      <span class="fk-c muted small" ${f.bsaMode === 'calc' ? '' : 'hidden'} id="fkBsaOut"></span>
+      <span class="muted small" id="fkVo2"></span></div>
+    <div class="fkin"><label class="fkat">Time <input type="datetime-local" data-fe="at" value="${esc(now.slice(0, 16))}"></label>
+      ${FICK_IN.map(([k, l, u]) => `<label><span>${l}</span><input type="number" step="any" inputmode="decimal" data-fe="${k}" value="${esc((k === 'hgb' || k === 'sao2') && last[k] != null ? last[k] : '')}"><small>${u}</small></label>`).join('')}</div>
+    <div class="fkout" id="fkOut"></div>
+    <p class="muted small">Hgb and SaO₂ start from the last set — change them if they’re different. Age and BSA are saved with this patient; each set keeps the BSA it was entered with.</p>`,
+    [['Cancel'], ['History &amp; trend', '', () => { setTimeout(() => fickHistory(pid), 0); }], ['Save set', 'primary', m => {
+      const md = modalEl.querySelector('.modal'), e = {id:uid()}; md.querySelectorAll('[data-fe]').forEach(i => { e[i.dataset.fe] = i.value; }); e.at = e.at ? localISO(new Date(e.at)) : now;
+      const setup = fickSetupFrom(md); if(!FICK_IN.some(([k]) => fnum(e[k]) !== null)){ toast('Enter some numbers first'); return false; }
+      FICK_IN.forEach(([k]) => { e[k] = fnum(e[k]) === null ? '' : fnum(e[k]); }); e.sbsa = fickBSA(setup); e.sage = fnum(setup.age);
+      mutate(() => { const q = rowOf('p', pid); q.fick = {...(q.fick || {}), ...setup}; q.fick.log = [...(q.fick.log || []), e]; }, {label:`${p.bed}: Fick set logged ${hhmmOf(e.at)}`, cat:'rounds'});
+      const r = fickCalc(e, {...f, ...setup}); toast(`Fick saved — CO ${fickFmt(r.co, 2)} · CI ${fickFmt(r.ci, 2)}`); if(typeof renderRounds === 'function' && $('#rounds') && !$('#rounds').hidden) renderRounds(); }]],
+    md => { md.classList.add('fkmodal');
+      const draw = () => { const setup = fickSetupFrom(md), e = {}; md.querySelectorAll('[data-fe]').forEach(i => { e[i.dataset.fe] = i.value; }); const r = fickCalc(e, setup);
+        const bo = md.querySelector('#fkBsaOut'); if(bo) bo.textContent = setup.bsaMode === 'calc' ? (fickBSA(setup) ? `BSA ${fickBSA(setup).toFixed(2)} m² (Mosteller)` : '') : '';
+        md.querySelector('#fkVo2').textContent = r.vo2 ? `VO₂ assumed ${r.vo2} mL/min/m² (age ${fnum(setup.age) < 70 ? '< 70' : '≥ 70'})` : '';
+        md.querySelector('#fkOut').innerHTML = `${FICK_OUT.map(([k, l, u, d]) => `<div class="fkv ${fickFlag(k, r[k])}"><span>${l}</span><b>${fickFmt(r[k], d)}</b><small>${u}</small></div>`).join('')}
+          ${r.mapCalc ? `<div class="muted small fkwide">MAP calculated from SBP / DBP: ${fickFmt(r.map, 0)}</div>` : ''}${r.miss.length ? `<div class="muted small fkwide">CO needs: ${r.miss.join(', ')}</div>` : ''}`; };
+      md.addEventListener('input', draw);
+      md.addEventListener('click', e => { const b = e.target.closest('[data-bsam]'); if(!b) return; md.querySelectorAll('[data-bsam]').forEach(x => x.classList.toggle('on', x === b));
+        md.querySelectorAll('.fk-d').forEach(x => x.hidden = b.dataset.bsam === 'calc'); md.querySelectorAll('.fk-c').forEach(x => x.hidden = b.dataset.bsam !== 'calc'); md.dataset.bsam = b.dataset.bsam; draw(); });
+      md.dataset.bsam = f.bsaMode === 'calc' ? 'calc' : 'direct'; draw(); setTimeout(() => { const i = md.querySelector(f.age ? '[data-fe="cvp"]' : '[data-fs="age"]'); if(i) i.focus(); }, 30); }); }
+function fickSetupFrom(md){ const v = k => (md.querySelector(`[data-fs="${k}"]`) || {}).value; return {age:fnum(v('age')), bsa:fnum(v('bsa')), ht:fnum(v('ht')), wt:fnum(v('wt')), bsaMode:md.dataset.bsam === 'calc' ? 'calc' : 'direct'}; }
+function fickHistory(pid){ const p = rowOf('p', pid); if(!p) return; const f = p.fick || {}, L = (f.log || []).slice().sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  const row = e => { const r = fickCalc(e, f); return `<tr><td class="mono"><b>${esc(fmtShort(e.at.slice(0, 10)))} ${esc(hhmmOf(e.at))}</b></td>${FICK_OUT.map(([k, l, u, d]) => `<td class="${fickFlag(k, r[k])}">${fickFmt(r[k], d)}</td>`).join('')}<td>${esc(e.svo2)}</td><td>${esc(e.cvp)}</td><td>${esc(e.pcwp === '' ? '—' : e.pcwp)}</td><td>${esc(r.map === null ? '' : Math.round(r.map))}</td><td>${esc(e.hgb)}</td>
+    <td class="fkact"><button type="button" class="ib" data-fkcopy="${e.id}" title="Copy for Epic">📋</button><button type="button" class="ib" data-fkdel="${e.id}" title="Remove this set">✕</button></td></tr>`; };
+  modal(`<h3>🫀 Fick trend · ${esc(p.bed || 'patient')}</h3><p class="muted small">Age ${esc(f.age ?? '—')} · BSA ${fickBSA(f) ? fickBSA(f).toFixed(2) + ' m²' : '—'}${f.bsaMode === 'calc' ? ` (from ${esc(f.ht)} cm / ${esc(f.wt)} kg)` : ''} · newest first</p>
+    ${L.length ? `<div class="fktable"><table><thead><tr><th>Time</th>${FICK_OUT.map(([k, l]) => `<th>${l}</th>`).join('')}<th>SvO₂</th><th>CVP</th><th>PCWP</th><th>MAP</th><th>Hgb</th><th></th></tr></thead><tbody>${L.map(row).join('')}</tbody></table></div>` : '<p class="muted">No sets yet.</p>'}`,
+    [['Close'], ['＋ New Fick', 'primary', () => { setTimeout(() => fickModal(pid), 0); }]],
+    md => { md.classList.add('fkmodal', 'fkwideM'); md.addEventListener('click', e => { const c = e.target.closest('[data-fkcopy]'), d = e.target.closest('[data-fkdel]');
+      if(c){ const en = L.find(x => x.id === c.dataset.fkcopy); copyText(fickEpic(en, fickCalc(en, f))); toast('Copied for Epic'); }
+      if(d){ mutate(() => { const q = rowOf('p', pid); q.fick.log = (q.fick.log || []).filter(x => x.id !== d.dataset.fkdel); }, {label:`${p.bed}: Fick set removed`, cat:'rounds'}); closeModal(); setTimeout(() => fickHistory(pid), 0); if($('#rounds') && !$('#rounds').hidden) renderRounds(); } }); }); }
+document.addEventListener('click', e => { const a = e.target.closest('[data-fick]'), h = e.target.closest('[data-fickh]'); if(a){ e.preventDefault(); fickModal(a.dataset.fick); } else if(h){ e.preventDefault(); fickHistory(h.dataset.fickh); } });
 const evCardHTML = p => !evOn() ? '' : `<div class="rs-card rs-evcard"><div class="rs-cardh"><span>🌙 Overnight events</span><span class="rs-cnt">${evList(p).length || ''}</span></div>
   <div class="evlist">${evList(p).map(e => `<div class="evrow"><b>${esc(hhmmOf(e.t))}</b><span>${esc(e.txt)}</span><button type="button" class="ib" data-evdel="${p.id}|${e.id}" title="Remove">✕</button></div>`).join('') || '<div class="muted small">Nothing yet tonight.</div>'}</div>
   <input type="text" class="evin" data-evadd="${p.id}" placeholder="What happened? Enter logs it now (start with 02:10 to backdate)" enterkeyhint="done" autocomplete="off"></div>`;
@@ -5237,7 +5327,7 @@ function renderRoundsSplit(){
       ${rdLeaveCard(p)}
       ${(() => { const f = rFocus(), fc = f === 'night' ? CHUNK.night : CHUNKS.find(c => c.k === f); const gl = (rGlanceCx() ? `<div class="rs-card rs-col rs-glcard" data-rglx="1" role="button" tabindex="0" title="Tap to open"><div class="rs-cardh"><span>▸ At a glance</span></div></div>` : `<div class="rs-card rs-glcard"><div class="rs-cardh"><span class="rs-cxh" data-rglx="0" role="button" title="Collapse">▾ At a glance</span></div><div class="rs-glance">${glance}</div></div>`) + (f === 'night' ? '' : CHUNKS.filter(c => c !== fc).map(ckCard).join('')); return f === 'night' ? gl + (fc ? ckCard(fc) : '') : (fc ? ckCard(fc) : '') + gl + (f === 'night' ? '' : '')})()}
     </div>
-    <div class="rs-plancol">${talkHTML(p)}${evCardHTML(p)}<div class="rs-card rs-plan"><div class="rs-cardh">Plan from rounds <span class="rs-cnt">${todos.length ? todos.length + ' open' : ''}</span></div>
+    <div class="rs-plancol">${talkHTML(p)}${fickCardHTML(p)}${evCardHTML(p)}<div class="rs-card rs-plan"><div class="rs-cardh">Plan from rounds <span class="rs-cnt">${todos.length ? todos.length + ' open' : ''}</span></div>
       <div class="rs-todos" id="rTodos">${todos.map(t => todoRowHTML(t, false)).join('') || '<div class="muted small" style="padding:6px 2px">Nothing yet.</div>'}</div>
       <div class="rs-quick">${RS_QUICK.map(q => `<button type="button" data-rsq="${esc(q)}">+ ${esc(q.replace(': ', ''))}</button>`).join('')}</div>
       <textarea id="rsAdd" data-pid="${p.id}" rows="2" placeholder="Type a to-do (e.g. “echo today”, “cards recs 2pm”) — Enter adds it"></textarea>
@@ -8127,6 +8217,7 @@ function cmdParse(input){
     const a = /^stab/i.test(fw[0]) ? 'Stable' : /^watch/i.test(fw[0]) ? 'Watcher' : /^(crit|ci)/i.test(fw[0]) ? 'Critically Ill' : 'Hotspot', off = fw.length === 2 && !/^ill$/i.test(fw[1]);
     if(a === 'Critically Ill' && !isIcuBoard()) return {err:'Critically Ill is for ICU boards — use hotspot here'};
     return {html:`${off ? 'Clear the tag on' : `${ACU[a].ic} Tag`} <b>${esc(ent.p.bed)}</b>${off ? '' : ` as <b>${a}</b>`}${acuOf(ent.p) && !off ? ` <span class="muted">(was ${acuOf(ent.p)})</span>` : ''}`, run:() => { acuSet(ent.p.id, off ? '' : a); cmdPulse('p', ent.p.id); return `${ent.p.bed}: ${off ? 'tag cleared' : a}`; }}; }
+  if(ent.p && fw.length === 1 && /^(fick|ficks|co)$/i.test(fw[0])){ if(!isIcuBoard()) return {err:'Fick is on ICU boards'}; return {html:`🫀 Fick · <b>${esc(ent.p.bed)}</b>${hasSG(ent.p) ? '' : ' <span class="muted">(no S-G catheter in Avatar)</span>'}`, run:() => { fickModal(ent.p.id); return ''; }}; }
   { const ln = ent.p ? (cmdGtt(ent, fw) || cmdLine(ent, fw) || cmdCons(ent, fw)) : null; if(ln) return ln; }
   const f = cmdField(ent, fw);
   if(!f){ const q = nw(fw[0]); const L = cmdFieldList(ent).filter(x => x.name.startsWith(q) || x.name.includes(q));
@@ -8353,7 +8444,7 @@ function cmdHelp(){
   const ex = [['ED15L visit complete', 'Tick Visit (also: ED15L visit — no word needed)'], ['ED15L visit undo', 'Untick it'], ['ED-21 medrec pended', 'Set an Admissions dropdown — signed, pended, incomplete, N/A, clear'],
     ['ED-21 dvt heparin', 'Diet / DVT PPx — any option, first letters are enough'], ['ED-21 team GM2', 'Admission fields: team, timein, arrived, problem, from'], ['ED-21 bed 14E05/01', 'New bed (ED → floor) — the tasks move with the patient'], ['14E12/02 arrived now', 'Tisch: patient is on the floor (or arrived 21:40)'],
     ['7W05 vitals done', 'Census status — the words or numbers in that column’s pop-up (reviewed, revisit, pending, panic, N/A, ALOC…)'], ['7W05 labrev revisit K 3.2', 'Status with a note'], ['7W05 edd tomorrow', 'Dates — today, tomorrow, +2, 10/30'],
-    ['7W05 dest home', 'Census dropdowns'], ['10N62 PIV L forearm 11/23/26', 'Add a line / drain / tube to the Avatar (picc, foley, art, cvc R IJ…; no date = today)'], ['10N62 foley out', 'Mark it removed (add a date if it wasn’t today)'], ['10N62 cards 11/25', 'Consults: add or update the last note date (no date = today)'], ['10N62 renal off', 'Consult signed off (… on to undo, … remove to delete)'], ['10N62 gtt levo', 'Start a drip (… off to stop it)'], ['10N62 event hypotensive → 500 LR', 'Night boards: log an overnight event (stamped now; start with 02:10 for another time)'], ['events', 'All overnight events, ready to copy for handoff'], ['7W05', 'Just a bed: jump to it'], ['task ED-21 04:00 H/H !', 'New task (! urgent, !! emergent)'], ['done ED-21 H/H', 'Tick a task off'], ['pc 7W05', 'Pre-charted ✓ (just “pc” shows who’s left)'], ['outstanding', 'What’s left to check off, patient by patient — or “outstanding am”, “outstanding 7W05”'], ['snooze ED-21 lactate 30', 'Push a task back'], ['10E27 task 10 pm/2 am/5 am tele check', 'One task at several set times (/ or , between them)'], ['10E05 tasks', 'That patient’s open tasks — tap one to edit'], ['10E05 hotspot', 'Acuity tag — stable / watcher / hotspot (… off clears it)'], ['10E05 edit BMP 4pm', 'Move a task (+30 / +1h work too)'], ['10E05 edit BMP > repeat BMP + Mg', 'Reword it (time and > wording together works too)'],
+    ['7W05 dest home', 'Census dropdowns'], ['10N62 PIV L forearm 11/23/26', 'Add a line / drain / tube to the Avatar (picc, foley, art, cvc R IJ…; no date = today)'], ['10N62 foley out', 'Mark it removed (add a date if it wasn’t today)'], ['10N62 cards 11/25', 'Consults: add or update the last note date (no date = today)'], ['10N62 renal off', 'Consult signed off (… on to undo, … remove to delete)'], ['10N62 gtt levo', 'Start a drip (… off to stop it)'], ['10N62 event hypotensive → 500 LR', 'Night boards: log an overnight event (stamped now; start with 02:10 for another time)'], ['events', 'All overnight events, ready to copy for handoff'], ['7W05', 'Just a bed: jump to it'], ['task ED-21 04:00 H/H !', 'New task (! urgent, !! emergent)'], ['done ED-21 H/H', 'Tick a task off'], ['pc 7W05', 'Pre-charted ✓ (just “pc” shows who’s left)'], ['outstanding', 'What’s left to check off, patient by patient — or “outstanding am”, “outstanding 7W05”'], ['snooze ED-21 lactate 30', 'Push a task back'], ['10E27 task 10 pm/2 am/5 am tele check', 'One task at several set times (/ or , between them)'], ['10E05 tasks', 'That patient’s open tasks — tap one to edit'], ['10E05 hotspot', 'Acuity tag — stable / watcher / hotspot (… off clears it)'], ['10E26 fick', 'ICU: log / view Fick numbers (CO, CI, SVR, PVR, CPO, PAPi, API)'], ['10E05 edit BMP 4pm', 'Move a task (+30 / +1h work too)'], ['10E05 edit BMP > repeat BMP + Mg', 'Reword it (time and > wording together works too)'],
     ['admit ED-14 sepsis', 'New admission'], ['hold ED-30 CAP from Dr K', 'New moonlighter hold'], ['go census', 'Change tab — overview, census, admits, discharges, transfers, tasks, history, analytics, log (just “tasks” or “go adm” works too)']];
   modal(`<h3>Command bar</h3><p class="muted" style="margin-top:-4px">Open with <kbd>Ctrl</kbd>+<kbd>K</kbd> or <kbd>:</kbd>. Beds can be typed without dashes or slashes (<b>ed15l</b>, <b>14e1202</b>); column names can be shortened (<b>ed</b>, <b>pl</b>, <b>mr</b>, <b>so</b>). You see what will happen before Enter, and <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes it.</p>
     <table class="sctab">${ex.map(([c, d]) => `<tr><td><code class="cmdcode">${esc(c)}</code></td><td>${esc(d)}</td></tr>`).join('')}</table>
@@ -9443,6 +9534,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:357, d:'2026-12-01', items:['<b>🫀 Fick</b> (ICU boards, patients with an S-G catheter): a card in Rounds — <b>＋ New Fick</b> takes CVP, PASP, PADP, mPAP, PCWP, SvO₂, SBP, DBP, MAP, Hgb and SaO₂ and calculates CO, CI, SVR, PVR, CPO, PAPi and API as you type. Every set is time-stamped; <b>History &amp; trend</b> shows them all with 📋 Copy for Epic.', 'Age and BSA are saved per patient — enter BSA, or height + weight (Mosteller). VO₂ is assumed 125 mL/min/m² under 70, 110 at 70+. Command bar: <b>10E26 fick</b>.']},
   {v:356, d:'2026-11-30', items:['GTT (drips): medications are listed <b>A→Z</b> within each group (Vasopressors, Sedation, Analgesia…).']},
   {v:355, d:'2026-11-30', items:['GTT (drips): <b>Ketamine</b> is a default under Sedation (shows as “Ket”). Command bar: <b>10E05 gtt ketamine</b>.']},
   {v:354, d:'2026-11-30', items:['Tasks: the row of quick-task chips (F/u labs, Vitals check, UOP check…) is gone — type tasks yourself. Typing still suggests tasks <b>you</b> have entered before.']},
