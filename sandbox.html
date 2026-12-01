@@ -879,7 +879,10 @@ body.touch .rs-xc input{width:20px;height:20px}
 .tlm b{font-size:10.5px;font-weight:800;background:rgba(127,127,127,.2);border-radius:8px;padding:1px 5px;flex:none}
 .tlm:hover{border-color:currentColor;z-index:5}
 .tlm.soon{background:#FFE8B3;color:#7a4b00}
-.tlm.over{background:#EA4335;color:#fff}.tlm.over b{background:rgba(255,255,255,.25)}
+.tlm.over{background:#EA4335;color:#fff}
+@keyframes od2flash{0%,100%{background:#EA4335;color:#fff;box-shadow:0 0 0 0 rgba(234,67,53,.55)}50%{background:#A50E0E;color:#fff;box-shadow:0 0 0 4px rgba(234,67,53,.25)}}
+.tddue.od2,.tlm.od2:not(.partial){animation:od2flash 1s ease-in-out infinite;background:#EA4335;color:#fff}
+@media (prefers-reduced-motion:reduce){.tddue.od2,.tlm.od2:not(.partial){animation-duration:2.4s}}.tlm.over b{background:rgba(255,255,255,.25)}
 .tlm.done{background:var(--head);color:var(--muted);text-decoration:line-through}.tlm.done b{text-decoration:none;background:#34A853;color:#fff}
 .tlm.sm{position:static;height:20px;max-width:calc(var(--nt) - 14px);font-size:11px;padding:0 7px}
 .pop.tkpop{width:380px;max-width:calc(100vw - 16px)}
@@ -2075,7 +2078,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '362';
+const APP_VERSION = '363';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -2608,7 +2611,7 @@ function linkDemo(st){ st.admits.forEach(a => { const p = st.patients.find(x => 
   const at = m => { const d = new Date(Date.now() + m * 60000); d.setMinutes(Math.round(d.getMinutes() / 5) * 5, 0, 0); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; };
   const pid = bed => (st.patients.find(x => x.bed === bed) || {}).id;
   st.todos = [[ '7W-02B', 'Recheck K after repletion', at(-20) ], [ '7W-09A', 'Post-EGD H/H', at(25) ], [ '7W-13A', 'Repeat lactate', at(90) ],
-              [ '7W-01A', 'Call SNF re: bed offer', '' ], [ '7W-14B', 'Family meeting', at(180) ]]
+              [ '7W-01A', 'Call SNF re: bed offer', '' ], [ '7W-14B', 'Family meeting', at(180) ], [ '7W-15A', 'Follow up ABG', at(-150) ]]
     .map(([b, text, due]) => ({id:uid(), pid:pid(b), bed:'', text, due, done:false, doneAt:'', createdAt:at(-60)}));
   return st; }
 
@@ -6598,6 +6601,7 @@ function todoState(t){
   const ms = new Date(t.due).getTime() - Date.now();
   return ms < 0 ? 'over' : ms <= TODO_SOON_MIN * 60000 ? 'soon' : 'later';
 }
+const OD2_MS = 2 * 3600e3, od2 = t => !!(t && !t.done && t.due && Date.now() - new Date(t.due).getTime() > OD2_MS), od2c = t => od2(t) ? 'od2' : '';
 function dueLabel(t){
   if(!t.due) return 'no time';
   const d = new Date(t.due), today = localISO().slice(0,10), mins = Math.round((d - Date.now()) / 60000);
@@ -6645,7 +6649,7 @@ function todoRowHTML(t, withWho){
     <label class="tdchk"><input type="checkbox" data-tdone ${t.done ? 'checked' : ''}><span>${t.done ? '✓' : ''}</span></label>${t.done ? '' : `<button type="button" class="partb ${t.partial ? 'on' : ''}" data-tdpart title="${t.partial ? 'Partly done — tap to unmark' : 'Mark partly done'}"><i class="halfc"></i></button>`}${priBtn(t, 'data-tdpri')}
     ${withWho ? `<button class="tdwho" data-tdjump="${t.id}" title="${p ? 'Go to this patient' : 'Not linked to a census patient'}">${esc(todoWhere(t))}${p && p.intern ? `<span>${esc(p.intern)}</span>` : ''}</button>` : ''}
     <input type="text" class="tdtext" data-tdtext value="${esc(t.text)}" ${t.done ? 'disabled' : ''}>${t.done ? '' : fickTaskBtn(t)}
-    <span class="tddue ${st}" title="${t.due ? new Date(t.due).toLocaleString() : 'No due time'}">${esc(t.done ? 'done ' + hhmmOf(t.doneAt) : dueLabel(t))}</span>
+    <span class="tddue ${st} ${od2c(t)}" title="${t.due ? new Date(t.due).toLocaleString() : 'No due time'}">${esc(t.done ? 'done ' + hhmmOf(t.doneAt) : dueLabel(t))}</span>
     ${t.done ? '' : `<input type="time" class="tdtime" data-tdtime value="${hhmmOf(t.due)}" title="Due time">`}
     ${withWho && p ? `<button class="ib" data-tdedit="${t.pid}" title="All to-dos for this patient">⋯</button>` : ''}
     <button class="ib" data-tdfull title="Edit this to-do — patient, text, priority, date/time">✎</button><button class="ib" data-tddel title="Delete this to-do">✕</button></div>`;
@@ -6766,6 +6770,9 @@ function showTodoAlert(t){
   });
 }
 setInterval(checkTodos, 20000);
+setInterval(() => { if(document.hidden || !state.todos) return; const T = new Map(state.todos.map(t => [t.id, t]));   // v363: start flashing without waiting for a re-render
+  document.querySelectorAll('[data-tlm]').forEach(el => { const t = T.get(el.dataset.tlm); if(t) el.classList.toggle('od2', od2(t)); });
+  document.querySelectorAll('[data-td],[data-tk]').forEach(r => { const t = T.get(r.dataset.td || r.dataset.tk), d = r.querySelector('.tddue'); if(t && d) d.classList.toggle('od2', od2(t)); }); }, 30000);
 
 /* flags under the problem: most urgent first, at most three, the rest behind "+N" */
 const flagsOpen = new Set();
@@ -7029,11 +7036,11 @@ function timelineHTML(list){
     const L = rows[k], tm = L.filter(t => t.due).sort(byDue), nt = L.filter(t => !t.due), p = todoPatient(L[0]) || admitByBed(todoWhere(L[0])), team = (L.find(t => t.team) || {}).team;
     const lanes = []; const marks = tm.map(t => { const x = X(t.due), w = Math.min(204, 30 + (t.text.length + 6) * 6.4 + (t.partial && !t.done ? 14 : 0)); let ln = lanes.findIndex(end => x >= end + 4); if(ln < 0){ ln = lanes.length; lanes.push(0); } lanes[ln] = x + w;
       const st = todoState(t);
-      return `<button class="tlm ${st} ${partCls(t)} pri-${t.pri || 'routine'}" data-tlm="${t.id}" style="left:${x}px;top:${ln * LANE + 4}px;max-width:${w}px" title="${esc(`${t.pri ? PRI[t.pri].label.toUpperCase() + ' · ' : ''}${hhmmOf(t.due)} · ${todoWhere(t)} — ${t.text}${t.result ? '\n→ ' + t.result : ''}${t.done ? '\n(done ' + hhmmOf(t.doneAt) + ')' : ''}`)}"><b>${t.done ? '✓' : hhmmOf(t.due)}</b>${t.pri ? `<i class="tlpri">${PRI[t.pri].g}</i>` : ''}${esc(t.text)}</button>`; }).join('');
+      return `<button class="tlm ${st} ${od2c(t)} ${partCls(t)} pri-${t.pri || 'routine'}" data-tlm="${t.id}" style="left:${x}px;top:${ln * LANE + 4}px;max-width:${w}px" title="${esc(`${t.pri ? PRI[t.pri].label.toUpperCase() + ' · ' : ''}${hhmmOf(t.due)} · ${todoWhere(t)} — ${t.text}${t.result ? '\n→ ' + t.result : ''}${t.done ? '\n(done ' + hhmmOf(t.doneAt) + ')' : ''}`)}"><b>${t.done ? '✓' : hhmmOf(t.due)}</b>${t.pri ? `<i class="tlpri">${PRI[t.pri].g}</i>` : ''}${esc(t.text)}</button>`; }).join('');
     const h = Math.max(Math.max(1, lanes.length) * LANE + 8, 50, nt.length * 23 + 8), open = L.filter(t => !t.done).length;
     return `<div class="tlrow" style="height:${h}px"><div class="tllab"><button class="tkbed ${p ? 'linked' : ''}" data-tkbed="${esc(k)}">${esc(todoWhere(L[0]))}</button><span class="tlsub">${open ? `${open} open` : 'done ✓'}${p && p.problem ? ' · ' + esc(p.problem) : ''}</span></div>
       <div class="tltrack" style="width:${W}px">${marks}</div>
-      <div class="tlnt">${nt.map(t => `<button class="tlm sm ${todoState(t)} ${partCls(t)} pri-${t.pri || 'routine'}" data-tlm="${t.id}" title="${esc(t.text)}">${t.done ? '✓ ' : ''}${esc(t.text)}</button>`).join('')}</div></div>`;
+      <div class="tlnt">${nt.map(t => `<button class="tlm sm ${todoState(t)} ${od2c(t)} ${partCls(t)} pri-${t.pri || 'routine'}" data-tlm="${t.id}" title="${esc(t.text)}">${t.done ? '✓ ' : ''}${esc(t.text)}</button>`).join('')}</div></div>`;
   };
   return `<div class="tl" style="--lw:${LW}px;--nt:${NT}px">
     <div class="tlhead"><div class="tllab">Bed</div><div class="tltrack" style="width:${W}px">${hours}</div><div class="tlnt">No time</div></div>
@@ -7044,7 +7051,7 @@ function openTkPop(btn, id){
   const st = todoState(t), p = todoPatient(t);
   tkPop = document.createElement('div'); tkPop.className = 'pop tkpop';
   tkPop.innerHTML = `<h4><b>${esc(todoWhere(t))}</b>${t.team ? ` · ${esc(t.team)}` : ''}${p && p.problem ? ` <span class="muted">· ${esc(p.problem)}</span>` : ''}</h4>
-    <div class="tkpt"><span class="tddue ${st}">${esc(t.done ? 'done ' + hhmmOf(t.doneAt) : dueLabel(t))}</span> ${esc(t.text)}${t.done ? '' : fickTaskBtn(t)}</div>
+    <div class="tkpt"><span class="tddue ${st} ${od2c(t)}">${esc(t.done ? 'done ' + hhmmOf(t.doneAt) : dueLabel(t))}</span> ${esc(t.text)}${t.done ? '' : fickTaskBtn(t)}</div>
     <div class="seg tkpri" style="margin-bottom:6px">${['', 'urgent', 'emergent'].map(p => `<button type="button" data-ppri="${p}" class="${(t.pri || '') === p ? 'on' : ''}">${PRI[p].label}</button>`).join('')}</div>
     <div class="ed"><input type="text" data-pres value="${esc(t.result || '')}" placeholder="Result / note"></div>
     <div class="ed"><label class="muted small">Time</label><input type="text" data-ptime class="hhmm" inputmode="numeric" maxlength="5" value="${t.due ? hhmmOf(t.due) : ''}" placeholder="HH:MM" style="width:90px"></div>
@@ -7132,7 +7139,7 @@ function renderTasks(){
       ${admitOnly ? (ad ? `<span class="tkadm" title="${esc(admLabel(ad))}">${aTag(ad)}</span>` : '<span class="tkadm none" title="No admission logged for this bed">—</span>') : `<button class="tklink ${p ? 'on' : ''}" data-tklink title="${p ? 'Linked to the census patient — click to change' : 'Link to a census patient'}">${p ? '🔗' : '⛓'}</button>`}
       ${t.series ? repBadge(t) : ''}<input class="tktext" data-tktext value="${esc(t.text)}">${t.done ? '' : fickTaskBtn(t)}
       <input class="tkres" data-tkres value="${esc(t.result || '')}" placeholder="${t.done ? 'Result / what you did' : 'Result / note'}">
-      <span class="tddue ${s}">${esc(t.done ? 'done ' + hhmmOf(t.doneAt) : dueLabel(t))}</span>
+      <span class="tddue ${s} ${od2c(t)}">${esc(t.done ? 'done ' + hhmmOf(t.doneAt) : dueLabel(t))}</span>
       ${t.done ? '<span class="tksp"></span>' : `<button class="btn sm" data-tksnz="15" title="Snooze 15 min">+15</button><button class="btn sm" data-tksnz="60" title="Snooze 1 h">+1h</button>`}
       <button class="ib tkedbtn" data-tkedit title="Edit this task — patient, text, priority, date/time, team">✎</button><button class="ib" data-tkdel title="Delete">✕</button></div>`; };
   let h = '';
@@ -9634,6 +9641,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:363, d:'2026-12-01', items:['⏰ Tasks more than <b>2 hours overdue</b> now flash in their red pill (Tasks list, Timeline chips, Rounds to-dos and the task pop-up).']},
   {v:362, d:'2026-12-01', items:['🫀 Fick tasks in <b>Timeline</b> view: tap the task chip and the pop-up has the 🫀 Fick button too.']},
   {v:361, d:'2026-12-01', items:['🫀 Fick: <b>PA catheter</b> in Avatar now counts as an S-G catheter (as do S-G catheter and Swan-Ganz).', 'Fick tasks on ICU boards always show the 🫀 Fick button. If it’s grey, tap it to see why (task not linked to a patient, or no S-G / PA catheter in Avatar). Tasks typed with a bed number but not linked are matched to that bed.']},
   {v:360, d:'2026-12-01', items:['🫀 <b>Fick from the task</b>: any task named “Fick”, “Ficks”, “Fick labs” etc. gets a 🫀 Fick button (Tasks screen and Rounds to-dos) for ICU patients with an S-G catheter — opens the calculator straight away. Saving ticks the task done (untick the box in the calculator to leave it open). If the S-G is out, the button opens the history instead.']},
