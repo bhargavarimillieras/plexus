@@ -645,7 +645,7 @@ body.touch .setnavb{padding:11px 10px}
 .fkmodal input[type=number],.fkmodal input[type=datetime-local]{font:inherit;font-size:15px;padding:6px 8px;border:1px solid var(--line2);border-radius:8px;background:var(--panel);color:var(--ink);box-sizing:border-box;width:100%}
 .fksetup input[type=number]{width:84px}
 .fkmodal [hidden]{display:none!important}
-.fktk{flex:0 0 auto;white-space:nowrap;border-color:#C62828;color:#C62828;font-weight:700}.fktkdone{display:flex;gap:8px;align-items:center;font-weight:600;font-size:13.5px;margin:2px 0 6px}
+.fktk{flex:0 0 auto;white-space:nowrap;border-color:#C62828;color:#C62828;font-weight:700}.fktk.off{border-color:var(--line2);color:var(--muted);font-weight:600;opacity:.8}.fktkdone{display:flex;gap:8px;align-items:center;font-weight:600;font-size:13.5px;margin:2px 0 6px}
 .fkio{margin-top:6px;padding:6px 8px;border:1px solid var(--line);border-left:4px solid #C62828;border-radius:8px;background:var(--panel)}.pop .fkio{margin-top:10px}
 .fkioh{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:4px}.fkrm{font-size:11.5px;font-weight:700;color:#b26a00}
 .fkpills{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}.fkp{font-size:11.5px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 8px;background:var(--bg)}.fkp b{font:800 12.5px ui-monospace,Menlo,monospace;color:var(--ink)}
@@ -2075,7 +2075,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '360';
+const APP_VERSION = '361';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -5093,7 +5093,8 @@ function evDel(pid, eid){ const p = rowOf('p', pid); if(!p) return; mutate(() =>
    PVR = (mPAP−PCWP)/CO. PAPi = (PASP−PADP)/CVP. CPO = MAP×CO/451. API = (SBP−DBP)/PCWP. */
 const FICK_IN = [['cvp','CVP','mmHg'], ['pasp','PASP','mmHg'], ['padp','PADP','mmHg'], ['mpap','mPAP','mmHg'], ['pcwp','PCWP','mmHg · optional'], ['svo2','SvO₂','% · mixed venous (PA port)'], ['sbp','SBP','mmHg'], ['dbp','DBP','mmHg'], ['map','MAP','mmHg · blank = calculated'], ['hgb','Hgb','g/dL'], ['sao2','SaO₂','% · ABG or SpO₂']];
 const fnum = v => { const n = parseFloat(v); return isFinite(n) ? n : null; };
-const hasSG = p => ldtItems(p.cells && p.cells.avatar).some(it => !it.rm && /^(s-?g|swan)/i.test(it.k || ''));
+const SG_RE = /^(s-?g|swan|pa cath|pac\b|pulmonary artery cath)/i;
+const hasSG = p => ldtItems(p.cells && p.cells.avatar).some(it => !it.rm && SG_RE.test(it.k || ''));
 const fickOn = p => isIcuBoard() && (hasSG(p) || !!(p.fick && (p.fick.log || []).length));
 const fickBSA = f => { if(!f) return null; if(f.bsaMode === 'calc'){ const h = fnum(f.ht), w = fnum(f.wt); return h && w ? Math.sqrt(h * w / 3600) : null; } return fnum(f.bsa); };
 function fickCalc(e, f){ if(e && e.sbsa != null) f = {bsa:e.sbsa, age:e.sage, bsaMode:'direct'}; const g = k => fnum(e[k]), bsa = fickBSA(f), age = fnum(f && f.age), hgb = g('hgb'), sa = g('sao2'), sv = g('svo2'), cvp = g('cvp');
@@ -5129,7 +5130,11 @@ function fickSteps(e, f){ const r = fickCalc(e, f), n = (v, d) => v === null || 
 const fickFmt = (v, d) => v === null || v === undefined ? '—' : (+v).toFixed(d);
 const fickEpic = (e, r) => [`PCWP ${e.pcwp !== '' && e.pcwp != null ? e.pcwp : 'n/a'}`, `SvO2 ${e.svo2}%`, `CO ${fickFmt(r.co, 2)}`, `CI ${fickFmt(r.ci, 2)}`, `SVR ${fickFmt(r.svr, 0)}`].join(' · ');
 const FICK_TASK_RE = /\bficks?\b/i;
-function fickTaskBtn(t, p){ if(!t || !p || !FICK_TASK_RE.test(t.text || '') || !isIcuBoard() || !fickOn(p)) return '';
+const bedNz = x => String(x || '').toUpperCase().replace(/\s+/g, '').replace(/(^|\D)0+(?=\d)/g, '$1');
+const fickTaskPt = t => todoPatient(t) || (t.bed ? state.patients.find(q => q.bed && bedNz(q.bed) === bedNz(t.bed)) : null);
+function fickTaskBtn(t){ if(!t || !FICK_TASK_RE.test(t.text || '') || !isIcuBoard()) return ''; const p = fickTaskPt(t);
+  if(!p) return `<button type="button" class="btn sm fktk off" data-fknote="Link this task to a census patient (🔗) to open the Fick calculator from it" title="Not linked to a census patient">🫀 Fick</button>`;
+  if(!fickOn(p)) return `<button type="button" class="btn sm fktk off" data-fknote="${esc(p.bed || 'This patient')}: no S-G / PA catheter in Avatar — add it there to chart Ficks" title="No S-G catheter in Avatar">🫀 Fick</button>`;
   return hasSG(p) ? `<button type="button" class="btn sm fktk" data-fick="${p.id}" data-fktask="${t.id}" title="Open the Fick calculator for ${esc(p.bed || 'this patient')}">🫀 Fick</button>`
     : `<button type="button" class="btn sm fktk" data-fickh="${p.id}" title="S-G removed — open Fick history">🫀 History</button>`; }
 const fickCanNew = p => isIcuBoard() && hasSG(p);
@@ -5233,7 +5238,7 @@ function fickHistory(pid){ const p = rowOf('p', pid); if(!p) return; const f = p
       if(st){ const tr = md.querySelector(`[data-fksr="${st.dataset.fkstep}"]`); if(tr){ tr.hidden = !tr.hidden; st.textContent = tr.hidden ? '▸' : '▾'; st.setAttribute('aria-expanded', String(!tr.hidden)); } return; }
       if(c){ const en = L.find(x => x.id === c.dataset.fkcopy); copyText(fickEpic(en, fickCalc(en, f))); toast('Copied for Epic'); }
       if(d){ mutate(() => { const q = rowOf('p', pid); q.fick.log = (q.fick.log || []).filter(x => x.id !== d.dataset.fkdel); }, {label:`${p.bed}: Fick set removed`, cat:'rounds'}); closeModal(); setTimeout(() => fickHistory(pid), 0); if($('#rounds') && !$('#rounds').hidden) renderRounds(); } }); }); }
-document.addEventListener('click', e => { const a = e.target.closest('[data-fick]'), h = e.target.closest('[data-fickh]'); if((a || h) && pop) closePop(true); if(a){ e.preventDefault(); if(a.closest('.modal') && a.dataset.fktask) closeModal(); fickModal(a.dataset.fick, a.dataset.fktask); } else if(h){ e.preventDefault(); fickHistory(h.dataset.fickh); } });
+document.addEventListener('click', e => { const fn = e.target.closest('[data-fknote]'); if(fn){ e.preventDefault(); toast(fn.dataset.fknote); return; } const a = e.target.closest('[data-fick]'), h = e.target.closest('[data-fickh]'); if((a || h) && pop) closePop(true); if(a){ e.preventDefault(); if(a.closest('.modal') && a.dataset.fktask) closeModal(); fickModal(a.dataset.fick, a.dataset.fktask); } else if(h){ e.preventDefault(); fickHistory(h.dataset.fickh); } });
 const evCardHTML = p => !evOn() ? '' : `<div class="rs-card rs-evcard"><div class="rs-cardh"><span>🌙 Overnight events</span><span class="rs-cnt">${evList(p).length || ''}</span></div>
   <div class="evlist">${evList(p).map(e => `<div class="evrow"><b>${esc(hhmmOf(e.t))}</b><span>${esc(e.txt)}</span><button type="button" class="ib" data-evdel="${p.id}|${e.id}" title="Remove">✕</button></div>`).join('') || '<div class="muted small">Nothing yet tonight.</div>'}</div>
   <input type="text" class="evin" data-evadd="${p.id}" placeholder="What happened? Enter logs it now (start with 02:10 to backdate)" enterkeyhint="done" autocomplete="off"></div>`;
@@ -6639,7 +6644,7 @@ function todoRowHTML(t, withWho){
   return `<div class="tdrow ${st} ${partCls(t)} pri-${t.pri || 'routine'}" data-td="${t.id}">
     <label class="tdchk"><input type="checkbox" data-tdone ${t.done ? 'checked' : ''}><span>${t.done ? '✓' : ''}</span></label>${t.done ? '' : `<button type="button" class="partb ${t.partial ? 'on' : ''}" data-tdpart title="${t.partial ? 'Partly done — tap to unmark' : 'Mark partly done'}"><i class="halfc"></i></button>`}${priBtn(t, 'data-tdpri')}
     ${withWho ? `<button class="tdwho" data-tdjump="${t.id}" title="${p ? 'Go to this patient' : 'Not linked to a census patient'}">${esc(todoWhere(t))}${p && p.intern ? `<span>${esc(p.intern)}</span>` : ''}</button>` : ''}
-    <input type="text" class="tdtext" data-tdtext value="${esc(t.text)}" ${t.done ? 'disabled' : ''}>${t.done ? '' : fickTaskBtn(t, p)}
+    <input type="text" class="tdtext" data-tdtext value="${esc(t.text)}" ${t.done ? 'disabled' : ''}>${t.done ? '' : fickTaskBtn(t)}
     <span class="tddue ${st}" title="${t.due ? new Date(t.due).toLocaleString() : 'No due time'}">${esc(t.done ? 'done ' + hhmmOf(t.doneAt) : dueLabel(t))}</span>
     ${t.done ? '' : `<input type="time" class="tdtime" data-tdtime value="${hhmmOf(t.due)}" title="Due time">`}
     ${withWho && p ? `<button class="ib" data-tdedit="${t.pid}" title="All to-dos for this patient">⋯</button>` : ''}
@@ -7124,7 +7129,7 @@ function renderTasks(){
       <input class="tktime hhmm" data-tktime inputmode="numeric" maxlength="5" value="${t.due ? hhmmOf(t.due) : ''}" placeholder="HH:MM" title="${t.due ? new Date(t.due).toLocaleString() : 'No time — type HH:MM (24-hour)'}">
       ${showBed ? `<button class="tkbed ${p || ad ? 'linked' : ''}" data-tkbed="${esc(bedKey(t))}" title="${p ? `On census: ${esc([p.intern, p.problem].filter(Boolean).join(' · '))} — click to show only this bed` : ad ? `${esc(admLabel(ad))} — click to show only this bed` : 'Not on the census — click to show only this bed'}">${esc(todoWhere(t))}</button>${t.team ? `<span class="tkteam">${esc(t.team)}</span>` : ''}` : ''}
       ${admitOnly ? (ad ? `<span class="tkadm" title="${esc(admLabel(ad))}">${aTag(ad)}</span>` : '<span class="tkadm none" title="No admission logged for this bed">—</span>') : `<button class="tklink ${p ? 'on' : ''}" data-tklink title="${p ? 'Linked to the census patient — click to change' : 'Link to a census patient'}">${p ? '🔗' : '⛓'}</button>`}
-      ${t.series ? repBadge(t) : ''}<input class="tktext" data-tktext value="${esc(t.text)}">${t.done ? '' : fickTaskBtn(t, p)}
+      ${t.series ? repBadge(t) : ''}<input class="tktext" data-tktext value="${esc(t.text)}">${t.done ? '' : fickTaskBtn(t)}
       <input class="tkres" data-tkres value="${esc(t.result || '')}" placeholder="${t.done ? 'Result / what you did' : 'Result / note'}">
       <span class="tddue ${s}">${esc(t.done ? 'done ' + hhmmOf(t.doneAt) : dueLabel(t))}</span>
       ${t.done ? '<span class="tksp"></span>' : `<button class="btn sm" data-tksnz="15" title="Snooze 15 min">+15</button><button class="btn sm" data-tksnz="60" title="Snooze 1 h">+1h</button>`}
@@ -9628,6 +9633,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:361, d:'2026-12-01', items:['🫀 Fick: <b>PA catheter</b> in Avatar now counts as an S-G catheter (as do S-G catheter and Swan-Ganz).', 'Fick tasks on ICU boards always show the 🫀 Fick button. If it’s grey, tap it to see why (task not linked to a patient, or no S-G / PA catheter in Avatar). Tasks typed with a bed number but not linked are matched to that bed.']},
   {v:360, d:'2026-12-01', items:['🫀 <b>Fick from the task</b>: any task named “Fick”, “Ficks”, “Fick labs” etc. gets a 🫀 Fick button (Tasks screen and Rounds to-dos) for ICU patients with an S-G catheter — opens the calculator straight away. Saving ticks the task done (untick the box in the calculator to leave it open). If the S-G is out, the button opens the history instead.']},
   {v:359, d:'2026-12-01', items:['🫀 Fick: the set time can’t be in the future — the picker stops at now, and Save refuses a future time.']},
   {v:358, d:'2026-12-01', items:['<b>🫀 Fick moved to the I/O column</b> — under I/O in Rounds’ At a glance, and inside the I/O pop-up on the census (a small 🫀 on the I/O cell means sets are logged).', '<b>New Fick only with an S-G catheter</b> in Avatar. If the catheter is removed, the history stays readable (no new sets).', '<b>Step-by-step working</b>: tap ▸ on any set in History (or “Show step-by-step calculation” while entering) to see each formula with that set’s numbers.', '<b>Trend graph</b> in History &amp; trend: pick CI, CO, SVR, PVR, CPO, PAPi, API, SvO₂, CVP, PCWP, mPAP or MAP; the scale fits the data automatically; tap a point for its time and value; range All / 7 d / 72 h / 24 h; optional reference lines (e.g. CI 2.2).']},
