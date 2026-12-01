@@ -645,7 +645,7 @@ body.touch .setnavb{padding:11px 10px}
 .fkmodal input[type=number],.fkmodal input[type=datetime-local]{font:inherit;font-size:15px;padding:6px 8px;border:1px solid var(--line2);border-radius:8px;background:var(--panel);color:var(--ink);box-sizing:border-box;width:100%}
 .fksetup input[type=number]{width:84px}
 .fkmodal [hidden]{display:none!important}
-.fktk{flex:0 0 auto;white-space:nowrap;border-color:#C62828;color:#C62828;font-weight:700}.fktk.off{border-color:var(--line2);color:var(--muted);font-weight:600;opacity:.8}.fktkdone{display:flex;gap:8px;align-items:center;font-weight:600;font-size:13.5px;margin:2px 0 6px}
+.fktk{flex:0 0 auto;white-space:nowrap;border-color:#C62828;color:#C62828;font-weight:700}.tkpt .fktk{margin-left:auto}.fktk.off{border-color:var(--line2);color:var(--muted);font-weight:600;opacity:.8}.fktkdone{display:flex;gap:8px;align-items:center;font-weight:600;font-size:13.5px;margin:2px 0 6px}
 .fkio{margin-top:6px;padding:6px 8px;border:1px solid var(--line);border-left:4px solid #C62828;border-radius:8px;background:var(--panel)}.pop .fkio{margin-top:10px}
 .fkioh{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:4px}.fkrm{font-size:11.5px;font-weight:700;color:#b26a00}
 .fkpills{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}.fkp{font-size:11.5px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 8px;background:var(--bg)}.fkp b{font:800 12.5px ui-monospace,Menlo,monospace;color:var(--ink)}
@@ -2075,7 +2075,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '361';
+const APP_VERSION = '362';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -7044,7 +7044,7 @@ function openTkPop(btn, id){
   const st = todoState(t), p = todoPatient(t);
   tkPop = document.createElement('div'); tkPop.className = 'pop tkpop';
   tkPop.innerHTML = `<h4><b>${esc(todoWhere(t))}</b>${t.team ? ` · ${esc(t.team)}` : ''}${p && p.problem ? ` <span class="muted">· ${esc(p.problem)}</span>` : ''}</h4>
-    <div class="tkpt"><span class="tddue ${st}">${esc(t.done ? 'done ' + hhmmOf(t.doneAt) : dueLabel(t))}</span> ${esc(t.text)}</div>
+    <div class="tkpt"><span class="tddue ${st}">${esc(t.done ? 'done ' + hhmmOf(t.doneAt) : dueLabel(t))}</span> ${esc(t.text)}${t.done ? '' : fickTaskBtn(t)}</div>
     <div class="seg tkpri" style="margin-bottom:6px">${['', 'urgent', 'emergent'].map(p => `<button type="button" data-ppri="${p}" class="${(t.pri || '') === p ? 'on' : ''}">${PRI[p].label}</button>`).join('')}</div>
     <div class="ed"><input type="text" data-pres value="${esc(t.result || '')}" placeholder="Result / note"></div>
     <div class="ed"><label class="muted small">Time</label><input type="text" data-ptime class="hhmm" inputmode="numeric" maxlength="5" value="${t.due ? hhmmOf(t.due) : ''}" placeholder="HH:MM" style="width:90px"></div>
@@ -7061,6 +7061,7 @@ function openTkPop(btn, id){
   tkPop.addEventListener('mousedown', e => e.stopPropagation());
   tkPop.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); if(commit()) closeTkPop(); } });
   tkPop.addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return;
+    if(b.matches('[data-fick],[data-fickh]')){ commit(); closeTkPop(); return; }
     if(b.dataset.ppri !== undefined){ closeTkPop(); tkUpdate(id, {pri:b.dataset.ppri}); return; }
     if(b.hasAttribute('data-ppart')){ const rv = res.value.trim(); closeTkPop(); if(rv !== (t.result || '')) tkUpdate(id, {result:rv}); togglePartial(id); return; }
     if(b.hasAttribute('data-pdone')){ const rv = res.value.trim(); closeTkPop(); tkUpdate(id, {done:!t.done, ...(rv !== (t.result || '') ? {result:rv} : {})}); return; }
@@ -9633,6 +9634,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:362, d:'2026-12-01', items:['🫀 Fick tasks in <b>Timeline</b> view: tap the task chip and the pop-up has the 🫀 Fick button too.']},
   {v:361, d:'2026-12-01', items:['🫀 Fick: <b>PA catheter</b> in Avatar now counts as an S-G catheter (as do S-G catheter and Swan-Ganz).', 'Fick tasks on ICU boards always show the 🫀 Fick button. If it’s grey, tap it to see why (task not linked to a patient, or no S-G / PA catheter in Avatar). Tasks typed with a bed number but not linked are matched to that bed.']},
   {v:360, d:'2026-12-01', items:['🫀 <b>Fick from the task</b>: any task named “Fick”, “Ficks”, “Fick labs” etc. gets a 🫀 Fick button (Tasks screen and Rounds to-dos) for ICU patients with an S-G catheter — opens the calculator straight away. Saving ticks the task done (untick the box in the calculator to leave it open). If the S-G is out, the button opens the history instead.']},
   {v:359, d:'2026-12-01', items:['🫀 Fick: the set time can’t be in the future — the picker stops at now, and Save refuses a future time.']},
