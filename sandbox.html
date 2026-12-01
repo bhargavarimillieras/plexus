@@ -2078,7 +2078,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '363';
+const APP_VERSION = '364';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -5157,9 +5157,10 @@ function fickCardHTML(p){ if(!fickOn(p)) return ''; const f = p.fick || {}, L = 
       ${L.length > 1 ? `<div class="fktrail">CI ${L.slice(-5).map(e => `<span><b>${esc(hhmmOf(e.at))}</b> ${fickFmt(fickCalc(e, f).ci, 2)}</span>`).join('<i>→</i>')}</div>` : ''}` : `<div class="muted small">Log a set of numbers to calculate CO / CI, SVR, PVR, CPO, PAPi and API.</div>`}
     <div class="fkbtns"><button type="button" class="btn sm primary" data-fick="${p.id}">＋ New Fick</button>${L.length ? `<button type="button" class="btn sm" data-fickh="${p.id}">History &amp; trend</button>` : ''}</div></div>`; }
 function fickSaveSetup(pid, patch){ mutate(() => { const q = rowOf('p', pid); q.fick = {...(q.fick || {}), ...patch, log:(q.fick && q.fick.log) || []}; }, {render:false}); }
-function fickModal(pid, taskId){ const p = rowOf('p', pid), tk = taskId ? (state.todos || []).find(x => x.id === taskId && !x.done) : null; if(!p) return; if(!hasSG(p)){ toast('Add an S-G catheter in Avatar to chart a new Fick'); if(fickSorted(p).length) fickHistory(pid); return; } const f = {...(p.fick || {})}, L = (f.log || []).slice().sort((a, b) => String(a.at).localeCompare(String(b.at))), last = L[L.length - 1] || {};
-  const now = localISO(new Date());
-  modal(`<h3>🫀 Fick · ${esc(p.bed || 'patient')}</h3>
+function fickModal(pid, taskId, editId){ const p = rowOf('p', pid), tk = taskId ? (state.todos || []).find(x => x.id === taskId && !x.done) : null; if(!p) return; const ed = editId ? ((p.fick || {}).log || []).find(x => x.id === editId) : null; if(!ed && !hasSG(p)){ toast('Add an S-G catheter in Avatar to chart a new Fick'); if(fickSorted(p).length) fickHistory(pid); return; } const f = {...(p.fick || {})}, L = (f.log || []).slice().sort((a, b) => String(a.at).localeCompare(String(b.at))), last = L[L.length - 1] || {};
+  if(ed) Object.assign(f, {age:ed.sage ?? f.age, bsa:ed.sbsa ?? f.bsa, ht:ed.sht ?? f.ht, wt:ed.swt ?? f.wt, bsaMode:fnum(ed.sht) && fnum(ed.swt) ? 'calc' : ed.sbsa != null ? 'direct' : f.bsaMode});
+  const now = localISO(new Date()), edLatest = ed && L.length && L[L.length - 1].id === ed.id;
+  modal(`<h3>${ed ? '✎ Edit Fick' : '🫀 Fick'} · ${esc(p.bed || 'patient')}${ed ? ` <span class="muted small">set from ${esc(fmtShort(ed.at.slice(0, 10)))} ${esc(hhmmOf(ed.at))}</span>` : ''}</h3>
     <div class="fksetup"><label>Age <input type="number" inputmode="numeric" data-fs="age" value="${esc(f.age ?? '')}" placeholder="yrs"></label>
       <span class="seg fkbsa"><button type="button" data-bsam="direct" class="${f.bsaMode !== 'calc' ? 'on' : ''}">Enter BSA</button><button type="button" data-bsam="calc" class="${f.bsaMode === 'calc' ? 'on' : ''}">From height / weight</button></span>
       <label class="fk-d" ${f.bsaMode === 'calc' ? 'hidden' : ''}>BSA <input type="number" step="0.01" inputmode="decimal" data-fs="bsa" value="${esc(f.bsa ?? '')}" placeholder="m²"></label>
@@ -5167,15 +5168,17 @@ function fickModal(pid, taskId){ const p = rowOf('p', pid), tk = taskId ? (state
       <label class="fk-c" ${f.bsaMode === 'calc' ? '' : 'hidden'}>Weight <input type="number" inputmode="decimal" data-fs="wt" value="${esc(f.wt ?? '')}" placeholder="kg"></label>
       <span class="fk-c muted small" ${f.bsaMode === 'calc' ? '' : 'hidden'} id="fkBsaOut"></span>
       <span class="muted small" id="fkVo2"></span></div>
-    <div class="fkin"><label class="fkat">Time <input type="datetime-local" data-fe="at" value="${esc(now.slice(0, 16))}" max="${esc(localISO(new Date()).slice(0, 16))}"></label>
-      ${FICK_IN.map(([k, l, u]) => `<label><span>${l}</span><input type="number" step="any" inputmode="decimal" data-fe="${k}" value="${esc((k === 'hgb' || k === 'sao2') && last[k] != null ? last[k] : '')}"><small>${u}</small></label>`).join('')}</div>
-    <div class="fkout" id="fkOut"></div><details class="fkdet"><summary>Show step-by-step calculation</summary><div id="fkSteps"></div></details>${tk ? `<label class="fktkdone"><input type="checkbox" data-fktkdone checked> Mark task “${esc(tk.text)}” done when saved</label>` : ''}
-    <p class="muted small">Hgb and SaO₂ start from the last set — change them if they’re different. Age and BSA are saved with this patient; each set keeps the BSA it was entered with.</p>`,
-    [['Cancel'], ['History &amp; trend', '', () => { setTimeout(() => fickHistory(pid), 0); }], ['Save set', 'primary', m => {
-      const md = modalEl.querySelector('.modal'), e = {id:uid()}; md.querySelectorAll('[data-fe]').forEach(i => { e[i.dataset.fe] = i.value; }); e.at = e.at ? localISO(new Date(e.at)) : now; if(new Date(e.at).getTime() > Date.now() + 60e3){ toast('That time is in the future — pick now or earlier'); const ai = md.querySelector('[data-fe="at"]'); if(ai){ ai.max = localISO(new Date()).slice(0, 16); ai.focus(); } return false; }
+    <div class="fkin"><label class="fkat">Time <input type="datetime-local" data-fe="at" value="${esc((ed ? ed.at : now).slice(0, 16))}" max="${esc(localISO(new Date()).slice(0, 16))}"></label>
+      ${FICK_IN.map(([k, l, u]) => `<label><span>${l}</span><input type="number" step="any" inputmode="decimal" data-fe="${k}" value="${esc(ed ? (ed[k] ?? '') : (k === 'hgb' || k === 'sao2') && last[k] != null ? last[k] : '')}"><small>${u}</small></label>`).join('')}</div>
+    <div class="fkout" id="fkOut"></div><details class="fkdet"><summary>Show step-by-step calculation</summary><div id="fkSteps"></div></details>${tk && !ed ? `<label class="fktkdone"><input type="checkbox" data-fktkdone checked> Mark task “${esc(tk.text)}” done when saved</label>` : ''}
+    <p class="muted small">${ed ? 'Editing a saved set — change any value, the time, or this set’s age / BSA. Results recalculate as you type.' : 'Hgb and SaO₂ start from the last set — change them if they’re different. Age and BSA are saved with this patient; each set keeps the BSA it was entered with.'}</p>`,
+    [ed ? ['Cancel', '', () => { setTimeout(() => fickHistory(pid), 0); }] : ['Cancel'], ...(ed ? [] : [['History &amp; trend', '', () => { setTimeout(() => fickHistory(pid), 0); }]]), [ed ? 'Save changes' : 'Save set', 'primary', m => {
+      const md = modalEl.querySelector('.modal'), e = {id:ed ? ed.id : uid()}; md.querySelectorAll('[data-fe]').forEach(i => { e[i.dataset.fe] = i.value; }); e.at = e.at ? localISO(new Date(e.at)) : now; if(new Date(e.at).getTime() > Date.now() + 60e3){ toast('That time is in the future — pick now or earlier'); const ai = md.querySelector('[data-fe="at"]'); if(ai){ ai.max = localISO(new Date()).slice(0, 16); ai.focus(); } return false; }
       const setup = fickSetupFrom(md); if(!FICK_IN.some(([k]) => fnum(e[k]) !== null)){ toast('Enter some numbers first'); return false; }
       FICK_IN.forEach(([k]) => { e[k] = fnum(e[k]) === null ? '' : fnum(e[k]); }); e.sbsa = fickBSA(setup); e.sage = fnum(setup.age); if(setup.bsaMode === 'calc'){ e.sht = setup.ht; e.swt = setup.wt; }
       const tkDone = tk && (md.querySelector('[data-fktkdone]') || {}).checked;
+      if(ed){ mutate(() => { const q = rowOf('p', pid); if(edLatest) q.fick = {...(q.fick || {}), ...setup}; q.fick.log = (q.fick.log || []).map(x => x.id === ed.id ? e : x); }, {label:`${p.bed}: Fick set edited (${hhmmOf(e.at)})`, cat:'rounds'});
+        const r = fickCalc(e, {...f, ...setup}); toast(`Fick set updated — CO ${fickFmt(r.co, 2)} · CI ${fickFmt(r.ci, 2)}`); if(typeof renderRounds === 'function' && $('#rounds') && !$('#rounds').hidden) renderRounds(); setTimeout(() => fickHistory(pid), 0); return; }
       mutate(() => { const q = rowOf('p', pid); q.fick = {...(q.fick || {}), ...setup}; q.fick.log = [...(q.fick.log || []), e]; if(tkDone){ const t = state.todos.find(x => x.id === tk.id); if(t){ t.done = true; t.doneAt = localISO(); t.partial = false; } } }, {label:`${p.bed}: Fick set logged ${hhmmOf(e.at)}${tkDone ? ' · task done' : ''}`, cat:'rounds'});
       const r = fickCalc(e, {...f, ...setup}); toast(`Fick saved — CO ${fickFmt(r.co, 2)} · CI ${fickFmt(r.ci, 2)}`); if(typeof renderRounds === 'function' && $('#rounds') && !$('#rounds').hidden) renderRounds(); }]],
     md => { md.classList.add('fkmodal');
@@ -5234,11 +5237,12 @@ function fickChartWire(md, p){ const f = p.fick || {}, wrap = md.querySelector('
 function fickSetupFrom(md){ const v = k => (md.querySelector(`[data-fs="${k}"]`) || {}).value; return {age:fnum(v('age')), bsa:fnum(v('bsa')), ht:fnum(v('ht')), wt:fnum(v('wt')), bsaMode:md.dataset.bsam === 'calc' ? 'calc' : 'direct'}; }
 function fickHistory(pid){ const p = rowOf('p', pid); if(!p) return; const f = p.fick || {}, L = (f.log || []).slice().sort((a, b) => String(b.at).localeCompare(String(a.at)));
   const NC = FICK_OUT.length + 7, row = e => { const r = fickCalc(e, f); return `<tr><td class="mono"><button type="button" class="fkcaret" data-fkstep="${e.id}" title="Show step-by-step calculation" aria-expanded="false">▸</button><b>${esc(fmtShort(e.at.slice(0, 10)))} ${esc(hhmmOf(e.at))}</b></td>${FICK_OUT.map(([k, l, u, d]) => `<td class="${fickFlag(k, r[k])}">${fickFmt(r[k], d)}</td>`).join('')}<td>${esc(e.svo2)}</td><td>${esc(e.cvp)}</td><td>${esc(e.pcwp === '' ? '—' : e.pcwp)}</td><td>${esc(r.map === null ? '' : Math.round(r.map))}</td><td>${esc(e.hgb)}</td>
-    <td class="fkact"><button type="button" class="ib" data-fkcopy="${e.id}" title="Copy for Epic">📋</button><button type="button" class="ib" data-fkdel="${e.id}" title="Remove this set">✕</button></td></tr><tr class="fkstrow" data-fksr="${e.id}" hidden><td colspan="${NC}">${fickSteps(e, f)}</td></tr>`; };
+    <td class="fkact"><button type="button" class="ib" data-fkedit="${e.id}" title="Edit this set — values, time, age / BSA">✎</button><button type="button" class="ib" data-fkcopy="${e.id}" title="Copy for Epic">📋</button><button type="button" class="ib" data-fkdel="${e.id}" title="Remove this set">✕</button></td></tr><tr class="fkstrow" data-fksr="${e.id}" hidden><td colspan="${NC}">${fickSteps(e, f)}</td></tr>`; };
   modal(`<h3>🫀 Fick trend · ${esc(p.bed || 'patient')}</h3>${hasSG(p) ? '' : '<p class="fkrm">S-G catheter removed — history is read-only. Re-add it in Avatar to chart new sets.</p>'}<p class="muted small">Age ${esc(f.age ?? '—')} · BSA ${fickBSA(f) ? fickBSA(f).toFixed(2) + ' m²' : '—'}${f.bsaMode === 'calc' ? ` (from ${esc(f.ht)} cm / ${esc(f.wt)} kg)` : ''} · newest first</p>
     ${L.length ? fickChartShell() : ''}${L.length ? `<div class="fktable"><table><thead><tr><th>Time</th>${FICK_OUT.map(([k, l]) => `<th>${l}</th>`).join('')}<th>SvO₂</th><th>CVP</th><th>PCWP</th><th>MAP</th><th>Hgb</th><th></th></tr></thead><tbody>${L.map(row).join('')}</tbody></table></div>` : '<p class="muted">No sets yet.</p>'}`,
     [['Close'], ...(hasSG(p) ? [['＋ New Fick', 'primary', () => { setTimeout(() => fickModal(pid), 0); }]] : [])],
     md => { md.classList.add('fkmodal', 'fkwideM'); if(L.length) fickChartWire(md, p); md.addEventListener('click', e => { const c = e.target.closest('[data-fkcopy]'), d = e.target.closest('[data-fkdel]'), st = e.target.closest('[data-fkstep]');
+      const ee = e.target.closest('[data-fkedit]'); if(ee){ closeModal(); setTimeout(() => fickModal(pid, null, ee.dataset.fkedit), 0); return; }
       if(st){ const tr = md.querySelector(`[data-fksr="${st.dataset.fkstep}"]`); if(tr){ tr.hidden = !tr.hidden; st.textContent = tr.hidden ? '▸' : '▾'; st.setAttribute('aria-expanded', String(!tr.hidden)); } return; }
       if(c){ const en = L.find(x => x.id === c.dataset.fkcopy); copyText(fickEpic(en, fickCalc(en, f))); toast('Copied for Epic'); }
       if(d){ mutate(() => { const q = rowOf('p', pid); q.fick.log = (q.fick.log || []).filter(x => x.id !== d.dataset.fkdel); }, {label:`${p.bed}: Fick set removed`, cat:'rounds'}); closeModal(); setTimeout(() => fickHistory(pid), 0); if($('#rounds') && !$('#rounds').hidden) renderRounds(); } }); }); }
@@ -9642,6 +9646,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:364, d:'2026-12-01', items:['🫀 <b>Edit a Fick set</b>: ✎ on any row in History &amp; trend opens it with all its values, time and age / BSA — change anything and Save changes. Results, trend and Epic copy update. Works even after the S-G is removed (for corrections).']},
   {v:363, d:'2026-12-01', items:['⏰ Tasks more than <b>2 hours overdue</b> now flash in their red pill (Tasks list, Timeline chips, Rounds to-dos and the task pop-up).', '<b>Tasks opens on Timeline</b> every time — By time / By patient are still a tap away for that visit.']},
   {v:362, d:'2026-12-01', items:['🫀 Fick tasks in <b>Timeline</b> view: tap the task chip and the pop-up has the 🫀 Fick button too.']},
   {v:361, d:'2026-12-01', items:['🫀 Fick: <b>PA catheter</b> in Avatar now counts as an S-G catheter (as do S-G catheter and Swan-Ganz).', 'Fick tasks on ICU boards always show the 🫀 Fick button. If it’s grey, tap it to see why (task not linked to a patient, or no S-G / PA catheter in Avatar). Tasks typed with a bed number but not linked are matched to that bed.']},
