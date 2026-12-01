@@ -875,7 +875,7 @@ body.touch .rs-xc input{width:20px;height:20px}
 .tltrack .tlm:not(.done){touch-action:none;cursor:grab}
 .tlm.partial{background:#FFE0B2 !important;border-color:#FB8C00 !important;color:#7a3e00 !important}.tlm.partial::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;border:1.5px solid currentColor;background:linear-gradient(90deg,currentColor 50%,transparent 50%);flex:0 0 auto}
 .halfc{display:inline-block;width:10px;height:10px;border-radius:50%;border:1.5px solid currentColor;background:linear-gradient(90deg,currentColor 50%,transparent 50%);vertical-align:-1px}
-.partb{border:1px solid var(--line2);background:var(--panel);color:var(--muted);border-radius:7px;width:26px;height:26px;padding:0;font-size:14px;cursor:pointer;flex:0 0 auto}.partb.on{background:#FB8C00;border-color:#FB8C00;color:#fff}.partb.ph{visibility:hidden}
+.partb{border:1px solid var(--line2);background:var(--panel);color:var(--muted);border-radius:7px;width:26px;height:26px;padding:0;font-size:14px;cursor:pointer;flex:0 0 auto}.partb.on{background:#FB8C00;border-color:#FB8C00;color:#fff}.partb .tube{font-size:14px;line-height:1;filter:grayscale(1);opacity:.75}.partb.on .tube,.partbtn.on .tube{filter:none;opacity:1}.partbtn .tube{font-size:14px}.partb.ph{visibility:hidden}
 .tkrow.partial,.tdrow.partial{background:color-mix(in srgb,#FB8C00 13%,transparent)}.partbtn.on{background:#FB8C00;border-color:#FB8C00;color:#fff}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tlm.partial{background:#4a2e0b !important;color:#ffcc80 !important}}:root[data-theme="dark"] .tlm.partial{background:#4a2e0b !important;color:#ffcc80 !important}.tlm.tldrag{cursor:grabbing;z-index:6;box-shadow:0 4px 14px rgba(0,0,0,.25);opacity:.92}
 .tldragtip{position:absolute;transform:translate(-50%,-110%);background:#1a73e8;color:#fff;font:800 11px ui-monospace,Menlo,monospace;padding:2px 6px;border-radius:7px;z-index:7;pointer-events:none;white-space:nowrap}
@@ -2087,7 +2087,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '367';
+const APP_VERSION = '368';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -6729,7 +6729,7 @@ const priBtn = (t, attr) => `<button class="pribtn ${t.pri || 'routine'}" ${attr
 function todoRowHTML(t, withWho){
   const st = todoState(t), p = todoPatient(t);
   return `<div class="tdrow ${st} ${partCls(t)} pri-${t.pri || 'routine'}" data-td="${t.id}">
-    <label class="tdchk"><input type="checkbox" data-tdone ${t.done ? 'checked' : ''}><span>${t.done ? '✓' : ''}</span></label>${t.done ? '' : `<button type="button" class="partb ${t.partial ? 'on' : ''}" data-tdpart title="${t.partial ? 'Partly done — tap to unmark' : 'Mark partly done'}"><i class="halfc"></i></button>`}${priBtn(t, 'data-tdpri')}
+    <label class="tdchk"><input type="checkbox" data-tdone ${t.done ? 'checked' : ''}><span>${t.done ? '✓' : ''}</span></label>${t.done ? '' : `<button type="button" class="partb ${t.partial ? 'on' : ''}" data-tdpart title="${partTitle(t)}">${partIcon(t)}</button>`}${priBtn(t, 'data-tdpri')}
     ${withWho ? `<button class="tdwho" data-tdjump="${t.id}" title="${p ? 'Go to this patient' : 'Not linked to a census patient'}">${esc(todoWhere(t))}${p && p.intern ? `<span>${esc(p.intern)}</span>` : ''}</button>` : ''}
     <input type="text" class="tdtext" data-tdtext value="${esc(t.text)}" ${t.done ? 'disabled' : ''}>${t.done ? '' : taskQuickBtns(t)}
     <span class="tddue ${st} ${od2c(t)}" title="${t.due ? new Date(t.due).toLocaleString() : 'No due time'}">${esc(t.done ? 'done ' + hhmmOf(t.doneAt) : dueLabel(t))}</span>
@@ -7139,7 +7139,7 @@ function openTkPop(btn, id){
     <div class="ed"><input type="text" data-pres value="${esc(t.result || '')}" placeholder="Result / note"></div>
     <div class="ed"><label class="muted small">Time</label><input type="text" data-ptime class="hhmm" inputmode="numeric" maxlength="5" value="${t.due ? hhmmOf(t.due) : ''}" placeholder="HH:MM" style="width:90px"></div>
     <div class="row2"><span style="display:flex;gap:6px">${t.done ? '' : '<button class="btn sm" data-psnz="15">+15</button><button class="btn sm" data-psnz="60">+1h</button>'}<button class="btn sm" data-pedit>✎ Edit…</button><button class="btn sm danger" data-pdel>Delete</button></span>
-      <span style="display:flex;gap:6px;margin-left:auto">${t.done ? '' : `<button class="btn sm ${t.partial ? 'partbtn on' : 'partbtn'}" data-ppart title="Partly done — keeps it open, turns it orange"><i class="halfc"></i> ${t.partial ? 'Partial ✓' : 'Partial'}</button>`}<button class="btn sm primary" data-pdone>${t.done ? 'Reopen' : '✓ Complete'}</button></span></div>`;
+      <span style="display:flex;gap:6px;margin-left:auto">${t.done ? '' : `<button class="btn sm ${t.partial ? 'partbtn on' : 'partbtn'}" data-ppart title="${isCollectTask(t) ? 'Collected — drawn, waiting on results; keeps it open, turns it orange' : 'Partly done — keeps it open, turns it orange'}">${partIcon(t)} ${isCollectTask(t) ? (t.partial ? 'Collected ✓' : 'Collected') : (t.partial ? 'Partial ✓' : 'Partial')}</button>`}<button class="btn sm primary" data-pdone>${t.done ? 'Reopen' : '✓ Complete'}</button></span></div>`;
   document.body.appendChild(tkPop);
   const r = btn.getBoundingClientRect(), w = tkPop.offsetWidth, h = tkPop.offsetHeight;
   let x = Math.min(r.left, innerWidth - w - 8), y = r.bottom + 6; if(y + h > innerHeight - 8) y = Math.max(8, r.top - h - 6);
@@ -7216,7 +7216,7 @@ function renderTasks(){
   const admitOnly = !!typeOf(activeType).admitOnly;
   const row = (t, showBed) => { const s = todoState(t), p = todoPatient(t), ad = !p && admitByBed(todoWhere(t));
     return `<div class="tkrow ${s} ${partCls(t)} pri-${t.pri || 'routine'}" data-tk="${t.id}">
-      <label class="tdchk"><input type="checkbox" data-tkdone ${t.done ? 'checked' : ''}><span>${t.done ? '✓' : ''}</span></label>${t.done ? '<span class="partb ph"></span>' : `<button type="button" class="partb ${t.partial ? 'on' : ''}" data-tkpart title="${t.partial ? 'Partly done — tap to unmark' : 'Mark partly done'}"><i class="halfc"></i></button>`}${priBtn(t, 'data-tkpri')}
+      <label class="tdchk"><input type="checkbox" data-tkdone ${t.done ? 'checked' : ''}><span>${t.done ? '✓' : ''}</span></label>${t.done ? '<span class="partb ph"></span>' : `<button type="button" class="partb ${t.partial ? 'on' : ''}" data-tkpart title="${partTitle(t)}">${partIcon(t)}</button>`}${priBtn(t, 'data-tkpri')}
       <input class="tktime hhmm" data-tktime inputmode="numeric" maxlength="5" value="${t.due ? hhmmOf(t.due) : ''}" placeholder="HH:MM" title="${t.due ? new Date(t.due).toLocaleString() : 'No time — type HH:MM (24-hour)'}">
       ${showBed ? `<button class="tkbed ${p || ad ? 'linked' : ''}" data-tkbed="${esc(bedKey(t))}" title="${p ? `On census: ${esc([p.intern, p.problem].filter(Boolean).join(' · '))} — click to show only this bed` : ad ? `${esc(admLabel(ad))} — click to show only this bed` : 'Not on the census — click to show only this bed'}">${esc(todoWhere(t))}</button>${t.team ? `<span class="tkteam">${esc(t.team)}</span>` : ''}` : ''}
       ${admitOnly ? (ad ? `<span class="tkadm" title="${esc(admLabel(ad))}">${aTag(ad)}</span>` : '<span class="tkadm none" title="No admission logged for this bed">—</span>') : `<button class="tklink ${p ? 'on' : ''}" data-tklink title="${p ? 'Linked to the census patient — click to change' : 'Link to a census patient'}">${p ? '🔗' : '⛓'}</button>`}
@@ -7323,8 +7323,13 @@ async function tkDelete(t){
   toast(ids.size > 1 ? `Repeats stopped — ${ids.size} tasks removed` : 'Task deleted', true);
 }
 function tkUpdate(id, patch, label){ mutate(() => { const t = state.todos.find(x => x.id === id); if(!t) return; Object.assign(t, patch); if('done' in patch){ t.doneAt = patch.done ? localISO() : ''; if(patch.done) delete t.partial; } if('due' in patch) alertedTodos.delete(id); }, label ? {label, cat:'todo'} : undefined); }
-const partCls = t => t && t.partial && !t.done ? 'partial' : '';   // v347: ◐ partially complete — still open, shown orange
-function togglePartial(id){ const t = state.todos.find(x => x.id === id); if(!t || t.done) return; tkUpdate(id, {partial:!t.partial}, `${t.partial ? 'Partial mark removed' : 'Partly done'} — ${todoWhere(t)}: “${t.text}”`); toast(t.partial ? `Partly done — ${t.text}` : `Partial mark removed — ${t.text}`); }
+const partCls = t => t && t.partial && !t.done ? 'partial' : '';
+// v368: lab draws — the "partly done" step is "🧪 Collected"
+const COLLECT_RE = /\blabs?\b|\bficks?\b|\b(?:BMP|CMP|CBC|ABG|VBG|LFTs?|BNP|INR|PTT|PT\/INR|coags?|lactate|lactic|trop(?:onin)?s?|procal(?:citonin)?|fibrinogen|mag|Mg|phos|iCa|ionized cal(?:cium)?|K|Na|H&H|Hgb|CK|lipase|ammonia|cultures?|BCx|UCx|UA|blood gas|lytes|chem(?:istr(?:y|ies))?|haptoglobin|LDH|TSH|A1c|cortisol)\b/i;
+const isCollectTask = t => !!(t && COLLECT_RE.test(t.text || ''));
+const partIcon = t => isCollectTask(t) ? '<span class="tube" aria-hidden="true">🧪</span>' : '<i class="halfc"></i>';
+const partTitle = t => isCollectTask(t) ? (t.partial ? 'Collected — tap to unmark' : 'Mark collected (drawn, waiting on results)') : (t.partial ? 'Partly done — tap to unmark' : 'Mark partly done');   // v347: ◐ partially complete — still open, shown orange
+function togglePartial(id){ const t = state.todos.find(x => x.id === id); if(!t || t.done) return; const c = isCollectTask(t), on = !t.partial; tkUpdate(id, {partial:on}, `${on ? (c ? '🧪 Collected' : 'Partly done') : (c ? 'Collected mark removed' : 'Partial mark removed')} — ${todoWhere(t)}: “${t.text}”`); toast(on ? `${c ? '🧪 Collected' : 'Partly done'} — ${t.text}` : `${c ? 'Collected' : 'Partial'} mark removed — ${t.text}`); }
 function signBackText(){
   const all = taskList(); if(!all.length) return 'No night tasks.';
   // on an admitting board, group by the team each admission went to (Admissions tab → Team), so each day team gets its own block
@@ -8253,7 +8258,7 @@ function cmdParse(input){
   const words = s.split(/\s+/), v = words[0].toLowerCase(), rest = words.slice(1), ents = cmdEntities();
   // v329: "todo …" = "task …", and the bed can come first: "10E05 task 3pm BMP"
   if(/^(todo|td)$/.test(v) && rest.length) return cmdParse('task ' + rest.join(' '));
-  { const LW = /^(tasks|todos)$/i, EW = /^(edit|move|change|rename|retime)$/i, PW = /^(partial|part|partly)$/i;
+  { const LW = /^(tasks|todos)$/i, EW = /^(edit|move|change|rename|retime)$/i, PW = /^(partial|part|partly|collected|collect|drawn)$/i;
     for(const n of [1, 2]){ if(words.length > n + 1 && PW.test(words[n]) && !PW.test(words[0])){ const b = cmdBed(words.slice(0, n), ents); if(b.ent && b.used === n) return cmdParse(['partial', ...words.slice(0, n), ...words.slice(n + 1)].join(' ')); } } for(const n of [1, 2]){ if(words.length > n && (LW.test(words[n]) || EW.test(words[n])) && !LW.test(words[0]) && !EW.test(words[0])){ const b = cmdBed(words.slice(0, n), ents); if(b.ent && b.used === n) return cmdParse([LW.test(words[n]) && words.length === n + 1 ? 'tasks' : LW.test(words[n]) ? 'task' : 'edit', ...words.slice(0, n), ...words.slice(n + 1)].join(' ')); } } }
   { const TW = /^(task|todo|td)$/i; for(const n of [1, 2]){ if(words.length > n && TW.test(words[n]) && !TW.test(words[0])){ const b = cmdBed(words.slice(0, n), ents); if(b.ent && b.used === n) return cmdParse(['task', ...words.slice(0, n), ...words.slice(n + 1)].join(' ')); } } }
   if(v === '?' || v === 'help' || v === 'commands') return {html:'Show every command', run:() => { cmdHelp(); return ''; }, nav:true};
@@ -8380,8 +8385,8 @@ function cmdParse(input){
       if(D.length && v === 'done') return {already:true, err:`Already done — ${esc(b.ent.bed)} · <b>${esc(D[0].text)}</b> was ticked off${D[0].doneAt ? ' at ' + hhmmOf(D[0].doneAt) : ''}${D.length > 1 ? ` (${D.length} matching tasks, all done)` : ''}. Nothing changed.`};
       return {err:`No open task for ${esc(b.ent.bed)}${tw.length ? ' matching “' + esc(tw.join(' ')) + '”' : ''}${D.length ? ' — it’s already done' : ''}`};
     }
-    if(v === 'partial'){ const pa = t => () => { if(!t.partial) togglePartial(t.id); return `Partly done — ${todoWhere(t)}: ${t.text}`; };
-      return {html:`<i class="halfc"></i> Partly done · <b>${esc(b.ent.bed)}</b> · ${cmdTaskLbl(L[0])}${L.length > 1 ? ` <span class="muted">· ${L.length - 1} more match — ↓ to pick</span>` : ''}`, run:pa(L[0]), sugg:L.length > 1 ? L.map(t => ({label:`<i class="halfc"></i> ${cmdTaskLbl(t)}`, run:pa(t)})) : []}; }
+    if(v === 'partial'){ const pa = t => () => { if(!t.partial) togglePartial(t.id); return `${isCollectTask(t) ? '🧪 Collected' : 'Partly done'} — ${todoWhere(t)}: ${t.text}`; };
+      return {html:`${partIcon(L[0])} ${isCollectTask(L[0]) ? 'Collected' : 'Partly done'} · <b>${esc(b.ent.bed)}</b> · ${cmdTaskLbl(L[0])}${L.length > 1 ? ` <span class="muted">· ${L.length - 1} more match — ↓ to pick</span>` : ''}`, run:pa(L[0]), sugg:L.length > 1 ? L.map(t => ({label:`<i class="halfc"></i> ${cmdTaskLbl(t)}`, run:pa(t)})) : []}; }
     const act = t => v === 'done' ? (() => { tkUpdate(t.id, {done:true}, `Task done — ${todoWhere(t)}: “${t.text}”`); return `Done — ${todoWhere(t)}: ${t.text}`; })
       : (() => { const base = t.due ? Math.max(Date.now(), new Date(t.due).getTime()) : Date.now(), d = new Date(base + mins * 60000); tkUpdate(t.id, {due:localISO(d)}); return `Snoozed to ${pad(d.getHours())}:${pad(d.getMinutes())} — ${t.text}`; });
     return {html:`${v === 'done' ? '✓ Done' : `⏰ Snooze ${mins} min`} · <b>${esc(b.ent.bed)}</b> · ${cmdTaskLbl(L[0])}${L.length > 1 ? ` <span class="muted">· ${L.length - 1} more match — ↓ to pick</span>` : ''}`,
@@ -9724,6 +9729,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:368, d:'2026-12-01', items:['🧪 <b>Collected</b>: for lab tasks (labs, Fick, BMP, CBC, lactate, ABG, VBG, troponin, coags, Mg, K…) the partly-done button becomes <b>🧪 Collected</b> — tap it when the sample is drawn; the chip turns orange and stays open until you complete it with the result. Command bar: <b>10E05 collected BMP</b>.']},
   {v:367, d:'2026-12-01', items:['🟣 <b>Lab tasks wait before going red</b>: a task that says “labs” or “Fick” (e.g. “Fu 4 am labs”, “Fick labs”) turns <b>purple</b> at its time — drawn, results pending — and only turns <b>red</b> (and alerts) 2 hours later if it isn’t done. Flashing starts 2 hours after that.']},
   {v:366, d:'2026-12-01', items:['🌙 <b>Overnight events, upgraded</b> — now on 24-hour ICU shifts as well as nights.', '<b>📋 For EMR</b> (Rounds events card, or the <b>events</b> list): copies one patient’s events ready for the note — “Overnight events (12/1–12/2): - 02:10 …”, or “No acute events overnight.” when there are none.', '<b>From Plexus data</b>: the EMR copy offers tonight’s Fick sets, I/O checks and finished tasks with a result as lines to tick in (or ＋ Log to add them to the event log).', '<b>Log from anywhere</b>: 🌙 under each bed in Timeline, 🌙 Event in the task pop-up, tap the 🌙 count on the census, or the command bar.', '<b>Edit</b> any event’s time or text (✎).']},
   {v:365, d:'2026-12-01', items:['💧 <b>Log I/O from the task</b>: tasks mentioning I/O (“I/O check”, “I&amp;O”, “ins and outs”) get a 💧 Log I/O button — Tasks list, Timeline pop-up and Rounds to-dos. It opens the same I/O pop-up as the census (time, intake, output, net, goal, trail). Logging a new check ticks the task done (untick the box to leave it open).']},
