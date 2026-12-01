@@ -462,7 +462,7 @@ button.hdtxt:hover{text-decoration:underline}
 .tdchk input:checked + span{background:#34A853;border-color:#34A853;color:#fff}
 .tdchk input:focus-visible + span{box-shadow:0 0 0 2px var(--focus)}
 .tddue{font-size:11.5px;font-weight:700;white-space:nowrap;padding:1px 7px;border-radius:9px;background:var(--head);color:var(--muted)}
-.tddue.over{background:#EA4335;color:#fff}.tddue.soon{background:var(--warn-bg);color:var(--warn-ink)}.tddue.done{background:transparent}
+.tddue.over{background:#EA4335;color:#fff}.tddue.labwait{background:#8E24AA;color:#fff}.tdgrp.labwait h4{color:#8E24AA}.tddue.soon{background:var(--warn-bg);color:var(--warn-ink)}.tddue.done{background:transparent}
 .tdwho{border:0;background:var(--head);border-radius:6px;padding:3px 8px;font-weight:700;cursor:pointer;white-space:nowrap;display:flex;gap:5px;align-items:baseline}
 .tdwho span{font-weight:500;color:var(--muted);font-size:11px}
 .tdwho:hover{background:var(--hover)}
@@ -887,7 +887,7 @@ body.touch .rs-xc input{width:20px;height:20px}
 .tlnowlab{position:absolute;bottom:3px;transform:translateX(-50%);background:#EA4335;color:#fff;font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:8px;z-index:2}
 .tlm b{font-size:10.5px;font-weight:800;background:rgba(127,127,127,.2);border-radius:8px;padding:1px 5px;flex:none}
 .tlm:hover{border-color:currentColor;z-index:5}
-.tlm.soon{background:#FFE8B3;color:#7a4b00}
+.tlm.soon{background:#FFE8B3;color:#7a4b00}.tlm.labwait{background:#8E24AA;color:#fff}
 .tlm.over{background:#EA4335;color:#fff}
 @keyframes od2flash{0%,100%{background:#EA4335;color:#fff;box-shadow:0 0 0 0 rgba(234,67,53,.55)}50%{background:#A50E0E;color:#fff;box-shadow:0 0 0 4px rgba(234,67,53,.25)}}
 .tddue.od2,.tlm.od2:not(.partial){animation:od2flash 1s ease-in-out infinite;background:#EA4335;color:#fff}
@@ -2087,7 +2087,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '366';
+const APP_VERSION = '367';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -6674,16 +6674,21 @@ const localISO = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-
 const hhmmOf = iso => iso ? iso.slice(11, 16) : '';
 // "14:00" → the next sensible moment: today, unless that is more than 6 h ago (then tomorrow — e.g. 02:00 typed at 23:00)
 const plusMinutes = m => { const d = new Date(Date.now() + m * 60000); d.setMinutes(Math.ceil(d.getMinutes() / 5) * 5, 0, 0); return localISO(d); };
+// v367: lab tasks ("4 am labs", "Fick labs") turn purple at the scheduled time — drawn, results pending — and only go red 2 h later
+const LAB_TASK_RE = /\blabs?\b|\bficks?\b/i, LAB_GRACE_MS = 2 * 3600e3;
+const isLabTask = t => !!(t && LAB_TASK_RE.test(t.text || ''));
 function todoState(t){
   if(t.done) return 'done'; if(!t.due) return 'none';
   const ms = new Date(t.due).getTime() - Date.now();
+  if(ms < 0 && isLabTask(t) && -ms < LAB_GRACE_MS) return 'labwait';
   return ms < 0 ? 'over' : ms <= TODO_SOON_MIN * 60000 ? 'soon' : 'later';
 }
-const OD2_MS = 2 * 3600e3, od2 = t => !!(t && !t.done && t.due && Date.now() - new Date(t.due).getTime() > OD2_MS), od2c = t => od2(t) ? 'od2' : '';
+const OD2_MS = 2 * 3600e3, od2 = t => !!(t && !t.done && t.due && Date.now() - new Date(t.due).getTime() > OD2_MS + (isLabTask(t) ? LAB_GRACE_MS : 0)), od2c = t => od2(t) ? 'od2' : '';
 function dueLabel(t){
   if(!t.due) return 'no time';
   const d = new Date(t.due), today = localISO().slice(0,10), mins = Math.round((d - Date.now()) / 60000);
   const day = t.due.slice(0,10) === today ? '' : `${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]} `;
+  if(!t.done && todoState(t) === 'labwait') return `${day}${hhmmOf(t.due)} · results pending`;
   const rel = t.done ? '' : mins < 0 ? ` · ${-mins < 60 ? -mins + 'm' : Math.floor(-mins/60) + 'h' + (-mins % 60 ? ' ' + (-mins % 60) + 'm' : '')} late` : mins <= 90 ? ` · in ${mins}m` : '';
   return `${day}${hhmmOf(t.due)}${rel}`;
 }
@@ -6792,7 +6797,7 @@ function todoEditor(pid){
 function todoPanel(){
   const groups = () => {
     const all = liveTodos(), open = all.filter(t => !t.done).sort(byDue), done = all.filter(t => t.done).sort((a,b) => (b.doneAt||'').localeCompare(a.doneAt||''));
-    const G = [['over','Overdue'],['soon',`Due within ${TODO_SOON_MIN} min`],['later','Later'],['none','No time set']];
+    const G = [['over','Overdue'],['labwait','Labs — results pending'],['soon',`Due within ${TODO_SOON_MIN} min`],['later','Later'],['none','No time set']];
     const h = G.map(([k, title]) => { const L = open.filter(t => todoState(t) === k); return L.length ? `<div class="tdgrp ${k}"><h4>${title} <span>${L.length}</span></h4>${L.map(t => todoRowHTML(t, true)).join('')}</div>` : ''; }).join('');
     return (h || '<div class="muted tdnone">No open to-dos. Add one above, or press <kbd>D</kbd> on a patient.</div>')
       + (done.length ? `<details class="tddone"><summary>Done this shift (${done.length})</summary>${done.map(t => todoRowHTML(t, true)).join('')}</details>` : '');
@@ -9719,6 +9724,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:367, d:'2026-12-01', items:['🟣 <b>Lab tasks wait before going red</b>: a task that says “labs” or “Fick” (e.g. “Fu 4 am labs”, “Fick labs”) turns <b>purple</b> at its time — drawn, results pending — and only turns <b>red</b> (and alerts) 2 hours later if it isn’t done. Flashing starts 2 hours after that.']},
   {v:366, d:'2026-12-01', items:['🌙 <b>Overnight events, upgraded</b> — now on 24-hour ICU shifts as well as nights.', '<b>📋 For EMR</b> (Rounds events card, or the <b>events</b> list): copies one patient’s events ready for the note — “Overnight events (12/1–12/2): - 02:10 …”, or “No acute events overnight.” when there are none.', '<b>From Plexus data</b>: the EMR copy offers tonight’s Fick sets, I/O checks and finished tasks with a result as lines to tick in (or ＋ Log to add them to the event log).', '<b>Log from anywhere</b>: 🌙 under each bed in Timeline, 🌙 Event in the task pop-up, tap the 🌙 count on the census, or the command bar.', '<b>Edit</b> any event’s time or text (✎).']},
   {v:365, d:'2026-12-01', items:['💧 <b>Log I/O from the task</b>: tasks mentioning I/O (“I/O check”, “I&amp;O”, “ins and outs”) get a 💧 Log I/O button — Tasks list, Timeline pop-up and Rounds to-dos. It opens the same I/O pop-up as the census (time, intake, output, net, goal, trail). Logging a new check ticks the task done (untick the box to leave it open).']},
   {v:364, d:'2026-12-01', items:['🫀 <b>Edit a Fick set</b>: ✎ on any row in History &amp; trend opens it with all its values, time and age / BSA — change anything and Save changes. Results, trend and Epic copy update. Works even after the S-G is removed (for corrections).']},
