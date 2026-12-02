@@ -1281,6 +1281,12 @@ footer.legend{display:flex;gap:6px;align-items:center;padding:0 16px 10px;flex-w
 .keys{margin-left:auto}
 kbd{font:600 11px ui-monospace,Menlo,monospace;border:1px solid var(--line2);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--panel)}
 /* popover */
+.stm{border:1px solid var(--line2);border-radius:10px;padding:10px 12px;margin:10px 0}.stmh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13.5px}
+.stmbar{display:flex;height:10px;border-radius:6px;background:var(--bg);overflow:hidden;margin:8px 0 6px;border:1px solid var(--line)}.stmbar i{display:block;height:100%}
+.stm i.r{background:#1A73E8}.stm i.s{background:#F29900}.stm i.o{background:#9AA0A6}.stmleg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}.stmleg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.stm.warn{border-color:#F29900}.stm.bad{border-color:#D93025;background:rgba(217,48,37,.05)}.stm p{margin:6px 0 0}
+.stmdet{margin-top:6px;font-size:12.5px}.stmdet summary{cursor:pointer;font-weight:700}.stmrow{display:flex;justify-content:space-between;gap:10px;padding:2px 0;border-bottom:1px dashed var(--line)}.stmrow b{font-variant-numeric:tabular-nums}.stmsub{margin-top:6px;font-weight:700;color:var(--muted)}
+.storeind{font:800 11px inherit;font-family:inherit;border-radius:999px;padding:2px 7px;margin-right:6px;color:#fff;cursor:default}.storeind.warn{background:#F29900}.storeind.bad{background:#D93025}.storeind[hidden]{display:none}
 .pop{position:fixed;z-index:50;background:var(--panel);border:1px solid var(--line2);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:10px;width:280px;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain}
 .pop h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted)}
 .pop h4 b{color:var(--ink)}
@@ -1918,7 +1924,7 @@ body.touch .lrow{padding:14px 16px}
       <button data-tab="history" title="History &amp; Archive">History<span class="tabx"> &amp; Archive</span></button>
     </nav>
     <div class="spacer"></div>
-    <span class="savestate" id="saveState"></span>
+    <span id="storeInd" class="storeind" hidden title="Browser storage is getting full — Settings → Data"></span><span class="savestate" id="saveState"></span>
     <div class="hclocks" id="hclocks">
       <span class="hcl" id="hcNow" data-tip="Current time"><span class="flipclock sm" id="fcNow"></span><span class="hclab">Current Time</span></span>
       <span class="hcl el" id="hcShift" data-tip="Shift elapsed"><span class="flipclock sm" id="fcShift"></span><span class="hclab" id="hcShiftLab">Shift Time</span></span>
@@ -2088,7 +2094,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '371';
+const APP_VERSION = '372';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -2819,10 +2825,11 @@ function save(){
     storageOK = true;
     try{ localStorage.setItem(`${KEY_PREFIX}.localSavedAt`, new Date().toISOString()); }catch(e){}
     if(typeof dfQueue === 'function') dfQueue();
+    try{ storageCheck(); }catch(e){}
     const t = new Date(); el.textContent = ''; el.className = 'savestate';
     const bi = document.getElementById('backupInd'); if(bi) bi.dataset.saved = `Saved in this browser at ${pad(t.getHours())}:${pad(t.getMinutes())}`;
   }catch(e){
-    storageOK = false; el.textContent = 'NOT SAVING — export a backup'; el.className = 'savestate err';
+    storageOK = false; el.textContent = 'NOT SAVING — export a backup'; el.className = 'savestate err'; try{ storageCheck(true); }catch(x){}
   }
 }
 const ui = (() => { try{ return Object.assign({filter:'all', intern:'', hidden:[], admitView:'today', tab:'census'}, JSON.parse(localStorage.getItem(UI_KEY)||'{}')); }catch(e){ return {filter:'all', intern:'', hidden:[], admitView:'today', tab:'census'}; } })();
@@ -5935,6 +5942,7 @@ function settings(){
       <p class="muted small" style="margin:8px 0 0">Restore takes a full backup, or an older <i>one-board</i> file (named like “Plexus backup Bellevue CCU 2026-11-24 1901.json”) — but that kind only brings back the one board, not the rotation. On the iPad the same buttons are <b>More → Back up to Files</b> and <b>More → Restore from Files</b>.</p>
     </div>
 <div class="muted small" id="setKept" hidden></div>
+<div id="setStore"></div>
 <h5>Reminders</h5>
     <label style="display:flex;gap:6px;align-items:center;margin:6px 0 10px;flex-wrap:wrap">While I’m on shift, prompt me to back up <select id="sHrBk">${[[0, 'never'], [30, 'every 30 min'], [60, 'every hour'], [120, 'every 2 hours']].map(([v, l]) => `<option value="${v}" ${hrbkMins() === v ? 'selected' : ''}>${l}</option>`).join('')}</select> <button type="button" class="btn sm" id="sHrBkTry">Try it</button></label>
     <label style="display:flex;gap:6px;align-items:center;margin:6px 0 10px">Show “Backup due” after <input type="number" id="sBkHrs" min="1" value="${s.backupWarnHours}" style="width:70px"> hours without a backup</label>
@@ -6025,6 +6033,7 @@ function settings(){
           try{ sessionStorage.setItem(KEY, k); }catch(e){} const pn = m.querySelector('.setpanes'); if(pn) pn.scrollTop = 0; };
         m.querySelector('.setnav').addEventListener('click', e => { const b = e.target.closest('[data-spane]'); if(b) show(b.dataset.spane); });
         show(cur); m._setShow = show; }
+      { const sm = m.querySelector('#setStore'); if(sm){ sm.innerHTML = storeMeterHTML(); try{ storageCheck(true); }catch(e){} try{ if(navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(es => { const x = sm.querySelector('[data-idbuse]'); if(x) x.textContent = es && es.usage != null ? fmtBytes(Math.max(0, es.usage - lsUsage().tot)) : '—'; }).catch(() => {}); }catch(e){} } }
       if(isTouch()) storageKept().then(k => { const x = m.querySelector('#setKept'); if(x){ x.hidden = false; x.innerHTML = k ? '🔒 iPadOS is protecting Plexus’s data on this iPad.' : '⚠️ iPadOS may clear Plexus’s data — open Plexus from its Home Screen icon and back up each shift.'; } });
       m.querySelector('#bCols').onclick = () => { closeModal(); columnsEditor(); };
       m.querySelector('#sShowHC').onchange = e => { try{ localStorage.setItem(SHOWHC_KEY, e.target.checked ? '1' : '0'); }catch(err){} renderAll(); toast(e.target.checked ? 'Hosp Course column shown on every board' : 'Hosp Course column hidden'); };
@@ -9208,6 +9217,33 @@ function moreSheet(){
 // ---- 1 · data safety ----
 // works offline: a tiny service worker (network first, so updates still arrive — the last copy is used only when there's no connection)
 try{ if('serviceWorker' in navigator && window.isSecureContext && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {}); }catch(e){}
+// v372: storage meter — Safari gives each site ~5 MB of browser storage (counted as 2 bytes per character),
+// shared by the real Plexus and the Sandbox because they live at the same web address.
+const LS_CAP = 5 * 1024 * 1024, LSWARN_KEY = `${KEY_PREFIX}.storeWarned`;
+function lsUsage(){ const parts = {real:0, sandbox:0, other:0}, mine = []; let tot = 0;
+  try{ for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i), v = localStorage.getItem(k) || '', b = (k.length + v.length) * 2; tot += b;
+    const g = k.startsWith('wardsMatrixSandbox') ? 'sandbox' : k.startsWith('wardsMatrix') ? 'real' : 'other'; parts[g] += b; if(k.startsWith(KEY_PREFIX + '.')) mine.push([k, b]); } }catch(e){}
+  return {tot, parts, pct:Math.min(100, Math.round(tot / LS_CAP * 100)), mine:mine.sort((a, b) => b[1] - a[1])}; }
+const fmtBytes = b => b >= 1048576 ? `${(b / 1048576).toFixed(2)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`;
+function lsKeyLabel(k){ const nm = t => { const r = ROTS[t]; if(r && r.name) return r.name; try{ return typeOf(t).label || t; }catch(e){ return t; } };
+  if(k === STORE_KEY) return `Board · ${nm('day-wards')}`; if(k.startsWith(STORE_KEY + '.')) return `Board · ${nm(k.slice(STORE_KEY.length + 1))}`;
+  if(k === ROT_KEY) return 'Rotations & schedule'; if(k === UI_KEY) return 'View settings'; if(k === SC_KEY) return 'Shortcuts'; return k.slice(KEY_PREFIX.length + 1); }
+function storeMeterHTML(){ const u = lsUsage(), lvl = u.pct >= 90 ? 'bad' : u.pct >= 70 ? 'warn' : 'ok';
+  const big = state ? Object.entries({Patients:state.patients, Tasks:state.todos, 'History log':state.history, Admissions:state.admits, 'Discharged / transferred':state.archive}).filter(([, v]) => v).map(([l, v]) => [l, JSON.stringify(v).length * 2]).sort((a, b) => b[1] - a[1]) : [];
+  const w = b => Math.min(100, b / LS_CAP * 100).toFixed(2);
+  return `<div class="stm ${lvl}"><div class="stmh"><b>🗄️ Storage on this device</b><span>${fmtBytes(u.tot)} of ~5 MB · <b>${u.pct}%</b></span></div>
+    <div class="stmbar"><i class="r" style="width:${w(u.parts.real)}%"></i><i class="s" style="width:${w(u.parts.sandbox)}%"></i><i class="o" style="width:${w(u.parts.other)}%"></i></div>
+    <div class="stmleg"><span><i class="r"></i>Plexus ${fmtBytes(u.parts.real)}</span><span><i class="s"></i>Sandbox ${fmtBytes(u.parts.sandbox)}</span>${u.parts.other > 2048 ? `<span><i class="o"></i>Other ${fmtBytes(u.parts.other)}</span>` : ''}</div>
+    <p class="muted small">${lvl === 'bad' ? '⛔ Nearly full — saves may start failing. Save a full backup now, then clear old boards or the Sandbox’s test data.' : lvl === 'warn' ? '⚠️ Getting full. Save a backup; consider clearing old boards or the Sandbox’s test data.' : '✓ Plenty of room.'} The real Plexus and the Sandbox share this space.</p>
+    <details class="stmdet"><summary>What’s using it (${SANDBOX ? 'Sandbox' : 'this edition'})</summary>
+      ${u.mine.filter(([k, b]) => b >= 4096 || k.startsWith(STORE_KEY)).slice(0, 6).map(([k, b]) => `<div class="stmrow"><span>${esc(lsKeyLabel(k))}</span><b>${fmtBytes(b)}</b></div>`).join('')}
+      ${big.length ? `<div class="stmsub">Inside the open board</div>${big.map(([l, b]) => `<div class="stmrow"><span>${esc(l)}</span><b>${fmtBytes(b)}</b></div>`).join('')}` : ''}
+      <div class="stmrow"><span>Files &amp; auto-backups (separate, much larger space)</span><b data-idbuse>…</b></div></details></div>`; }
+let lsLastCheck = 0;
+function storageCheck(force){ const now = Date.now(); if(!force && now - lsLastCheck < 60e3) return; lsLastCheck = now; const u = lsUsage();
+  if(u.pct >= 70){ const tag = `${localISO(new Date()).slice(0, 10)}|${u.pct >= 90 ? 90 : 70}`; let seen = ''; try{ seen = localStorage.getItem(LSWARN_KEY) || ''; }catch(e){}
+    if(seen !== tag || u.pct >= 90){ try{ localStorage.setItem(LSWARN_KEY, tag); }catch(e){} toast(`${u.pct >= 90 ? '⛔' : '⚠️'} Plexus storage ${u.pct}% full — save a backup (Settings → Data)`); } }
+  const si = document.getElementById('storeInd'); if(si){ si.hidden = u.pct < 70; si.textContent = `🗄️ ${u.pct}%`; si.className = `storeind ${u.pct >= 90 ? 'bad' : 'warn'}`; } }
 async function storageKept(){ try{ return !!(navigator.storage && navigator.storage.persisted && await navigator.storage.persisted()); }catch(e){ return false; } }
 // end of shift: once per shift, from 45 min before the shift ends until 4 h after, if you haven't backed up since then
 const BKSHIFT_KEY = `${KEY_PREFIX}.bkShiftNudge`;
@@ -9741,6 +9777,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:372, d:'2026-12-02', items:['🗄️ <b>Storage meter</b> in Settings → Data: how much of the ~5 MB browser storage is used (split Plexus / Sandbox — they share it), what’s taking the space, and the separate file/backup space. From 70% a warning and a % badge in the header appear; at 90% the warning repeats.']},
   {v:371, d:'2026-12-02', items:['Fix: a pop-up that grows while open (e.g. Avatar after <b>Mark removed</b>) now slides up to stay on screen, so its Done button is always reachable.']},
   {v:370, d:'2026-12-02', items:['⇄ Transfer: ticking <b>Bed assigned</b> opens a box to type the destination bed (transfer pop-up, Transfers table, Rounds card). It shows wherever the transfer does — e.g. “→ MICU · bed 12B”.']},
   {v:369, d:'2026-12-01', items:['Timeline: the 🌙 events button now sits beside the bed number instead of spilling over the row lines.']},
@@ -10208,6 +10245,7 @@ state = load(); afterLoad();
 save();
 widthCSS();
 if(!storageOK){ $('#saveState').textContent = 'NOT SAVING — export a backup'; $('#saveState').className = 'savestate err'; }
+setTimeout(() => { try{ storageCheck(true); }catch(e){} }, 4000);
 renderAll();
 setInterval(renderChrome, 60000);
 checkTodos();
