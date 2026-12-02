@@ -666,6 +666,10 @@ body.touch .setnavb{padding:11px 10px}
 .fkrefl{stroke-dasharray:5 4;stroke-width:1.3}.fkrefl.bad{stroke:#D93025}.fkrefl.warn{stroke:#F29900}.fkreft.bad{fill:#D93025}.fkreft.warn{fill:#b26a00}.fkguide{stroke:var(--muted);stroke-dasharray:3 3}
 .fktip{position:absolute;transform:translate(-50%,-100%);background:var(--ink);color:var(--panel);border-radius:6px;padding:4px 8px;font-size:12px;pointer-events:none;white-space:nowrap;display:flex;flex-direction:column}
 .fktip[hidden]{display:none}
+.fkchip{display:inline-flex;align-items:center;gap:5px}.fkchip i{width:9px;height:9px;border-radius:50%;background:var(--c);opacity:.35}.fkchip.on{background:var(--c)!important;border-color:var(--c)!important;color:#fff}.fkchip.on i{background:#fff;opacity:1}
+.fkpre{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-bottom:6px}.fkpreb{font:600 11.5px inherit;font-family:inherit;border:1px dashed var(--line2);background:transparent;color:var(--ink);border-radius:999px;padding:3px 9px;cursor:pointer}
+.fkleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;margin-top:4px}.fklg{display:inline-flex;align-items:center;gap:6px}.fklg i{display:inline-block;width:18px;height:0;border-top:3px solid var(--c)}.fklg i.dash{border-top-style:dashed}
+.fktip span{display:flex;align-items:center;gap:5px}.fktip span i{width:8px;height:8px;border-radius:50%;display:inline-block}.fkaxt{font-weight:800}
 .modal:has(.fktable){width:min(1100px,96vw);max-width:96vw}
 @media (max-width:719px){.fkin,.fkgrid,.fkout{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .fktable{overflow:auto;max-height:60vh}.fktable table{border-collapse:collapse;width:100%;font-size:12.5px}.fktable th,.fktable td{padding:5px 7px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.fktable th:first-child,.fktable td:first-child{text-align:left}
@@ -2103,7 +2107,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '376';
+const APP_VERSION = '377';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -5291,46 +5295,69 @@ function fickModal(pid, taskId, editId){ const p = rowOf('p', pid), tk = taskId 
       md.addEventListener('click', e => { const b = e.target.closest('[data-bsam]'); if(!b) return; md.querySelectorAll('[data-bsam]').forEach(x => x.classList.toggle('on', x === b));
         md.querySelectorAll('.fk-d').forEach(x => x.hidden = b.dataset.bsam === 'calc'); md.querySelectorAll('.fk-c').forEach(x => x.hidden = b.dataset.bsam !== 'calc'); md.dataset.bsam = b.dataset.bsam; draw(); });
       md.dataset.bsam = f.bsaMode === 'calc' ? 'calc' : 'direct'; draw(); setTimeout(() => { const i = md.querySelector(f.age ? '[data-fe="cvp"]' : '[data-fs="age"]'); if(i) i.focus(); }, 30); }); }
-const FICK_CH = [['ci','CI','L/min/m²',2], ['co','CO','L/min',2], ['svr','SVR','dyn·s/cm⁵',0], ['pvr','PVR','WU',1], ['cpo','CPO','W',2], ['papi','PAPi','',1], ['api','API','',1], ['svo2','SvO₂','%',1], ['cvp','CVP','mmHg',0], ['pcwp','PCWP','mmHg',0], ['mpap','mPAP','mmHg',0], ['map','MAP','mmHg',0]];
+const FICK_CH = [['ci','CI','L/min/m²',2,'flow'], ['co','CO','L/min',2,'flow'], ['svr','SVR','dyn·s/cm⁵',0,'svr'], ['pvr','PVR','WU',1,'pvr'], ['cpo','CPO','W',2,'cpo'], ['papi','PAPi','',1,'idx'], ['api','API','',1,'idx'], ['svo2','SvO₂','%',1,'sat'], ['cvp','CVP','mmHg',0,'p'], ['pcwp','PCWP','mmHg',0,'p'], ['mpap','mPAP','mmHg',0,'p'], ['map','MAP','mmHg',0,'p']];
+const FICK_GRP = {flow:'L/min · L/min/m²', svr:'dyn·s/cm⁵', pvr:'WU', cpo:'W', idx:'index', sat:'%', p:'mmHg'};
+const FICK_COL = {ci:'#C62828', co:'#1A73E8', svr:'#7B1FA2', pvr:'#00897B', cpo:'#EF6C00', papi:'#6D4C41', api:'#3949AB', svo2:'#0097A7', cvp:'#8D6E63', pcwp:'#AD1457', mpap:'#2E7D32', map:'#546E7A'};
 const FICK_REF = {ci:[[2.2,'bad'],[2.5,'warn']], cpo:[[0.6,'bad']], papi:[[0.9,'bad']], svr:[[800,'warn'],[1200,'warn']], pvr:[[3,'warn']]};
-let fkChartK = 'ci', fkChartR = 'all', fkChartRef = false;
-const fickChartShell = () => `<div class="fkchart"><div class="fkchips">${FICK_CH.map(([k, l]) => `<button type="button" class="fkchip" data-fkm="${k}">${l}</button>`).join('')}</div>
-  <div class="fkchctl"><span class="seg fkrng">${[['all','All'],['168','7 d'],['72','72 h'],['24','24 h']].map(([k, l]) => `<button type="button" data-fkr="${k}">${l}</button>`).join('')}</span><label class="fkref"><input type="checkbox" data-fkref> Fit reference lines</label><span class="muted small" data-fkinfo></span></div>
-  <div class="fkplot"><svg data-fksvg role="img" aria-label="Fick trend chart"></svg><div class="fktip" hidden></div></div></div>`;
-function fickChartWire(md, p){ const f = p.fick || {}, wrap = md.querySelector('.fkchart'), svg = wrap.querySelector('[data-fksvg]'), tip = wrap.querySelector('.fktip'); let pts = [];
+const FICK_PRESETS = [['CO + CI', ['co','ci']], ['CI + SVR', ['ci','svr']], ['Filling pressures', ['cvp','pcwp','mpap']], ['RV: PAPi + CVP', ['papi','cvp']], ['CPO + MAP', ['cpo','map']]];
+let fkSel = ['co','ci'], fkChartR = 'all', fkChartRef = false;   // v377: several measures on one graph (up to two scales)
+const fkDef = k => FICK_CH.find(x => x[0] === k);
+const fickChartShell = () => `<div class="fkchart"><div class="fkpre"><span class="muted small">Quick:</span>${FICK_PRESETS.map(([l], i) => `<button type="button" class="fkpreb" data-fkpre="${i}">${l}</button>`).join('')}</div>
+  <div class="fkchips">${FICK_CH.map(([k, l]) => `<button type="button" class="fkchip" data-fkm="${k}" style="--c:${FICK_COL[k]}"><i></i>${l}</button>`).join('')}</div>
+  <div class="fkchctl"><span class="seg fkrng">${[['all','All'],['168','7 d'],['72','72 h'],['24','24 h']].map(([k, l]) => `<button type="button" data-fkr="${k}">${l}</button>`).join('')}</span><label class="fkref"><input type="checkbox" data-fkref> Fit reference lines</label><span class="muted small">Tap measures to add / remove · same units share a scale, a second unit gets the right-hand scale</span></div>
+  <div class="fkplot"><svg data-fksvg role="img" aria-label="Fick trend chart"></svg><div class="fktip" hidden></div></div><div class="fkleg" data-fkleg></div></div>`;
+function fickChartWire(md, p){ const f = p.fick || {}, wrap = md.querySelector('.fkchart'), svg = wrap.querySelector('[data-fksvg]'), tip = wrap.querySelector('.fktip'); let G = null;
   const val = (e, k) => { if(['co','ci','svr','pvr','cpo','papi','api','map'].includes(k)) return fickCalc(e, f)[k]; return fnum(e[k]); };
   const niceStep = raw => { const m = Math.pow(10, Math.floor(Math.log10(raw))), x = raw / m; return (x <= 1 ? 1 : x <= 2 ? 2 : x <= 2.5 ? 2.5 : x <= 5 ? 5 : 10) * m; };
-  const draw = () => { const def = FICK_CH.find(x => x[0] === fkChartK) || FICK_CH[0], [k, lab, unit, dp] = def, all = fickSorted(p);
-    wrap.querySelectorAll('[data-fkm]').forEach(b => b.classList.toggle('on', b.dataset.fkm === k)); wrap.querySelectorAll('[data-fkr]').forEach(b => b.classList.toggle('on', b.dataset.fkr === fkChartR));
-    const refs = FICK_REF[k] || [], rc = wrap.querySelector('[data-fkref]'); rc.checked = fkChartRef; rc.parentNode.hidden = !refs.length;
-    const tLast = all.length ? new Date(all[all.length - 1].at).getTime() : 0, cut = fkChartR === 'all' ? -Infinity : tLast - (+fkChartR) * 3600e3;
-    pts = all.map(e => ({e, t:new Date(e.at).getTime(), v:val(e, k)})).filter(x => x.v !== null && isFinite(x.v) && x.t >= cut);
-    const W = Math.max(280, wrap.clientWidth || 700), H = W < 500 ? 200 : 240, pl = 52, pr = 16, pt = 14, pb = 34, iw = W - pl - pr, ih = H - pt - pb;
-    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('width', W); svg.setAttribute('height', H); tip.hidden = true;
-    const info = wrap.querySelector('[data-fkinfo]'); info.textContent = `${lab}${unit ? ' (' + unit + ')' : ''} · ${pts.length} point${pts.length === 1 ? '' : 's'}`;
-    if(!pts.length){ svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" class="fkax">No ${esc(lab)} values in this range</text>`; return; }
-    let lo = Math.min(...pts.map(x => x.v)), hi = Math.max(...pts.map(x => x.v));
-    if(fkChartRef) refs.forEach(([y]) => { lo = Math.min(lo, y); hi = Math.max(hi, y); });
+  const scaleOf = (vals, refs) => { let lo = Math.min(...vals), hi = Math.max(...vals); const dmin = lo;
+    if(fkChartRef) refs.forEach(y => { lo = Math.min(lo, y); hi = Math.max(hi, y); });
     if(hi - lo < 1e-9){ const d = Math.abs(hi) * 0.1 || 1; lo -= d; hi += d; } else { const pad = (hi - lo) * 0.12; lo -= pad; hi += pad; }
-    if(lo < 0 && Math.min(...pts.map(x => x.v)) >= 0 && !(fkChartRef && refs.some(([y]) => y < 0))) lo = Math.max(lo, 0);
+    if(lo < 0 && dmin >= 0) lo = 0;
     const step = niceStep((hi - lo) / 5); lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
-    const sd = Math.max(0, -Math.floor(Math.log10(step) + 1e-9)) + (String(step).includes('.5') && step < 1 ? 1 : 0);
-    const t0 = pts[0].t, t1 = pts[pts.length - 1].t, X = t => t1 === t0 ? pl + iw / 2 : pl + (t - t0) / (t1 - t0) * iw, Y = v => pt + (hi - v) / (hi - lo) * ih;
-    let g = ''; for(let y = lo; y <= hi + step / 2; y += step){ g += `<line x1="${pl}" x2="${W - pr}" y1="${Y(y)}" y2="${Y(y)}" class="fkgridl"/><text x="${pl - 6}" y="${Y(y) + 4}" text-anchor="end" class="fkax">${y.toFixed(sd)}</text>`; }
-    refs.forEach(([y, c]) => { if(y >= lo && y <= hi) g += `<line x1="${pl}" x2="${W - pr}" y1="${Y(y)}" y2="${Y(y)}" class="fkrefl ${c}"/><text x="${W - pr - 2}" y="${Y(y) - 3}" text-anchor="end" class="fkax fkreft ${c}">${y}</text>`; });
-    const sameDay = new Date(t0).toDateString() === new Date(t1).toDateString(), tl = t => { const d = new Date(t), iso = localISO(d); return sameDay ? hhmmOf(iso) : `${fmtShort(iso.slice(0, 10))} ${hhmmOf(iso)}`; };
-    const nx = Math.min(pts.length, W < 500 ? 3 : 6), xs = nx <= 1 ? [t0] : Array.from({length:nx}, (_, i) => t0 + (t1 - t0) * i / (nx - 1));
+    const sd = Math.max(0, -Math.floor(Math.log10(step) + 1e-9)) + (String(step).includes('.5') && step < 1 ? 1 : 0); return {lo, hi, step, sd}; };
+  const draw = () => { const all = fickSorted(p);
+    wrap.querySelectorAll('[data-fkm]').forEach(b => b.classList.toggle('on', fkSel.includes(b.dataset.fkm))); wrap.querySelectorAll('[data-fkr]').forEach(b => b.classList.toggle('on', b.dataset.fkr === fkChartR));
+    const anyRef = fkSel.some(k => FICK_REF[k]), rc = wrap.querySelector('[data-fkref]'); rc.checked = fkChartRef; rc.parentNode.hidden = !anyRef;
+    const tLast = all.length ? new Date(all[all.length - 1].at).getTime() : 0, cut = fkChartR === 'all' ? -Infinity : tLast - (+fkChartR) * 3600e3;
+    const groups = [...new Set(fkSel.map(k => fkDef(k)[4]))].slice(0, 2), axisOf = k => groups.indexOf(fkDef(k)[4]);
+    const S = fkSel.map(k => ({k, d:fkDef(k), ax:axisOf(k), pts:all.map(e => ({e, t:new Date(e.at).getTime(), v:val(e, k)})).filter(x => x.v !== null && isFinite(x.v) && x.t >= cut)})).filter(s => s.ax >= 0);
+    const W = Math.max(280, wrap.clientWidth || 700), H = W < 500 ? 210 : 250, two = groups.length > 1 && S.some(s => s.ax === 1 && s.pts.length), pl = 54, pr = two ? 54 : 16, pt = 22, pb = 34, iw = W - pl - pr, ih = H - pt - pb;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('width', W); svg.setAttribute('height', H); tip.hidden = true;
+    const legend = wrap.querySelector('[data-fkleg]');
+    legend.innerHTML = S.map(s => { const last = s.pts[s.pts.length - 1]; return `<span class="fklg" style="--c:${FICK_COL[s.k]}"><i class="${s.ax === 1 ? 'dash' : ''}"></i><b>${esc(s.d[1])}</b>${s.d[2] ? ` <span class="muted">${esc(s.d[2])}</span>` : ''}${last ? ` · ${fickFmt(last.v, s.d[3])}` : ' · —'}${two ? ` <span class="muted small">${s.ax ? 'right' : 'left'} scale</span>` : ''}</span>`; }).join('');
+    const allPts = S.flatMap(s => s.pts); if(!allPts.length){ svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" class="fkax">No values in this range for ${esc(fkSel.map(k => fkDef(k)[1]).join(', '))}</text>`; G = null; return; }
+    const sc = [0, 1].map(ax => { const ss = S.filter(s => s.ax === ax), vals = ss.flatMap(s => s.pts.map(x => x.v)); return vals.length ? scaleOf(vals, ss.flatMap(s => (FICK_REF[s.k] || []).map(r => r[0]))) : null; });
+    const ts = [...new Set(allPts.map(x => x.t))].sort((a, b) => a - b), t0 = ts[0], t1 = ts[ts.length - 1];
+    const X = t => t1 === t0 ? pl + iw / 2 : pl + (t - t0) / (t1 - t0) * iw, Y = (v, ax) => { const c = sc[ax] || sc[0]; return pt + (c.hi - v) / (c.hi - c.lo) * ih; };
+    let g = '';
+    if(sc[0]){ const c = sc[0]; for(let y = c.lo; y <= c.hi + c.step / 2; y += c.step) g += `<line x1="${pl}" x2="${W - pr}" y1="${Y(y, 0)}" y2="${Y(y, 0)}" class="fkgridl"/><text x="${pl - 6}" y="${Y(y, 0) + 4}" text-anchor="end" class="fkax">${y.toFixed(c.sd)}</text>`;
+      g += `<text x="2" y="12" text-anchor="start" class="fkax fkaxt">${esc(FICK_GRP[groups[0]] || '')}</text>`; }
+    if(two && sc[1]){ const c = sc[1]; for(let y = c.lo; y <= c.hi + c.step / 2; y += c.step) g += `<line x1="${W - pr}" x2="${W - pr + 4}" y1="${Y(y, 1)}" y2="${Y(y, 1)}" class="fkgridl"/><text x="${W - pr + 6}" y="${Y(y, 1) + 4}" text-anchor="start" class="fkax">${y.toFixed(c.sd)}</text>`;
+      g += `<line x1="${W - pr}" x2="${W - pr}" y1="${pt}" y2="${pt + ih}" class="fkgridl"/><text x="${W - 2}" y="12" text-anchor="end" class="fkax fkaxt">${esc(FICK_GRP[groups[1]] || '')}</text>`; }
+    S.forEach(s => (FICK_REF[s.k] || []).forEach(([y, cl], j) => { const c = sc[s.ax]; if(!c || y < c.lo || y > c.hi) return; const atL = (s.ax === 1) !== (j % 2 === 1);   // alternate ends so close lines don't overlap labels
+      g += `<line x1="${pl}" x2="${W - pr}" y1="${Y(y, s.ax)}" y2="${Y(y, s.ax)}" class="fkrefl" style="stroke:${FICK_COL[s.k]}"/><text x="${atL ? pl + 4 : W - pr - 2}" y="${Y(y, s.ax) - 3}" text-anchor="${atL ? 'start' : 'end'}" class="fkax" style="fill:${FICK_COL[s.k]}">${esc(s.d[1])} ${y}</text>`; }));
+    const sameDay = new Date(t0).toDateString() === new Date(t1).toDateString(), tl = t => { const iso = localISO(new Date(t)); return sameDay ? hhmmOf(iso) : `${fmtShort(iso.slice(0, 10))} ${hhmmOf(iso)}`; };
+    const nx = Math.min(ts.length, W < 500 ? 3 : 6), xs = nx <= 1 ? [t0] : Array.from({length:nx}, (_, i) => t0 + (t1 - t0) * i / (nx - 1));
     xs.forEach((t, i) => { g += `<text x="${X(t)}" y="${H - 10}" text-anchor="${nx > 1 && i === 0 ? 'start' : nx > 1 && i === nx - 1 ? 'end' : 'middle'}" class="fkax">${esc(tl(t))}</text>`; });
-    const path = pts.map((q, i) => `${i ? 'L' : 'M'}${X(q.t).toFixed(1)},${Y(q.v).toFixed(1)}`).join('');
-    svg.innerHTML = `${g}<path d="${path}" class="fkline"/>${pts.map((q, i) => `<circle cx="${X(q.t)}" cy="${Y(q.v)}" r="5" class="fkpt ${fickFlag(k, q.v)}" data-i="${i}"/>`).join('')}<line class="fkguide" y1="${pt}" y2="${pt + ih}" x1="-10" x2="-10"/>`;
-    svg._geom = {X, Y, k, lab, unit, dp, W}; };
-  const show = ev => { if(!pts.length || !svg._geom) return; const {X, Y, lab, unit, dp, k} = svg._geom, bx = svg.getBoundingClientRect(), sx = (ev.clientX - bx.left) * (svg._geom.W / bx.width);
-    let best = 0; pts.forEach((q, i) => { if(Math.abs(X(q.t) - sx) < Math.abs(X(pts[best].t) - sx)) best = i; }); const q = pts[best], gl = svg.querySelector('.fkguide');
-    gl.setAttribute('x1', X(q.t)); gl.setAttribute('x2', X(q.t)); svg.querySelectorAll('.fkpt').forEach((c, i) => c.classList.toggle('hl', i === best));
-    tip.innerHTML = `<b>${esc(fmtShort(q.e.at.slice(0, 10)))} ${esc(hhmmOf(q.e.at))}</b><span>${esc(lab)} ${fickFmt(q.v, dp)}${unit ? ' ' + esc(unit) : ''}</span>`; tip.hidden = false;
-    const px = X(q.t) * bx.width / svg._geom.W, py = Y(q.v) * bx.height / svg.getAttribute('height'); tip.style.left = Math.min(Math.max(px, 60), bx.width - 60) + 'px'; tip.style.top = Math.max(py - 8, 0) + 'px'; };
+    S.forEach(s => { if(!s.pts.length) return; const col = FICK_COL[s.k];
+      g += `<path d="${s.pts.map((q, i) => `${i ? 'L' : 'M'}${X(q.t).toFixed(1)},${Y(q.v, s.ax).toFixed(1)}`).join('')}" class="fkline" style="stroke:${col}" ${s.ax ? 'stroke-dasharray="7 4"' : ''}/>`;
+      g += s.pts.map(q => { const fl = fickFlag(s.k, q.v); return `<circle cx="${X(q.t)}" cy="${Y(q.v, s.ax)}" r="4.5" class="fkpt ${fl}" style="stroke:${col}" data-t="${q.t}"/>`; }).join(''); });
+    svg.innerHTML = g + `<line class="fkguide" y1="${pt}" y2="${pt + ih}" x1="-10" x2="-10"/>`; G = {X, W, ts, S}; };
+  const show = ev => { if(!G) return; const bx = svg.getBoundingClientRect(), sx = (ev.clientX - bx.left) * (G.W / bx.width);
+    let t = G.ts[0]; G.ts.forEach(x => { if(Math.abs(G.X(x) - sx) < Math.abs(G.X(t) - sx)) t = x; }); const gl = svg.querySelector('.fkguide'); gl.setAttribute('x1', G.X(t)); gl.setAttribute('x2', G.X(t));
+    svg.querySelectorAll('.fkpt').forEach(c => c.classList.toggle('hl', +c.dataset.t === t));
+    const rows = G.S.map(s => { const q = s.pts.find(x => x.t === t); return q ? `<span><i style="background:${FICK_COL[s.k]}"></i>${esc(s.d[1])} <b>${fickFmt(q.v, s.d[3])}</b>${s.d[2] ? ' ' + esc(s.d[2]) : ''}</span>` : ''; }).join('');
+    const iso = localISO(new Date(t)); tip.innerHTML = `<b>${esc(fmtShort(iso.slice(0, 10)))} ${esc(hhmmOf(iso))}</b>${rows}`; tip.hidden = false;
+    const px = G.X(t) * bx.width / G.W; tip.style.left = Math.min(Math.max(px, 80), bx.width - 80) + 'px'; tip.style.top = '4px'; };
   svg.addEventListener('pointermove', show); svg.addEventListener('pointerdown', show); svg.addEventListener('pointerleave', () => { tip.hidden = true; });
-  wrap.addEventListener('click', e => { const m = e.target.closest('[data-fkm]'), r = e.target.closest('[data-fkr]'); if(m){ fkChartK = m.dataset.fkm; draw(); } else if(r){ fkChartR = r.dataset.fkr; draw(); } });
+  wrap.addEventListener('click', e => { const m = e.target.closest('[data-fkm]'), r = e.target.closest('[data-fkr]'), pr = e.target.closest('[data-fkpre]');
+    if(pr){ fkSel = FICK_PRESETS[+pr.dataset.fkpre][1].slice(); draw(); return; }
+    if(r){ fkChartR = r.dataset.fkr; draw(); return; }
+    if(!m) return; const k = m.dataset.fkm;
+    if(fkSel.includes(k)){ if(fkSel.length > 1) fkSel = fkSel.filter(x => x !== k); else toast('Keep at least one measure'); draw(); return; }
+    const grp = fkDef(k)[4], groups = [...new Set(fkSel.map(x => fkDef(x)[4]))];
+    if(!groups.includes(grp) && groups.length >= 2){ const drop = groups[0], gone = fkSel.filter(x => fkDef(x)[4] === drop); fkSel = fkSel.filter(x => fkDef(x)[4] !== drop); toast(`Two scales at most — took off ${gone.map(x => fkDef(x)[1]).join(', ')}`); }
+    fkSel = [...fkSel, k]; draw(); });
   wrap.querySelector('[data-fkref]').addEventListener('change', e => { fkChartRef = e.target.checked; draw(); });
   if(window.ResizeObserver){ let w0 = 0; new ResizeObserver(() => { const w = wrap.clientWidth; if(Math.abs(w - w0) > 4){ w0 = w; draw(); } }).observe(wrap); }
   requestAnimationFrame(draw); }
@@ -9826,6 +9853,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:377, d:'2026-12-02', items:['🫀 Fick graph: show <b>several measures at once</b> — opens on <b>CO + CI</b>. Tap measures to add or remove them, or use the quick sets (CO + CI, CI + SVR, filling pressures, PAPi + CVP, CPO + MAP). Each gets its own colour and a legend with its latest value; same units share a scale and a second unit type gets a right-hand scale (dashed line). Tapping the graph shows every value at that time.']},
   {v:376, d:'2026-12-02', items:['🛬 Incoming patients now show as <b>“🛬 2 incoming (14E22, ?)”</b> in the Census sidebar and on the Overview’s Admissions pipeline — tap to jump to them.']},
   {v:375, d:'2026-12-02', items:['🛬 <b>Incoming</b> on the Admissions tab (<b>🛬 + Incoming</b>): admissions and transfers to your service who haven’t arrived yet. Columns: <b>Assigned bed</b> (or Unknown), <b>Problem</b>, <b>Origin</b> — OSH Transfer asks for the sending hospital, Internal Transfer for the current bed — <b>Method</b>, <b>Chart review</b> ✓, and <b>Patient arrived?</b>', 'Tapping <b>🛏 Arrived</b> moves them into Admissions (and the census) with Time in and Arrived set to now, so the 1-hour Visit clock starts. Incoming patients carry over between shifts until they arrive or you remove them.']},
   {v:374, d:'2026-12-02', items:['Timeline: a lab marked <b>Collected</b> keeps its orange chip but shows 🧪 instead of the half-circle.']},
