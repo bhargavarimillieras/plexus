@@ -396,6 +396,7 @@ td.amacb input{accent-color:#EA4335}
 #admitGrid tr.closed td{opacity:.55}
 #admitGrid tr.closed td.stk{opacity:1}
 tr.rowpulse td{animation:pulse 1.6s ease-out}
+.xbed{margin-left:8px;width:96px;font:700 13px ui-monospace,Menlo,monospace;text-transform:uppercase;padding:3px 7px;border:1px solid var(--line2);border-radius:7px;background:var(--panel);color:var(--ink)}.xbed[hidden]{display:none}td.xcb input.xbed{width:72px;height:24px;margin:0 0 0 4px;cursor:text;vertical-align:middle}body.touch .rs-xc input.xbed,.rs-xc input.xbed{width:84px;height:28px;cursor:text}.xchecks input.xbed{width:96px;height:28px}
 .xchecks{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
 .xchecks label{display:flex;gap:6px;align-items:center}
 .btn.danger-solid{background:var(--bad-ink);border-color:var(--bad-ink);color:#fff}
@@ -2087,7 +2088,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '369';
+const APP_VERSION = '370';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -3149,6 +3150,7 @@ function diffStates(a, b){
       const X = o.transfer || {checks:{}}, Y = p.transfer || {checks:{}};
       ['dest','team','reason'].forEach(f => { if((X[f]||'') !== (Y[f]||'')) out.push({cat:'xfer', msg:`${who}: transfer ${f === 'dest' ? 'destination' : f === 'team' ? 'accepting team' : 'reason'} → ${Y[f] ? q(Y[f]) : 'cleared'}`}); });
       XFER_CHECKS.forEach(([k,l]) => { if(!!(X.checks||{})[k] !== !!(Y.checks||{})[k]) out.push({cat:'xfer', msg:`${who}: transfer “${l}” ${(Y.checks||{})[k] ? 'checked' : 'unchecked'}`}); });
+      if((X.newBed || '') !== (Y.newBed || '') && Y.newBed) out.push({cat:'xfer', msg:`${who}: transfer bed → ${Y.newBed}`});
     }
     diffComments(out, 'census', who, o, p, k => k === 'status' ? 'Status' : COLMAP[k] ? colCfg(k).h : k);
     diffAma(out, who, o.ama, p.ama);
@@ -3209,7 +3211,7 @@ function flagsFor(p){
   }
   if(p.status === 'New') f.unshift(['newadmit','New Admit']);
   if(p.ama) f.unshift(['ama', `AMA · ${amaDone(p)}/${AMA_TOTAL}`]);
-  if(p.status === 'Transfer'){ const x = xferOf(p); f.unshift(['xfer', `Transfer → ${x.dest || 'set destination'} · ${xferDone(p)}/${XFER_CHECKS.length}`]); }
+  if(p.status === 'Transfer'){ const x = xferOf(p); f.unshift(['xfer', `Transfer → ${xferDestTxt(p, 'set destination')} · ${xferDone(p)}/${XFER_CHECKS.length}`]); }
   else if(dcDay && dcSigned(p) < DC_KEYS.length) f.push(['info',`DC ${dcSigned(p)}/${DC_KEYS.length} signed`]);
   return f;
 }
@@ -3734,6 +3736,10 @@ const XFER_CHECKS = [['agreed','Accepting team agreed'],['note','Transfer note /
 const XFER_DESTS = ['MICU','CCU','Step-down / SDU','Another medicine team','Surgery','Neurology','Cardiology','Oncology','Psychiatry','Another floor / unit','Outside hospital'];
 const xferOf = p => p.transfer || {dest:'', team:'', reason:'', checks:{}};
 const xferDone = p => XFER_CHECKS.filter(([k]) => xferOf(p).checks[k]).length;
+// v370: destination bed, typed next to "Bed assigned"
+const xferBed = p => { const x = xferOf(p); return x.checks && x.checks.bed && x.newBed ? x.newBed : ''; };
+const xferDestTxt = (p, none) => { const x = xferOf(p), b = xferBed(p); return `${x.dest || none || ''}${b ? ` · bed ${b}` : ''}`; };
+const xferBedInp = (p, attrs, hide) => `<input type="text" class="xbed" ${attrs} value="${esc(xferOf(p).newBed || '')}" placeholder="Bed #" maxlength="16" autocomplete="off" autocapitalize="characters" ${hide ? 'hidden' : ''}>`;
 const outcomeOf = p => p.outcome || (p.status === 'Transfer' ? 'Transferred' : p.status === 'Discharge' ? 'Discharged' : 'Left hospital');
 function transferModal(id){
   const p = rowOf('p', id); if(!p) return;
@@ -3747,12 +3753,14 @@ function transferModal(id){
     </div>
     <label class="f">Reason</label><input type="text" id="xReason" value="${esc(x.reason)}" placeholder="e.g. contact precautions — needs bed on another floor">
     <label class="f">Checklist</label>
-    <div class="xchecks">${XFER_CHECKS.map(([k,l]) => `<label><input type="checkbox" data-xc="${k}" ${x.checks[k] ? 'checked' : ''}> ${l}</label>`).join('')}</div>
+    <div class="xchecks">${XFER_CHECKS.map(([k,l]) => `<label><input type="checkbox" data-xc="${k}" ${x.checks[k] ? 'checked' : ''}> ${l}${k === 'bed' ? xferBedInp(p, 'id="xNewBed"', !x.checks.bed) : ''}</label>`).join('')}</div>
     <div style="margin-top:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
       <button class="btn" id="xGone">Transferred off service ⇥</button>
       <span class="muted" style="font-size:12px">Use once they've physically moved. Moves them to History &amp; Archive.</span>
     </div>`,
     [['Cancel'], ['Save','primary', () => saveX()]], m => {
+      const bc = m.querySelector('[data-xc="bed"]'), bi = m.querySelector('#xNewBed');
+      if(bc && bi){ bc.addEventListener('change', () => { bi.hidden = !bc.checked; if(bc.checked) setTimeout(() => bi.focus(), 0); }); }
       m.querySelector('#xGone').onclick = e => {
         if(!armed && [...m.querySelectorAll('[data-xc]')].some(c => !c.checked)){ saveX(); closeModal(); requestLeft(id); return; }
         if(!armed){ armed = true; e.target.textContent = 'Click again to confirm — transferred off'; e.target.classList.add('danger-solid'); return; }
@@ -3761,7 +3769,7 @@ function transferModal(id){
     });
   function saveX(){
     const checks = {}; (modalEl || document).querySelectorAll('.modal [data-xc]').forEach(c => checks[c.dataset.xc] = c.checked);
-    const nx = {dest:$('#xDest').value.trim(), team:$('#xTeam').value.trim(), reason:$('#xReason').value.trim(), checks};
+    const nx = {dest:$('#xDest').value.trim(), team:$('#xTeam').value.trim(), reason:$('#xReason').value.trim(), newBed:(($('#xNewBed') || {}).value || '').trim().toUpperCase(), checks};
     mutate(() => { const r = rowOf('p', id); if(r){ r.transfer = nx; if(r.status !== 'Transfer') r.status = 'Transfer'; } });
   }
 }
@@ -4006,7 +4014,7 @@ function renderSummary(){
     </div>
     ${(() => { const xs = ps.filter(p => p.status === 'Transfer'); return xs.length ? `<div class="card">
       <div class="cardhead"><h5><a href="#" class="lnk" data-f="tab:transfers" style="color:inherit">Transfers out →</a></h5><span class="big">${xs.length}</span></div>
-      ${xs.map(p => `<div class="dcrow" data-xferopen="${p.id}" title="Open transfer details"><div class="dctop"><b>${esc(p.bed || '—')}</b><span class="muted">→ ${esc(xferOf(p).dest || 'destination not set')}</span><span class="dcn ${xferDone(p) === XFER_CHECKS.length ? 'ok' : ''}">${xferDone(p)}/${XFER_CHECKS.length}</span></div><div class="dcbar">${XFER_CHECKS.map(([k]) => `<i class="${xferOf(p).checks[k] ? 'xf' : 'no'}"></i>`).join('')}</div></div>`).join('')}
+      ${xs.map(p => `<div class="dcrow" data-xferopen="${p.id}" title="Open transfer details"><div class="dctop"><b>${esc(p.bed || '—')}</b><span class="muted">→ ${esc(xferDestTxt(p, 'destination not set'))}</span><span class="dcn ${xferDone(p) === XFER_CHECKS.length ? 'ok' : ''}">${xferDone(p)}/${XFER_CHECKS.length}</span></div><div class="dcbar">${XFER_CHECKS.map(([k]) => `<i class="${xferOf(p).checks[k] ? 'xf' : 'no'}"></i>`).join('')}</div></div>`).join('')}
     </div>` : ''; })()}
     <div class="card click" data-f="tab:admits" title="Open the Admissions tab">
       <div class="cardhead"><h5>Admits ${state.settings.shift === 'night' ? 'this shift' : 'today'}</h5><span class="big">${admitsToday.length}</span></div>
@@ -4273,7 +4281,7 @@ function renderTransfers(){
     h += `<tr data-id="${p.id}"><td style="padding:0 8px;font-weight:700;white-space:nowrap">${esc(p.bed || '—')}</td><td style="padding:0 8px;white-space:nowrap">${esc(p.intern)}</td><td style="padding:0 8px;min-width:170px">${esc(p.problem)}</td>`;
     h += `<td style="min-width:104px">${selHTML('status', p.status, STATUS_OPTS, {blank:false, kind:'p', id:p.id})}</td>`;
     h += inp('dest', 170, 'e.g. MICU') + inp('team', 140, 'optional') + inp('reason', 240, 'e.g. contact precautions bed');
-    h += XFER_CHECKS.map(([k,l]) => `<td class="xcb ${x.checks[k] ? 'on' : ''}"><input type="checkbox" data-xc="${k}" data-id="${p.id}" ${x.checks[k] ? 'checked' : ''} title="${esc(l)}"></td>`).join('');
+    h += XFER_CHECKS.map(([k,l]) => `<td class="xcb ${x.checks[k] ? 'on' : ''}"><input type="checkbox" data-xc="${k}" data-id="${p.id}" ${x.checks[k] ? 'checked' : ''} title="${esc(l)}">${k === 'bed' && x.checks.bed ? xferBedInp(p, `data-xf="newBed" data-id="${p.id}"`) : ''}</td>`).join('');
     h += `<td style="padding:0 8px;white-space:nowrap">${n === XFER_CHECKS.length ? '<span class="flag xfer">Ready ✓</span>' : `<b>${n}/${XFER_CHECKS.length}</b>`}</td>`;
     h += `<td style="padding:0 8px;white-space:nowrap">${leftBtn(p, true)}</td></tr>`;
   });
@@ -4285,9 +4293,10 @@ function xferChange(e){
   const isText = !!t.dataset.xf;
   mutate(() => {
     p.transfer = clone(xferOf(p));
-    if(isText) p.transfer[t.dataset.xf] = t.value.trim(); else p.transfer.checks[t.dataset.xc] = t.checked;
+    if(isText) p.transfer[t.dataset.xf] = t.dataset.xf === 'newBed' ? t.value.trim().toUpperCase() : t.value.trim(); else p.transfer.checks[t.dataset.xc] = t.checked;
   }, {render: !isText});
-  if(isText){ renderCensus(); }
+  if(isText){ renderCensus(); if(!t.closest('#xferGrid')) renderTransfers(); }
+  else if(t.dataset.xc === 'bed' && t.checked) setTimeout(() => { const b = document.querySelector(`.xbed[data-xf="newBed"][data-id="${id}"]`); if(b) b.focus(); }, 30);
 }
 $('#xferGrid').addEventListener('change', xferChange);
 $('#roundsBody').addEventListener('change', xferChange);
@@ -5455,7 +5464,7 @@ function rdLeaveCard(p){
     const inp = (f, ph) => `<label class="rs-lvf"><span>${{dest:'Transferring to', team:'Accepting team', reason:'Reason'}[f]}</span><input class="cell" data-xf="${f}" data-id="${p.id}" value="${esc(x[f] || '')}" placeholder="${ph}" ${f === 'dest' ? 'list="xDestListR"' : ''}></label>`;
     h += `<div class="rs-card rs-leave rs-xf"><div class="rs-cardh">⇄ Transfer <span class="rs-cnt ${n === XFER_CHECKS.length ? 'ok' : XFER_CHECKS.length - n <= 2 ? 'near' : ''}">${n === XFER_CHECKS.length ? '✓ Ready' : `${n} / ${XFER_CHECKS.length} done`}</span></div>
       <div class="rs-lvgrid">${inp('dest', 'e.g. MICU')}${inp('team', 'optional')}${inp('reason', 'e.g. needs pressors')}</div>
-      <div class="rs-xchecks">${XFER_CHECKS.map(([k, l]) => `<label class="rs-xc ${x.checks[k] ? 'on' : ''}"><input type="checkbox" data-xc="${k}" data-id="${p.id}" ${x.checks[k] ? 'checked' : ''}> ${esc(l)}</label>`).join('')}</div>
+      <div class="rs-xchecks">${XFER_CHECKS.map(([k, l]) => `<label class="rs-xc ${x.checks[k] ? 'on' : ''}"><input type="checkbox" data-xc="${k}" data-id="${p.id}" ${x.checks[k] ? 'checked' : ''}> ${esc(l)}${k === 'bed' && x.checks.bed ? xferBedInp(p, `data-xf="newBed" data-id="${p.id}"`) : ''}</label>`).join('')}</div>
       <datalist id="xDestListR">${XFER_DESTS.map(d => `<option value="${esc(d)}">`).join('')}</datalist></div>`; }
   return h;
 }
@@ -8934,7 +8943,7 @@ function renderOverview(){
       <div class="hp s4"><div class="hph"><h4>Discharges</h4><span class="n">${dcT.length}</span><a href="#" data-ovgo="discharges">Discharges →</a></div>
         ${dcT.length ? dcT.map(dcLine).join('') : '<div class="hpempty">No discharges planned today.</div>'}
         ${dcTm.length ? `<div class="dcsub">Tomorrow</div><div class="chips2">${dcTm.map(p => `<span>${esc(p.bed || '—')} <b>${dcSigned(p)}/${DC_KEYS.length}</b></span>`).join('')}</div>` : ''}
-        ${xf.length ? `<div class="dcsub">Transfers out</div>${xf.map(p => `<div class="dcl" data-ovgo="transfers"><span class="bd">${esc(p.bed || '—')}</span><span class="who">→ ${esc(xferOf(p).dest || 'destination not set')}</span><span class="k">${xferDone(p)}/${XFER_CHECKS.length}</span></div>`).join('')}` : ''}</div>
+        ${xf.length ? `<div class="dcsub">Transfers out</div>${xf.map(p => `<div class="dcl" data-ovgo="transfers"><span class="bd">${esc(p.bed || '—')}</span><span class="who">→ ${esc(xferDestTxt(p, 'destination not set'))}</span><span class="k">${xferDone(p)}/${XFER_CHECKS.length}</span></div>`).join('')}` : ''}</div>
       <div class="hp s4"><div class="hph"><h4>Needs attention</h4><span class="n">${att.length}</span><a href="#" data-ovgo="census" data-ovf="flagged">Flagged →</a></div>
         ${att.length ? att.slice(0, 9).map(x => `<div class="arow" data-ovgo="census" data-ovf="flagged"><span class="bd">${esc(x.p.bed || '—')}</span><span class="fl">${x.f.slice(0, 3).map(f => `<span class="${f[0]}">${esc(f[1])}</span>`).join('')}</span></div>`).join('') : '<div class="hpempty">Nothing flagged.</div>'}</div>
     </div>
@@ -9729,6 +9738,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:370, d:'2026-12-02', items:['⇄ Transfer: ticking <b>Bed assigned</b> opens a box to type the destination bed (transfer pop-up, Transfers table, Rounds card). It shows wherever the transfer does — e.g. “→ MICU · bed 12B”.']},
   {v:369, d:'2026-12-01', items:['Timeline: the 🌙 events button now sits beside the bed number instead of spilling over the row lines.']},
   {v:368, d:'2026-12-01', items:['🧪 <b>Collected</b>: for lab tasks (labs, Fick, BMP, CBC, lactate, ABG, VBG, troponin, coags, Mg, K…) the partly-done button becomes <b>🧪 Collected</b> — tap it when the sample is drawn; the chip turns orange and stays open until you complete it with the result. Command bar: <b>10E05 collected BMP</b>.']},
   {v:367, d:'2026-12-01', items:['🟣 <b>Lab tasks wait before going red</b>: a task that says “labs” or “Fick” (e.g. “Fu 4 am labs”, “Fick labs”) turns <b>purple</b> at its time — drawn, results pending — and only turns <b>red</b> (and alerts) 2 hours later if it isn’t done. Flashing starts 2 hours after that.']},
