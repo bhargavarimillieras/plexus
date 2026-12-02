@@ -1288,6 +1288,7 @@ kbd{font:600 11px ui-monospace,Menlo,monospace;border:1px solid var(--line2);bor
 .stm.warn{border-color:#F29900}.stm.bad{border-color:#D93025;background:rgba(217,48,37,.05)}.stm p{margin:6px 0 0}
 .stmdet{margin-top:6px;font-size:12.5px}.stmdet summary{cursor:pointer;font-weight:700}.stmrow{display:flex;justify-content:space-between;gap:10px;padding:2px 0;border-bottom:1px dashed var(--line)}.stmrow b{font-variant-numeric:tabular-nums}.stmsub{margin-top:6px;font-weight:700;color:var(--muted)}
 .storeind{font:800 11px inherit;font-family:inherit;border-radius:999px;padding:2px 7px;margin-right:6px;color:#fff;cursor:default}.storeind.warn{background:#F29900}.storeind.bad{background:#D93025}.storeind[hidden]{display:none}
+.inclnk{color:#3949AB!important}.incbeds{font-weight:500;opacity:.8}.ovinc{margin-left:10px;font-size:12.5px;font-weight:700;color:#3949AB;background:#E8EAF6;border:1px solid #C5CAE9;border-radius:999px;padding:2px 10px;text-decoration:none}
 .inccard{margin:0 0 10px;border:1px solid #9FA8DA;border-left:4px solid #5C6BC0;border-radius:10px;background:var(--panel);padding:8px 10px}.inchd{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
 .incscroll{overflow-x:auto}.incg{width:100%}.incg th{font-size:12px;padding:4px 8px;white-space:nowrap}.incg td{padding:4px 6px;vertical-align:middle}
 .incbed{white-space:nowrap}.incbed input.cell{width:96px;text-transform:uppercase}.incbed input.cell::placeholder{text-transform:none}.incbed input.cell:disabled{background:transparent}.incunk{font-size:12px;margin-left:6px;color:var(--muted);white-space:nowrap}.incprob{min-width:180px}
@@ -2102,7 +2103,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '375';
+const APP_VERSION = '376';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -4014,7 +4015,8 @@ function renderSummary(){
         <div class="censusinfo"><div class="${full ? 'red' : ''}" style="font-weight:600">${capLine}</div>
           <a href="#" data-f="flagged" class="lnk">${flagged} flagged patient${flagged===1?'':'s'} →</a>
           <a href="#" data-f="open" class="lnk">${ps.filter(p => openCount(p) > 0).length} with open boxes →</a>
-          ${(() => { const c = pcCount(); return c.of ? `<a href="#" data-f="notpc" class="lnk">${c.n === c.of ? '✓ All pre-charted' : `${c.of - c.n} not pre-charted →`}</a>` : ''; })()}</div>
+          ${(() => { const c = pcCount(); return c.of ? `<a href="#" data-f="notpc" class="lnk">${c.n === c.of ? '✓ All pre-charted' : `${c.of - c.n} not pre-charted →`}</a>` : ''; })()}
+          ${incLinkHTML('lnk inclnk')}</div>
       </div>
     </div>
     ${workloadCard()}
@@ -5716,6 +5718,10 @@ function addAdmitFlow(){
 }
 $('#addAdmit').addEventListener('click', () => addAdmitFlow());
 // ── v375: Incoming — admissions / transfers to your service that haven't physically arrived yet ──
+const incList = () => state.incoming || [];
+const incBeds = () => incList().map(r => r.unk || !r.bed ? '?' : r.bed).join(', ');
+const incLinkHTML = cls => { const n = incList().length; return n ? `<a href="#" data-goinc class="${cls}" title="Not here yet — tap to open Incoming on the Admissions tab">🛬 ${n} incoming <span class="incbeds">(${esc(incBeds())})</span> →</a>` : ''; };
+document.addEventListener('click', e => { const g = e.target.closest('[data-goinc]'); if(!g) return; e.preventDefault(); e.stopPropagation(); ovGoTab('admits'); setTimeout(() => { const w = $('#incomingWrap'); if(w && !w.hidden) w.scrollIntoView({block:'nearest', behavior:'smooth'}); }, 60); }, true);
 const INC_SUB = {'OSH Transfer':['osh', 'Sending hospital'], 'Internal Transfer':['fromBed', 'Current bed']};
 function renderIncoming(){ const W = $('#incomingWrap'); if(!W) return; const L = state.incoming || [];
   if(!L.length){ W.innerHTML = ''; W.hidden = true; return; } W.hidden = false;
@@ -8970,7 +8976,7 @@ function renderOverview(){
       + kpi('admits', 'Done', lanes.done.length ? '' : 'off', `${lanes.done.length}`, `of <b>${adm.length}</b> tonight`)
       + kpi('admits', 'Holds', holds.length ? '' : 'off', `${holds.length}`, holds.length ? 'Sign out in the morning' : 'No moonlighter holds')
       + kpi(T.tasks ? 'tasks' : 'admits', 'Open tasks', over.length ? 'red' : in1h.length ? 'amb' : '', `${open.length}`, `${over.length ? `<span class="r">${over.length} overdue</span>` : '<b>0</b> overdue'} · <b>${in1h.length}</b> due in 1 h`))}
-      <div class="hp s12 tall"><div class="hph"><h4>Admissions pipeline</h4><span class="n">${adm.length}</span><a href="#" data-ovgo="admits">Admissions →</a></div>
+      <div class="hp s12 tall"><div class="hph"><h4>Admissions pipeline</h4><span class="n">${adm.length}</span>${incLinkHTML('ovinc')}<a href="#" data-ovgo="admits">Admissions →</a></div>
         <div class="lanes${holds.length ? ' l6' : ''}">${laneKeys.map(([k, l]) => lane(k, l)).join('')}${holds.length ? `<div class="lane hold"><h6>Holds<b>${holds.length}</b></h6>${holds.map(hcard).join('')}</div>` : ''}</div></div>
     </div>`;
     return;
@@ -8988,7 +8994,7 @@ function renderOverview(){
     <div class="hubgrid">
       ${ovAcuHTML()}
       ${ovWorkHTML()}
-      <div class="hp s8"><div class="hph"><h4>Admissions pipeline</h4><span class="n">${adm.length}</span><a href="#" data-ovgo="admits">Admissions →</a></div>
+      <div class="hp s8"><div class="hph"><h4>Admissions pipeline</h4><span class="n">${adm.length}</span>${incLinkHTML('ovinc')}<a href="#" data-ovgo="admits">Admissions →</a></div>
         <div class="lanes">${lane('wait', 'Not seen')}${lane('p1', 'Phase 1')}${lane('p2', 'Phase 2')}${lane('p3', 'Phase 3')}${lane('done', 'Done')}</div></div>
       <div class="hp s4"><div class="hph"><h4>Team load</h4><span class="n">${n}${cap ? '/' + cap : ''}</span><a href="#" data-ovgo="census">Census →</a></div>
         ${rows.length ? rows.map(slotRow).join('') : '<div class="hpempty">No interns yet — add them in Settings.</div>'}
@@ -9820,6 +9826,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:376, d:'2026-12-02', items:['🛬 Incoming patients now show as <b>“🛬 2 incoming (14E22, ?)”</b> in the Census sidebar and on the Overview’s Admissions pipeline — tap to jump to them.']},
   {v:375, d:'2026-12-02', items:['🛬 <b>Incoming</b> on the Admissions tab (<b>🛬 + Incoming</b>): admissions and transfers to your service who haven’t arrived yet. Columns: <b>Assigned bed</b> (or Unknown), <b>Problem</b>, <b>Origin</b> — OSH Transfer asks for the sending hospital, Internal Transfer for the current bed — <b>Method</b>, <b>Chart review</b> ✓, and <b>Patient arrived?</b>', 'Tapping <b>🛏 Arrived</b> moves them into Admissions (and the census) with Time in and Arrived set to now, so the 1-hour Visit clock starts. Incoming patients carry over between shifts until they arrive or you remove them.']},
   {v:374, d:'2026-12-02', items:['Timeline: a lab marked <b>Collected</b> keeps its orange chip but shows 🧪 instead of the half-circle.']},
   {v:373, d:'2026-12-02', items:['Timeline: the current-time line and its time label are now <b>blue</b>, so red only means overdue.']},
