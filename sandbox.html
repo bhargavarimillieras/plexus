@@ -765,7 +765,7 @@ html[data-night] .toast{background:#1c2129;color:#c3c8d0;box-shadow:0 0 0 1px #2
 .evpick{display:grid;grid-template-columns:auto 46px 1fr auto;gap:8px;align-items:center;padding:4px 0;font-size:14px}.evpick b{font:700 13px ui-monospace,Menlo,monospace;color:#3949AB}
 .evprev{width:100%;box-sizing:border-box;font:13.5px ui-monospace,Menlo,monospace;border:1px solid var(--line2);border-radius:9px;padding:8px 10px;background:var(--panel);color:var(--ink)}
 .evqform{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:end;margin-top:10px}.evqform label{display:flex;flex-direction:column;font-size:12px;font-weight:700;color:var(--muted)}
-.evtl{display:inline-block;margin-top:3px;border:1px solid #9FA8DA;background:transparent;color:#3949AB;border-radius:999px;font:700 11.5px inherit;font-family:inherit;padding:1px 8px;cursor:pointer}
+.tlbedrow{display:flex;align-items:center;gap:6px;max-width:100%}.evtl{flex:none;display:inline-flex;align-items:center;gap:1px;height:22px;box-sizing:border-box;border:1px solid #C5CAE9;background:transparent;color:#3949AB;border-radius:999px;font:700 11px inherit;font-family:inherit;line-height:1;padding:0 6px;cursor:pointer;opacity:.8}.evtl.has{background:#E8EAF6;border-color:#9FA8DA;opacity:1}
 .evtkp{margin-left:8px;border-color:#5C6BC0;color:#3949AB}.evall .evbed{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.evallb{margin-left:auto;display:flex;gap:4px}.stev[data-evq]{cursor:pointer}
 .evin{width:100%;box-sizing:border-box;border:1px solid var(--line2);border-radius:9px;padding:8px 10px;font:14px inherit;font-family:inherit;background:var(--panel);color:var(--ink)}
 .stev{font-style:normal;font-size:10px;margin-left:3px}
@@ -2087,7 +2087,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '368';
+const APP_VERSION = '369';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -7121,7 +7121,7 @@ function timelineHTML(list){
       const st = todoState(t);
       return `<button class="tlm ${st} ${od2c(t)} ${partCls(t)} pri-${t.pri || 'routine'}" data-tlm="${t.id}" style="left:${x}px;top:${ln * LANE + 4}px;max-width:${w}px" title="${esc(`${t.pri ? PRI[t.pri].label.toUpperCase() + ' · ' : ''}${hhmmOf(t.due)} · ${todoWhere(t)} — ${t.text}${t.result ? '\n→ ' + t.result : ''}${t.done ? '\n(done ' + hhmmOf(t.doneAt) + ')' : ''}`)}"><b>${t.done ? '✓' : hhmmOf(t.due)}</b>${t.pri ? `<i class="tlpri">${PRI[t.pri].g}</i>` : ''}${esc(t.text)}</button>`; }).join('');
     const h = Math.max(Math.max(1, lanes.length) * LANE + 8, 50, nt.length * 23 + 8), open = L.filter(t => !t.done).length;
-    return `<div class="tlrow" style="height:${h}px"><div class="tllab"><button class="tkbed ${p ? 'linked' : ''}" data-tkbed="${esc(k)}">${esc(todoWhere(L[0]))}</button><span class="tlsub">${open ? `${open} open` : 'done ✓'}${p && p.problem ? ' · ' + esc(p.problem) : ''}</span>${p && evOn() ? `<button type="button" class="evtl" data-evq="${p.id}" title="Overnight events — log or view">🌙${evList(p).length ? ' ' + evList(p).length : ' +'}</button>` : ''}</div>
+    return `<div class="tlrow" style="height:${h}px"><div class="tllab"><div class="tlbedrow"><button class="tkbed ${p ? 'linked' : ''}" data-tkbed="${esc(k)}">${esc(todoWhere(L[0]))}</button>${p && evOn() ? `<button type="button" class="evtl ${evList(p).length ? 'has' : ''}" data-evq="${p.id}" title="Overnight events — log or view">🌙${evList(p).length ? evList(p).length : '+'}</button>` : ''}</div><span class="tlsub">${open ? `${open} open` : 'done ✓'}${p && p.problem ? ' · ' + esc(p.problem) : ''}</span></div>
       <div class="tltrack" style="width:${W}px">${marks}</div>
       <div class="tlnt">${nt.map(t => `<button class="tlm sm ${todoState(t)} ${od2c(t)} ${partCls(t)} pri-${t.pri || 'routine'}" data-tlm="${t.id}" title="${esc(t.text)}">${t.done ? '✓ ' : ''}${esc(t.text)}</button>`).join('')}</div></div>`;
   };
@@ -9729,6 +9729,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:369, d:'2026-12-01', items:['Timeline: the 🌙 events button now sits beside the bed number instead of spilling over the row lines.']},
   {v:368, d:'2026-12-01', items:['🧪 <b>Collected</b>: for lab tasks (labs, Fick, BMP, CBC, lactate, ABG, VBG, troponin, coags, Mg, K…) the partly-done button becomes <b>🧪 Collected</b> — tap it when the sample is drawn; the chip turns orange and stays open until you complete it with the result. Command bar: <b>10E05 collected BMP</b>.']},
   {v:367, d:'2026-12-01', items:['🟣 <b>Lab tasks wait before going red</b>: a task that says “labs” or “Fick” (e.g. “Fu 4 am labs”, “Fick labs”) turns <b>purple</b> at its time — drawn, results pending — and only turns <b>red</b> (and alerts) 2 hours later if it isn’t done. Flashing starts 2 hours after that.']},
   {v:366, d:'2026-12-01', items:['🌙 <b>Overnight events, upgraded</b> — now on 24-hour ICU shifts as well as nights.', '<b>📋 For EMR</b> (Rounds events card, or the <b>events</b> list): copies one patient’s events ready for the note — “Overnight events (12/1–12/2): - 02:10 …”, or “No acute events overnight.” when there are none.', '<b>From Plexus data</b>: the EMR copy offers tonight’s Fick sets, I/O checks and finished tasks with a result as lines to tick in (or ＋ Log to add them to the event log).', '<b>Log from anywhere</b>: 🌙 under each bed in Timeline, 🌙 Event in the task pop-up, tap the 🌙 count on the census, or the command bar.', '<b>Edit</b> any event’s time or text (✎).']},
