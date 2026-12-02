@@ -874,6 +874,7 @@ body.touch .rs-xc input{width:20px;height:20px}
 .tlzoom{display:flex;align-items:center;gap:6px}.tlzoom[hidden]{display:none}.tlzoom .seg button{padding:4px 9px}
 .tlpast{position:absolute;top:0;bottom:0;background:rgba(127,135,150,.09)}
 .tltrack .tlm:not(.done){touch-action:none;cursor:grab}
+.tlm.partial.collected::before{content:'🧪';width:auto;height:auto;border:0;border-radius:0;background:none;font-size:11px;line-height:1}
 .tlm.partial{background:#FFE0B2 !important;border-color:#FB8C00 !important;color:#7a3e00 !important}.tlm.partial::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;border:1.5px solid currentColor;background:linear-gradient(90deg,currentColor 50%,transparent 50%);flex:0 0 auto}
 .halfc{display:inline-block;width:10px;height:10px;border-radius:50%;border:1.5px solid currentColor;background:linear-gradient(90deg,currentColor 50%,transparent 50%);vertical-align:-1px}
 .partb{border:1px solid var(--line2);background:var(--panel);color:var(--muted);border-radius:7px;width:26px;height:26px;padding:0;font-size:14px;cursor:pointer;flex:0 0 auto}.partb.on{background:#FB8C00;border-color:#FB8C00;color:#fff}.partb .tube{font-size:14px;line-height:1;filter:grayscale(1);opacity:.75}.partb.on .tube,.partbtn.on .tube{filter:none;opacity:1}.partbtn .tube{font-size:14px}.partb.ph{visibility:hidden}
@@ -2094,7 +2095,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '373';
+const APP_VERSION = '374';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -7344,7 +7345,7 @@ async function tkDelete(t){
   toast(ids.size > 1 ? `Repeats stopped — ${ids.size} tasks removed` : 'Task deleted', true);
 }
 function tkUpdate(id, patch, label){ mutate(() => { const t = state.todos.find(x => x.id === id); if(!t) return; Object.assign(t, patch); if('done' in patch){ t.doneAt = patch.done ? localISO() : ''; if(patch.done) delete t.partial; } if('due' in patch) alertedTodos.delete(id); }, label ? {label, cat:'todo'} : undefined); }
-const partCls = t => t && t.partial && !t.done ? 'partial' : '';
+const partCls = t => t && t.partial && !t.done ? (isCollectTask(t) ? 'partial collected' : 'partial') : '';   // v374: lab draws show 🧪
 // v368: lab draws — the "partly done" step is "🧪 Collected"
 const COLLECT_RE = /\blabs?\b|\bficks?\b|\b(?:BMP|CMP|CBC|ABG|VBG|LFTs?|BNP|INR|PTT|PT\/INR|coags?|lactate|lactic|trop(?:onin)?s?|procal(?:citonin)?|fibrinogen|mag|Mg|phos|iCa|ionized cal(?:cium)?|K|Na|H&H|Hgb|CK|lipase|ammonia|cultures?|BCx|UCx|UA|blood gas|lytes|chem(?:istr(?:y|ies))?|haptoglobin|LDH|TSH|A1c|cortisol)\b/i;
 const isCollectTask = t => !!(t && COLLECT_RE.test(t.text || ''));
@@ -9777,6 +9778,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:374, d:'2026-12-02', items:['Timeline: a lab marked <b>Collected</b> keeps its orange chip but shows 🧪 instead of the half-circle.']},
   {v:373, d:'2026-12-02', items:['Timeline: the current-time line and its time label are now <b>blue</b>, so red only means overdue.']},
   {v:372, d:'2026-12-02', items:['🗄️ <b>Storage meter</b> in Settings → Data: how much of the ~5 MB browser storage is used (split Plexus / Sandbox — they share it), what’s taking the space, and the separate file/backup space. From 70% a warning and a % badge in the header appear; at 90% the warning repeats.']},
   {v:371, d:'2026-12-02', items:['Fix: a pop-up that grows while open (e.g. Avatar after <b>Mark removed</b>) now slides up to stay on screen, so its Done button is always reachable.']},
