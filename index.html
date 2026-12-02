@@ -2107,7 +2107,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '377';
+const APP_VERSION = '378';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -4652,7 +4652,7 @@ function fitHeader(){ const h = document.querySelector('header.top'); if(!h) ret
   for(let i = 1; i <= 6; i++){ if(h.offsetHeight <= 70) break; h.classList.add('fit' + i); } }
 { let fr = 0; window.addEventListener('resize', () => { cancelAnimationFrame(fr); fr = requestAnimationFrame(fitHeader); }); }
 let tkLastTab = null;   // v363: Tasks always opens on Timeline
-function renderChrome(){ let tkRe = false; try{ if(ui.tab === 'tasks' && tkLastTab !== 'tasks' && typeof tkUI !== 'undefined'){ tkRe = tkUI.view !== 'timeline'; tkUI.view = 'timeline'; tkUI.tlScroll = true; } tkLastTab = ui.tab; }catch(e){} renderChromeInner(); if(tkRe){ try{ renderTasks(); }catch(e){} } try{ fitHeader(); }catch(e){} }
+function renderChrome(){ let tkRe = false; try{ if(ui.tab === 'tasks' && tkLastTab !== 'tasks' && typeof tkUI !== 'undefined'){ tkRe = tkUI.view !== 'timeline' || tkUI.zoom !== 0 || !tkUI.showDone; tkUI.view = 'timeline'; tkUI.zoom = 0; tkUI.showDone = true; tkUI.tlScroll = true; } tkLastTab = ui.tab; }catch(e){} renderChromeInner(); if(tkRe){ try{ renderTasks(); }catch(e){} } try{ fitHeader(); }catch(e){} }
 function renderChromeInner(){
   state.settings.shift = typeOf(activeType).night ? 'night' : 'day';
   const night = state.settings.shift === 'night';
@@ -7042,8 +7042,8 @@ function diagnostics(){
    Tasks are the same records as to-dos (state.todos) with a typed bed, an optional team and a result,
    so alerts, the clock button, Undo and the activity log all work for them too. */
 const DEFAULT_CHIPS = ['F/u labs','Vitals check','UOP check','Recheck K/Mg','Repeat lactate','F/u blood cx','Check FSG','Reassess pain','Reassess mental status','F/u imaging','Call family'];
-const tkUI = {view:'timeline',   // v363: Tasks always opens on Timeline showDone:true, bed:'',
-  zoom:(() => { try{ return +localStorage.getItem(`${KEY_PREFIX}.tlZoom`) || 0; }catch(e){ return 0; } })(), tlScroll:true};   // v296: timeline zoom — 0 = whole shift, else hours on screen
+const tkUI = {view:'timeline', showDone:true, bed:'',   // v363: Tasks always opens on Timeline · v378: whole shift, done tasks shown
+  zoom:0, tlScroll:true};   // v296: timeline zoom — 0 = whole shift, else hours on screen   // v296: timeline zoom — 0 = whole shift, else hours on screen
 const TL_ZOOMS = [0, 8, 4, 2, 1];
 // score candidate times: nearest to now, preferring the future
 const tScore = d => { const h = (d - Date.now()) / 3600000; return h >= 0 ? h : -h * 1.6; };
@@ -9853,6 +9853,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:378, d:'2026-12-02', items:['Tasks always opens on <b>Timeline · Whole shift</b> with <b>Show done</b> on, so finished tasks stay visible. (Fixes v363, which hid finished tasks by mistake.) Zoom and Show done can still be changed for that visit.']},
   {v:377, d:'2026-12-02', items:['🫀 Fick graph: show <b>several measures at once</b> — opens on <b>CO + CI</b>. Tap measures to add or remove them, or use the quick sets (CO + CI, CI + SVR, filling pressures, PAPi + CVP, CPO + MAP). Each gets its own colour and a legend with its latest value; same units share a scale and a second unit type gets a right-hand scale (dashed line). Tapping the graph shows every value at that time.']},
   {v:376, d:'2026-12-02', items:['🛬 Incoming patients now show as <b>“🛬 2 incoming (14E22, ?)”</b> in the Census sidebar and on the Overview’s Admissions pipeline — tap to jump to them.']},
   {v:375, d:'2026-12-02', items:['🛬 <b>Incoming</b> on the Admissions tab (<b>🛬 + Incoming</b>): admissions and transfers to your service who haven’t arrived yet. Columns: <b>Assigned bed</b> (or Unknown), <b>Problem</b>, <b>Origin</b> — OSH Transfer asks for the sending hospital, Internal Transfer for the current bed — <b>Method</b>, <b>Chart review</b> ✓, and <b>Patient arrived?</b>', 'Tapping <b>🛏 Arrived</b> moves them into Admissions (and the census) with Time in and Arrived set to now, so the 1-hour Visit clock starts. Incoming patients carry over between shifts until they arrive or you remove them.']},
