@@ -880,12 +880,12 @@ body.touch .rs-xc input{width:20px;height:20px}
 .tkrow.partial,.tdrow.partial{background:color-mix(in srgb,#FB8C00 13%,transparent)}.partbtn.on{background:#FB8C00;border-color:#FB8C00;color:#fff}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tlm.partial{background:#4a2e0b !important;color:#ffcc80 !important}}:root[data-theme="dark"] .tlm.partial{background:#4a2e0b !important;color:#ffcc80 !important}.tlm.tldrag{cursor:grabbing;z-index:6;box-shadow:0 4px 14px rgba(0,0,0,.25);opacity:.92}
 .tldragtip{position:absolute;transform:translate(-50%,-110%);background:#1a73e8;color:#fff;font:800 11px ui-monospace,Menlo,monospace;padding:2px 6px;border-radius:7px;z-index:7;pointer-events:none;white-space:nowrap}
-.tlnow{position:absolute;top:0;bottom:0;width:2px;background:#EA4335;z-index:2}
-.tlnow span{position:sticky;top:30px;display:inline-block;transform:translateX(-50%);margin-top:-1px;background:#EA4335;color:#fff;font-size:10px;font-weight:800;padding:0 5px;border-radius:7px;font-style:normal}
+.tlnow{position:absolute;top:0;bottom:0;width:2px;background:#1A73E8;z-index:2}
+.tlnow span{position:sticky;top:30px;display:inline-block;transform:translateX(-50%);margin-top:-1px;background:#1A73E8;color:#fff;font-size:10px;font-weight:800;padding:0 5px;border-radius:7px;font-style:normal}
 .tlrow{display:flex;border-bottom:1px solid var(--line);position:relative;z-index:1}
 .tlrow:hover{background:rgba(66,133,244,.04)}
 .tlm{position:absolute;height:22px;display:inline-flex;align-items:center;gap:5px;padding:0 8px 0 4px;border-radius:11px;border:1px solid transparent;font:600 11.5px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--info-bg);color:var(--info-ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
-.tlnowlab{position:absolute;bottom:3px;transform:translateX(-50%);background:#EA4335;color:#fff;font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:8px;z-index:2}
+.tlnowlab{position:absolute;bottom:3px;transform:translateX(-50%);background:#1A73E8;color:#fff;font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:8px;z-index:2}
 .tlm b{font-size:10.5px;font-weight:800;background:rgba(127,127,127,.2);border-radius:8px;padding:1px 5px;flex:none}
 .tlm:hover{border-color:currentColor;z-index:5}
 .tlm.soon{background:#FFE8B3;color:#7a4b00}.tlm.labwait{background:#8E24AA;color:#fff}
@@ -2094,7 +2094,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '372';
+const APP_VERSION = '373';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -9777,6 +9777,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:373, d:'2026-12-02', items:['Timeline: the current-time line and its time label are now <b>blue</b>, so red only means overdue.']},
   {v:372, d:'2026-12-02', items:['🗄️ <b>Storage meter</b> in Settings → Data: how much of the ~5 MB browser storage is used (split Plexus / Sandbox — they share it), what’s taking the space, and the separate file/backup space. From 70% a warning and a % badge in the header appear; at 90% the warning repeats.']},
   {v:371, d:'2026-12-02', items:['Fix: a pop-up that grows while open (e.g. Avatar after <b>Mark removed</b>) now slides up to stay on screen, so its Done button is always reachable.']},
   {v:370, d:'2026-12-02', items:['⇄ Transfer: ticking <b>Bed assigned</b> opens a box to type the destination bed (transfer pop-up, Transfers table, Rounds card). It shows wherever the transfer does — e.g. “→ MICU · bed 12B”.']},
