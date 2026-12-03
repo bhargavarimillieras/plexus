@@ -2121,7 +2121,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '384';
+const APP_VERSION = '385';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -4718,11 +4718,11 @@ let tkLastTab = null;   // v363: Tasks always opens on Timeline
 const WREV = [['vitals', 'Vitals'], ['fsg', 'FSG'], ['io', 'I/O'], ['labrev', 'Labs'], ['img', 'Imaging']];
 function watchPanelHTML(){ const P = state.patients.filter(p => p.bed || p.problem), done = p => WREV.filter(([k]) => !colHidden(k) && (p.cells[k] || {}).s).length, of = WREV.filter(([k]) => !colHidden(k)).length;
   const chip = (p, k, l) => { const c = p.cells[k] || {}, st = c.s ? stOf(k, c.s) : null; return `<span class="wchip ${c.s ? 'on' : ''}" title="${esc(l)}${c.t ? ': ' + esc(c.t) : ''}" style="${st ? `--wc:${st.bg}` : ''}">${esc(l)}${c.s ? ` <b>${esc(st ? st.label : c.s)}</b>` : ''}</span>`; };
-  return `<div class="hp s12"><div class="hph"><h4>🔥 Hotspot watch</h4><span class="n">${P.length}</span><span class="muted small">patients on the interns’ lists you’re keeping an eye on tonight</span><a href="#" data-ovgo="census">Watch list →</a></div>
+  return `<div class="hp s12"><div class="hph"><h4>Hotspots</h4><span class="n">${P.length}</span><span class="muted small">patients on the interns’ lists you’re keeping an eye on tonight</span><a href="#" data-ovgo="census">Hotspots →</a></div>
     ${P.length ? `<div class="wlist">${P.map(p => `<div class="wrow ${acuCls(p)}"><b class="wbed">${esc(p.bed || '—')}</b><span class="wlst">${esc(p.intern || '')}</span><span class="wprob">${esc(p.problem || '')}</span><span class="wchips">${WREV.filter(([k]) => !colHidden(k)).map(([k, l]) => chip(p, k, l)).join('')}</span><span class="wdone">${done(p)}/${of}</span></div>`).join('')}</div>`
-      : `<p class="muted small" style="margin:6px 2px">No hotspots yet — add them on the <a href="#" data-ovgo="census">Watch</a> tab (+ Add hotspot): bed, whose list, problem. Then review Vitals / FSG / I/O / Labs / Imaging overnight, here or in Rounds.</p>`}</div>`; }
+      : `<p class="muted small" style="margin:6px 2px">No hotspots yet — add them on the <a href="#" data-ovgo="census">Hotspots</a> tab (+ Add hotspot): bed, whose list, problem. Then review Vitals / FSG / I/O / Labs / Imaging overnight, here or in Rounds.</p>`}</div>`; }
 function watchTabLabels(){ const w = watchOn(), t = document.querySelector('#tabs [data-tab="census"]'), b = document.querySelector('#tbar [data-tt="census"] span'), a = $('#addPt');
-  if(t) t.textContent = w ? '🔥 Watch' : 'Census'; if(b) b.textContent = w ? 'Watch' : 'Census'; if(a) a.textContent = w ? '+ Add hotspot' : '+ Add patient'; }
+  if(t) t.textContent = w ? 'Hotspots' : 'Census'; if(b) b.textContent = w ? 'Hotspots' : 'Census'; if(a) a.textContent = w ? '+ Add hotspot' : '+ Add patient'; }
 function renderChrome(){ let tkRe = false; try{ if(ui.tab === 'tasks' && tkLastTab !== 'tasks' && typeof tkUI !== 'undefined'){ tkRe = tkUI.view !== 'timeline' || tkUI.zoom !== 0 || !tkUI.showDone; tkUI.view = 'timeline'; tkUI.zoom = 0; tkUI.showDone = true; tkUI.tlScroll = true; } tkLastTab = ui.tab; }catch(e){} renderChromeInner(); try{ watchTabLabels(); }catch(e){} if(tkRe){ try{ renderTasks(); }catch(e){} } try{ fitHeader(); }catch(e){} }
 function renderChromeInner(){
   state.settings.shift = typeOf(activeType).night ? 'night' : 'day';
@@ -10013,6 +10013,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:385, d:'2026-12-03', items:['Night Captain: the watch tab and Overview panel are now simply called <b>Hotspots</b>.']},
   {v:384, d:'2026-12-03', items:['🔥 <b>Night Captain → Hotspot watch</b>: on Tisch Nights days set as Night Captain, the Census becomes <b>🔥 Watch</b> — add the hotspot patients from the interns’ lists (+ Add hotspot; <b>List</b> = Med 7 / 8 / 9, Tisch ID, Tisch Pulm), and only the overnight review columns show: Vitals, FSG, I/O, Lab Rev, Imaging and Avatar.', 'The Overview (still your admissions pipeline) adds a <b>Hotspot watch</b> panel showing each patient’s review status at a glance. Rounds, overnight events and tasks all work on the watch list. Each night starts fresh.']},
   {v:383, d:'2026-12-03', items:['🗣 IDT: <b>✓ Confirm</b> saves a patient’s talking points for today and marks their <b>SW</b> column <b>Complete</b>. The list shows draft / edited / ✓ confirmed and a confirmed count.', '<b>✉️ Report for email</b> (IDT rounds, or type <b>report</b>): the whole team in one plain-text report, numbered and in your chosen order — 📋 Copy it, or ✉️ Open in Mail, and send it to your NYU Langone email to read on rounds. Unconfirmed drafts can be included (marked) or left out.']},
   {v:382, d:'2026-12-03', items:['🗣 <b>IDT / social work rounds talking points</b> — drafted for every patient from the board: why admitted (problem + hospital day), barriers, procedures, EDD and dispo. Nothing leaves the device.', 'Barriers are picked up automatically (PT/OT pending or recs, NPO, drains / Foley / PICC / Dobhoff, heparin gtt, consults following, labs being trended, Watcher / Hotspot, past EDD) — tap one to leave it out — plus a tap list (SNF bed, insurance auth, home O₂, OPAT, GOC, housing, med access, transport…) and a short Other.', 'Open it from the <b>SW</b> cell (🗣 IDT talking points), <b>🗣 IDT rounds</b> on the Discharges tab, or type <b>idt</b>. Edit the text freely (kept for today), 📋 copy one or all, and tick each patient as discussed.']},
