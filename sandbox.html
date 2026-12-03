@@ -1309,7 +1309,7 @@ kbd{font:600 11px ui-monospace,Menlo,monospace;border:1px solid var(--line2);bor
 .idted.cf{color:#188038}.idted.dr{color:var(--muted)}.idtrep{font:13px/1.45 ui-monospace,Menlo,monospace}
 .idtpre{white-space:pre-wrap;font:14px/1.45 inherit;font-family:inherit;margin:0}
 .wlist{display:flex;flex-direction:column;gap:4px}.wrow{display:grid;grid-template-columns:70px 90px minmax(120px,1fr) auto 44px;gap:8px;align-items:center;padding:5px 8px;border:1px solid var(--line);border-radius:8px;font-size:13px}
-.wbed{font-weight:800}.wlst{color:var(--muted);font-size:12px}.wprob{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wchips{display:flex;gap:4px;flex-wrap:wrap}.wdone{text-align:right;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.wbed{font-weight:800}.wfcp{font-size:11px;color:var(--ink)}.wlst{color:var(--muted);font-size:12px}.wprob{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wchips{display:flex;gap:4px;flex-wrap:wrap}.wdone{text-align:right;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
 .wchip{font-size:11.5px;border:1px solid var(--line2);border-radius:999px;padding:1px 7px;color:var(--muted)}.wchip.on{border-color:var(--wc,#188038);color:var(--ink)}.wchip b{color:var(--wc,#188038)}
 .pop{position:fixed;z-index:50;background:var(--panel);border:1px solid var(--line2);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:10px;width:280px;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain}
 .pop h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted)}
@@ -2121,7 +2121,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '386';
+const APP_VERSION = '387';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -2218,7 +2218,9 @@ if(SANDBOX){ try{ if(localStorage.getItem(`${KEY_PREFIX}.demoRots`) !== '1' && R
   ROTS['r-practice-tknights'] = {id:'r-practice-tknights', tplKey:'tisch-nights', name:'Practice Tisch Nights', site:'tisch', tpl:'night-med-tisch', icon:'🌙', fresh:true, practice:true, start:'2026-12-03', end:'2026-12-09', days:nd,
     note:'Fake rotation for practising Night Captain nights (Hotspot watch)', kinds:{night:{label:'Night', base:'night', start:'19:30', end:'09:30'}},
     roles:[{k:'captain', label:'Night Captain', census:false}, {k:'float', label:'Float', census:false}, {k:'id', label:'Tisch ID', census:true}, {k:'pulm', label:'Tisch Pulm', census:true}], createdAt:new Date().toISOString()};
-  rotSave(); } }catch(e){ console.error(e); } }
+  rotSave(); }
+  if(localStorage.getItem(`${KEY_PREFIX}.practiceNights`) !== '2'){ Object.keys(localStorage).filter(k => k.startsWith(`${STORE_KEY}.r-practice-tknights`)).forEach(k => localStorage.removeItem(k)); localStorage.setItem(`${KEY_PREFIX}.practiceNights`, '2'); }   // v387: re-seed with Team / FCP
+}catch(e){ console.error(e); } }
 // Sandbox (automated checks): your real PGY-3 rotations with their real dates (schedules only), with demo patients on each board
 var SANDBOX_ROTS = [{"id": "r-pgy3-b11-ccu", "tplKey": "bv-ccu", "name": "Bellevue CCU", "start": "2026-11-18", "end": "2026-12-01", "days": {"2026-11-21": {"k": "long"}, "2026-11-22": {"k": "long"}, "2026-11-24": {"k": "long"}, "2026-11-25": {"k": "long"}, "2026-11-27": {"k": "nf"}, "2026-11-28": {"k": "nf"}, "2026-11-29": {"k": "nf"}, "2026-11-30": {"k": "nf"}, "2026-12-01": {"k": "nf"}}, "createdAt": "2026-11-17T21:30:00.000Z", "site": "bellevue", "tpl": "bv-ccu-day", "icon": "🫀", "kinds": {"long": {"label": "Long", "base": "day", "start": "07:00", "end": "19:30"}, "nf": {"label": "NF", "base": "night", "start": "19:30", "end": "10:00"}}, "roles": [], "block": 11}, {"id": "r-pgy3-b13-tkpulm", "tplKey": "tisch-days", "name": "Tisch Pulm (Days)", "start": "2026-12-16", "end": "2026-12-29", "days": {"2026-12-16": {"k": "long"}, "2026-12-17": {"k": "long"}, "2026-12-19": {"k": "long"}, "2026-12-21": {"k": "long"}, "2026-12-23": {"k": "long"}, "2026-12-24": {"k": "long"}, "2026-12-27": {"k": "long"}, "2026-12-28": {"k": "long"}, "2026-12-18": {"k": "short"}, "2026-12-22": {"k": "short"}, "2026-12-25": {"k": "short"}, "2026-12-29": {"k": "short"}}, "createdAt": "2026-11-17T21:30:00.000Z", "site": "tisch", "tpl": "day-wards", "icon": "🫁", "kinds": {"long": {"label": "Long", "base": "day", "start": "07:00", "end": "19:30"}, "short": {"label": "Short", "base": "day", "start": "07:00", "end": "16:30"}}, "roles": [], "block": 13}, {"id": "r-pgy3-b14-tknights", "tplKey": "tisch-nights", "name": "Tisch Nights", "start": "2026-12-30", "end": "2027-01-12", "days": {"2026-12-30": {"k": "night", "role": "captain"}, "2026-12-31": {"k": "night", "role": "captain"}, "2027-01-02": {"k": "night", "role": "captain"}, "2027-01-07": {"k": "night", "role": "captain"}, "2027-01-08": {"k": "night", "role": "captain"}, "2027-01-03": {"k": "night", "role": "pulm"}, "2027-01-04": {"k": "night", "role": "pulm"}, "2027-01-05": {"k": "night", "role": "pulm"}, "2027-01-10": {"k": "night", "role": "id"}, "2027-01-11": {"k": "night", "role": "id"}, "2027-01-12": {"k": "night", "role": "id"}}, "createdAt": "2026-11-17T21:30:00.000Z", "site": "tisch", "tpl": "night-med-tisch", "icon": "🌙", "fresh": true, "kinds": {"night": {"label": "Night", "base": "night", "start": "19:30", "end": "09:30"}}, "roles": [{"k": "captain", "label": "Night Captain", "census": false}, {"k": "float", "label": "Float", "census": false}, {"k": "id", "label": "Tisch ID", "census": true}, {"k": "pulm", "label": "Tisch Pulm", "census": true}], "block": 14}, {"id": "r-pgy3-b17-jeop", "tplKey": "jeopardy", "name": "Jeopardy (Block 17)", "start": "2027-02-10", "end": "2027-02-23", "days": {}, "createdAt": "2026-11-17T21:30:00.000Z", "site": "bellevue", "tpl": "day-wards", "icon": "🚨", "fresh": true, "jeop": true, "kinds": {}, "roles": [], "block": 17}, {"id": "r-pgy3-b20-bvnf", "tplKey": "bv-nf", "name": "Bellevue Night Admitting", "start": "2027-03-24", "end": "2027-04-06", "days": {"2027-03-24": {"k": "nf"}, "2027-03-25": {"k": "nf"}, "2027-03-26": {"k": "nf"}, "2027-03-28": {"k": "nf"}, "2027-03-29": {"k": "nf"}, "2027-03-30": {"k": "nf"}, "2027-04-01": {"k": "nf"}, "2027-04-02": {"k": "nf"}, "2027-04-05": {"k": "nf"}, "2027-04-06": {"k": "nf"}}, "createdAt": "2026-11-17T21:30:00.000Z", "site": "bellevue", "tpl": "night-adm-bellevue", "icon": "🌙", "fresh": true, "kinds": {"nf": {"label": "Night", "base": "admit", "start": "18:00", "end": "08:00"}}, "roles": [], "block": 20}, {"id": "r-pgy3-b22-va", "tplKey": "va-days", "name": "VA Wards (Days)", "start": "2027-04-21", "end": "2027-05-04", "days": {"2027-04-21": {"k": "long"}, "2027-04-24": {"k": "long"}, "2027-04-27": {"k": "long"}, "2027-04-30": {"k": "long"}, "2027-05-03": {"k": "long"}, "2027-04-22": {"k": "short"}, "2027-04-25": {"k": "short"}, "2027-04-26": {"k": "short"}, "2027-04-28": {"k": "short"}, "2027-04-29": {"k": "short"}, "2027-05-01": {"k": "short"}, "2027-05-04": {"k": "short"}}, "createdAt": "2026-11-17T21:30:00.000Z", "site": "va", "tpl": "va-wards-day", "icon": "🏥", "kinds": {"long": {"label": "Long", "base": "day", "start": "07:00", "end": "19:30"}, "short": {"label": "Short", "base": "day", "start": "07:00", "end": "16:30"}}, "roles": [], "block": 22}, {"id": "r-pgy3-b23-jeop", "tplKey": "jeopardy", "name": "Jeopardy (Block 23)", "start": "2027-05-05", "end": "2027-05-18", "days": {}, "createdAt": "2026-11-17T21:30:00.000Z", "site": "bellevue", "tpl": "day-wards", "icon": "🚨", "fresh": true, "jeop": true, "kinds": {}, "roles": [], "block": 23}, {"id": "r-pgy3-b25-bvwards", "tplKey": "bv-wards", "name": "Bellevue Wards (Team 6)", "start": "2027-06-02", "end": "2027-06-15", "days": {"2027-06-02": {"k": "day"}, "2027-06-03": {"k": "day"}, "2027-06-04": {"k": "day"}, "2027-06-05": {"k": "day"}, "2027-06-07": {"k": "day"}, "2027-06-08": {"k": "day"}, "2027-06-09": {"k": "day"}, "2027-06-10": {"k": "day"}, "2027-06-11": {"k": "day"}, "2027-06-13": {"k": "day"}, "2027-06-14": {"k": "day"}, "2027-06-15": {"k": "day"}}, "createdAt": "2026-11-17T21:30:00.000Z", "site": "bellevue", "tpl": "bv-wards-day", "icon": "🏥", "kinds": {"day": {"label": "Day", "base": "day", "start": "07:00", "end": "19:00"}}, "roles": [], "block": 25}, {"id": "r-pgy3-b26-micu", "tplKey": "bv-micu", "name": "Bellevue MICU", "start": "2027-06-16", "end": "2027-06-30", "days": {"2027-06-18": {"k": "long"}, "2027-06-22": {"k": "long"}, "2027-06-26": {"k": "long"}, "2027-06-30": {"k": "long"}, "2027-06-19": {"k": "h27"}, "2027-06-23": {"k": "h27"}, "2027-06-27": {"k": "h27"}}, "createdAt": "2026-11-17T21:30:00.000Z", "site": "bellevue", "tpl": "bv-icu-day", "icon": "🫁", "kinds": {"long": {"label": "Long", "base": "day", "start": "07:00", "end": "19:00"}, "h27": {"label": "27-hour", "base": "24h", "start": "07:00", "end": "10:00"}}, "roles": [], "block": 26}];
 if(SANDBOX){ try{ let ch = false; SANDBOX_ROTS.forEach(r => { const o = ROTS[r.id]; if(o && !o.block){ o.block = r.block; ch = true; } if(o && o.name !== r.name && /^(Jeopardy|Tisch Pulm \(days\)|VA Wards \(days\))/i.test(o.name)){ o.name = r.name; ch = true; } }); if(ch) rotSave(); }catch(e){} }
@@ -2431,9 +2433,10 @@ const nightMode = () => { try{ const v = localStorage.getItem(NIGHT_KEY); return
 const SHOWHC_KEY = `${KEY_PREFIX}.showHospCourse`;
 const showHC = () => { try{ return localStorage.getItem(SHOWHC_KEY) === '1'; }catch(e){ return false; } };
 // v384: Night Captain — the census becomes a Hotspot watch list (patients on the interns' lists), showing only the overnight review columns
-const WATCH_COLS = new Set(['vitals', 'fsg', 'io', 'labrev', 'img', 'avatar', 'gtt']), WATCH_LISTS = ['Med 7', 'Med 8', 'Med 9', 'Tisch ID', 'Tisch Pulm'];
+const WATCH_COLS = new Set(['vitals', 'fsg', 'io', 'labrev', 'img', 'avatar', 'gtt']), WATCH_LISTS = ['Gen Med 7', 'Gen Med 8', 'Gen Med 9', 'TK Pulm', 'TK ID'];
+const fcpOpts = () => [...new Set([...(state.settings.interns || []), ...(state.settings.residents || [])].filter(x => x && x !== ME))];   // v387: First Contact Provider
 const watchOn = () => { try{ return !!typeOf(activeType).watch; }catch(e){ return false; } };
-const watchLists = () => [...new Set([...WATCH_LISTS, ...(state.settings.watchLists || []), ...state.settings.interns])];
+const watchLists = () => [...new Set([...WATCH_LISTS, ...(state.settings.watchLists || [])])];
 const colHidden = k => (watchOn() && COLMAP[k] && !WATCH_COLS.has(k)) || (k === 'hc' && !showHC()) || (COLMAP[k] && COLMAP[k].icu && !isCritCare()) || (state.settings.hiddenCols || []).includes(k);
 const visibleCols = g => orderedKeys(g).filter(k => !colHidden(k)).map(k => COLMAP[k]);
 const dcOk = t => t === 'Signed' || t === 'N/A';   // N/A counts as done
@@ -2730,11 +2733,11 @@ function practicePulm(r){
 function practiceNights(r){ const d = rotWorkDate(r), fd = rotWorkdays(r)[0], bd = d < fd ? fd : d;
   const mk = (bed, list, problem, acu, set) => { const p = {id:uid(), bed, intern:list, problem, status:'Existing', admitDate:addDays(bd, -2), cells:blankCells(ALL_COLS)}; p.cells.acuity = {s:'', t:acu};
     Object.entries(set).forEach(([k, v]) => { p.cells[k] = Array.isArray(v) ? {s:v[0], t:v[1]} : (typeof v === 'object' ? Object.assign({s:'', t:''}, v) : {s:v, t:''}); }); return p; };
-  const P = [mk('17E05', 'Med 7', 'Sepsis, CAP — soft BPs', 'Hotspot', {vitals:['R', 'MAP 62 at 20:00'], labrev:['P', 'Lactate 22:00']}),
-    mk('17W12', 'Med 8', 'GI bleed, Hgb 7.1', 'Hotspot', {labrev:['P', 'H&H 23:00'], vitals:'C'}),
-    mk('16E20', 'Med 9', 'DKA on insulin gtt', 'Watcher', {fsg:['R', 'q1h'], labrev:['O', 'BMP q4h']}),
-    mk('15W22', 'Tisch Pulm', 'Hypercapnic RF on BiPAP', 'Hotspot', {vitals:['R', 'RR 28, on BiPAP'], img:['O', 'CXR']})];
-  return normalize({version:1, boardDate:bd, patients:P, admits:[], archive:[], history:[], todos:[], settings:{team:'Tisch Nights', interns:[], tsHours:72, bmDays:2, ptotDays:2, shiftType:r.id}}); }
+  const P = [mk('17E05', 'Gen Med 7', 'Sepsis, CAP — soft BPs', 'Hotspot', {vitals:['R', 'MAP 62 at 20:00'], labrev:['P', 'Lactate 22:00']}),
+    mk('17W12', 'Gen Med 8', 'GI bleed, Hgb 7.1', 'Hotspot', {labrev:['P', 'H&H 23:00'], vitals:'C'}),
+    mk('16E20', 'Gen Med 9', 'DKA on insulin gtt', 'Watcher', {fsg:['R', 'q1h'], labrev:['O', 'BMP q4h']}),
+    mk('15W22', 'TK Pulm', 'Hypercapnic RF on BiPAP', 'Hotspot', {vitals:['R', 'RR 28, on BiPAP'], img:['O', 'CXR']})];
+  return normalize({version:1, boardDate:bd, patients:P, admits:[], archive:[], history:[], todos:[], settings:{team:'Tisch Nights', interns:['Intern A', 'Intern B', 'Intern C'], residents:['PGY-2 Resident'], tsHours:72, bmDays:2, ptotDays:2, shiftType:r.id}}); }
 function demoFor(k){ const r = ROTS[k]; if(!r) return sandboxDemoFor(k); if(r.practice) return practiceDemo(r);
   const A = activeType; let b = null; try{ activeType = r.tpl; b = sandboxDemoFor(r.tpl); }finally{ activeType = A; }
   if(b){ const w = rotWorkDate(r), fd = rotWorkdays(r)[0] || w; b.boardDate = w < fd ? fd : w > r.end ? (rotWorkdays(r).pop() || w) : w; b.settings.shiftType = k; b = normalize(b); }
@@ -3940,11 +3943,11 @@ function gridHTML(patients, {ro=false} = {}){
   let h = `<table class="grid ${ro?'ro':''}"><thead><tr class="g">`;
   h += `<th class="stk last" colspan="1" style="${stkStyle(0)}"></th>`;
   for(let i=1;i<STK.length;i++) h += `<th class="stk ${i===STK.length-1?'last':''}" style="${stkStyle(i)}"></th>`;
-  h += `<th colspan="${watchOn() ? 1 : 3}"></th>`;
+  h += `<th colspan="${watchOn() ? 2 : 3}"></th>`;
   visGroups.forEach(g => h += `<th class="g-${g.k}" colspan="${g.cols.length}">${esc(g.label)}</th>`);
   h += `</tr><tr class="c">`;
-  ['#','Bed',watchOn() ? 'List' : 'Intern','HD','Problem'].forEach((t,i) => h += `<th class="stk ${i===4?'last l':''}" style="${stkStyle(i)}" ${t === 'HD' ? 'title="Hospital day (admission day = HD 1)"' : ''}>${t}</th>`);
-  h += watchOn() ? `<th class="l">Acuity</th>` : `<th class="l">Status</th><th class="l">${esc(colCfg('edd').h)}</th><th class="l">Acuity</th>`;
+  ['#','Bed',watchOn() ? 'Team' : 'Intern','HD','Problem'].forEach((t,i) => h += `<th class="stk ${i===4?'last l':''}" style="${stkStyle(i)}" ${t === 'HD' ? 'title="Hospital day (admission day = HD 1)"' : ''}>${t}</th>`);
+  h += watchOn() ? `<th class="l" title="First Contact Provider — from your interns and residents in ⚙ Settings → Team">FCP</th><th class="l">Acuity</th>` : `<th class="l">Status</th><th class="l">${esc(colCfg('edd').h)}</th><th class="l">Acuity</th>`;
   visGroups.forEach(g => g.cols.forEach(c => h += c.k === '_rv' ? `<th class="g-${g.k} rvh" data-ck="_rv" title="AM boxes marked Needs revisit or Panic — tap one to update it">↻ Revisit</th>` : `<th class="g-${g.k}" data-ck="${c.k}">${esc(colCfg(c.k).h)}</th>`));
   h += `</tr></thead><tbody>`;
   let lastIntern = null;
@@ -3962,6 +3965,7 @@ function gridHTML(patients, {ro=false} = {}){
     h += `<td class="stk" style="${stkStyle(2)}">${selHTML('intern', p.intern, watchOn() ? watchLists() : state.settings.interns, {ro, kind:'p', id:p.id})}</td>`;
     h += `<td class="stk hdtd" style="${stkStyle(3)}">${hdCell(p, ro)}</td>`;
     h += `<td class="stk last" style="${stkStyle(4)}"><div class="probwrap">${probBtn('p', p, ro)}${(fl.length || !ro) ? `<div class="flags">${flagsHTML(p, fl, ro)}</div>` : ''}</div></td>`;
+    if(watchOn()) h += `<td style="min-width:130px">${selHTML('fcp', p.fcp || '', fcpOpts(), {ro, kind:'p', id:p.id})}</td>`;
     if(!watchOn()) h += `<td style="min-width:100px">${selHTML('status', p.status, STATUS_OPTS, {blank:false, ro, kind:'p', id:p.id})}</td><td style="min-width:138px">${eddHTML(p, ro)}</td>`;
     h += `<td class="acutd">${acuHTML(p, ro)}</td>`;
     let ci = 0;
@@ -4037,7 +4041,7 @@ function workloadCard(){
   const rows = workloadRows(); if(!rows.length) return '';
   const max = Math.max(...rows.map(r => r.cap || r.n), 1), anyCap = rows.some(r => r.cap);
   return `<div class="card">
-    <div class="cardhead"><h5>${watchOn() ? 'Lists' : 'Interns'}</h5>${anyCap || watchOn() ? '' : `<a href="#" data-go="settings" class="lnk small">Set intern caps</a>`}</div>
+    <div class="cardhead"><h5>${watchOn() ? 'Teams' : 'Interns'}</h5>${anyCap || watchOn() ? '' : `<a href="#" data-go="settings" class="lnk small">Set intern caps</a>`}</div>
     ${rows.map(r => `<div class="wlrow ${ui.intern === r.name && r.name ? 'sel' : ''}" data-wl="${esc(r.name)}" title="${r.name ? `Show only ${esc(r.name)}'s patients (click again to show all)` : 'Patients with no intern assigned'}">
       <div class="wlname"><span>${esc(r.name || 'Unassigned')}</span>${r.next ? '<i class="wlnext" title="Fewest new admits and under cap">NEXT UP</i>' : ''}</div>
       <div class="wlnum ${r.full ? 'full' : ''}">${r.n}${r.cap ? `<span class="muted" style="font-weight:600">/${r.cap}</span>` : ''}</div>
@@ -4719,7 +4723,7 @@ const WREV = [['vitals', 'Vitals'], ['fsg', 'FSG'], ['io', 'I/O'], ['labrev', 'L
 function watchPanelHTML(){ const P = state.patients.filter(p => p.bed || p.problem), done = p => WREV.filter(([k]) => !colHidden(k) && (p.cells[k] || {}).s).length, of = WREV.filter(([k]) => !colHidden(k)).length;
   const chip = (p, k, l) => { const c = p.cells[k] || {}, st = c.s ? stOf(k, c.s) : null; return `<span class="wchip ${c.s ? 'on' : ''}" title="${esc(l)}${c.t ? ': ' + esc(c.t) : ''}" style="${st ? `--wc:${st.bg}` : ''}">${esc(l)}${c.s ? ` <b>${esc(st ? st.label : c.s)}</b>` : ''}</span>`; };
   return `<div class="hp s12"><div class="hph"><h4>Hotspot Watch Panel</h4><span class="n">${P.length}</span><span class="muted small">patients on the interns’ lists you’re keeping an eye on tonight</span><a href="#" data-ovgo="census">Hotspots →</a></div>
-    ${P.length ? `<div class="wlist">${P.map(p => `<div class="wrow ${acuCls(p)}"><b class="wbed">${esc(p.bed || '—')}</b><span class="wlst">${esc(p.intern || '')}</span><span class="wprob">${esc(p.problem || '')}</span><span class="wchips">${WREV.filter(([k]) => !colHidden(k)).map(([k, l]) => chip(p, k, l)).join('')}</span><span class="wdone">${done(p)}/${of}</span></div>`).join('')}</div>`
+    ${P.length ? `<div class="wlist">${P.map(p => `<div class="wrow ${acuCls(p)}"><b class="wbed">${esc(p.bed || '—')}</b><span class="wlst">${esc(p.intern || '')}${p.fcp ? `<br><span class="wfcp">FCP ${esc(p.fcp)}</span>` : ''}</span><span class="wprob">${esc(p.problem || '')}</span><span class="wchips">${WREV.filter(([k]) => !colHidden(k)).map(([k, l]) => chip(p, k, l)).join('')}</span><span class="wdone">${done(p)}/${of}</span></div>`).join('')}</div>`
       : `<p class="muted small" style="margin:6px 2px">No hotspots yet — add them on the <a href="#" data-ovgo="census">Hotspots</a> tab (+ Add hotspot): bed, whose list, problem. Then review Vitals / FSG / I/O / Labs / Imaging overnight, here or in Rounds.</p>`}</div>`; }
 function watchTabLabels(){ const w = watchOn(), t = document.querySelector('#tabs [data-tab="census"]'), b = document.querySelector('#tbar [data-tt="census"] span'), a = $('#addPt');
   if(t) t.textContent = w ? 'Hotspots' : 'Census'; if(b) b.textContent = w ? 'Hotspots' : 'Census'; if(a) a.textContent = w ? '+ Add hotspot' : '+ Add patient'; }
@@ -6135,9 +6139,9 @@ function settings(){
     <label class="f">Interns <span class="muted" style="font-weight:400">— cap = max patients for that intern (e.g. lower for a sub-intern); leave blank for no cap</span></label>
     <div id="sInternList" class="ilist">${s.interns.map(n => internRowHTML(n, (s.internCaps || {})[n])).join('')}</div>
     <button class="btn sm" id="sAddIntern" type="button">+ Add intern</button>
-    ${isIcuBoard() || (s.residents || []).length ? `<label class="f" style="margin-top:14px">Other residents <span class="muted" style="font-weight:400">— ICU co-residents who split admissions with you; they can be assigned admissions but aren’t interns (no intern column, caps or sign-in)</span></label>
+    <label class="f" style="margin-top:14px">Residents <span class="muted" style="font-weight:400">— PGY-2s and PGY-3s (co-residents, night float…). They can be assigned admissions and picked as FCP on Hotspots, but aren’t interns (no intern column, caps or sign-in)</span></label>
     <div id="sResList" class="ilist">${(s.residents || []).map(n => resRowHTML(n)).join('')}</div>
-    <button class="btn sm" id="sAddRes" type="button">+ Add resident</button>` : ''}
+    <button class="btn sm" id="sAddRes" type="button">+ Add resident</button>
 </section><section class="setpane" data-pane="flags" hidden><h4>🚩 Flags &amp; timers</h4><p class="muted small">When cells turn orange or red and when flags appear. T&amp;S turns orange the day before it expires and red once expired; Last BM turns red after the “no BM” days.</p>
     <div style="display:flex;gap:10px">
       <div style="flex:1"><label class="f">T&amp;S valid (hours)</label><input type="number" id="sTs" min="1" value="${s.tsHours}"></div>
@@ -10013,6 +10017,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:387, d:'2026-12-03', items:['Hotspots (Night Captain): the List column is now <b>Team</b> — Gen Med 7, Gen Med 8, Gen Med 9, TK Pulm, TK ID — and a new <b>FCP</b> (First Contact Provider) column picks from your interns and residents.', '⚙ Settings → Team: <b>+ Add resident</b> (PGY-2s / PGY-3s) is now on every board, not just ICU.']},
   {v:386, d:'2026-12-03', items:['Night Captain: the Overview panel is now the <b>Hotspot Watch Panel</b>, and the Hotspots list shows flags again (e.g. No DVT ppx) when they apply.']},
   {v:385, d:'2026-12-03', items:['Night Captain: the watch tab and Overview panel are now simply called <b>Hotspots</b>.']},
   {v:384, d:'2026-12-03', items:['<b>Night Captain → Hotspot watch</b>: on Tisch Nights days set as Night Captain, the Census becomes <b>Hotspots</b> — add the hotspot patients from the interns’ lists (+ Add hotspot; <b>List</b> = Med 7 / 8 / 9, Tisch ID, Tisch Pulm), and only the overnight review columns show: Vitals, FSG, I/O, Lab Rev, Imaging and Avatar.', 'The Overview (still your admissions pipeline) adds a <b>Hotspot watch</b> panel showing each patient’s review status at a glance. Rounds, overnight events and tasks all work on the watch list. Each night starts fresh.']},
