@@ -2107,7 +2107,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '378';
+const APP_VERSION = '379';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -6020,7 +6020,7 @@ function settings(){
 <div class="muted small" id="setKept" hidden></div>
 <div id="setStore"></div>
 <h5>Reminders</h5>
-    <label style="display:flex;gap:6px;align-items:center;margin:6px 0 10px;flex-wrap:wrap">While I’m on shift, prompt me to back up <select id="sHrBk">${[[0, 'never'], [30, 'every 30 min'], [60, 'every hour'], [120, 'every 2 hours']].map(([v, l]) => `<option value="${v}" ${hrbkMins() === v ? 'selected' : ''}>${l}</option>`).join('')}</select> <button type="button" class="btn sm" id="sHrBkTry">Try it</button></label>
+    <label style="display:flex;gap:6px;align-items:center;margin:6px 0 10px;flex-wrap:wrap">While I’m working (any shift), prompt me to back up <select id="sHrBk">${[[0, 'never'], [30, 'every 30 min'], [60, 'every hour'], [120, 'every 2 hours']].map(([v, l]) => `<option value="${v}" ${hrbkMins() === v ? 'selected' : ''}>${l}</option>`).join('')}</select> <button type="button" class="btn sm" id="sHrBkTry">Try it</button></label>
     <label style="display:flex;gap:6px;align-items:center;margin:6px 0 10px">Show “Backup due” after <input type="number" id="sBkHrs" min="1" value="${s.backupWarnHours}" style="width:70px"> hours without a backup</label>
     <label style="display:flex;gap:6px;align-items:center;margin:6px 0"><input type="checkbox" id="sAutoBk" ${s.autoBackup ? 'checked' : ''}> <span>Automatically download a <b>full backup</b> every time I start a New Shift</span></label>
 <h5>Automatic backups</h5>
@@ -9354,8 +9354,10 @@ async function backupSavePick(){
     logAdd([{cat:'system', msg:`Saved full backup ${fh.name || name}`}]); renderBackupInd(); try{ touchSync(); renderChrome(); }catch(e){} toast(`💾 Backed up: ${fh.name || name}`);
   }catch(e){ if(e && e.name === 'AbortError'){ toast('Backup cancelled — nothing was saved'); return; } backupNow(); } }
 function backupFullNow(){ if(isTouch()) filesBackup(); else if(window.showSaveFilePicker) backupSavePick(); else backupNow(); }
+// v379: any shift, day or night — prompt while you're actively using Plexus (an edit in the last 2 h), not only inside the board's shift hours
+const workingNow = () => { if(onShiftNow()) return true; try{ const t = Date.parse(localStorage.getItem(LOCAL_SAVED_KEY) || ''); return !!t && Date.now() - t < 2 * 3600e3; }catch(e){ return false; } };
 function hourlyNudge(force){
-  const mins = hrbkMins(); if(!force && (!mins || !state || modalEl || launching || tabLocked || document.hidden || !onShiftNow())) return;
+  const mins = hrbkMins(); if(!force && (!mins || !state || modalEl || launching || tabLocked || document.hidden || !workingNow())) return;
   if(!force && !state.patients.length && !(state.todos || []).length) return;
   const last = lastAnyBackup(), asked = (() => { try{ return +localStorage.getItem(HRBK_ASK) || 0; }catch(e){ return 0; } })(), due = mins * 60e3;
   if(!force && ((last && Date.now() - Date.parse(last) < due) || Date.now() - asked < due)) return;
@@ -9364,10 +9366,10 @@ function hourlyNudge(force){
   const pc = !isTouch();
   modal(`<h3>⏰ Hourly backup</h3><p>${last ? `Last backup <b>${esc(agoText(last))}</b>.` : 'No backup yet this shift.'} One tap saves <b>everything</b> — every board, tasks and your rotation — so a reboot or reset mid-shift costs you at most an hour.</p>
     <p class="muted">${pc ? 'Save it to your <b>NYU OneDrive</b> (or a network drive) — <b>not</b> Downloads or the Desktop, which a remote-desktop reset wipes. After the first time the Save box opens in the same folder.' : 'Tap <b>Back up now</b> → <b>Save to Files</b> → your <b>NYU OneDrive</b> (or <b>On My iPad</b>) → <b>Save</b>. Not iCloud Drive.'}</p>
-    <p class="muted small">Every ${mins} min while you’re on shift · change or turn off in ⚙ Settings → Backups.</p>`,
+    <p class="muted small">Every ${mins} min while you’re working — any shift, day or night · change or turn off in ⚙ Settings → Backups.</p>`,
     [['In 15 min', '', () => { try{ localStorage.setItem(HRBK_ASK, String(Date.now() - due + 15 * 60e3)); }catch(e){} }], ['Later'], ['⬆ Back up now', 'primary', () => { backupFullNow(); }]]);
 }
-document.addEventListener('change', e => { if(e.target && e.target.id === 'sHrBk'){ try{ localStorage.setItem(HRBK_KEY, e.target.value); }catch(err){} toast(+e.target.value ? 'Backup prompt: ' + e.target.selectedOptions[0].textContent + ' on shift' : 'Hourly backup prompt off'); } });
+document.addEventListener('change', e => { if(e.target && e.target.id === 'sHrBk'){ try{ localStorage.setItem(HRBK_KEY, e.target.value); }catch(err){} toast(+e.target.value ? 'Backup prompt: ' + e.target.selectedOptions[0].textContent + ' while working' : 'Hourly backup prompt off'); } });
 document.addEventListener('click', e => { if(e.target && e.target.id === 'sHrBkTry'){ e.preventDefault(); closeModal(); setTimeout(() => hourlyNudge(true), 50); } });
 setInterval(() => hourlyNudge(), 60e3); document.addEventListener('visibilitychange', () => { if(!document.hidden) setTimeout(() => hourlyNudge(), 2500); }); document.addEventListener('visibilitychange', () => { if(!document.hidden) setTimeout(shiftEndNudge, 1500); });
 
@@ -9853,6 +9855,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:379, d:'2026-12-03', items:['⏰ The <b>hourly backup prompt</b> now works on <b>any shift</b>, day or night — it comes up whenever you’ve been making changes in Plexus in the last 2 hours, not only inside the board’s set shift hours (which could miss day shifts, pre-charted boards and days marked off).']},
   {v:378, d:'2026-12-02', items:['Tasks always opens on <b>Timeline · Whole shift</b> with <b>Show done</b> on, so finished tasks stay visible. (Fixes v363, which hid finished tasks by mistake.) Zoom and Show done can still be changed for that visit.']},
   {v:377, d:'2026-12-02', items:['🫀 Fick graph: show <b>several measures at once</b> — opens on <b>CO + CI</b>. Tap measures to add or remove them, or use the quick sets (CO + CI, CI + SVR, filling pressures, PAPi + CVP, CPO + MAP). Each gets its own colour and a legend with its latest value; same units share a scale and a second unit type gets a right-hand scale (dashed line). Tapping the graph shows every value at that time.']},
   {v:376, d:'2026-12-02', items:['🛬 Incoming patients now show as <b>“🛬 2 incoming (14E22, ?)”</b> in the Census sidebar and on the Overview’s Admissions pipeline — tap to jump to them.']},
@@ -10344,7 +10347,7 @@ if(!tabLocked) showLaunch({boot:true});
 { const tryWN = n => { if(modalEl || tabLocked || (SANDBOX && !(() => { try{ return localStorage.getItem(SEEN_KEY); }catch(e){ return ''; } })())){ if(SANDBOX && !modalEl && !tabLocked){ try{ localStorage.setItem(SEEN_KEY, APP_VERSION); }catch(e){} return; } if(n < 20) setTimeout(() => tryWN(n + 1), 1500); return; } whatsNewBoot(); };
   whenLaunched(() => setTimeout(() => tryWN(0), 600)); }
 // test hook for the automated checks (sandbox only)
-if(SANDBOX) window.__wmTest = {nightRoundsNow, nightRoundsAvail, rFocus, isIcuBoard, workChunks, syncLabTasks, labTokHM, get BKF(){ return BKF; }, ABK, autoBackup, idbGetK, backupsModal, settings, setDirty(v){ abkDirty = v; }, switchBoard, showLaunch, get launching(){ return launching; }, get rots(){ return ROTS; }, typeOf, addDays, renderAll, shiftStartDate, shiftEndDate, dayGo(d){ mutate(() => { state.boardDate = d; }); }, get state(){ return state; }, get activeType(){ return activeType; }, get actLog(){ return actLog; }, mutate, tidyScan, collectAll, ADMIT_COLMAP, ADMIT_PHASES, DC_KEYS, SHIFT_TYPES};
+if(SANDBOX) window.__wmTest = {onShiftNow, boardHours, shiftStartDate, shiftEndDate, hourlyNudge, nightRoundsNow, nightRoundsAvail, rFocus, isIcuBoard, workChunks, syncLabTasks, labTokHM, get BKF(){ return BKF; }, ABK, autoBackup, idbGetK, backupsModal, settings, setDirty(v){ abkDirty = v; }, switchBoard, showLaunch, get launching(){ return launching; }, get rots(){ return ROTS; }, typeOf, addDays, renderAll, shiftStartDate, shiftEndDate, dayGo(d){ mutate(() => { state.boardDate = d; }); }, get state(){ return state; }, get activeType(){ return activeType; }, get actLog(){ return actLog; }, mutate, tidyScan, collectAll, ADMIT_COLMAP, ADMIT_PHASES, DC_KEYS, SHIFT_TYPES};
 setTimeout(() => { try{ const bad = runDiagnostics().filter(r => r.lvl === 'fail'); if(bad.length) toast(`Self-check found ${bad.length} problem${bad.length===1?'':'s'}: ${bad[0].title} — see Settings → Run self-check`); }catch(e){} }, 1500);
 })();
 </script>
