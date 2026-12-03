@@ -2107,7 +2107,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '380';
+const APP_VERSION = '381';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -2184,8 +2184,8 @@ if(SANDBOX){ try{ if(localStorage.getItem(`${KEY_PREFIX}.demoRots`) === '1' && !
   rotSave();
 } }catch(e){} }
 // Sandbox: a practice Tisch Pulm (days) rotation — same Long / Short pattern as the real block (Dec 16 – 29), moved to start Dec 3 so it's live now —
-// with 14 fictional pulmonary patients (no real data) for rehearsing before the real block
-const PRACTICE_SEED = 'practice-tkpulm-1', PRACTICE_PRISTINE = `${KEY_PREFIX}.practicePristine`;
+// with 14 fictional general-medicine patients (no real data) for rehearsing before the real block
+const PRACTICE_SEED = 'practice-tkpulm-2', PRACTICE_PRISTINE = `${KEY_PREFIX}.practicePristine`;
 if(SANDBOX){ try{ if(localStorage.getItem(`${KEY_PREFIX}.demoRots`) !== '1' && localStorage.getItem(`${KEY_PREFIX}.practiceSeed`) !== PRACTICE_SEED){
   Object.keys(localStorage).filter(k => k.startsWith(STORE_KEY + '.')).forEach(k => localStorage.removeItem(k));   // every Sandbox board and its log
   const pat = {'2026-12-03':'long', '2026-12-04':'long', '2026-12-05':'short', '2026-12-06':'long', '2026-12-08':'long', '2026-12-09':'short', '2026-12-10':'long',
@@ -2673,7 +2673,7 @@ function practiceDemo(r){ if(r.tplKey === 'tisch-days') return practicePulm(r);
     ], admits:[], archive:[], history:[],
     settings:{team:'', interns:['Intern A', 'Intern B'], internCaps:{'Intern A':5, 'Intern B':5}, tsHours:72, bmDays:2, ptotDays:2, shiftType:r.id}});
 }
-// v380: practice Tisch Pulm team — 14 fictional patients split between two interns, with tasks and one incoming transfer
+// v380: practice Tisch Pulm team (a general medicine team) — 14 fictional patients split between two interns, with tasks and one incoming transfer
 function practicePulm(r){
   const d = rotWorkDate(r), fd = rotWorkdays(r)[0], bd = d < fd ? fd : d, y = addDays(bd, -1), Y = ['', 'Yes'];
   const mk = (bed, intern, problem, status, ago, set) => { const p = {id:uid(), bed, intern, problem, status, admitDate:addDays(bd, -ago), cells:blankCells(ALL_COLS)};
@@ -2681,24 +2681,25 @@ function practicePulm(r){
   const piv = (n, side, site) => ({k:'PIV', d:addDays(bd, -n), side, site});
   const P = [
     mk('15W02', 'Intern A', 'AECOPD, CAP', 'Discharge', 3, {vitals:'C', io:{in:1400, out:1600}, avatar:{items:[piv(3, 'L', 'forearm')]}, labrev:'C', note:['', 'Discharge'], hc:Y, diet:['', 'General'], dvt:['', 'SQH'], acuity:['', 'Stable'], pt:['', 'Pending'], edd:['', bd], dest:['', 'Home'], dcsum:['', 'Pended']}),
-    mk('15W04', 'Intern A', 'IPF flare, AHRF', 'Existing', 5, {vitals:['R', 'SpO₂ 88–90% on 6 L'], io:{in:1500, out:1700}, avatar:{items:[{k:'Midline', d:addDays(bd, -4), side:'R', site:'upper arm'}]}, labrev:['R', 'BNP, procal pending'], img:['O', 'HRCT'], note:['', 'Progress'], diet:['', 'General'], dvt:['', 'LMWH'], acuity:['', 'Watcher'], edd:['', addDays(bd, 4)], dest:['', 'TBD']}),
+    mk('15W04', 'Intern A', 'ADHF (HFrEF), AKI', 'Existing', 4, {vitals:'C', io:{in:1200, out:2800, t:'goal net −1.5 L'}, avatar:{items:[piv(4, 'R', 'AC'), {k:'Foley catheter', d:addDays(bd, -3)}]}, labrev:['R', 'Cr 2.1 → 1.8, K 3.5'], note:['', 'Progress'], diet:['', 'Heart Healthy'], dvt:['', 'SQH'], acuity:['', 'Watcher'], edd:['', addDays(bd, 3)], dest:['', 'Home']}),
     mk('15W06', 'Intern A', 'Submassive PE, RV strain', 'Existing', 2, {vitals:'C', io:{in:1800, out:1500}, avatar:{items:[piv(2, 'R', 'AC'), piv(1, 'L', 'hand')]}, labrev:['P', 'Anti-Xa 11:00'], img:['C', 'LE duplex'], note:['', 'Progress'], diet:['', 'Heart Healthy'], dvt:['', 'HEP GTT'], acuity:['', 'Watcher'], edd:['', addDays(bd, 3)], dest:['', 'Home']}),
-    mk('15W08', 'Intern A', 'Empyema, chest tube', 'Existing', 6, {vitals:'C', io:{in:1600, out:1400, t:'CT 180 mL/24 h'}, avatar:{items:[{k:'Chest tube', d:addDays(bd, -5), side:'R', site:'chest'}, {k:'PICC', d:addDays(bd, -3), side:'R', site:'upper arm'}]}, labrev:'C', img:['O', 'CXR'], proc:['', 'tPA/DNase #4 today'], note:['', 'Progress'], diet:['', 'General'], dvt:['', 'SQH'], acuity:['', 'Stable'], edd:['', addDays(bd, 5)], dest:['', 'Home']}),
-    mk('15W10', 'Intern A', 'Asthma exacerbation', 'New', 0, {vitals:'C', io:{in:900, out:800}, avatar:{items:[piv(0, 'R', 'forearm')]}, labrev:['O', 'AM labs'], note:['', 'H&P'], diet:['', 'General'], dvt:['', 'SQH'], acuity:['', 'Stable'], edd:['', addDays(bd, 2)], dest:['', 'Home']}),
-    mk('15W12', 'Intern A', 'Hemoptysis, bronchiectasis', 'Existing', 2, {vitals:'C', io:{in:1300, out:1200}, avatar:{items:[piv(2, 'L', 'AC'), piv(2, 'R', 'hand')]}, labrev:['R', 'Hgb 8.9 – trend'], ts:['', y], proc:['', 'IR re BAE'], note:['', 'Progress'], diet:['', 'General'], dvt:['', 'HELD'], acuity:['', 'Watcher'], edd:['', addDays(bd, 3)], dest:['', 'Home']}),
-    mk('15W14', 'Intern A', 'CF exacerbation', 'Existing', 8, {vitals:'C', io:{in:2200, out:2000}, avatar:{items:[{k:'PICC', d:addDays(bd, -7), side:'L', site:'upper arm'}]}, labrev:['O', 'Tobra level 06:00'], note:['', 'Progress'], diet:['', 'General'], dvt:['', 'SQH'], acuity:['', 'Stable'], edd:['', addDays(bd, 6)], dest:['', 'Home']}),
-    mk('15W16', 'Intern B', 'PAH, RV failure', 'Existing', 4, {vitals:'C', io:{in:1400, out:2600, t:'goal net −1 L'}, avatar:{items:[{k:'PICC', d:addDays(bd, -20), side:'R', site:'upper arm'}, piv(1, 'L', 'forearm')]}, labrev:'C', note:['', 'Progress'], diet:['', 'Heart Healthy'], dvt:['', 'LMWH'], acuity:['', 'Watcher'], edd:['', addDays(bd, 4)], dest:['', 'Home']}),
+    mk('15W08', 'Intern A', 'LLE cellulitis, DM2', 'Existing', 3, {vitals:'C', fsg:'C', io:{in:1600, out:1400}, avatar:{items:[piv(3, 'L', 'forearm')]}, labrev:'C', img:['C', 'LLE US – no abscess'], note:['', 'Progress'], diet:['', 'Diabetic'], dvt:['', 'SQH'], acuity:['', 'Stable'], edd:['', addDays(bd, 2)], dest:['', 'Home']}),
+    mk('15W10', 'Intern A', 'DKA', 'New', 0, {vitals:'C', fsg:['R', 'q1h on insulin gtt'], io:{in:3200, out:1900}, avatar:{items:[piv(0, 'R', 'forearm'), piv(0, 'L', 'AC')]}, labrev:['O', 'BMP q4h'], note:['', 'H&P'], diet:['', 'NPO'], dvt:['', 'SQH'], acuity:['', 'Watcher'], edd:['', addDays(bd, 2)], dest:['', 'Home']}),
+    mk('15W12', 'Intern A', 'Upper GI bleed', 'Existing', 1, {vitals:'C', io:{in:1300, out:1200}, avatar:{items:[piv(1, 'L', 'AC'), piv(1, 'R', 'AC')]}, labrev:['R', 'Hgb 7.4 → 7.9 – trend'], ts:['', bd], proc:['', 'EGD today'], note:['', 'Progress'], diet:['', 'NPO'], dvt:['', 'HELD'], acuity:['', 'Watcher'], edd:['', addDays(bd, 2)], dest:['', 'Home']}),
+    mk('15W14', 'Intern A', 'Pyelonephritis, sepsis', 'Existing', 2, {vitals:'C', io:{in:2200, out:1700}, avatar:{items:[piv(2, 'R', 'hand')]}, labrev:['P', 'Urine cx'], note:['', 'Progress'], diet:['', 'General'], dvt:['', 'SQH'], acuity:['', 'Stable'], edd:['', addDays(bd, 2)], dest:['', 'Home']}),
+    mk('15W16', 'Intern B', 'Decompensated cirrhosis, ascites', 'Existing', 4, {vitals:'C', io:{in:1000, out:1400}, avatar:{items:[piv(4, 'R', 'forearm')]}, labrev:['R', 'Na 128, INR 1.9'], proc:['', 'Paracentesis today'], note:['', 'Progress'], diet:['', 'General'], dvt:['', 'HELD'], acuity:['', 'Stable'], edd:['', addDays(bd, 3)], dest:['', 'Home']}),
     mk('15W18', 'Intern B', 'Lung adenoCA, malignant effusion', 'Existing', 3, {vitals:'C', io:{in:1200, out:1100}, avatar:{items:[{k:'Pigtail drain', d:addDays(bd, -2), side:'R', site:'chest'}, piv(3, 'L', 'forearm')]}, labrev:'C', proc:['', 'IR PleurX'], note:['', 'Progress'], hc:Y, diet:['', 'General'], dvt:['', 'SQH'], acuity:['', 'Stable'], edd:['', addDays(bd, 2)], dest:['', 'Home']}),
-    mk('15W20', 'Intern B', 'Sarcoidosis, hypercalcemia', 'Existing', 2, {vitals:'C', io:{in:2600, out:2300}, avatar:{items:[piv(2, 'R', 'AC')]}, labrev:['R', 'Ca 11.2 – on IVF'], note:['', 'Progress'], diet:['', 'General'], dvt:['', 'SQH'], acuity:['', 'Stable'], edd:['', addDays(bd, 2)], dest:['', 'Home']}),
+    mk('15W20', 'Intern B', 'Hyponatremia, SIADH', 'Existing', 2, {vitals:'C', io:{in:1000, out:1300, t:'fluid restrict 1.2 L'}, avatar:{items:[piv(2, 'R', 'AC')]}, labrev:['R', 'Na 124 → 126'], note:['', 'Progress'], diet:['', 'General'], dvt:['', 'SQH'], acuity:['', 'Stable'], edd:['', addDays(bd, 2)], dest:['', 'Home']}),
     mk('15W22', 'Intern B', 'OHS, hypercapnic resp failure', 'Existing', 5, {vitals:['R', 'nocturnal BiPAP'], io:{in:1500, out:1900}, avatar:{items:[piv(4, 'L', 'hand')]}, labrev:['P', 'VBG 14:00'], note:['', 'Progress'], diet:['', 'Diabetic'], dvt:['', 'LMWH'], pt:['', 'Pending'], acuity:['', 'Watcher'], edd:['', addDays(bd, 3)], dest:['', 'SAR/SNF']}),
     mk('15W24', 'Intern B', 'Aspiration PNA, dysphagia', 'Existing', 4, {vitals:'C', io:{in:1700, out:1500}, avatar:{items:[{k:'Dobhoff', d:addDays(bd, -3)}, piv(4, 'R', 'forearm')]}, labrev:'C', proc:['', 'Video swallow'], note:['', 'Progress'], diet:['', 'NPO'], dvt:['', 'SQH'], acuity:['', 'Stable'], edd:['', addDays(bd, 4)], dest:['', 'SAR/SNF']}),
-    mk('15W26', 'Intern B', 'Spontaneous PTX, chest tube', 'Existing', 2, {vitals:'C', io:{in:1200, out:1100}, avatar:{items:[{k:'Chest tube', d:addDays(bd, -2), side:'L', site:'chest'}]}, labrev:'C', img:['O', 'CXR after clamp trial'], note:['', 'Progress'], diet:['', 'General'], dvt:['', 'SQH'], acuity:['', 'Stable'], edd:['', addDays(bd, 1)], dest:['', 'Home']}),
-    mk('15W28', 'Intern B', 'Lung transplant, CMV viremia', 'New', 1, {vitals:'C', io:{in:1600, out:1500}, avatar:{items:[{k:'PICC', d:addDays(bd, -1), side:'L', site:'upper arm'}]}, labrev:['P', 'Tacro level 08:00'], note:['', 'H&P'], diet:['', 'General'], dvt:['', 'SQH'], acuity:['', 'Watcher'], edd:['', addDays(bd, 5)], dest:['', 'Home']})];
+    mk('15W26', 'Intern B', 'Alcohol withdrawal', 'Existing', 2, {vitals:['R', 'CIWA q4h'], io:{in:1800, out:1500}, avatar:{items:[piv(2, 'L', 'AC')]}, labrev:['R', 'Mg 1.5 – repleting'], note:['', 'Progress'], diet:['', 'General'], dvt:['', 'SQH'], acuity:['', 'Watcher'], edd:['', addDays(bd, 3)], dest:['', 'Home']}),
+    mk('15W28', 'Intern B', 'AFib RVR, syncope', 'New', 1, {vitals:'C', io:{in:1100, out:1000}, avatar:{items:[piv(1, 'R', 'forearm')]}, labrev:['P', 'TSH, trop'], img:['O', 'TTE'], note:['', 'H&P'], diet:['', 'Heart Healthy'], dvt:['', 'DOAC'], acuity:['', 'Stable'], edd:['', addDays(bd, 2)], dest:['', 'Home']})];
   const pid = b => (P.find(x => x.bed === b) || {}).id, T = (b, text, hm) => ({id:uid(), pid:pid(b), bed:'', text, due:`${bd}T${hm}`, done:false, doneAt:'', createdAt:new Date().toISOString()});
   return normalize({version:1, boardDate:bd, patients:P, admits:[], archive:[], history:[],
-    todos:[T('15W28', 'Tacro level f/u', '09:30'), T('15W18', 'Call IR re PleurX', '10:30'), T('15W06', 'Anti-Xa', '11:00'), T('15W02', 'D/c summary', '12:00'), T('15W08', 'Chest tube output check', '14:00'),
-      T('15W22', 'VBG on BiPAP', '14:00'), T('15W12', 'H&H recheck', '15:00'), T('15W14', 'Fu labs', '16:00'), T('15W20', 'Recheck Ca', '17:00'), T('15W06', 'Anti-Xa', '17:00')],
-    incoming:[{id:uid(), bed:'15W30', unk:false, problem:'AECOPD, hypercapnia', origin:'Internal Transfer', fromBed:'MICU-4', method:'', chart:false, createdAt:new Date().toISOString()}],
+    todos:[T('15W28', 'Repeat ECG', '09:30'), T('15W18', 'Call IR re PleurX', '10:30'), T('15W06', 'Anti-Xa', '11:00'), T('15W02', 'D/c summary', '12:00'), T('15W10', 'BMP', '13:00'),
+      T('15W08', 'Mark cellulitis borders', '14:00'), T('15W22', 'VBG on BiPAP', '14:00'), T('15W12', 'H&H recheck', '15:00'), T('15W16', 'Para fluid studies f/u', '16:00'), T('15W14', 'Fu labs', '16:00'),
+      T('15W20', 'Recheck Na', '17:00'), T('15W10', 'BMP', '17:00'), T('15W06', 'Anti-Xa', '17:00')],
+    incoming:[{id:uid(), bed:'15W30', unk:false, problem:'Sepsis, CAP (stepping down)', origin:'Internal Transfer', fromBed:'MICU-4', method:'', chart:false, createdAt:new Date().toISOString()}],
     settings:{team:'Tisch Pulm', interns:['Intern A', 'Intern B'], internCaps:{'Intern A':10, 'Intern B':10}, tsHours:72, bmDays:2, ptotDays:2, shiftType:r.id}});
 }
 function demoFor(k){ const r = ROTS[k]; if(!r) return sandboxDemoFor(k); if(r.practice) return practiceDemo(r);
@@ -9884,6 +9885,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:381, d:'2026-12-03', items:['🧪 Sandbox only: the practice Tisch Pulm census is now a <b>general-medicine mix</b> (CHF, GI bleed, DKA, cirrhosis, cellulitis, pyelo, SIADH, alcohol withdrawal, AFib…) with a few pulmonary cases — the team is general medicine in practice.']},
   {v:380, d:'2026-12-03', items:['🧪 Sandbox only: the practice board is now a <b>Practice Tisch Pulm</b> rotation (Dec 3 – 16, same Long / Short pattern as the real block) with <b>14 fictional pulmonary patients</b> split between two interns, a day of tasks, and one incoming transfer.']},
   {v:379, d:'2026-12-03', items:['⏰ The <b>hourly backup prompt</b> now works on <b>any shift</b>, day or night — it comes up whenever you’ve been making changes in Plexus in the last 2 hours, not only inside the board’s set shift hours (which could miss day shifts, pre-charted boards and days marked off).']},
   {v:378, d:'2026-12-02', items:['Tasks always opens on <b>Timeline · Whole shift</b> with <b>Show done</b> on, so finished tasks stay visible. (Fixes v363, which hid finished tasks by mistake.) Zoom and Show done can still be changed for that visit.']},
