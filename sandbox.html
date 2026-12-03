@@ -1306,6 +1306,7 @@ kbd{font:600 11px ui-monospace,Menlo,monospace;border:1px solid var(--line2);bor
 .idttext{width:100%;box-sizing:border-box;font:14px/1.45 inherit;font-family:inherit;border:1px solid var(--line2);border-radius:9px;padding:8px 10px;background:var(--panel);color:var(--ink)}
 .idtbar{display:flex;justify-content:space-between;align-items:center;margin:4px 0 8px}.idtcard{border:1px solid var(--line);border-left:4px solid #00796B;border-radius:9px;padding:8px 10px;margin-bottom:8px}.idtcard.dn{opacity:.55;border-left-color:#9AA0A6}
 .idthd{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-bottom:4px}.idtck{margin-right:auto;font-size:12.5px;font-weight:700;display:flex;gap:6px;align-items:center}.idted{font-size:11px;font-weight:700;color:#00796B}
+.idted.cf{color:#188038}.idted.dr{color:var(--muted)}.idtrep{font:13px/1.45 ui-monospace,Menlo,monospace}
 .idtpre{white-space:pre-wrap;font:14px/1.45 inherit;font-family:inherit;margin:0}
 .pop{position:fixed;z-index:50;background:var(--panel);border:1px solid var(--line2);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:10px;width:280px;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain}
 .pop h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted)}
@@ -2117,7 +2118,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '382';
+const APP_VERSION = '383';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -5453,18 +5454,37 @@ function idtDraft(p){ const I = idtOf(p), skip = I.skip || [], hd = isISO(p.admi
     `• EDD: ${eddTxt}`, `• Dispo: ${dispo}`].join('\n'); }
 const idtText = p => { const I = idtOf(p); return I.text && I.td === state.boardDate ? I.text : idtDraft(p); };
 const idtEdited = p => { const I = idtOf(p); return !!(I.text && I.td === state.boardDate); };
+const idtConf = p => idtOf(p).conf === state.boardDate;
+// v383: ✓ Confirm — saves the text for today and marks the SW column Complete
+function idtConfirm(pid, text){ const p = rowOf('p', pid); if(!p) return;
+  mutate(() => { const q = rowOf('p', pid); q.idt = {...(q.idt || {}), text, td:state.boardDate, conf:state.boardDate}; q.cells.sw = {...(q.cells.sw || {s:'', t:''}), t:'Complete'}; }, {label:`${p.bed}: IDT talking points confirmed · SW Complete`}); }
+function idtReportText(withDrafts){ const L = idtSorted(), C = L.filter(idtConf), use = withDrafts ? L : C, d = state.boardDate, [y, mo, da] = d.split('-').map(Number);
+  const day = new Date(y, mo - 1, da).toLocaleDateString('en-US', {weekday:'short', month:'numeric', day:'numeric', year:'numeric'}), team = state.settings.team || (isRot(activeType) ? ROTS[activeType].name : '');
+  return [`IDT rounds — ${team ? team + ' — ' : ''}${day}`, `${L.length} patients · ${C.length} confirmed${withDrafts && C.length < L.length ? ` · ${L.length - C.length} unconfirmed draft${L.length - C.length === 1 ? '' : 's'} included` : ''}`, '',
+    ...use.map((p, i) => `${i + 1}) ${idtText(p).replace(/\n/g, '\n   ')}${idtConf(p) ? '' : '\n   [draft — not yet confirmed]'}`).join('\n\n').split('\n')].join('\n'); }
+function idtReport(){ let withDrafts = true; const C = idtSorted().filter(idtConf).length;
+  modal(`<h3>✉️ IDT report</h3><p class="muted small">Copy this into an email to your <b>NYU Langone</b> address (or tap Open in Mail) and read it on rounds. Keep it in NYU email only — no personal accounts.</p>
+    <label class="idtck" style="margin:6px 0"><input type="checkbox" data-idtrd checked> Include unconfirmed drafts (${idtSorted().length - C} of ${idtSorted().length})</label>
+    <textarea class="idttext idtrep" data-idtrep rows="14" readonly></textarea>`,
+    [['Close'], ['✉️ Open in Mail', '', () => { const v = modalEl.querySelector('[data-idtrep]').value, subj = v.split('\n')[0];
+      if(v.length > 1800) toast('Long report — if Mail cuts it off, use Copy and paste instead');
+      const a = document.createElement('a'); a.href = `mailto:?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(v)}`; a.click(); return false; }],
+     ['📋 Copy report', 'primary', () => { copyText(modalEl.querySelector('[data-idtrep]').value); toast('Report copied — paste it into an email to yourself'); return false; }]],
+    md => { md.classList.add('idtrepm'); const ta = md.querySelector('[data-idtrep]'), fill = () => { ta.value = idtReportText(withDrafts); }; fill();
+      md.querySelector('[data-idtrd]').addEventListener('change', e => { withDrafts = e.target.checked; fill(); }); }); }
 function idtSave(pid, patch, label){ mutate(() => { const q = rowOf('p', pid); if(q) q.idt = {...(q.idt || {}), ...patch}; }, {label, render:false}); }
 function idtModal(pid, back){ const p = rowOf('p', pid); if(!p) return; const I = idtOf(p), auto = idtAuto(p); let dirty = idtEdited(p);
   modal(`<h3>🗣 IDT talking points · ${esc(p.bed || 'patient')}</h3>
     <div class="idtsec">From the board <span>tap to leave one out</span></div><div class="idtchips">${auto.length ? auto.map(a => `<button type="button" class="idtc auto ${(I.skip || []).includes(a) ? '' : 'on'}" data-idta="${esc(a)}">${esc(a)}</button>`).join('') : '<span class="muted small">Nothing flagged automatically</span>'}</div>
     <div class="idtsec">Add barriers</div><div class="idtchips">${IDT_BARRIERS.map(b => `<button type="button" class="idtc ${(I.b || []).includes(b) ? 'on' : ''}" data-idtb="${esc(b)}">${esc(b)}</button>`).join('')}</div>
     <input type="text" class="idtother" data-idtother maxlength="80" value="${esc(I.other || '')}" placeholder="Other barrier — short, no names / MRNs" autocomplete="off">
-    <div class="idtsec">Talking points <span>${dirty ? 'edited today — ↺ rebuilds from the board' : 'edit freely; your edits are kept for today'}</span></div>
+    <div class="idtsec">Talking points <span>${idtConf(p) ? '✓ confirmed today — edit and confirm again to update' : dirty ? 'edited today — ↺ rebuilds from the board' : 'edit freely, then ✓ Confirm (marks SW Complete)'}</span></div>
     <textarea class="idttext" data-idttext rows="7">${esc(idtText(p))}</textarea>
     <p class="muted small">Drafted from Problem, Proc, Imaging, PT/OT, Diet, Avatar, Consults, Acuity, EDD and Dispo — nothing leaves this device.</p>`,
     [['Close', '', () => { if(back) setTimeout(idtRounds, 0); }], ['↺ Rebuild', '', () => { const md = modalEl.querySelector('.modal'); idtSave(pid, {text:'', td:''}, `${p.bed}: IDT draft rebuilt`); md.querySelector('[data-idttext]').value = idtDraft(rowOf('p', pid)); dirty = false; return false; }],
      ['📋 Copy', '', () => { const md = modalEl.querySelector('.modal'), v = md.querySelector('[data-idttext]').value; if(dirty) idtSave(pid, {text:v, td:state.boardDate}, `${p.bed}: IDT talking points edited`); copyText(v); toast('Copied'); return false; }],
-     ['Save', 'primary', () => { const md = modalEl.querySelector('.modal'), v = md.querySelector('[data-idttext]').value; idtSave(pid, dirty ? {text:v, td:state.boardDate} : {text:'', td:''}, `${p.bed}: IDT talking points saved`); toast('Saved'); if(back) setTimeout(idtRounds, 0); }]],
+     ['Save draft', '', () => { const md = modalEl.querySelector('.modal'), v = md.querySelector('[data-idttext]').value; idtSave(pid, dirty ? {text:v, td:state.boardDate} : {text:'', td:''}, `${p.bed}: IDT talking points saved`); toast('Saved'); if(back) setTimeout(idtRounds, 0); }],
+     ['✓ Confirm', 'primary', () => { const md = modalEl.querySelector('.modal'), v = md.querySelector('[data-idttext]').value.trim(); if(!v){ toast('Nothing to confirm'); return false; } idtConfirm(pid, v); toast(`✓ ${p.bed} confirmed — SW marked Complete`); if(back) setTimeout(idtRounds, 0); }]],
     md => { md.classList.add('idtm'); const ta = md.querySelector('[data-idttext]'), redraw = () => { if(!dirty) ta.value = idtDraft(rowOf('p', pid)); };
       ta.addEventListener('input', () => { dirty = true; });
       md.addEventListener('click', e => { const a = e.target.closest('[data-idta]'), b = e.target.closest('[data-idtb]'); if(!a && !b) return; e.preventDefault(); const q = rowOf('p', pid), J = idtOf(q);
@@ -5475,12 +5495,13 @@ function idtModal(pid, back){ const p = rowOf('p', pid); if(!p) return; const I 
 let idtSort = 'edd';
 const idtSorted = () => state.patients.filter(p => p.bed).slice().sort((a, b) => idtSort === 'bed' ? bedCmp(a, b) : ((idtT(a, 'edd') || '9999') + a.bed).localeCompare((idtT(b, 'edd') || '9999') + b.bed));
 function idtListHTML(){ const L = idtSorted(), done = L.filter(p => idtOf(p).done === state.boardDate).length;
-  return `<div class="idtbar"><span class="seg"><button type="button" data-idtsort="edd" class="${idtSort === 'edd' ? 'on' : ''}">By EDD</button><button type="button" data-idtsort="bed" class="${idtSort === 'bed' ? 'on' : ''}">By bed</button></span><span class="muted small">${done}/${L.length} discussed</span></div>
-    ${L.map(p => { const dn = idtOf(p).done === state.boardDate; return `<div class="idtcard ${dn ? 'dn' : ''}"><div class="idthd"><label class="idtck"><input type="checkbox" data-idtdone="${p.id}" ${dn ? 'checked' : ''}> discussed</label>${idtEdited(p) ? '<span class="idted">edited</span>' : ''}<button type="button" class="btn sm" data-idt="${p.id}">✎ Edit</button><button type="button" class="btn sm" data-idtcopy="${p.id}">📋</button></div><pre class="idtpre">${esc(idtText(p))}</pre></div>`; }).join('') || '<p class="muted">No patients on the census.</p>'}`; }
+  const cf = L.filter(idtConf).length;
+  return `<div class="idtbar"><span class="seg"><button type="button" data-idtsort="edd" class="${idtSort === 'edd' ? 'on' : ''}">By EDD</button><button type="button" data-idtsort="bed" class="${idtSort === 'bed' ? 'on' : ''}">By bed</button></span><span class="muted small"><b>${cf}/${L.length}</b> confirmed · ${done}/${L.length} discussed</span></div>
+    ${L.map(p => { const dn = idtOf(p).done === state.boardDate; return `<div class="idtcard ${dn ? 'dn' : ''}"><div class="idthd"><label class="idtck"><input type="checkbox" data-idtdone="${p.id}" ${dn ? 'checked' : ''}> discussed</label>${idtConf(p) ? '<span class="idted cf">✓ confirmed</span>' : idtEdited(p) ? '<span class="idted">edited</span>' : '<span class="idted dr">draft</span>'}<button type="button" class="btn sm" data-idt="${p.id}">✎ Edit</button><button type="button" class="btn sm" data-idtcopy="${p.id}">📋</button></div><pre class="idtpre">${esc(idtText(p))}</pre></div>`; }).join('') || '<p class="muted">No patients on the census.</p>'}`; }
 function idtRoundsRefresh(){ const el = $('#idtList'); if(el) el.innerHTML = idtListHTML(); }
 function idtRounds(){ if(!state.patients.length){ toast('No patients on the census'); return; }
   modal(`<h3>🗣 IDT / social work rounds</h3><p class="muted small">Talking points for each patient — why admitted, barriers, procedures, EDD and dispo — drafted from the board. ✎ to edit (kept for today), tick as you go.</p><div id="idtList">${idtListHTML()}</div>`,
-    [['Close'], ['📋 Copy all', 'primary', () => { copyText(idtSorted().map(idtText).join('\n\n')); toast(`Copied ${idtSorted().length} patients`); return false; }]],
+    [['Close'], ['📋 Copy all', '', () => { copyText(idtSorted().map(idtText).join('\n\n')); toast(`Copied ${idtSorted().length} patients`); return false; }], ['✉️ Report for email', 'primary', () => { setTimeout(idtReport, 0); }]],
     md => { md.classList.add('idtroundsm'); md.addEventListener('click', e => { const so = e.target.closest('[data-idtsort]'), cp = e.target.closest('[data-idtcopy]');
       if(so){ idtSort = so.dataset.idtsort; idtRoundsRefresh(); } else if(cp){ const q = rowOf('p', cp.dataset.idtcopy); if(q){ copyText(idtText(q)); toast(`Copied ${q.bed}`); } } });
       md.addEventListener('change', e => { const d = e.target.closest('[data-idtdone]'); if(!d) return; const q = rowOf('p', d.dataset.idtdone); idtSave(d.dataset.idtdone, {done:d.checked ? state.boardDate : ''}, `${q ? q.bed : ''}: IDT ${d.checked ? 'discussed' : 'un-ticked'}`); idtRoundsRefresh(); }); }); }
@@ -8480,7 +8501,7 @@ function cmdParse(input){
     signback:['Copy the night-task sign-back', () => { copyText(signBackText()); return 'Sign-back copied'; }],
     signout:['Copy the morning sign-out list', () => { copyText(soText(state.boardDate)); return 'Sign-out list copied'; }],
     full:['Tasks full screen on / off', () => { if(ui.tab !== 'tasks' && !scGoTab('tasks')) return ''; tkFullOn() ? exitTkFull() : enterTkFull(); return ''; }],
-    idt:['🗣 IDT / social work rounds talking points', () => { idtRounds(); return ''; }], sw:['🗣 IDT / social work rounds talking points', () => { idtRounds(); return ''; }],
+    idt:['🗣 IDT / social work rounds talking points', () => { idtRounds(); return ''; }], idtreport:['✉️ IDT report for email', () => { idtReport(); return ''; }], report:['✉️ IDT report for email', () => { idtReport(); return ''; }], sw:['🗣 IDT / social work rounds talking points', () => { idtRounds(); return ''; }],
     rounds:['Start Rounds', () => { if(!state.patients.length) return 'No patients on the census'; openRounds(); return ''; }],
     backup:['Save a full backup (everything) + automatic copy', () => { backupNow(); autoBackup('manual', true); return ''; }],
     print:['Print the sign-out sheet', () => { printSheet(); return ''; }], night:['🌙 Night display on / off for now', () => { try{ localStorage.setItem(NIGHT_KEY, nightOn ? 'off' : 'on'); }catch(e){} nightApply(); return nightOn ? 'Night display on (⚙ Settings → Look to set it back to automatic)' : 'Night display off'; }], events:['🌙 Overnight events — all patients, ready to copy', () => { if(!evOn()) return 'Overnight events are for night boards'; evShowAll(); return ''; }], take:['🧳 Take with me — save a copy to carry to the next computer', () => { takeWithMe(); return ''; }], leaving:['🧳 Take with me — save a copy to carry to the next computer', () => { takeWithMe(); return ''; }], hide:['Hide the screen (privacy)', () => { privacyOn('cmd'); return ''; }], lock:['Hide the screen (privacy)', () => { privacyOn('cmd'); return ''; }],
@@ -9961,6 +9982,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:383, d:'2026-12-03', items:['🗣 IDT: <b>✓ Confirm</b> saves a patient’s talking points for today and marks their <b>SW</b> column <b>Complete</b>. The list shows draft / edited / ✓ confirmed and a confirmed count.', '<b>✉️ Report for email</b> (IDT rounds, or type <b>report</b>): the whole team in one plain-text report, numbered and in your chosen order — 📋 Copy it, or ✉️ Open in Mail, and send it to your NYU Langone email to read on rounds. Unconfirmed drafts can be included (marked) or left out.']},
   {v:382, d:'2026-12-03', items:['🗣 <b>IDT / social work rounds talking points</b> — drafted for every patient from the board: why admitted (problem + hospital day), barriers, procedures, EDD and dispo. Nothing leaves the device.', 'Barriers are picked up automatically (PT/OT pending or recs, NPO, drains / Foley / PICC / Dobhoff, heparin gtt, consults following, labs being trended, Watcher / Hotspot, past EDD) — tap one to leave it out — plus a tap list (SNF bed, insurance auth, home O₂, OPAT, GOC, housing, med access, transport…) and a short Other.', 'Open it from the <b>SW</b> cell (🗣 IDT talking points), <b>🗣 IDT rounds</b> on the Discharges tab, or type <b>idt</b>. Edit the text freely (kept for today), 📋 copy one or all, and tick each patient as discussed.']},
   {v:381, d:'2026-12-03', items:['🧪 Sandbox only: the practice Tisch Pulm census is now a <b>general-medicine mix</b> (CHF, GI bleed, DKA, cirrhosis, cellulitis, pyelo, SIADH, alcohol withdrawal, AFib…) with a few pulmonary cases — the team is general medicine in practice.']},
   {v:380, d:'2026-12-03', items:['🧪 Sandbox only: the practice board is now a <b>Practice Tisch Pulm</b> rotation (Dec 3 – 16, same Long / Short pattern as the real block) with <b>14 fictional pulmonary patients</b> split between two interns, a day of tasks, and one incoming transfer.']},
