@@ -1311,6 +1311,8 @@ kbd{font:600 11px ui-monospace,Menlo,monospace;border:1px solid var(--line2);bor
 .wlist{display:flex;flex-direction:column;gap:4px}.wrow{display:grid;grid-template-columns:70px 90px minmax(120px,1fr) auto 44px;gap:8px;align-items:center;padding:5px 8px;border:1px solid var(--line);border-radius:8px;font-size:13px}
 .wbed{font-weight:800}.wfcp{font-size:11px;color:var(--ink)}.wlst{color:var(--muted);font-size:12px}.wprob{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wchips{display:flex;gap:4px;flex-wrap:wrap}.wdone{text-align:right;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
 .wchip{font-size:11.5px;border:1px solid var(--line2);border-radius:999px;padding:1px 7px;color:var(--muted)}.wchip.on{border-color:var(--wc,#188038);color:var(--ink)}.wchip b{color:var(--wc,#188038)}
+.eddask{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;background:rgba(26,115,232,.08);border:1px solid #8AB4F8;border-radius:10px;padding:8px 12px;margin:0 0 10px;font-size:13.5px}
+.eddrow{display:grid;grid-template-columns:70px 1fr auto;grid-template-areas:"bed prob when" "btn btn btn";gap:4px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.eddrow>b{grid-area:bed}.eddprob{grid-area:prob}.eddwhen{grid-area:when;font-size:12px;font-weight:700;color:#1A73E8}.eddwhen.late{color:#D93025}.eddbtns{grid-area:btn;display:flex;gap:6px;flex-wrap:wrap}
 .pop{position:fixed;z-index:50;background:var(--panel);border:1px solid var(--line2);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:10px;width:280px;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain}
 .pop h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted)}
 .pop h4 b{color:var(--ink)}
@@ -2016,6 +2018,7 @@ body.touch .lrow{padding:14px 16px}
           <optgroup label="Order"><option value="up">Move up</option><option value="down">Move down</option><option value="top">Move to top</option><option value="bottom">Move to bottom</option></optgroup>
           <optgroup label="Leaving"><option value="left">Left hospital ⇥</option><option value="service">Left service ⇥</option><option value="remove">Remove patient</option></optgroup></select>
         <span style="flex:1"></span><button class="btn sm" id="selAll">Select all</button><button class="btn sm" id="selClr">✕ Clear</button></div>
+      <div id="eddAsk"></div>
       <div class="scroller"><div id="censusGrid"></div></div>
       </div>
       </div>
@@ -2121,7 +2124,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '387';
+const APP_VERSION = '388';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -4136,6 +4139,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-dclr
 document.addEventListener('focusin', e => { const i = e.target; if(i && i.tagName === 'INPUT' && i.type === 'date' && i.defaultValue){ const v = i.value; i.defaultValue = ''; i.value = v; } });
 document.addEventListener('input', e => { const i = e.target; if(i && i.tagName === 'INPUT' && i.type === 'date'){ const b = i.nextElementSibling; if(b && b.matches('[data-dclr]')){ b.hidden = !i.value; const q = b.nextElementSibling; if(q && q.matches('[data-eddunk]')) q.hidden = !!i.value; } } });
 function renderCensus(){
+  try{ eddAskRender(); }catch(e){}
   { const n = $('#asOfNote'); if(n){ const t = asOfTxt(); n.hidden = !t; n.textContent = t ? '🗓 ' + t : ''; n.title = t ? asOfTip() : ''; } }
   $('#censusGrid').innerHTML = gridHTML(filteredPatients());
   addCensusCommentIcons();
@@ -9157,7 +9161,7 @@ function renderOverview(){
   if(T.admitOnly){   // admitting shift: the whole page is the admissions pipeline
     const acap = +state.settings.admitCap || 0, ph = k => lanes[k].length;
     const laneKeys = [['wait', 'Not seen'], ['p1', 'Phase 1'], ['p2', 'Phase 2'], ['p3', 'Phase 3'], ['done', 'Done']];
-    V.innerHTML = `<div class="hub">${band(
+    V.innerHTML = `<div class="hub">${(() => { try{ return eddAskBanner(); }catch(e){ return ''; } })()}${band(
       kpi('admits', 'Admissions', acap && adm.length >= acap ? 'red' : acap && adm.length >= acap - 1 ? 'amb' : '', `${adm.length}${acap ? `<small>/${acap}</small>` : ''}`, acap ? (adm.length >= acap ? '<span class="r">At cap</span>' : `<b>${acap - adm.length}</b> left before cap`) : 'No admission cap set')
       + kpi('admits', 'Not seen', lanes.wait.length ? (longest > 2*3600e3 ? 'red' : 'amb') : '', `${lanes.wait.length}`, longest ? `longest <span class="${longest > 2*3600e3 ? 'r' : longest > 3600e3 ? 'a' : ''}">${asgHM(longest)}</span>` : lanes.wait.length ? 'Just assigned' : 'Everyone has been seen')
       + kpi('admits', 'In progress', inProg ? '' : 'off', `${inProg - lanes.wait.length}`, `P1 <b>${ph('p1')}</b> · P2 <b>${ph('p2')}</b> · P3 <b>${ph('p3')}</b>`)
@@ -9170,7 +9174,7 @@ function renderOverview(){
     </div>`;
     return;
   }
-  V.innerHTML = `<div class="hub">
+  V.innerHTML = `<div class="hub">${(() => { try{ return eddAskBanner(); }catch(e){ return ''; } })()}
     ${band5(`
         ${kpi('census', 'Census', cap && n >= cap ? 'red' : cap && n >= cap - 2 ? 'amb' : '',
           `${n}${cap ? `<small>/ ${cap}</small>` : ci.mode === 'varies' ? `<small class="capnote">/ <a href="#" data-capset style="color:#9fb0c8">set today’s cap</a></small>` : '<small class="capnote">/ no census cap</small>'}`,
@@ -9518,6 +9522,28 @@ async function backupSavePick(){
 function backupFullNow(){ if(isTouch()) filesBackup(); else if(window.showSaveFilePicker) backupSavePick(); else backupNow(); }
 // v379: any shift, day or night — prompt while you're actively using Plexus (an edit in the last 2 h), not only inside the board's shift hours
 const workingNow = () => { if(onShiftNow()) return true; try{ const t = Date.parse(localStorage.getItem(LOCAL_SAVED_KEY) || ''); return !!t && Date.now() - t < 2 * 3600e3; }catch(e){ return false; } };
+// ── v388: on the EDD, ask (never automatic) whether to set Status → Discharge ──
+const EDDASK_KEY = `${KEY_PREFIX}.eddAsked`;
+const eddAskOn = () => { try{ const T = typeOf(activeType); return !T.night && !T.admitOnly && !watchOn() && state.settings.shift !== 'night'; }catch(e){ return false; } };
+const eddDue = () => !state || !eddAskOn() ? [] : state.patients.filter(p => { const e = ((p.cells || {}).edd || {}).t; return p.bed && isISO(e) && e <= state.boardDate && p.status !== 'Discharge' && p.eddSkip !== state.boardDate; });
+function eddAskBanner(){ const L = eddDue(); if(!L.length) return '';
+  return `<div class="eddask"><span>📅 <b>${L.length}</b> patient${L.length === 1 ? '’s' : 's’'} EDD is today${L.some(p => p.cells.edd.t < state.boardDate) ? ' or has passed' : ''} — <b>${L.map(p => esc(p.bed)).join(', ')}</b>. Mark as Discharge?</span><button type="button" class="btn sm primary" data-eddask>Review</button></div>`; }
+function eddAskRender(){ const el = $('#eddAsk'); if(el) el.innerHTML = eddAskBanner(); }
+function eddAskModal(){ const L = eddDue(); if(!L.length){ toast('No EDDs due today'); return; }
+  const row = p => { const e = p.cells.edd.t, late = e < state.boardDate; return `<div class="eddrow" data-eddp="${p.id}"><b>${esc(p.bed)}</b><span class="eddprob">${esc(p.problem || '')}${p.intern ? ` <span class="muted small">· ${esc(p.intern)}</span>` : ''}</span><span class="eddwhen ${late ? 'late' : ''}">${late ? `EDD passed (${esc(fmtShort(e))})` : 'EDD today'}</span>
+    <span class="eddbtns"><button type="button" class="btn sm primary" data-eddyes="${p.id}">✓ Discharge</button><button type="button" class="btn sm" data-eddnext="${p.id}" title="Move the EDD to tomorrow">EDD +1 day</button><button type="button" class="btn sm" data-eddno="${p.id}" title="Don’t ask again today">Not today</button></span></div>`; };
+  modal(`<h3>📅 Discharge today?</h3><p class="muted small">These patients’ EDD is today${L.some(p => p.cells.edd.t < state.boardDate) ? ' (or already passed)' : ''} and their status isn’t Discharge yet. Plexus never changes it on its own.</p><div class="eddlist">${L.map(row).join('')}</div>`,
+    [['Later'], ...(L.length > 1 ? [['✓ Mark all as Discharge', '', () => { eddSet(L.map(p => p.id), 'yes'); }]] : [])],
+    md => { md.classList.add('eddm'); md.addEventListener('click', e => { const y = e.target.closest('[data-eddyes]'), n = e.target.closest('[data-eddnext]'), x = e.target.closest('[data-eddno]'); const b = y || n || x; if(!b) return; e.preventDefault();
+      const id = b.dataset.eddyes || b.dataset.eddnext || b.dataset.eddno; eddSet([id], y ? 'yes' : n ? 'next' : 'no'); const r = md.querySelector(`[data-eddp="${id}"]`); if(r) r.remove(); if(!md.querySelector('.eddrow')) closeModal(); }); }); }
+function eddSet(ids, how){ const P = ids.map(id => rowOf('p', id)).filter(Boolean); if(!P.length) return;
+  mutate(() => P.forEach(p0 => { const p = rowOf('p', p0.id); if(how === 'yes') p.status = 'Discharge'; else if(how === 'next') p.cells.edd.t = addDays(state.boardDate, 1); else p.eddSkip = state.boardDate; }),
+    {label:`${P.map(p => p.bed).join(', ')}: ${how === 'yes' ? 'Status → Discharge (EDD today)' : how === 'next' ? 'EDD moved to tomorrow' : 'EDD — not today'}`});
+  toast(how === 'yes' ? `${P.map(p => p.bed).join(', ')} → Discharge` : how === 'next' ? `${P[0].bed}: EDD → tomorrow` : `${P[0].bed}: won’t ask again today`); }
+function eddAskAuto(){ if(!state || modalEl || launching || tabLocked || document.hidden || !eddDue().length) return; const tag = `${activeType}|${state.boardDate}`; let seen = ''; try{ seen = localStorage.getItem(EDDASK_KEY) || ''; }catch(e){}
+  if(seen === tag || new Date().getHours() < 5) return; try{ localStorage.setItem(EDDASK_KEY, tag); }catch(e){} eddAskModal(); }
+setTimeout(() => { try{ eddAskAuto(); }catch(e){} }, 3500); setInterval(() => { try{ eddAskAuto(); }catch(e){} }, 120e3);
+document.addEventListener('click', e => { if(e.target.closest('[data-eddask]')){ e.preventDefault(); eddAskModal(); } });
 function hourlyNudge(force){
   const mins = hrbkMins(); if(!force && (!mins || !state || modalEl || launching || tabLocked || document.hidden || !workingNow())) return;
   if(!force && !state.patients.length && !(state.todos || []).length) return;
@@ -10017,6 +10043,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:388, d:'2026-12-07', items:['📅 <b>EDD reached → ask about Discharge</b>: on day boards, Plexus asks once each morning about patients whose EDD is today (or has passed) and whose status isn’t Discharge yet — ✓ Discharge, EDD +1 day, or Not today, per patient (or Mark all). A banner on the Census and Overview stays until each one is handled. Nothing changes without your tap.']},
   {v:387, d:'2026-12-03', items:['Hotspots (Night Captain): the List column is now <b>Team</b> — Gen Med 7, Gen Med 8, Gen Med 9, TK Pulm, TK ID — and a new <b>FCP</b> (First Contact Provider) column picks from your interns and residents.', '⚙ Settings → Team: <b>+ Add resident</b> (PGY-2s / PGY-3s) is now on every board, not just ICU.']},
   {v:386, d:'2026-12-03', items:['Night Captain: the Overview panel is now the <b>Hotspot Watch Panel</b>, and the Hotspots list shows flags again (e.g. No DVT ppx) when they apply.']},
   {v:385, d:'2026-12-03', items:['Night Captain: the watch tab and Overview panel are now simply called <b>Hotspots</b>.']},
