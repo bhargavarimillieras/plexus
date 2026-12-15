@@ -2107,7 +2107,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '391';
+const APP_VERSION = '392';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -2361,7 +2361,7 @@ const GROUPS = [
     {k:'hc',h:'Hosp Course',type:'check'},
     {k:'attest',h:'Attest',type:'check'},{k:'labord',h:'Lab Ord',type:'checkNote'},{k:'handoff',h:'Handoff',type:'check'},{k:'ordrev',h:'Ord Rev',type:'check'}]},
   {k:'standing', label:'Standing', cols:[
-    {k:'bm',h:'Last BM',type:'date'},{k:'ts',h:'T&S',type:'date'},
+    {k:'bm',h:'Last BM',type:'date'},{k:'ts',h:'T&S exp',type:'date'},
     {k:'diet',h:'Diet',type:'choice',size:'mid',opts:[O('General'),O('Diabetic'),O('Heart Healthy'),O('Renal'),O('Full Liquid'),O('Clear Liquid'),O('TF'),O('NPO','red')]},
     {k:'dvt',h:'DVT PPx',type:'choice',size:'mid',opts:[O('SQH'),O('HEP GTT'),O('LMWH'),O('DOAC'),O('HELD','red')]},
     {k:'gtt',h:'GTT',type:'gtt',fixedType:true,size:'mid',icu:true},
@@ -2547,8 +2547,9 @@ function ioText(c){ if(!c) return ''; const n = ioNet(c), g = ioNum(c.goal) ? ' 
   if(!ioNum(c.in) && !ioNum(c.out)) return g.replace(/^ · /, '');
   return [ioNum(c.in) && `In ${ioVol(c.in)}`, ioNum(c.out) && `Out ${ioVol(c.out)}`].filter(Boolean).join(' · ') + g; }
 const PTOT = new Set(['pt', 'ot']);   // PT / OT: a recommendation plus a “last seen” date (cell.d)
-const tsExpired = t => isISO(t) && daysBetween(t, state.boardDate) * 24 >= (state.settings.tsHours || 72);
-const tsSoon = t => isISO(t) && !tsExpired(t) && (daysBetween(t, state.boardDate) + 1) * 24 >= (state.settings.tsHours || 72);   // v305: expires tomorrow
+// v392: the T&S date is its EXPIRY date (as printed by the blood bank) — red once that date has passed, light orange on the day it expires
+const tsExpired = t => isISO(t) && t < state.boardDate;
+const tsSoon = t => isISO(t) && t === state.boardDate;   // expires today → redraw with the next labs
 const bmCurrent = c => !isISO(c.t) || daysBetween(c.t, state.boardDate) <= 1 || c.ck === state.boardDate;   // BM today / yesterday, or re-checked today
 function isDone(cfg, cell){ if(cfg.type === 'ldt' || cfg.type === 'proc' || cfg.type === 'gtt' || cfg.type === 'cons') return true;
   if(cfg.type === 'date' && cfg.k === 'ts' && tsExpired(cell.t)) return false;    // an expired T&S needs a new one (or N/A)
@@ -2600,25 +2601,25 @@ function demoState(){
     settings:{team:'', interns:['Intern A','Intern B','Intern C','Intern D'], internCaps:{'Intern A':5,'Intern B':5,'Intern C':5,'Intern D':4}, tsHours:72, bmDays:2, ptotDays:2, cap:18, admitCap:5},
     patients:[
       // ---- Intern A ----
-      mk('7W-01A','Intern A','ADHF (HFrEF)','Existing',4,{vitals:'C',io:'C',avatar:'C',fsg:'N',labrev:['C','BMP stable'],vst:Y,note:['P','Progress'],labord:{c:true,t:'05:00'},bm:['',y],ts:['',addDays(d,-4)],diet:['','Heart Healthy'],dvt:['','SQH'],pt:['',addDays(d,-2)],ot:['',addDays(d,-2)],sw:['','SNF referrals sent'],edd:['',t1],dest:['','SAR/SNF'],dcint:['','Pended'],dcmdr:['','Incomplete'],dcsum:['','Incomplete'],transport:['','Medical transport'],dispo:['','2 bed offers, awaiting insurance auth']}),
-      mk('7W-02B','Intern A','CAP, AKI','Existing',2,{vitals:'C',io:['R','UOP 0.3 mL/kg/h'],avatar:'C',fsg:'C',labrev:['X','K 6.1 – repeat sent'],note:['','Progress'],labord:{c:true,t:'05:00, 14:00'},bm:['',addDays(d,-4)],ts:['',addDays(d,-2)],diet:['','General'],dvt:['','LMWH'],pt:['',addDays(d,-1)],edd:['',addDays(d,3)],dest:['','Home']}),
+      mk('7W-01A','Intern A','ADHF (HFrEF)','Existing',4,{vitals:'C',io:'C',avatar:'C',fsg:'N',labrev:['C','BMP stable'],vst:Y,note:['P','Progress'],labord:{c:true,t:'05:00'},bm:['',y],ts:['',addDays(d,-1)],diet:['','Heart Healthy'],dvt:['','SQH'],pt:['',addDays(d,-2)],ot:['',addDays(d,-2)],sw:['','SNF referrals sent'],edd:['',t1],dest:['','SAR/SNF'],dcint:['','Pended'],dcmdr:['','Incomplete'],dcsum:['','Incomplete'],transport:['','Medical transport'],dispo:['','2 bed offers, awaiting insurance auth']}),
+      mk('7W-02B','Intern A','CAP, AKI','Existing',2,{vitals:'C',io:['R','UOP 0.3 mL/kg/h'],avatar:'C',fsg:'C',labrev:['X','K 6.1 – repeat sent'],note:['','Progress'],labord:{c:true,t:'05:00, 14:00'},bm:['',addDays(d,-4)],ts:['',addDays(d,1)],diet:['','General'],dvt:['','LMWH'],pt:['',addDays(d,-1)],edd:['',addDays(d,3)],dest:['','Home']}),
       mk('7W-03A','Intern A','COPD exac','Discharge',5,{hc:Y,vitals:'C',io:'N',avatar:'C',fsg:'N',labrev:'C',vst:Y,note:['C','Discharge'],attest:Y,handoff:Y,ordrev:Y,bm:['',y],diet:['','General'],dvt:['','LMWH'],pt:['',addDays(d,-1)],ot:['','N/A'],edd:['',d],dcint:['','Signed'],dcmdr:['','Signed'],dcsum:['','Signed'],dcord:['','Signed'],transport:['','Family / friend'],dest:['','Home'],services:['','Home O2 2L delivered']}),
-      mk('7W-04B','Intern A','EtOH withdrawal','Existing',1,{vitals:['S','CIWA q2h'],io:'C',avatar:['R','Tremulous overnight'],fsg:'N',labrev:['R','Mg 1.4 – repleting'],vst:Y,note:['','Progress'],bm:['',y],ts:['',y],diet:['','General'],dvt:['','LMWH'],sw:['','Rehab resources'],edd:['',addDays(d,3)],dest:['','Home']}),
+      mk('7W-04B','Intern A','EtOH withdrawal','Existing',1,{vitals:['S','CIWA q2h'],io:'C',avatar:['R','Tremulous overnight'],fsg:'N',labrev:['R','Mg 1.4 – repleting'],vst:Y,note:['','Progress'],bm:['',y],ts:['',addDays(d,2)],diet:['','General'],dvt:['','LMWH'],sw:['','Rehab resources'],edd:['',addDays(d,3)],dest:['','Home']}),
       // ---- Intern B ----
       mk('7W-05A','Intern B','DKA (T1)','Existing',3,{vitals:'C',io:'C',avatar:'C',fsg:['R','BG 280s'],labrev:['C','AG closed'],vst:Y,note:['P','Progress'],labord:{c:true,t:'05:00'},bm:['',y],diet:['','Diabetic'],dvt:['','SQH'],pt:['','N/A'],ot:['','N/A'],edd:['',d],dest:['','Home'],dcint:['','Pended'],dcmdr:['','Incomplete'],dcsum:['','Pended'],transport:['','Family / friend'],services:['','Endocrine f/u, insulin teaching']}),
       mk('7W-06B','Intern B','LE cellulitis','Existing',5,{hc:Y,vitals:'C',io:'N',avatar:'C',fsg:'N',labrev:'C',vst:Y,note:['','Progress'],attest:Y,bm:['',y],diet:['','General'],dvt:['','LMWH'],pt:['',addDays(d,-3)],ot:['','N/A'],edd:['',t1],dest:['','Home'],dcint:['','Pended'],transport:['','Taxi / rideshare']}),
-      mk('7W-07A','Intern B','AF, Hypotension','New',0,{vitals:'C',io:'C',avatar:'P',labrev:['O','Trop pending'],note:['P','H&P'],ts:['',d],diet:['','Heart Healthy'],dvt:['','DOAC'],edd:['',addDays(d,2)],dest:['','Home']}),
-      mk('7W-08B','Intern B','Hip fx, Fall','Existing',6,{vitals:'C',io:'C',avatar:'C',fsg:'N',labrev:['C','Hgb stable'],vst:Y,note:['','Progress'],bm:['',addDays(d,-5)],ts:['',addDays(d,-6)],diet:['','General'],dvt:['','LMWH'],pt:['',addDays(d,-4)],ot:['',addDays(d,-4)],sw:['','SAR referrals out'],edd:['',addDays(d,2)],dest:['','SAR/SNF'],transport:['','Ambulance (BLS)']}),
+      mk('7W-07A','Intern B','AF, Hypotension','New',0,{vitals:'C',io:'C',avatar:'P',labrev:['O','Trop pending'],note:['P','H&P'],ts:['',addDays(d,3)],diet:['','Heart Healthy'],dvt:['','DOAC'],edd:['',addDays(d,2)],dest:['','Home']}),
+      mk('7W-08B','Intern B','Hip fx, Fall','Existing',6,{vitals:'C',io:'C',avatar:'C',fsg:'N',labrev:['C','Hgb stable'],vst:Y,note:['','Progress'],bm:['',addDays(d,-5)],ts:['',addDays(d,-3)],diet:['','General'],dvt:['','LMWH'],pt:['',addDays(d,-4)],ot:['',addDays(d,-4)],sw:['','SAR referrals out'],edd:['',addDays(d,2)],dest:['','SAR/SNF'],transport:['','Ambulance (BLS)']}),
       // ---- Intern C ----
-      mk('7W-09A','Intern C','UGIB, ABLA','Existing',1,{vitals:'C',io:'C',avatar:'C',fsg:'N',labrev:['S','q6h H/H'],vst:Y,note:['','Progress'],labord:{c:true,t:'05:00, 11:00, 17:00'},ts:['',y],diet:['','NPO'],dvt:['','HELD'],proc:['','EGD today'],edd:['',addDays(d,2)],dest:['','Home']}),
+      mk('7W-09A','Intern C','UGIB, ABLA','Existing',1,{vitals:'C',io:'C',avatar:'C',fsg:'N',labrev:['S','q6h H/H'],vst:Y,note:['','Progress'],labord:{c:true,t:'05:00, 11:00, 17:00'},ts:['',addDays(d,2)],diet:['','NPO'],dvt:['','HELD'],proc:['','EGD today'],edd:['',addDays(d,2)],dest:['','Home']}),
       mk('7W-10B','Intern C','Pyelo','Discharge',3,{hc:Y,vitals:'C',io:'C',avatar:'C',fsg:'N',labrev:['C','Cx: pan-S E. coli'],vst:Y,note:['C','Discharge'],attest:Y,bm:['',y],diet:['','General'],dvt:['','SQH'],pt:['','N/A'],ot:['','N/A'],edd:['',d],dcint:['','Signed'],dcmdr:['','Signed'],dcsum:['','Pended'],dcord:['','Pended'],transport:['','Taxi / rideshare'],dest:['','Home']}),
       mk('7W-11A','Intern C','Syncope','New',0,{vitals:'C',io:'P',avatar:'C',labrev:['O','Orthostatics, TTE ordered'],note:['P','H&P'],diet:['','General'],dvt:['','SQH'],proc:['','TTE pending'],edd:['',t1],dest:['','Home']}),
       mk('7W-12B','Intern C','Hypo Na','Existing',2,{vitals:'C',io:['R','Fluid restrict 1.2L'],avatar:'C',fsg:'N',labrev:['P','Na q6h – 124'],note:['','Progress'],labord:{c:false},bm:['',addDays(d,-2)],diet:['','General'],dvt:['','LMWH'],pt:['',addDays(d,-1)],edd:['',addDays(d,3)],dest:['','Home']}),
       // ---- Intern D ----
-      mk('7W-13A','Intern D','Sepsis, UTI','Existing',2,{vitals:['R','Soft BPs overnight'],io:'C',avatar:'C',fsg:'C',labrev:['X','Lactate 4.2'],note:['','Progress'],bm:['',y],ts:['',addDays(d,-2)],diet:['','Diabetic'],dvt:['','SQH'],edd:['',addDays(d,4)],dest:['','Home']}),
+      mk('7W-13A','Intern D','Sepsis, UTI','Existing',2,{vitals:['R','Soft BPs overnight'],io:'C',avatar:'C',fsg:'C',labrev:['X','Lactate 4.2'],note:['','Progress'],bm:['',y],ts:['',addDays(d,1)],diet:['','Diabetic'],dvt:['','SQH'],edd:['',addDays(d,4)],dest:['','Home']}),
       mk('7W-14B','Intern D','HE, EtOH cirrhosis','Existing',4,{vitals:'C',io:'C',avatar:['A','Grade 2 HE'],fsg:'C',labrev:['C','NH3 trending down'],vst:Y,note:['A','Progress'],bm:['',d],diet:['','General'],dvt:['','HELD'],sw:['','Family meeting 2pm'],edd:['',addDays(d,3)],dest:['','Home']}),
       mk('7W-15A','Intern D','PE','Transfer',3,{vitals:'C',io:'C',avatar:'C',fsg:'N',labrev:['C','PTT therapeutic'],vst:Y,note:['','Transfer'],handoff:Y,bm:['',y],diet:['','General'],dvt:['','HELD'],dest:['','Uptriage'],dispo:['','Step-down bed requested']}),
-      mk('7W-16B','Intern D','TIA','Existing',2,{hc:Y,vitals:'C',io:'C',avatar:'C',fsg:'N',labrev:'C',vst:Y,note:['','Progress'],attest:Y,bm:['',y],ts:['',addDays(d,-2)],diet:['','Heart Healthy'],dvt:['','LMWH'],pt:['',y],ot:['',y],proc:['','MRI brain done'],edd:['',t1],dest:['','Home'],dcint:['','Incomplete'],dcmdr:['','Pended'],transport:['','Family / friend']}),
+      mk('7W-16B','Intern D','TIA','Existing',2,{hc:Y,vitals:'C',io:'C',avatar:'C',fsg:'N',labrev:'C',vst:Y,note:['','Progress'],attest:Y,bm:['',y],ts:['',addDays(d,1)],diet:['','Heart Healthy'],dvt:['','LMWH'],pt:['',y],ot:['',y],proc:['','MRI brain done'],edd:['',t1],dest:['','Home'],dcint:['','Incomplete'],dcmdr:['','Pended'],transport:['','Family / friend']}),
     ],
     admits:[
       admit('7W-07A','Intern B','AFib with RVR','ED Admit','Direct','08:40',['edcourse','visit','problist','medadm','pain','bm','medrec','labord','hpi','pt','ot','handoff'],{diet:'Heart Healthy',dvt:'DOAC',ap:'Pended',note:'Pended'}),
@@ -3219,7 +3220,7 @@ function flagsFor(p){
   const s = state.settings, d = state.boardDate, c = p.cells, f = [];
   if(ALL_COLS.some(col => c[col.k].s === 'X' && isStatusType(colCfg(col.k).type))) f.push(['bad','Panic / needs order']);
   if(isISO(c.edd.t)){ const n = daysBetween(c.edd.t, d); if(n > 0) f.push(['bad',`EDD passed ${fmtShort(c.edd.t)}`]); else if(n === 0) f.push(['info','EDD today']); else if(n === -1) f.push(['info','EDD tomorrow']); }
-  if(isISO(c.ts.t) && daysBetween(c.ts.t, d)*24 >= s.tsHours) f.push(['warn','T&S expired']);
+  if(isISO(c.ts.t) && c.ts.t < d) f.push(['warn','T&S expired']);
   if(!c.dvt.t) f.push(['warn','No DVT ppx']);
   if(c.diet && COLMAP.diet && !colHidden('diet') && /^\s*npo\b/i.test(String(c.diet.t || ''))) f.push(['warn','NPO']);   // v324
   if(isISO(c.bm.t)){ const n = daysBetween(c.bm.t, d); if(n >= s.bmDays) f.push(['warn',`No BM ${n}d`]); }
@@ -3605,7 +3606,7 @@ function commitGtt(p, r, el){
   if(JSON.stringify(items) !== JSON.stringify(gttItems(r.cells[p.k])) || (items.length && r.cells[p.k].t === 'N/A')) setCell(p.kind, p.id, p.k, {items, s:'', t:''});
 }
 /* v309: Consults — services following the patient, each with the date of their last note and a signed-off date */
-const CONS_LIST = [['Anesthesia', 'Anesthesia', 'anes'], ['Cardiology', 'Cards', 'cards'], ['Cardiothoracic Surgery', 'CT Surg', 'ctsurg cts cardiac surgery thoracic surgery'], ['Critical Care', 'Critical Care', 'icu micu'], ['Endocrinology', 'Endocrine', 'endo'], ['ENT', 'ENT', 'otolaryngology ear nose throat'], ['EP', 'EP', 'electrophysiology cardiology arrhythmia'], ['Heart Failure', 'HF', 'chf advanced heart failure cardiology'],
+const CONS_LIST = [['Anesthesia', 'Anesthesia', 'anes'], ['Cardiology', 'Cards', 'cards'], ['Cardiothoracic Surgery', 'CT Surg', 'ctsurg cts cardiac surgery thoracic surgery'], ['CASAC', 'CASAC', 'casac substance use counselor addiction alcohol'], ['CATCH', 'CATCH', 'catch addiction consult substance use opioid alcohol'], ['Critical Care', 'Critical Care', 'icu micu'], ['Endocrinology', 'Endocrine', 'endo'], ['ENT', 'ENT', 'otolaryngology ear nose throat'], ['EP', 'EP', 'electrophysiology cardiology arrhythmia'], ['Heart Failure', 'HF', 'chf advanced heart failure cardiology'],
   ['Gastroenterology', 'GI', 'gi hepatology liver'], ['Geriatrics', 'Geri', 'geri'], ['Hematology', 'Heme', 'heme'], ['Infectious Disease', 'ID', 'id'], ['Interventional Radiology', 'IR', 'ir radiology'], ['Nephrology', 'Renal', 'renal'], ['Neurology', 'Neuro', 'neuro stroke'],
   ['Neurosurgery', 'NSGY', 'nsgy nsx neurosurg'], ['Obstetrics/Gynecology', 'OB/GYN', 'ob gyn obgyn obstetrics gynecology'], ['Oncology', 'Onc', 'onc'], ['Ophthalmology', 'Ophtho', 'ophtho eye'], ['Orthopedics', 'Ortho', 'ortho'],
   ['Pain Management', 'Pain', 'pain'], ['Palliative Care', 'Pall Care', 'pall palliative pc'], ['Plastic Surgery', 'Plastics', 'plastics'], ['PM&R', 'PM&R', 'pmr physiatry rehab'], ['Podiatry', 'Podiatry', 'pod'],
@@ -4827,7 +4828,7 @@ function openPop(cellEl, focusEditor=false){
   } else if(col.type === 'date'){
     body += `<div class="ed"><input type="date" data-ed value="${esc(isISO(cell.t)?cell.t:'')}" ${cell.t==='N/A'?'disabled':''}><button class="btn sm" data-today>Today</button><button class="btn sm ${cell.t==='N/A'?'primary':''}" data-na>N/A</button></div>`;
     if(col.k === 'bm' && isISO(cell.t) && daysBetween(cell.t, state.boardDate) > 1) body += `<button class="btn sm ${cell.ck === state.boardDate ? 'primary' : ''}" data-bmck style="margin-top:8px;width:100%">${cell.ck === state.boardDate ? '✓ Checked today — still no BM since ' : 'Still no BM since '}${esc(fmtShort(cell.t))} — mark checked</button>`;
-    if(col.k === 'ts' && tsExpired(cell.t)) body += `<div class="muted" style="font-size:11.5px;margin-top:6px">This T&amp;S has expired — enter the new one, or N/A if none is needed.</div>`;
+    if(col.k === 'ts' && tsExpired(cell.t)) body += `<div class="muted" style="font-size:11.5px;margin-top:6px">This T&amp;S has expired — enter the new one’s expiry date, or N/A if none is needed.</div>`;
   } else {
     const rv = statusy ? [] : recentVals(col.k).filter(v => v !== cell.t);
     body += `<div class="ed"><input type="text" data-ed value="${esc(cell.t)}" placeholder="${statusy?'Comment (optional)':'Type here'}" enterkeyhint="done" ${rv.length ? 'list="edRecent"' : ''}>${rv.length ? `<datalist id="edRecent">${rv.map(v => `<option value="${esc(v)}">`).join('')}</datalist>` : ''}</div>`;
@@ -5984,9 +5985,8 @@ function settings(){
     ${isIcuBoard() || (s.residents || []).length ? `<label class="f" style="margin-top:14px">Other residents <span class="muted" style="font-weight:400">— ICU co-residents who split admissions with you; they can be assigned admissions but aren’t interns (no intern column, caps or sign-in)</span></label>
     <div id="sResList" class="ilist">${(s.residents || []).map(n => resRowHTML(n)).join('')}</div>
     <button class="btn sm" id="sAddRes" type="button">+ Add resident</button>` : ''}
-</section><section class="setpane" data-pane="flags" hidden><h4>🚩 Flags &amp; timers</h4><p class="muted small">When cells turn orange or red and when flags appear. T&amp;S turns orange the day before it expires and red once expired; Last BM turns red after the “no BM” days.</p>
+</section><section class="setpane" data-pane="flags" hidden><h4>🚩 Flags &amp; timers</h4><p class="muted small">When cells turn orange or red and when flags appear. T&amp;S (enter its expiry date) turns orange on the day it expires and red once that date has passed; Last BM turns red after the “no BM” days.</p>
     <div style="display:flex;gap:10px">
-      <div style="flex:1"><label class="f">T&amp;S valid (hours)</label><input type="number" id="sTs" min="1" value="${s.tsHours}"></div>
       <div style="flex:1"><label class="f">Flag no BM after (days)</label><input type="number" id="sBm" min="1" value="${s.bmDays}"></div>
       <div style="flex:1"></div>
     </div>
@@ -6094,7 +6094,7 @@ function settings(){
           rr.forEach(r => { if(r.orig && r.orig !== r.name) state.admits.forEach(a => { if(a.intern === r.orig) a.intern = r.name; }); state.patients.forEach(p => { if(r.orig && r.orig !== r.name && p.intern === r.orig) p.intern = r.name; }); });
           s.residents = [...new Set(rr.map(r => r.name))]; }   // v351: one row per resident
         s.internCaps = Object.fromEntries(keep.filter(r => r.cap > 0).map(r => [r.name, r.cap]));
-        s.tsHours = Math.max(1, +$('#sTs').value || 72);
+        if($('#sTs')) s.tsHours = Math.max(1, +$('#sTs').value || 72);
         s.bmDays = Math.max(1, +$('#sBm').value || 2);
         s.losDays = Math.max(2, Math.round(+$('#sLos').value || 7));
         s.ldtDays = Math.max(1, Math.round(+$('#sLdt').value || 7));
@@ -9857,6 +9857,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:392, d:'2026-12-15', items:['<b>T&amp;S</b> now means the <b>expiry date</b> (column renamed T&amp;S exp): it turns light orange on the day it expires and red once that date has passed. The “T&amp;S valid (hours)” setting is gone.', 'Consults: <b>CATCH</b> and <b>CASAC</b> added.']},
   {v:391, d:'2026-12-15', items:['Dispo: new <b>Med Ready</b> checkbox column (first in the Dispo group, also in the Rounds Dispo section) — tick when the patient is medically ready for discharge; it stays ticked day to day until you untick it.']},
   {v:390, d:'2026-12-15', items:['Problems: <b>Chronic venous insufficiency</b> (I87.2), <b>Myalgias</b> (M79.10) and <b>Parkinsonism</b> (G20.C) added to the problem list.']},
   {v:389, d:'2026-12-14', items:['Problems: <b>PT-OT</b> added to the problem list (Other / general · Z74.09) — type “PT”, “OT” or “PT-OT” to find it.']},
