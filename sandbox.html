@@ -390,6 +390,25 @@ tr.rowpulse td{animation:pulse 1.6s ease-out}
 .leftbtn.amabtn{border-color:#EA4335;color:#EA4335}
 .seqama{margin-left:4px;font-size:9px !important;padding:0 5px !important}
 .dchead.amahead{color:#c5221f}
+/* v395: Discharges → Upcoming week */
+.dcweek{display:grid;grid-template-columns:repeat(7,minmax(150px,1fr));gap:8px;padding:10px 12px;min-width:1100px}
+.dcday{background:var(--head);border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;min-height:180px}
+.dcday.today{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.dcday.wkend .dcdh{color:var(--muted)}
+.dcdh{padding:7px 9px 6px;border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:6px}
+.dcdh b{font-size:13.5px}.dcdh .dt{font-size:12px;color:var(--muted)}.dcdh .n{margin-left:auto;font-weight:800;font-size:13px}
+.dcdh .tg{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--accent)}
+.dcdb{padding:7px;display:flex;flex-direction:column;gap:6px;flex:1}
+.dcbox{background:var(--panel);border:1px solid var(--line2);border-left:4px solid var(--line2);border-radius:6px;padding:6px 8px;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.dcbox:hover{background:var(--hover)}
+.dcbox.rdy{border-left-color:#34A853}.dcbox.mr{border-left-color:#1a73e8}.dcbox.late{border-left-color:#EA4335}
+.dcbox .t1{display:flex;align-items:baseline;gap:6px}.dcbox .t1 b{font-size:13px}.dcbox .t1 .muted{font-size:11.5px;margin-left:auto;white-space:nowrap}
+.dcbox .pr{font-size:12px;margin:2px 0 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dcbox .tags{display:flex;flex-wrap:wrap;gap:4px}
+.dcbox .tg{font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:9px;background:var(--head);color:var(--muted);white-space:nowrap}
+.dcbox .tg.ok{background:rgba(52,168,83,.15);color:#188038}.dcbox .tg.mr{background:rgba(26,115,232,.12);color:#1967d2}.dcbox .tg.bad{background:var(--bad-bg);color:var(--bad-ink)}
+.dcdb .none{color:var(--muted);font-size:12px;text-align:center;padding:12px 0}
+.dcnoedd{padding:2px 12px 12px;font-size:12.5px;color:var(--muted)}
 .grid th.amath{background:var(--bad-bg) !important;color:var(--bad-ink)}
 td.amacb.on{background:rgba(234,67,53,.10)}
 td.amacb input{accent-color:#EA4335}
@@ -2051,7 +2070,8 @@ body.touch .lrow{padding:14px 16px}
     <!-- DISCHARGES -->
     <section class="view" id="view-discharges">
       <div class="summary" id="dcSummary"></div>
-      <div class="toolbar"><span class="privacy">Patients whose EDD is today or tomorrow (and anyone with Status = Discharge). Change the EDD on the Census tab or right here.</span>
+      <div class="toolbar"><div class="seg" id="dcSeg"><button data-v="list" class="on" title="Today and tomorrow, with every discharge field">Today &amp; tomorrow</button><button data-v="week" title="Anticipated discharges for the next 7 days, by EDD">Upcoming week</button></div>
+        <span class="privacy" id="dcHint">Patients whose EDD is today or tomorrow (and anyone with Status = Discharge). Change the EDD on the Census tab or right here.</span>
         <div class="spacer"></div>
         <button class="btn sm primary" data-idtall title="Talking points for social work / IDT rounds — every patient">🗣 IDT rounds</button>
         <div class="advwrap"><button class="btn sm" id="dcAdvBtn">Advanced ▾</button>
@@ -2124,7 +2144,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '394';
+const APP_VERSION = '395';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -4248,6 +4268,33 @@ function ctlHTML(p, k){
   if(cfg.type === 'text') return `<td style="min-width:${cfg.size==='wide'?240:150}px"><input class="cell" data-field="cell:${k}" data-kind="p" data-id="${p.id}" value="${esc(v)}"></td>`;
   return `<td>${cellHTML(p.cells[k], cfg, 'p', p.id, 0, 0, false)}</td>`;
 }
+// v395: Upcoming week — anticipated discharges as boxes under each of the next 7 days (by EDD)
+function dcWeekHTML(){
+  const d = state.boardDate, days = [...Array(7)].map((_, i) => addDays(d, i)), by = Object.fromEntries(days.map(x => [x, []]));
+  const noEdd = [];
+  state.patients.forEach(p => {
+    if(p.ama) return;
+    const e = p.cells.edd && p.cells.edd.t;
+    if(p.status === 'Discharge' || (isISO(e) && e < d)) by[d].push(p);
+    else if(isISO(e) && by[e]) by[e].push(p);
+    else if(!isISO(e)) noEdd.push(p);
+  });
+  const wd = iso => new Date(iso + 'T12:00:00').toLocaleDateString('en-US', {weekday:'short'});
+  const box = p => {
+    const e = p.cells.edd && p.cells.edd.t, n = dcSigned(p), rdy = n === DC_KEYS.length, late = isISO(e) && e < d;
+    const mr = !!(p.cells.medready && p.cells.medready.t), dest = p.cells.dest && p.cells.dest.t;
+    const tags = [rdy ? '<span class="tg ok">Ready for DC</span>' : `<span class="tg">${n}/${DC_KEYS.length} signed</span>`,
+      mr ? '<span class="tg mr">Med Ready</span>' : '', dest ? `<span class="tg">${esc(dest)}</span>` : '',
+      late ? `<span class="tg bad">Past EDD ${esc(fmtShort(e))}</span>` : '', p.status === 'Discharge' && !late && e !== d ? '<span class="tg">Status: Discharge</span>' : ''].join('');
+    return `<button class="dcbox${rdy ? ' rdy' : late ? ' late' : mr ? ' mr' : ''}" data-dcbox="${p.id}" title="${esc(p.problem || '')}"><div class="t1"><b>${esc(p.bed || '—')}</b><span class="muted">${esc(p.intern || '')}</span></div><div class="pr">${esc(p.problem || '')}</div><div class="tags">${tags}</div></button>`;
+  };
+  const total = days.reduce((a, x) => a + by[x].length, 0);
+  return `<div class="dchead">Upcoming week — ${esc(fmtShort(d))} to ${esc(fmtShort(days[6]))} <span class="muted">· ${total} anticipated discharge${total === 1 ? '' : 's'}</span></div>
+    <div class="dcweek">${days.map((x, i) => { const dow = new Date(x + 'T12:00:00').getDay();
+      return `<div class="dcday${i === 0 ? ' today' : ''}${dow === 0 || dow === 6 ? ' wkend' : ''}"><div class="dcdh"><b>${wd(x)}</b><span class="dt">${esc(fmtShort(x))}</span>${i === 0 ? '<span class="tg">Today</span>' : i === 1 ? '<span class="tg">Tomorrow</span>' : ''}<span class="n">${by[x].length || ''}</span></div>
+        <div class="dcdb">${by[x].length ? by[x].sort((a, b) => (a.bed || '').localeCompare(b.bed || '', undefined, {numeric:true})).map(box).join('') : '<div class="none">—</div>'}</div></div>`; }).join('')}</div>
+    ${noEdd.length ? `<div class="dcnoedd"><b>No EDD yet:</b> ${noEdd.map(p => esc(p.bed || '—')).join(', ')} — set it on the Census tab.</div>` : ''}`;
+}
 function renderDischarges(){
   const d = state.boardDate, B = {today:[], tomorrow:[], past:[]};
   state.patients.forEach(p => { if(p.ama) return; const b = dcBucket(p); if(b) B[b].push(p); });
@@ -4276,6 +4323,10 @@ function renderDischarges(){
     });
     return h + `</tbody></table>`;
   };
+  const wk = ui.dcView === 'week';
+  document.querySelectorAll('#dcSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === (wk ? 'week' : 'list')));
+  if($('#dcHint')) $('#dcHint').textContent = wk ? 'Everyone with an EDD in the next 7 days (past-EDD and Status = Discharge patients sit under today). Tap a box to open that patient.' : 'Patients whose EDD is today or tomorrow (and anyone with Status = Discharge). Change the EDD on the Census tab or right here.';
+  if(wk){ $('#dcGrid').innerHTML = amaSection() + dcWeekHTML(); return; }
   $('#dcGrid').innerHTML = amaSection() +
       section(`Today — ${fmtLong(d)}`, B.today, 'No discharges planned for today.')
     + section(`Tomorrow — ${fmtLong(addDays(d,1))}`, B.tomorrow, 'No discharges planned for tomorrow.')
@@ -5793,6 +5844,13 @@ $('#summary').addEventListener('click', e => {
   const s = e.target.closest('[data-f]'); if(!s) return; e.preventDefault();
   if(s.dataset.f.startsWith('tab:')){ ui.tab = s.dataset.f.slice(4); saveUI(); renderChrome(); return; }
   ui.filter = s.dataset.f; saveUI(); renderCensus();
+});
+$('#dcSeg').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; ui.dcView = b.dataset.v; saveUI(); renderDischarges(); });
+$('#dcGrid').addEventListener('click', e => {
+  const b = e.target.closest('[data-dcbox]'); if(!b) return; const id = b.dataset.dcbox, p = rowOf('p', id); if(!p) return;
+  const bk = dcBucket(p);
+  if(bk === 'today' || bk === 'tomorrow' || bk === 'past'){ ui.dcView = 'list'; saveUI(); renderDischarges(); cmdPulse('p', id, false, '#dcGrid'); return; }
+  ui.tab = 'census'; saveUI(); renderChrome(); setTimeout(() => cmdPulse('p', id, false, '#censusGrid'), 60);
 });
 $('#admitSeg').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; ui.admitView = b.dataset.a; saveUI(); renderAdmits(); });
 $('#internFilter').addEventListener('change', e => { ui.intern = e.target.value; saveUI(); renderCensus(); });
@@ -10046,6 +10104,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:395, d:'2026-12-15', items:['Discharges: new <b>Upcoming week</b> view — the next 7 days side by side, with a box for each anticipated discharge under its EDD (bed, intern, problem, signed count, Med Ready, disposition). Past-EDD and Status = Discharge patients sit under today. Tap a box to jump to that patient. Switch with <b>Today &amp; tomorrow / Upcoming week</b> at the top.']},
   {v:394, d:'2026-12-15', items:['Consults: <b>Rad Onc</b> (Radiation Oncology) added.']},
   {v:393, d:'2026-12-15', items:['Consults: <b>EAT</b> added.']},
   {v:392, d:'2026-12-15', items:['<b>T&amp;S</b> now means the <b>expiry date</b> (column renamed T&amp;S exp): it turns light orange on the day it expires and red once that date has passed. The “T&amp;S valid (hours)” setting is gone.', 'Consults: <b>CATCH</b> and <b>CASAC</b> added.']},
