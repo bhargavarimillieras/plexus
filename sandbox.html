@@ -2089,8 +2089,7 @@ body.touch .lrow{padding:14px 16px}
     <!-- DISCHARGES -->
     <section class="view" id="view-discharges">
       <div class="summary" id="dcSummary"></div>
-      <div class="toolbar"><div class="seg" id="dcSeg"><button data-v="list" class="on" title="Today and tomorrow, with every discharge field">Today &amp; tomorrow</button><button data-v="week" title="Anticipated discharges for the next 7 days, by EDD">Upcoming week</button></div>
-        <span class="privacy" id="dcHint">Patients whose EDD is today or tomorrow (and anyone with Status = Discharge). Change the EDD on the Census tab or right here.</span>
+      <div class="toolbar"><span class="privacy" id="dcHint">Upcoming week on top: drag a box to another day to change the EDD (on iPad: press and hold, then drag). Below: today and tomorrow with every discharge field.</span>
         <div class="spacer"></div>
         <button class="btn sm primary" data-idtall title="Talking points for social work / IDT rounds — every patient">🗣 IDT rounds</button>
         <div class="advwrap"><button class="btn sm" id="dcAdvBtn">Advanced ▾</button>
@@ -2163,7 +2162,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '398';
+const APP_VERSION = '399';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -3723,7 +3722,7 @@ const CONS_LIST = [['Anesthesia', 'Anesthesia', 'anes'], ['Cardiology', 'Cards',
   ['Gastroenterology', 'GI', 'gi gastro liver'], ['Hepatology', 'Hepatology', 'hep hepatology liver'], ['Transplant Hepatology', 'Tx Hepatology', 'transplant hepatology liver tx hep'], ['Transplant ID', 'Tx ID', 'transplant id infectious disease tx'], ['Transplant Renal', 'Tx Renal', 'transplant renal nephrology kidney tx'], ['Geriatrics', 'Geri', 'geri'], ['Hematology', 'Heme', 'heme'], ['Infectious Disease', 'ID', 'id'], ['Interventional Radiology', 'IR', 'ir radiology'], ['Nephrology', 'Renal', 'renal'], ['Neurology', 'Neuro', 'neuro stroke'],
   ['Neurosurgery', 'NSGY', 'nsgy nsx neurosurg'], ['Obstetrics/Gynecology', 'OB/GYN', 'ob gyn obgyn obstetrics gynecology'], ['Oncology', 'Onc', 'onc'], ['Radiation Oncology', 'Rad Onc', 'radonc rad onc radiation oncology xrt rt'], ['Ophthalmology', 'Ophtho', 'ophtho eye'], ['Orthopedics', 'Ortho', 'ortho'],
   ['Pain Management', 'Pain', 'pain'], ['Palliative Care', 'Pall Care', 'pall palliative pc'], ['Plastic Surgery', 'Plastics', 'plastics'], ['PM&R', 'PM&R', 'pmr physiatry rehab'], ['Podiatry', 'Podiatry', 'pod'],
-  ['Psychiatry', 'Psych', 'psych cl'], ['Pulmonology', 'Pulm', 'pulm'], ['Rheumatology', 'Rheum', 'rheum'], ['Surgery', 'Surg', 'surg gen surg acs'], ['Toxicology', 'Tox', 'tox poison'], ['Urology', 'Uro', 'uro gu'], ['Vascular Surgery', 'Vascular', 'vascular vasc surgery vs']]
+  ['Psychiatry', 'Psych', 'psych cl'], ['Pulmonology', 'Pulm', 'pulm'], ['Pulmonary Hypertension', 'Pulm HTN', 'pulm htn ph pah pulmonary hypertension'], ['Rheumatology', 'Rheum', 'rheum'], ['Surgery', 'Surg', 'surg gen surg acs'], ['Toxicology', 'Tox', 'tox poison'], ['Urology', 'Uro', 'uro gu'], ['Vascular Surgery', 'Vascular', 'vascular vasc surgery vs']]
   .sort((a, b) => a[0].localeCompare(b[0]));
 const CONS_SHORT = Object.fromEntries(CONS_LIST.map(c => [c[0], c[1]]));
 /* v316: your own additions to the Consults and GTT lists — kept on this device and in each board's settings, so they travel in backups */
@@ -4358,11 +4357,8 @@ function renderDischarges(){
     });
     return h + `</tbody></table>`;
   };
-  const wk = ui.dcView === 'week';
-  document.querySelectorAll('#dcSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === (wk ? 'week' : 'list')));
-  if($('#dcHint')) $('#dcHint').textContent = wk ? 'Everyone with an EDD in the next 7 days (past-EDD and Status = Discharge patients sit under today). Drag a box to another day to change the EDD (on iPad: press and hold, then drag). Tap a box to open that patient.' : 'Patients whose EDD is today or tomorrow (and anyone with Status = Discharge). Change the EDD on the Census tab or right here.';
-  if(wk){ $('#dcGrid').innerHTML = amaSection() + dcWeekHTML(); return; }
-  $('#dcGrid').innerHTML = amaSection() +
+  // v399: Upcoming week on top, today / tomorrow tables underneath (no more switching)
+  $('#dcGrid').innerHTML = amaSection() + dcWeekHTML() +
       section(`Today — ${fmtLong(d)}`, B.today, 'No discharges planned for today.')
     + section(`Tomorrow — ${fmtLong(addDays(d,1))}`, B.tomorrow, 'No discharges planned for tomorrow.')
     + (B.past.length ? section('Past EDD — still on census', B.past, '') : '');
@@ -5880,7 +5876,6 @@ $('#summary').addEventListener('click', e => {
   if(s.dataset.f.startsWith('tab:')){ ui.tab = s.dataset.f.slice(4); saveUI(); renderChrome(); return; }
   ui.filter = s.dataset.f; saveUI(); renderCensus();
 });
-$('#dcSeg').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; ui.dcView = b.dataset.v; saveUI(); renderDischarges(); });
 // v396: drag a box to another day → that patient's EDD (and the Census) changes. Mouse: drag. Touch: press and hold ~0.3 s, then drag (a quick swipe still scrolls).
 let dcDrag = null, dcNoClick = 0;
 function dcDragMove(x, y){
@@ -5907,7 +5902,7 @@ function dcDragEnd(drop){
   toast(`${p.bed || 'Patient'}: EDD → ${wd} ${fmtShort(to)}${wasDc ? ' · status back to Existing' : ''}`);
 }
 $('#dcGrid').addEventListener('pointerdown', e => {
-  const box = e.target.closest('[data-dcbox]'); if(!box || e.button > 0 || ui.dcView !== 'week') return;
+  const box = e.target.closest('[data-dcbox]'); if(!box || e.button > 0) return;
   dcDrag = {id:box.dataset.dcbox, box, from:box.closest('[data-dcday]') && box.closest('[data-dcday]').dataset.dcday, x:e.clientX, y:e.clientY, touch:e.pointerType !== 'mouse', ghost:null, over:null};
   if(dcDrag.touch) dcDrag.timer = setTimeout(dcDragStart, 300);
 });
@@ -5924,7 +5919,7 @@ $('#dcGrid').addEventListener('contextmenu', e => { if(e.target.closest('[data-d
 $('#dcGrid').addEventListener('click', e => {
   const b = e.target.closest('[data-dcbox]'); if(!b) return; if(Date.now() - dcNoClick < 400) return; const id = b.dataset.dcbox, p = rowOf('p', id); if(!p) return;
   const bk = dcBucket(p);
-  if(bk === 'today' || bk === 'tomorrow' || bk === 'past'){ ui.dcView = 'list'; saveUI(); renderDischarges(); cmdPulse('p', id, false, '#dcGrid'); return; }
+  if(bk === 'today' || bk === 'tomorrow' || bk === 'past'){ cmdPulse('p', id, false, '#dcGrid'); return; }   // its row in the tables below
   ui.tab = 'census'; saveUI(); renderChrome(); setTimeout(() => cmdPulse('p', id, false, '#censusGrid'), 60);
 });
 $('#admitSeg').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; ui.admitView = b.dataset.a; saveUI(); renderAdmits(); });
@@ -10179,6 +10174,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:399, d:'2026-12-15', items:['Discharges: the <b>Upcoming week</b> now sits at the top with the <b>Today / Tomorrow</b> tables (every discharge dropdown) right below it — no more switching. Tapping a box for today or tomorrow jumps to its row.', 'Consults: <b>Pulm HTN</b> (Pulmonary Hypertension) added.']},
   {v:398, d:'2026-12-15', items:['Consults: the service picker is now a <b>searchable dropdown</b> — type to filter (or tap ▾ to see the whole list), then tap a service or use ↑ ↓ and Enter. Typing a name that isn’t there still adds it.', 'Consults: <b>Hepatology</b>, <b>Transplant Hepatology</b>, <b>Transplant ID</b> and <b>Transplant Renal</b> added.']},
   {v:397, d:'2026-12-15', items:['Consults: <b>Vascular</b> (Vascular Surgery) added.']},
   {v:396, d:'2026-12-15', items:['Discharges → Upcoming week: <b>drag a patient’s box to another day</b> to change their EDD — the Census updates too (on iPad: press and hold, then drag). Undo works as usual.', 'Avatar → Vascular access: <b>Fistula</b>, with just R / L (it’s always in the arm).', 'DVT PPx: <b>Mechanical PPX</b> added.']},
