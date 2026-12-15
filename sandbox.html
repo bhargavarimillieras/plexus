@@ -1064,6 +1064,19 @@ body.touch .gttsearch input{font-size:16px;padding:9px 11px}
 .consoff{border:1px solid var(--line2);background:var(--panel);border-radius:12px;padding:2px 8px;font-size:11px;font-weight:600;cursor:pointer;color:var(--muted);white-space:nowrap}
 .consoff.on{background:#E6F4EA;border-color:#34A853;color:#137333}
 .conschips{display:flex;flex-wrap:wrap;gap:5px;max-height:170px;overflow:auto}
+/* v398: the service picker is a searchable dropdown list (was a grid of chips) */
+.consdd{position:relative;margin-bottom:8px}.consdd .gttsearch{margin-bottom:0}
+.consddbtn{border:1px solid var(--line2);background:var(--panel);border-radius:7px;padding:0 10px;cursor:pointer;color:var(--muted);font-size:13px}
+.consdd.ddopen .consddbtn{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.conschips.ddlist{display:none;flex-direction:column;flex-wrap:nowrap;gap:0;max-height:240px;overflow:auto;margin-top:4px;border:1px solid var(--line2);border-radius:8px;background:var(--panel);box-shadow:0 6px 18px rgba(0,0,0,.12)}
+.consdd.ddopen .conschips.ddlist{display:flex}
+.ddlist .conschipw{display:flex;border-top:1px solid var(--line)}.ddlist .conschipw:first-child{border-top:0}.ddlist .conschipw[hidden]{display:none}
+.ddlist .conschip{flex:1;display:flex;align-items:baseline;gap:8px;border:0;border-radius:0;background:none;padding:7px 10px;font-size:13px;text-align:left}
+.ddlist .conschip .sh{margin-left:auto;font-size:11.5px;color:var(--muted);white-space:nowrap}
+.ddlist .conschip:hover,.ddlist .conschip.hl{background:var(--hover)}.ddlist .conschip.mine{border:0;font-style:italic}
+.ddlist .conschipx{position:static;align-self:center;margin-right:8px;display:block;flex:none}
+.ddlist .gttnone{padding:8px 10px}
+body.touch .ddlist .conschip{padding:11px 12px;font-size:15px}body.touch .conschips.ddlist{max-height:300px}
 .conschip{border:1px solid var(--line2);background:var(--panel);border-radius:12px;padding:3px 9px;font-size:12px;cursor:pointer;color:var(--ink)}
 .conschip:hover{border-color:var(--accent)}.conschip[hidden]{display:none}
 body.touch .consrow{padding:6px 8px}body.touch .consoff{padding:6px 10px;font-size:12.5px}body.touch .consnote input{font-size:15px;width:140px}body.touch .conschip{padding:7px 12px;font-size:14px}body.touch .conschips{max-height:200px}
@@ -2150,7 +2163,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '397';
+const APP_VERSION = '398';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -3707,7 +3720,7 @@ function commitGtt(p, r, el){
 }
 /* v309: Consults — services following the patient, each with the date of their last note and a signed-off date */
 const CONS_LIST = [['Anesthesia', 'Anesthesia', 'anes'], ['Cardiology', 'Cards', 'cards'], ['Cardiothoracic Surgery', 'CT Surg', 'ctsurg cts cardiac surgery thoracic surgery'], ['CASAC', 'CASAC', 'casac substance use counselor addiction alcohol'], ['CATCH', 'CATCH', 'catch addiction consult substance use opioid alcohol'], ['EAT', 'EAT', 'eat'], ['Critical Care', 'Critical Care', 'icu micu'], ['Endocrinology', 'Endocrine', 'endo'], ['ENT', 'ENT', 'otolaryngology ear nose throat'], ['EP', 'EP', 'electrophysiology cardiology arrhythmia'], ['Heart Failure', 'HF', 'chf advanced heart failure cardiology'],
-  ['Gastroenterology', 'GI', 'gi hepatology liver'], ['Geriatrics', 'Geri', 'geri'], ['Hematology', 'Heme', 'heme'], ['Infectious Disease', 'ID', 'id'], ['Interventional Radiology', 'IR', 'ir radiology'], ['Nephrology', 'Renal', 'renal'], ['Neurology', 'Neuro', 'neuro stroke'],
+  ['Gastroenterology', 'GI', 'gi gastro liver'], ['Hepatology', 'Hepatology', 'hep hepatology liver'], ['Transplant Hepatology', 'Tx Hepatology', 'transplant hepatology liver tx hep'], ['Transplant ID', 'Tx ID', 'transplant id infectious disease tx'], ['Transplant Renal', 'Tx Renal', 'transplant renal nephrology kidney tx'], ['Geriatrics', 'Geri', 'geri'], ['Hematology', 'Heme', 'heme'], ['Infectious Disease', 'ID', 'id'], ['Interventional Radiology', 'IR', 'ir radiology'], ['Nephrology', 'Renal', 'renal'], ['Neurology', 'Neuro', 'neuro stroke'],
   ['Neurosurgery', 'NSGY', 'nsgy nsx neurosurg'], ['Obstetrics/Gynecology', 'OB/GYN', 'ob gyn obgyn obstetrics gynecology'], ['Oncology', 'Onc', 'onc'], ['Radiation Oncology', 'Rad Onc', 'radonc rad onc radiation oncology xrt rt'], ['Ophthalmology', 'Ophtho', 'ophtho eye'], ['Orthopedics', 'Ortho', 'ortho'],
   ['Pain Management', 'Pain', 'pain'], ['Palliative Care', 'Pall Care', 'pall palliative pc'], ['Plastic Surgery', 'Plastics', 'plastics'], ['PM&R', 'PM&R', 'pmr physiatry rehab'], ['Podiatry', 'Podiatry', 'pod'],
   ['Psychiatry', 'Psych', 'psych cl'], ['Pulmonology', 'Pulm', 'pulm'], ['Rheumatology', 'Rheum', 'rheum'], ['Surgery', 'Surg', 'surg gen surg acs'], ['Toxicology', 'Tox', 'tox poison'], ['Urology', 'Uro', 'uro gu'], ['Vascular Surgery', 'Vascular', 'vascular vasc surgery vs']]
@@ -3735,12 +3748,12 @@ const consRowHTML = (n, it) => `<div class="consrow ${it && it.off ? 'off' : ''}
   <label class="consname" title="${esc(n)}"><input type="checkbox" data-cons="${esc(n)}" checked><b>${esc(consShort(n))}</b></label>
   <label class="consnote" title="Date of their last note"><span>Last note</span><input type="date" data-consd value="${esc(it && isISO(it.d) ? it.d : '')}" max="${state.boardDate}"></label>
   <button type="button" class="consoff ${it && it.off ? 'on' : ''}" data-consoff data-offd="${esc(it && it.off ? it.off : '')}" title="${it && it.off ? 'Signed off ' + fmtShort(it.off) + ' — tap to undo' : 'Tap when they sign off'}">${it && it.off ? '✓ Signed off' : 'Signed off'}</button></div>`;
-const consChipHTML = n => { const mine = !CONS_LIST.some(c => c[0] === n); return `<span class="conschipw"><button type="button" class="conschip ${mine ? 'mine' : ''}" data-conspick="${esc(n)}" data-q="${esc(consQ(n))}" title="${esc(n)}${mine ? ' (added by you)' : ''}">${esc(consShort(n))}</button>${mine ? `<button type="button" class="conschipx" data-consforget="${esc(n)}" title="Remove ${esc(n)} from your list">✕</button>` : ''}</span>`; };
+const consChipHTML = n => { const mine = !CONS_LIST.some(c => c[0] === n); return `<span class="conschipw"><button type="button" class="conschip ${mine ? 'mine' : ''}" data-conspick="${esc(n)}" data-q="${esc(consQ(n))}" title="${esc(n)}${mine ? ' (added by you)' : ''}"><span>${esc(n)}</span>${consShort(n) !== n ? `<span class="sh">${esc(consShort(n))}</span>` : mine ? '<span class="sh">yours</span>' : ''}</button>${mine ? `<button type="button" class="conschipx" data-consforget="${esc(n)}" title="Remove ${esc(n)} from your list">✕</button>` : ''}</span>`; };
 function consPopHTML(cell){
   const items = consItems(cell), has = n => items.some(i => i.k.toLowerCase() === n.toLowerCase());
-  return `<div class="gttsearch"><input type="search" data-consq placeholder="Search or add a service (cards, ID, pall…)" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><button class="btn sm" data-consadd hidden>Add</button></div>
-    <div class="consfol">${items.map(it => consRowHTML(it.k, it)).join('')}<div class="muted small consempty" ${items.length ? 'hidden' : ''}>No consults yet — tap a service below.</div></div>
-    <div class="conschips">${consAll().filter(n => !has(n)).map(consChipHTML).join('')}<span class="muted small gttnone" hidden></span></div>`;
+  return `<div class="consdd"><div class="gttsearch"><input type="search" data-consq placeholder="Search or add a service (cards, ID, pall…)" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" role="combobox" aria-expanded="false"><button type="button" class="consddbtn" data-consdd title="Show all services" aria-label="Show all services">▾</button><button class="btn sm" data-consadd hidden>Add</button></div>
+    <div class="conschips ddlist" role="listbox">${consAll().filter(n => !has(n)).map(consChipHTML).join('')}<span class="muted small gttnone" hidden></span></div></div>
+    <div class="consfol">${items.map(it => consRowHTML(it.k, it)).join('')}<div class="muted small consempty" ${items.length ? 'hidden' : ''}>No consults yet — search or tap ▾ to pick a service.</div></div>`;
 }
 function wireConsPop(el){
   const fol = el.querySelector('.consfol'), chips = el.querySelector('.conschips'), q = el.querySelector('[data-consq]'), addB = el.querySelector('[data-consadd]'), none = chips.querySelector('.gttnone'), empty = fol.querySelector('.consempty');
@@ -3754,13 +3767,24 @@ function wireConsPop(el){
   fol.addEventListener('change', e => { const cb = e.target.closest('[data-cons]'); if(cb && !cb.checked) unpick(cb.closest('.consrow')); });
   fol.addEventListener('click', e => { const b = e.target.closest('[data-consoff]'); if(!b) return; e.preventDefault(); setOff(b, b.dataset.offd ? '' : state.boardDate); });
   chips.addEventListener('click', e => { const fx = e.target.closest('[data-consforget]'); if(fx){ const n = fx.dataset.consforget; extraSet('consExtra', consExtra().filter(x => x !== n)); fx.closest('.conschipw').remove(); toast(`${n} removed from your list`); return; }
-    const c = e.target.closest('[data-conspick]'); if(!c) return; pick(c.dataset.conspick); if(q.value){ q.value = ''; filter(); } });
+    const c = e.target.closest('[data-conspick]'); if(!c) return; pick(c.dataset.conspick); if(q.value){ q.value = ''; filter(); } ddOpen(false); });
+  const dd = el.querySelector('.consdd'), ddB = el.querySelector('[data-consdd]');
+  const vis = () => [...chips.querySelectorAll('.conschip')].filter(c => !c.closest('.conschipw').hidden);
+  const hl = i => { const v = vis(); v.forEach(c => c.classList.remove('hl')); if(i >= 0 && v[i]){ v[i].classList.add('hl'); v[i].scrollIntoView({block:'nearest'}); } };
+  const ddOpen = on => { if(!dd) return; dd.classList.toggle('ddopen', on); q.setAttribute('aria-expanded', on ? 'true' : 'false'); if(!on) hl(-1); };
+  if(ddB) ddB.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); const on = !dd.classList.contains('ddopen'); ddOpen(on); if(on){ chips.scrollTop = 0; if(!isTouch()) q.focus(); } });
+  q.addEventListener('focus', () => ddOpen(true));
+  q.addEventListener('input', () => { ddOpen(true); setTimeout(() => hl(q.value.trim() ? 0 : -1), 0); });   // after the filter has run
+  el.addEventListener('pointerdown', e => { if(dd && !dd.contains(e.target)) ddOpen(false); });
+  q.addEventListener('keydown', e => { if(e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return; e.preventDefault(); e.stopPropagation(); ddOpen(true);
+    const v = vis(), cur = v.findIndex(c => c.classList.contains('hl')); hl(Math.max(0, Math.min(v.length - 1, cur + (e.key === 'ArrowDown' ? 1 : -1)))); });
   const filter = () => { const t = q.value.trim().toLowerCase(); let shown = 0;
     chips.querySelectorAll('.conschip').forEach(c => { const ok = !t || t.split(/\s+/).every(w => c.dataset.q.split(/[\s/&-]+/).some(x => x.startsWith(w))); c.closest('.conschipw').hidden = !ok; if(ok) shown++; });
     none.hidden = !t || shown > 0; none.textContent = t ? `No service called “${q.value.trim()}” — press Enter or Add to add it.` : ''; addB.hidden = !t || shown > 0; };
-  const add = () => { const n = q.value.trim(); if(!n) return; const vis = [...chips.querySelectorAll('.conschip')].filter(c => !c.closest('.conschipw').hidden);
+  const add = () => { const h = chips.querySelector('.conschip.hl'); if(h && !h.closest('.conschipw').hidden){ pick(h.dataset.conspick); q.value = ''; filter(); ddOpen(false); return; }
+    const n = q.value.trim(); if(!n) return; const vis = [...chips.querySelectorAll('.conschip')].filter(c => !c.closest('.conschipw').hidden);
     const ex = vis.find(c => c.dataset.conspick.toLowerCase() === n.toLowerCase() || consShort(c.dataset.conspick).toLowerCase() === n.toLowerCase()) || vis[0];
-    pick(ex ? ex.dataset.conspick : n.replace(/^./, ch => ch.toUpperCase())); q.value = ''; filter(); if(!isTouch()) q.focus(); };
+    pick(ex ? ex.dataset.conspick : n.replace(/^./, ch => ch.toUpperCase())); q.value = ''; filter(); ddOpen(false); };
   q.addEventListener('input', filter);
   q.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); e.stopPropagation(); add(); } else if(e.key === 'Escape' && q.value){ e.preventDefault(); e.stopPropagation(); q.value = ''; filter(); } });
   addB.addEventListener('click', e => { e.stopPropagation(); add(); });
@@ -10155,6 +10179,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:398, d:'2026-12-15', items:['Consults: the service picker is now a <b>searchable dropdown</b> — type to filter (or tap ▾ to see the whole list), then tap a service or use ↑ ↓ and Enter. Typing a name that isn’t there still adds it.', 'Consults: <b>Hepatology</b>, <b>Transplant Hepatology</b>, <b>Transplant ID</b> and <b>Transplant Renal</b> added.']},
   {v:397, d:'2026-12-15', items:['Consults: <b>Vascular</b> (Vascular Surgery) added.']},
   {v:396, d:'2026-12-15', items:['Discharges → Upcoming week: <b>drag a patient’s box to another day</b> to change their EDD — the Census updates too (on iPad: press and hold, then drag). Undo works as usual.', 'Avatar → Vascular access: <b>Fistula</b>, with just R / L (it’s always in the arm).', 'DVT PPx: <b>Mechanical PPX</b> added.']},
   {v:395, d:'2026-12-15', items:['Discharges: new <b>Upcoming week</b> view — the next 7 days side by side, with a box for each anticipated discharge under its EDD (bed, intern, problem, signed count, Med Ready, disposition). Past-EDD and Status = Discharge patients sit under today. Tap a box to jump to that patient. Switch with <b>Today &amp; tomorrow / Upcoming week</b> at the top.']},

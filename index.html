@@ -2133,7 +2133,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '397';
+const APP_VERSION = '398';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -3638,7 +3638,7 @@ function commitGtt(p, r, el){
 }
 /* v309: Consults — services following the patient, each with the date of their last note and a signed-off date */
 const CONS_LIST = [['Anesthesia', 'Anesthesia', 'anes'], ['Cardiology', 'Cards', 'cards'], ['Cardiothoracic Surgery', 'CT Surg', 'ctsurg cts cardiac surgery thoracic surgery'], ['CASAC', 'CASAC', 'casac substance use counselor addiction alcohol'], ['CATCH', 'CATCH', 'catch addiction consult substance use opioid alcohol'], ['EAT', 'EAT', 'eat'], ['Critical Care', 'Critical Care', 'icu micu'], ['Endocrinology', 'Endocrine', 'endo'], ['ENT', 'ENT', 'otolaryngology ear nose throat'], ['EP', 'EP', 'electrophysiology cardiology arrhythmia'], ['Heart Failure', 'HF', 'chf advanced heart failure cardiology'],
-  ['Gastroenterology', 'GI', 'gi hepatology liver'], ['Geriatrics', 'Geri', 'geri'], ['Hematology', 'Heme', 'heme'], ['Infectious Disease', 'ID', 'id'], ['Interventional Radiology', 'IR', 'ir radiology'], ['Nephrology', 'Renal', 'renal'], ['Neurology', 'Neuro', 'neuro stroke'],
+  ['Gastroenterology', 'GI', 'gi gastro liver'], ['Hepatology', 'Hepatology', 'hep hepatology liver'], ['Transplant Hepatology', 'Tx Hepatology', 'transplant hepatology liver tx hep'], ['Transplant ID', 'Tx ID', 'transplant id infectious disease tx'], ['Transplant Renal', 'Tx Renal', 'transplant renal nephrology kidney tx'], ['Geriatrics', 'Geri', 'geri'], ['Hematology', 'Heme', 'heme'], ['Infectious Disease', 'ID', 'id'], ['Interventional Radiology', 'IR', 'ir radiology'], ['Nephrology', 'Renal', 'renal'], ['Neurology', 'Neuro', 'neuro stroke'],
   ['Neurosurgery', 'NSGY', 'nsgy nsx neurosurg'], ['Obstetrics/Gynecology', 'OB/GYN', 'ob gyn obgyn obstetrics gynecology'], ['Oncology', 'Onc', 'onc'], ['Radiation Oncology', 'Rad Onc', 'radonc rad onc radiation oncology xrt rt'], ['Ophthalmology', 'Ophtho', 'ophtho eye'], ['Orthopedics', 'Ortho', 'ortho'],
   ['Pain Management', 'Pain', 'pain'], ['Palliative Care', 'Pall Care', 'pall palliative pc'], ['Plastic Surgery', 'Plastics', 'plastics'], ['PM&R', 'PM&R', 'pmr physiatry rehab'], ['Podiatry', 'Podiatry', 'pod'],
   ['Psychiatry', 'Psych', 'psych cl'], ['Pulmonology', 'Pulm', 'pulm'], ['Rheumatology', 'Rheum', 'rheum'], ['Surgery', 'Surg', 'surg gen surg acs'], ['Toxicology', 'Tox', 'tox poison'], ['Urology', 'Uro', 'uro gu'], ['Vascular Surgery', 'Vascular', 'vascular vasc surgery vs']]
@@ -9966,6 +9966,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:398, d:'2026-12-15', items:['Consults: <b>Hepatology</b>, <b>Transplant Hepatology</b>, <b>Transplant ID</b> and <b>Transplant Renal</b> added.']},
   {v:397, d:'2026-12-15', items:['Discharges: new <b>Upcoming week</b> view — the next 7 days side by side, a box for each anticipated discharge under its EDD (bed, intern, problem, signed count, Med Ready, disposition); past-EDD and Status = Discharge patients sit under today. Switch with <b>Today &amp; tomorrow / Upcoming week</b> at the top.', '<b>Drag a box to another day</b> to change that patient’s EDD — the Census updates too (on iPad: press and hold, then drag). Undo works as usual.', 'Consults: <b>Vascular</b> (Vascular Surgery) added.']},
   {v:396, d:'2026-12-15', items:['Avatar → Vascular access: <b>Fistula</b>, with just R / L (it’s always in the arm).', 'DVT PPx: <b>Mechanical PPX</b> added.']},
   {v:394, d:'2026-12-15', items:['Consults: <b>Rad Onc</b> (Radiation Oncology) added.']},
