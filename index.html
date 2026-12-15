@@ -2107,7 +2107,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '390';
+const APP_VERSION = '391';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -2376,6 +2376,7 @@ const GROUPS = [
     {k:'dcord',h:'DC Order',type:'choice',size:'mid',opts:DC_OPTS()},
     {k:'transport',h:'Transportation',type:'choice',size:'mid',opts:['Family / friend','Taxi / rideshare','Medical transport','Ambulance (BLS)','Ambulance (ALS)','Facility transport','Public transit'].map(x=>O(x))}]},
   {k:'dispo', label:'Dispo', cols:[
+    {k:'medready',h:'Med Ready',type:'check'},
     {k:'dest',h:'Disposition',type:'choice',size:'mid',opts:['Home','SAR/SNF','LTACH','Nursing Home','Hospice','ALF','Shelter','Acute Rehab','Safe Haven','LOH','Telemetry','Med Surg','Pulse Ox','SDU','cSDU','MICU','CCU','ALOC'].map(x=>O(x))},
     {k:'services',h:'Services',type:'text',size:'mid'},
     {k:'dispo',h:'Dispo notes',type:'text',size:'wide'}]},
@@ -2794,6 +2795,7 @@ function normalize(s){
       if(!has('ETT')){ const i = at('Trach'); av.opts.splice(i >= 0 ? i : av.opts.length, 0, {label:'ETT'}); } }
     s.settings.avEttIabp = 1; }
   s.settings.colOrder = s.settings.colOrder || {};
+  if(!s.settings.medReadyCol){ const o = s.settings.colOrder.dispo; if(Array.isArray(o) && !o.includes('medready')) o.unshift('medready'); s.settings.medReadyCol = 1; }   // v391: Med Ready leads the Dispo group
   if(!(s.settings.cap >= 0)) s.settings.cap = 0;   // 0 = no cap set
   if(!(s.settings.admitCap >= 0)) s.settings.admitCap = 0;   // admissions per shift; 0 = no cap set
   s.settings.hiddenCols = Array.isArray(s.settings.hiddenCols) ? s.settings.hiddenCols : [];
@@ -3240,7 +3242,7 @@ function flagsFor(p){
 const CHUNKS = [
   {k:'am', label:'AM', g:'daily', name:'AM rounds', keys:['vitals', 'io', 'fsg', 'gtt', 'labrev', 'img', 'bm', 'ts']},
   {k:'pm', label:'PM', g:'standing', name:'PM rounds', keys:['avatar', 'diet', 'dvt', 'dest', 'vst', 'note', 'hc', 'attest', 'labord', 'handoff', 'ordrev', 'proc', 'cons']},
-  {k:'dispo', label:'Dispo', g:'dispo', name:'Dispo', keys:['sw', 'pt', 'ot', 'services', 'dispo']}];
+  {k:'dispo', label:'Dispo', g:'dispo', name:'Dispo', keys:['medready', 'sw', 'pt', 'ot', 'services', 'dispo']}];
 const CHUNK = Object.fromEntries(CHUNKS.map(c => [c.k, c]));
 /* v327: 🌙 Night rounds — ICU boards (Bellevue MICU / CCU, Tisch MICU, VA ICU) on a night shift, or the night half of a 24-hour shift:
    one pass over every column except the day-team ones (Note, Attest, Lab Ord, Handoff, Ord Rev). Not part of CHUNKS, so the census keeps AM / PM / Dispo. */
@@ -9855,6 +9857,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:391, d:'2026-12-15', items:['Dispo: new <b>Med Ready</b> checkbox column (first in the Dispo group, also in the Rounds Dispo section) — tick when the patient is medically ready for discharge; it stays ticked day to day until you untick it.']},
   {v:390, d:'2026-12-15', items:['Problems: <b>Chronic venous insufficiency</b> (I87.2), <b>Myalgias</b> (M79.10) and <b>Parkinsonism</b> (G20.C) added to the problem list.']},
   {v:389, d:'2026-12-14', items:['Problems: <b>PT-OT</b> added to the problem list (Other / general · Z74.09) — type “PT”, “OT” or “PT-OT” to find it.']},
   {v:379, d:'2026-12-03', items:['⏰ The <b>hourly backup prompt</b> now works on <b>any shift</b>, day or night — it comes up whenever you’ve been making changes in Plexus in the last 2 hours, not only inside the board’s set shift hours (which could miss day shifts, pre-charted boards and days marked off).']},
