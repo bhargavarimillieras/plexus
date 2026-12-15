@@ -2107,7 +2107,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '394';
+const APP_VERSION = '396';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -2355,7 +2355,7 @@ const OPT_COLORS = [['','None'],['green','Green'],['yellow','Yellow'],['orange',
 const DC_OPTS = () => [O('Signed','green'),O('Pended','orange'),O('Incomplete','red')];
 const GROUPS = [
   {k:'daily', label:'Daily', cols:[
-    {k:'vitals',h:'Vitals',type:'status'},{k:'io',h:'I/O',type:'io',fixedType:true},{k:'avatar',h:'Avatar',type:'ldt',fixedType:true,size:'mid',opts:['PIV','Midline','PICC','CVC','Arterial line','HD catheter','Port','Intraosseous (IO)','IABP','S-G catheter','Foley catheter','NG tube','OG tube','G-tube / PEG','Rectal tube','ETT','Trach','Chest tube','JP drain'].map(x=>O(x))},{k:'fsg',h:'FSG',type:'status'},
+    {k:'vitals',h:'Vitals',type:'status'},{k:'io',h:'I/O',type:'io',fixedType:true},{k:'avatar',h:'Avatar',type:'ldt',fixedType:true,size:'mid',opts:['PIV','Midline','PICC','CVC','Arterial line','HD catheter','Fistula','Port','Intraosseous (IO)','IABP','S-G catheter','Foley catheter','NG tube','OG tube','G-tube / PEG','Rectal tube','ETT','Trach','Chest tube','JP drain'].map(x=>O(x))},{k:'fsg',h:'FSG',type:'status'},
     {k:'labrev',h:'Lab Rev',type:'status'},{k:'img',h:'Imaging',type:'status'},{k:'vst',h:'Visit',type:'check'},
     {k:'note',h:'Note',type:'statusChoice',size:'mid',opts:[O('Progress'),O('H&P'),O('Discharge'),O('Transfer')]},
     {k:'hc',h:'Hosp Course',type:'check'},
@@ -2363,7 +2363,7 @@ const GROUPS = [
   {k:'standing', label:'Standing', cols:[
     {k:'bm',h:'Last BM',type:'date'},{k:'ts',h:'T&S exp',type:'date'},
     {k:'diet',h:'Diet',type:'choice',size:'mid',opts:[O('General'),O('Diabetic'),O('Heart Healthy'),O('Renal'),O('Full Liquid'),O('Clear Liquid'),O('TF'),O('NPO','red')]},
-    {k:'dvt',h:'DVT PPx',type:'choice',size:'mid',opts:[O('SQH'),O('HEP GTT'),O('LMWH'),O('DOAC'),O('HELD','red')]},
+    {k:'dvt',h:'DVT PPx',type:'choice',size:'mid',opts:[O('SQH'),O('HEP GTT'),O('LMWH'),O('DOAC'),O('Mechanical PPX'),O('HELD','red')]},
     {k:'gtt',h:'GTT',type:'gtt',fixedType:true,size:'mid',icu:true},
     {k:'proc',h:'Proc',type:'proc',fixedType:true,size:'mid'},{k:'cons',h:'Consults',type:'cons',fixedType:true,size:'mid'},{k:'sw',h:'SW',type:'choice',fixedType:true,opts:[O('Complete','green'),O('N/A')]},
     {k:'pt',h:'PT',type:'choice',fixedType:true,size:'mid',opts:[O('Pending','orange'),O('Home','green'),O('Home w/ services','green'),O('Acute Rehab','blue'),O('SAR','blue'),O('LTACH','blue'),O('Signed off','green'),O('N/A')]},
@@ -2796,6 +2796,9 @@ function normalize(s){
       if(!has('ETT')){ const i = at('Trach'); av.opts.splice(i >= 0 ? i : av.opts.length, 0, {label:'ETT'}); } }
     s.settings.avEttIabp = 1; }
   s.settings.colOrder = s.settings.colOrder || {};
+  if(!s.settings.fistulaMechOpts){ const C = s.settings.columns || {};   // v396: Fistula (Avatar) + Mechanical PPX (DVT PPx) reach customised option lists too
+    const ins = (k, lab, before) => { const c = C[k]; if(!c || !Array.isArray(c.opts) || c.opts.some(o => o && String(o.label).toLowerCase() === lab.toLowerCase())) return; const i = c.opts.findIndex(o => o && o.label === before); c.opts.splice(i < 0 ? c.opts.length : i, 0, O(lab)); };
+    ins('avatar', 'Fistula', 'Port'); ins('dvt', 'Mechanical PPX', 'HELD'); s.settings.fistulaMechOpts = 1; }
   if(!s.settings.medReadyCol){ const o = s.settings.colOrder.dispo; if(Array.isArray(o) && !o.includes('medready')) o.unshift('medready'); s.settings.medReadyCol = 1; }   // v391: Med Ready leads the Dispo group
   if(!(s.settings.cap >= 0)) s.settings.cap = 0;   // 0 = no cap set
   if(!(s.settings.admitCap >= 0)) s.settings.admitCap = 0;   // admissions per shift; 0 = no cap set
@@ -3345,7 +3348,7 @@ const ldtRemoved = cell => ldtItems(cell).filter(it => it.rm);
 const ldtRecentGone = cell => ldtRemoved(cell).filter(it => isISO(it.rm) && daysBetween(it.rm, state.boardDate) <= 1);
 // where it is (PIVs: side + site) and how many — a PIV can be listed more than once
 // the Avatar list is shown in groups, in this order; anything else (your own additions) goes under Other
-const LDT_GROUPS = [['Vascular access', ['PIV', 'Midline', 'PICC', 'CVC', 'Arterial line', 'HD catheter', 'Port', 'Intraosseous (IO)', 'IABP', 'S-G catheter', 'Impella', 'ECMO cannula', 'Swan-Ganz', 'PA catheter', 'Temporary pacing wire']],
+const LDT_GROUPS = [['Vascular access', ['PIV', 'Midline', 'PICC', 'CVC', 'Arterial line', 'HD catheter', 'Fistula', 'Port', 'Intraosseous (IO)', 'IABP', 'S-G catheter', 'Impella', 'ECMO cannula', 'Swan-Ganz', 'PA catheter', 'Temporary pacing wire']],
   ['Urinary', ['Foley catheter', 'Suprapubic catheter', 'Nephrostomy tube', 'Condom catheter']],
   ['GI / feeding', ['NG tube', 'OG tube', 'Dobhoff', 'G-tube / PEG', 'J-tube', 'Rectal tube', 'Flexi-Seal']],
   ['Airway', ['ETT', 'Trach']],
@@ -3355,6 +3358,8 @@ const LDT_SITES = {'PIV':['hand', 'wrist', 'forearm', 'AC', 'brachial', 'upper a
   'CVC':['IJ', 'subclavian', 'femoral'], 'Arterial line':['radial', 'brachial', 'axillary', 'femoral', 'dorsalis pedis'], 'HD catheter':['IJ', 'femoral', 'subclavian'], 'Port':['chest'], 'Intraosseous (IO)':['tibial', 'humeral'],
   'IABP':['femoral', 'axillary'], 'Impella':['femoral', 'axillary'], 'ECMO cannula':['IJ', 'femoral'], 'S-G catheter':['IJ', 'subclavian', 'femoral'], 'Swan-Ganz':['IJ', 'subclavian', 'femoral'],
   'PA catheter':['IJ', 'subclavian', 'femoral'], 'Temporary pacing wire':['IJ', 'femoral'], 'Chest tube':['chest'], 'Pigtail drain':['chest', 'abdomen'], 'JP drain':['abdomen', 'chest', 'neck'], 'Nephrostomy tube':['flank']};
+// v396: an AV fistula is always in the arm — only R / L is asked
+const LDT_SIDE_ONLY = new Set(['Fistula']);
 const LDT_MULTI = new Set(['PIV', 'Chest tube', 'JP drain', 'Pigtail drain']);
 const LDT_SITE_SHORT = {forearm:'FA', 'upper arm':'UA'};
 const ldtLoc = it => [it.side, it.site].filter(Boolean).join(' ');
@@ -3380,7 +3385,7 @@ const BM_SITE = {hand:[34,262], wrist:[38,240], forearm:[43,212], AC:[49,176], '
   chest:[66,160], port:[80,116], abdomen:[86,214], neck:[90,80], flank:[68,212]};
 const BM_MID = {'ETT':[100,57], 'Trach':[100,82], 'NG tube':[100,47], 'OG tube':[100,59], 'Dobhoff':[100,47], 'Foley catheter':[100,266], 'Suprapubic catheter':[100,248], 'Condom catheter':[100,270],
   'Rectal tube':[100,278], 'Flexi-Seal':[100,278], 'G-tube / PEG':[113,196], 'J-tube':[113,212], 'Biliary drain':[83,190], 'EVD':[100,24]};
-const BM_DEFAULT = {PIV:'forearm', Midline:'upper arm', PICC:'upper arm', CVC:'IJ', 'Arterial line':'radial', 'HD catheter':'IJ', Port:'port', IABP:'femoral', Impella:'femoral',
+const BM_DEFAULT = {Fistula:'forearm', PIV:'forearm', Midline:'upper arm', PICC:'upper arm', CVC:'IJ', 'Arterial line':'radial', 'HD catheter':'IJ', Port:'port', IABP:'femoral', Impella:'femoral',
   'ECMO cannula':'femoral', 'S-G catheter':'IJ', 'Swan-Ganz':'IJ', 'PA catheter':'IJ', 'Temporary pacing wire':'IJ', 'Chest tube':'chest', 'Pigtail drain':'chest', 'JP drain':'abdomen', 'Nephrostomy tube':'flank'};
 const BM_COLOR = ['#d93025', '#e8a200', '#188038', '#1a73e8', '#8e44ad', '#5f6368'];   // vascular, urinary, GI, airway, drains, other
 function bmPoint(it){
@@ -3460,12 +3465,12 @@ function ldtRowHTML(n, it, extra){
   const age = it ? ldtAge(it) : null, old = it && ldtOld(it), sites = LDT_SITES[n], dis = it ? '' : 'disabled';
   return `<label class="ldtrow ${it ? 'on' : ''} ${old ? 'old' : ''}"><input type="checkbox" data-ldt="${esc(n)}" ${it ? 'checked' : ''} ${extra ? 'data-extra="1"' : ''}><span class="ldtn">${esc(n)}</span>
     <input type="date" data-ldtd value="${esc(it && isISO(it.d) ? it.d : '')}" max="${state.boardDate}" ${dis} title="Date placed"><span class="ldtage">${age !== null ? `day ${age}` : ''}</span>
-    ${sites ? `<span class="ldtloc"><select data-ldtside ${dis} aria-label="Side"><option value="">R / L</option>${['R', 'L'].map(x => `<option ${it && it.side === x ? 'selected' : ''}>${x}</option>`).join('')}</select>
-      <select data-ldtsite ${dis} aria-label="Site"><option value="">Site…</option>${sites.map(x => `<option ${it && it.site === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>
+    ${sites || LDT_SIDE_ONLY.has(n) ? `<span class="ldtloc"><select data-ldtside ${dis} aria-label="Side"><option value="">R / L</option>${['R', 'L'].map(x => `<option ${it && it.side === x ? 'selected' : ''}>${x}</option>`).join('')}</select>
+      ${sites ? `<select data-ldtsite ${dis} aria-label="Site"><option value="">Site…</option>${sites.map(x => `<option ${it && it.site === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>` : ''}
       ${LDT_MULTI.has(n) ? `<button type="button" class="ldtmore" data-ldtmore="${esc(n)}" ${dis} title="Add another ${esc(n)}">＋ another</button>` : ''}</span>` : ''}
     <button type="button" class="ldtrmb" data-ldtrmb ${dis} title="Mark ${esc(n)} as removed (keeps a record)">✕ Mark removed</button></label>`;
 }
-const LDT_ALIAS = {'Intraosseous (IO)':'io intraosseous ez-io tibial humeral', 'PIV':'peripheral iv', 'Arterial line':'art a-line aline', 'HD catheter':'hd trialysis quinton dialysis', 'Foley catheter':'foley urinary', 'S-G catheter':'swan ganz pa catheter sg', 'CVC':'central line cvc tlc cordis',
+const LDT_ALIAS = {'Intraosseous (IO)':'io intraosseous ez-io tibial humeral', 'PIV':'peripheral iv', 'Arterial line':'art a-line aline', 'HD catheter':'hd trialysis quinton dialysis', 'Fistula':'avf av fistula dialysis access graft', 'Foley catheter':'foley urinary', 'S-G catheter':'swan ganz pa catheter sg', 'CVC':'central line cvc tlc cordis',
   'ETT':'endotracheal tube intubated vent', 'NG tube':'ng nasogastric', 'OG tube':'og orogastric', 'G-tube':'peg gtube', 'Rectal tube':'flexiseal', 'Chest tube':'ct pigtail', 'JP drain':'jackson pratt', 'IABP':'balloon pump'};
 function wireLdtSearch(el){
   const q = el.querySelector('[data-ldtq]'), list = el.querySelector('.ldtlist'), none = list && list.querySelector('.ldtnone'); if(!q || !list) return;
@@ -9857,6 +9862,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:396, d:'2026-12-15', items:['Avatar → Vascular access: <b>Fistula</b>, with just R / L (it’s always in the arm).', 'DVT PPx: <b>Mechanical PPX</b> added.']},
   {v:394, d:'2026-12-15', items:['Consults: <b>Rad Onc</b> (Radiation Oncology) added.']},
   {v:393, d:'2026-12-15', items:['Consults: <b>EAT</b> added.']},
   {v:392, d:'2026-12-15', items:['<b>T&amp;S</b> now means the <b>expiry date</b> (column renamed T&amp;S exp): it turns light orange on the day it expires and red once that date has passed. The “T&amp;S valid (hours)” setting is gone.', 'Consults: <b>CATCH</b> and <b>CASAC</b> added.']},

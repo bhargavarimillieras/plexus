@@ -407,6 +407,12 @@ tr.rowpulse td{animation:pulse 1.6s ease-out}
 .dcbox .tags{display:flex;flex-wrap:wrap;gap:4px}
 .dcbox .tg{font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:9px;background:var(--head);color:var(--muted);white-space:nowrap}
 .dcbox .tg.ok{background:rgba(52,168,83,.15);color:#188038}.dcbox .tg.mr{background:rgba(26,115,232,.12);color:#1967d2}.dcbox .tg.bad{background:var(--bad-bg);color:var(--bad-ink)}
+.dcday[data-dcday]{transition:background .12s}
+.dcday.dropon{background:rgba(26,115,232,.10);border-color:#1a73e8;box-shadow:0 0 0 2px #1a73e8 inset}
+.dcbox.dragsrc{opacity:.35}
+.dcghost{position:fixed;z-index:9999;pointer-events:none;opacity:.92;transform:rotate(-2deg);box-shadow:0 10px 28px rgba(0,0,0,.25);width:170px}
+body.dcdragging,body.dcdragging *{cursor:grabbing !important;user-select:none;-webkit-user-select:none}
+.dcbox{touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .dcdb .none{color:var(--muted);font-size:12px;text-align:center;padding:12px 0}
 .dcnoedd{padding:2px 12px 12px;font-size:12.5px;color:var(--muted)}
 .grid th.amath{background:var(--bad-bg) !important;color:var(--bad-ink)}
@@ -2144,7 +2150,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '395';
+const APP_VERSION = '396';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -2402,7 +2408,7 @@ const OPT_COLORS = [['','None'],['green','Green'],['yellow','Yellow'],['orange',
 const DC_OPTS = () => [O('Signed','green'),O('Pended','orange'),O('Incomplete','red')];
 const GROUPS = [
   {k:'daily', label:'Daily', cols:[
-    {k:'vitals',h:'Vitals',type:'status'},{k:'io',h:'I/O',type:'io',fixedType:true},{k:'avatar',h:'Avatar',type:'ldt',fixedType:true,size:'mid',opts:['PIV','Midline','PICC','CVC','Arterial line','HD catheter','Port','Intraosseous (IO)','IABP','S-G catheter','Foley catheter','NG tube','OG tube','G-tube / PEG','Rectal tube','ETT','Trach','Chest tube','JP drain'].map(x=>O(x))},{k:'fsg',h:'FSG',type:'status'},
+    {k:'vitals',h:'Vitals',type:'status'},{k:'io',h:'I/O',type:'io',fixedType:true},{k:'avatar',h:'Avatar',type:'ldt',fixedType:true,size:'mid',opts:['PIV','Midline','PICC','CVC','Arterial line','HD catheter','Fistula','Port','Intraosseous (IO)','IABP','S-G catheter','Foley catheter','NG tube','OG tube','G-tube / PEG','Rectal tube','ETT','Trach','Chest tube','JP drain'].map(x=>O(x))},{k:'fsg',h:'FSG',type:'status'},
     {k:'labrev',h:'Lab Rev',type:'status'},{k:'img',h:'Imaging',type:'status'},{k:'vst',h:'Visit',type:'check'},
     {k:'note',h:'Note',type:'statusChoice',size:'mid',opts:[O('Progress'),O('H&P'),O('Discharge'),O('Transfer')]},
     {k:'hc',h:'Hosp Course',type:'check'},
@@ -2410,7 +2416,7 @@ const GROUPS = [
   {k:'standing', label:'Standing', cols:[
     {k:'bm',h:'Last BM',type:'date'},{k:'ts',h:'T&S exp',type:'date'},
     {k:'diet',h:'Diet',type:'choice',size:'mid',opts:[O('General'),O('Diabetic'),O('Heart Healthy'),O('Renal'),O('Full Liquid'),O('Clear Liquid'),O('TF'),O('NPO','red')]},
-    {k:'dvt',h:'DVT PPx',type:'choice',size:'mid',opts:[O('SQH'),O('HEP GTT'),O('LMWH'),O('DOAC'),O('HELD','red')]},
+    {k:'dvt',h:'DVT PPx',type:'choice',size:'mid',opts:[O('SQH'),O('HEP GTT'),O('LMWH'),O('DOAC'),O('Mechanical PPX'),O('HELD','red')]},
     {k:'gtt',h:'GTT',type:'gtt',fixedType:true,size:'mid',icu:true},
     {k:'proc',h:'Proc',type:'proc',fixedType:true,size:'mid'},{k:'cons',h:'Consults',type:'cons',fixedType:true,size:'mid'},{k:'sw',h:'SW',type:'choice',fixedType:true,opts:[O('Complete','green'),O('N/A')]},
     {k:'pt',h:'PT',type:'choice',fixedType:true,size:'mid',opts:[O('Pending','orange'),O('Home','green'),O('Home w/ services','green'),O('Acute Rehab','blue'),O('SAR','blue'),O('LTACH','blue'),O('Signed off','green'),O('N/A')]},
@@ -2885,6 +2891,9 @@ function normalize(s){
       if(!has('ETT')){ const i = at('Trach'); av.opts.splice(i >= 0 ? i : av.opts.length, 0, {label:'ETT'}); } }
     s.settings.avEttIabp = 1; }
   s.settings.colOrder = s.settings.colOrder || {};
+  if(!s.settings.fistulaMechOpts){ const C = s.settings.columns || {};   // v396: Fistula (Avatar) + Mechanical PPX (DVT PPx) reach customised option lists too
+    const ins = (k, lab, before) => { const c = C[k]; if(!c || !Array.isArray(c.opts) || c.opts.some(o => o && String(o.label).toLowerCase() === lab.toLowerCase())) return; const i = c.opts.findIndex(o => o && o.label === before); c.opts.splice(i < 0 ? c.opts.length : i, 0, O(lab)); };
+    ins('avatar', 'Fistula', 'Port'); ins('dvt', 'Mechanical PPX', 'HELD'); s.settings.fistulaMechOpts = 1; }
   if(!s.settings.medReadyCol){ const o = s.settings.colOrder.dispo; if(Array.isArray(o) && !o.includes('medready')) o.unshift('medready'); s.settings.medReadyCol = 1; }   // v391: Med Ready leads the Dispo group
   if(!(s.settings.cap >= 0)) s.settings.cap = 0;   // 0 = no cap set
   if(!(s.settings.admitCap >= 0)) s.settings.admitCap = 0;   // admissions per shift; 0 = no cap set
@@ -3434,7 +3443,7 @@ const ldtRemoved = cell => ldtItems(cell).filter(it => it.rm);
 const ldtRecentGone = cell => ldtRemoved(cell).filter(it => isISO(it.rm) && daysBetween(it.rm, state.boardDate) <= 1);
 // where it is (PIVs: side + site) and how many — a PIV can be listed more than once
 // the Avatar list is shown in groups, in this order; anything else (your own additions) goes under Other
-const LDT_GROUPS = [['Vascular access', ['PIV', 'Midline', 'PICC', 'CVC', 'Arterial line', 'HD catheter', 'Port', 'Intraosseous (IO)', 'IABP', 'S-G catheter', 'Impella', 'ECMO cannula', 'Swan-Ganz', 'PA catheter', 'Temporary pacing wire']],
+const LDT_GROUPS = [['Vascular access', ['PIV', 'Midline', 'PICC', 'CVC', 'Arterial line', 'HD catheter', 'Fistula', 'Port', 'Intraosseous (IO)', 'IABP', 'S-G catheter', 'Impella', 'ECMO cannula', 'Swan-Ganz', 'PA catheter', 'Temporary pacing wire']],
   ['Urinary', ['Foley catheter', 'Suprapubic catheter', 'Nephrostomy tube', 'Condom catheter']],
   ['GI / feeding', ['NG tube', 'OG tube', 'Dobhoff', 'G-tube / PEG', 'J-tube', 'Rectal tube', 'Flexi-Seal']],
   ['Airway', ['ETT', 'Trach']],
@@ -3444,6 +3453,8 @@ const LDT_SITES = {'PIV':['hand', 'wrist', 'forearm', 'AC', 'brachial', 'upper a
   'CVC':['IJ', 'subclavian', 'femoral'], 'Arterial line':['radial', 'brachial', 'axillary', 'femoral', 'dorsalis pedis'], 'HD catheter':['IJ', 'femoral', 'subclavian'], 'Port':['chest'], 'Intraosseous (IO)':['tibial', 'humeral'],
   'IABP':['femoral', 'axillary'], 'Impella':['femoral', 'axillary'], 'ECMO cannula':['IJ', 'femoral'], 'S-G catheter':['IJ', 'subclavian', 'femoral'], 'Swan-Ganz':['IJ', 'subclavian', 'femoral'],
   'PA catheter':['IJ', 'subclavian', 'femoral'], 'Temporary pacing wire':['IJ', 'femoral'], 'Chest tube':['chest'], 'Pigtail drain':['chest', 'abdomen'], 'JP drain':['abdomen', 'chest', 'neck'], 'Nephrostomy tube':['flank']};
+// v396: an AV fistula is always in the arm — only R / L is asked
+const LDT_SIDE_ONLY = new Set(['Fistula']);
 const LDT_MULTI = new Set(['PIV', 'Chest tube', 'JP drain', 'Pigtail drain']);
 const LDT_SITE_SHORT = {forearm:'FA', 'upper arm':'UA'};
 const ldtLoc = it => [it.side, it.site].filter(Boolean).join(' ');
@@ -3469,7 +3480,7 @@ const BM_SITE = {hand:[34,262], wrist:[38,240], forearm:[43,212], AC:[49,176], '
   chest:[66,160], port:[80,116], abdomen:[86,214], neck:[90,80], flank:[68,212]};
 const BM_MID = {'ETT':[100,57], 'Trach':[100,82], 'NG tube':[100,47], 'OG tube':[100,59], 'Dobhoff':[100,47], 'Foley catheter':[100,266], 'Suprapubic catheter':[100,248], 'Condom catheter':[100,270],
   'Rectal tube':[100,278], 'Flexi-Seal':[100,278], 'G-tube / PEG':[113,196], 'J-tube':[113,212], 'Biliary drain':[83,190], 'EVD':[100,24]};
-const BM_DEFAULT = {PIV:'forearm', Midline:'upper arm', PICC:'upper arm', CVC:'IJ', 'Arterial line':'radial', 'HD catheter':'IJ', Port:'port', IABP:'femoral', Impella:'femoral',
+const BM_DEFAULT = {Fistula:'forearm', PIV:'forearm', Midline:'upper arm', PICC:'upper arm', CVC:'IJ', 'Arterial line':'radial', 'HD catheter':'IJ', Port:'port', IABP:'femoral', Impella:'femoral',
   'ECMO cannula':'femoral', 'S-G catheter':'IJ', 'Swan-Ganz':'IJ', 'PA catheter':'IJ', 'Temporary pacing wire':'IJ', 'Chest tube':'chest', 'Pigtail drain':'chest', 'JP drain':'abdomen', 'Nephrostomy tube':'flank'};
 const BM_COLOR = ['#d93025', '#e8a200', '#188038', '#1a73e8', '#8e44ad', '#5f6368'];   // vascular, urinary, GI, airway, drains, other
 function bmPoint(it){
@@ -3549,12 +3560,12 @@ function ldtRowHTML(n, it, extra){
   const age = it ? ldtAge(it) : null, old = it && ldtOld(it), sites = LDT_SITES[n], dis = it ? '' : 'disabled';
   return `<label class="ldtrow ${it ? 'on' : ''} ${old ? 'old' : ''}"><input type="checkbox" data-ldt="${esc(n)}" ${it ? 'checked' : ''} ${extra ? 'data-extra="1"' : ''}><span class="ldtn">${esc(n)}</span>
     <input type="date" data-ldtd value="${esc(it && isISO(it.d) ? it.d : '')}" max="${state.boardDate}" ${dis} title="Date placed"><span class="ldtage">${age !== null ? `day ${age}` : ''}</span>
-    ${sites ? `<span class="ldtloc"><select data-ldtside ${dis} aria-label="Side"><option value="">R / L</option>${['R', 'L'].map(x => `<option ${it && it.side === x ? 'selected' : ''}>${x}</option>`).join('')}</select>
-      <select data-ldtsite ${dis} aria-label="Site"><option value="">Site…</option>${sites.map(x => `<option ${it && it.site === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>
+    ${sites || LDT_SIDE_ONLY.has(n) ? `<span class="ldtloc"><select data-ldtside ${dis} aria-label="Side"><option value="">R / L</option>${['R', 'L'].map(x => `<option ${it && it.side === x ? 'selected' : ''}>${x}</option>`).join('')}</select>
+      ${sites ? `<select data-ldtsite ${dis} aria-label="Site"><option value="">Site…</option>${sites.map(x => `<option ${it && it.site === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>` : ''}
       ${LDT_MULTI.has(n) ? `<button type="button" class="ldtmore" data-ldtmore="${esc(n)}" ${dis} title="Add another ${esc(n)}">＋ another</button>` : ''}</span>` : ''}
     <button type="button" class="ldtrmb" data-ldtrmb ${dis} title="Mark ${esc(n)} as removed (keeps a record)">✕ Mark removed</button></label>`;
 }
-const LDT_ALIAS = {'Intraosseous (IO)':'io intraosseous ez-io tibial humeral', 'PIV':'peripheral iv', 'Arterial line':'art a-line aline', 'HD catheter':'hd trialysis quinton dialysis', 'Foley catheter':'foley urinary', 'S-G catheter':'swan ganz pa catheter sg', 'CVC':'central line cvc tlc cordis',
+const LDT_ALIAS = {'Intraosseous (IO)':'io intraosseous ez-io tibial humeral', 'PIV':'peripheral iv', 'Arterial line':'art a-line aline', 'HD catheter':'hd trialysis quinton dialysis', 'Fistula':'avf av fistula dialysis access graft', 'Foley catheter':'foley urinary', 'S-G catheter':'swan ganz pa catheter sg', 'CVC':'central line cvc tlc cordis',
   'ETT':'endotracheal tube intubated vent', 'NG tube':'ng nasogastric', 'OG tube':'og orogastric', 'G-tube':'peg gtube', 'Rectal tube':'flexiseal', 'Chest tube':'ct pigtail', 'JP drain':'jackson pratt', 'IABP':'balloon pump'};
 function wireLdtSearch(el){
   const q = el.querySelector('[data-ldtq]'), list = el.querySelector('.ldtlist'), none = list && list.querySelector('.ldtnone'); if(!q || !list) return;
@@ -4291,7 +4302,7 @@ function dcWeekHTML(){
   const total = days.reduce((a, x) => a + by[x].length, 0);
   return `<div class="dchead">Upcoming week — ${esc(fmtShort(d))} to ${esc(fmtShort(days[6]))} <span class="muted">· ${total} anticipated discharge${total === 1 ? '' : 's'}</span></div>
     <div class="dcweek">${days.map((x, i) => { const dow = new Date(x + 'T12:00:00').getDay();
-      return `<div class="dcday${i === 0 ? ' today' : ''}${dow === 0 || dow === 6 ? ' wkend' : ''}"><div class="dcdh"><b>${wd(x)}</b><span class="dt">${esc(fmtShort(x))}</span>${i === 0 ? '<span class="tg">Today</span>' : i === 1 ? '<span class="tg">Tomorrow</span>' : ''}<span class="n">${by[x].length || ''}</span></div>
+      return `<div data-dcday="${x}" class="dcday${i === 0 ? ' today' : ''}${dow === 0 || dow === 6 ? ' wkend' : ''}"><div class="dcdh"><b>${wd(x)}</b><span class="dt">${esc(fmtShort(x))}</span>${i === 0 ? '<span class="tg">Today</span>' : i === 1 ? '<span class="tg">Tomorrow</span>' : ''}<span class="n">${by[x].length || ''}</span></div>
         <div class="dcdb">${by[x].length ? by[x].sort((a, b) => (a.bed || '').localeCompare(b.bed || '', undefined, {numeric:true})).map(box).join('') : '<div class="none">—</div>'}</div></div>`; }).join('')}</div>
     ${noEdd.length ? `<div class="dcnoedd"><b>No EDD yet:</b> ${noEdd.map(p => esc(p.bed || '—')).join(', ')} — set it on the Census tab.</div>` : ''}`;
 }
@@ -4325,7 +4336,7 @@ function renderDischarges(){
   };
   const wk = ui.dcView === 'week';
   document.querySelectorAll('#dcSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === (wk ? 'week' : 'list')));
-  if($('#dcHint')) $('#dcHint').textContent = wk ? 'Everyone with an EDD in the next 7 days (past-EDD and Status = Discharge patients sit under today). Tap a box to open that patient.' : 'Patients whose EDD is today or tomorrow (and anyone with Status = Discharge). Change the EDD on the Census tab or right here.';
+  if($('#dcHint')) $('#dcHint').textContent = wk ? 'Everyone with an EDD in the next 7 days (past-EDD and Status = Discharge patients sit under today). Drag a box to another day to change the EDD (on iPad: press and hold, then drag). Tap a box to open that patient.' : 'Patients whose EDD is today or tomorrow (and anyone with Status = Discharge). Change the EDD on the Census tab or right here.';
   if(wk){ $('#dcGrid').innerHTML = amaSection() + dcWeekHTML(); return; }
   $('#dcGrid').innerHTML = amaSection() +
       section(`Today — ${fmtLong(d)}`, B.today, 'No discharges planned for today.')
@@ -5846,8 +5857,48 @@ $('#summary').addEventListener('click', e => {
   ui.filter = s.dataset.f; saveUI(); renderCensus();
 });
 $('#dcSeg').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; ui.dcView = b.dataset.v; saveUI(); renderDischarges(); });
+// v396: drag a box to another day → that patient's EDD (and the Census) changes. Mouse: drag. Touch: press and hold ~0.3 s, then drag (a quick swipe still scrolls).
+let dcDrag = null, dcNoClick = 0;
+function dcDragMove(x, y){
+  const g = dcDrag; if(!g || !g.ghost) return; g.ghost.style.left = (x - g.ox) + 'px'; g.ghost.style.top = (y - g.oy) + 'px';
+  const el = document.elementFromPoint(x, y), day = el && el.closest && el.closest('[data-dcday]');
+  document.querySelectorAll('.dcday.dropon').forEach(d => { if(d !== day) d.classList.remove('dropon'); });
+  if(day && day.dataset.dcday !== g.from) day.classList.add('dropon'); g.over = day && day.dataset.dcday !== g.from ? day.dataset.dcday : null;
+  const sc = $('#dcGrid').closest('.scroller'); if(sc){ const r = sc.getBoundingClientRect(); if(x > r.right - 40) sc.scrollLeft += 14; else if(x < r.left + 40) sc.scrollLeft -= 14; }
+}
+function dcDragStart(){
+  const g = dcDrag; if(!g || g.ghost) return; const r = g.box.getBoundingClientRect();
+  g.ox = g.x - r.left; g.oy = g.y - r.top; g.ghost = g.box.cloneNode(true); g.ghost.classList.add('dcghost'); g.ghost.style.width = r.width + 'px'; document.body.appendChild(g.ghost);
+  g.box.classList.add('dragsrc'); document.body.classList.add('dcdragging'); if(navigator.vibrate) try{ navigator.vibrate(12); }catch(e){}
+  dcDragMove(g.x, g.y);
+}
+function dcDragEnd(drop){
+  const g = dcDrag; dcDrag = null; if(!g) return; clearTimeout(g.timer);
+  document.querySelectorAll('.dcday.dropon').forEach(d => d.classList.remove('dropon')); document.body.classList.remove('dcdragging');
+  if(!g.ghost) return; g.ghost.remove(); g.box.classList.remove('dragsrc'); dcNoClick = Date.now();
+  if(!drop || !g.over) return;
+  const p = rowOf('p', g.id); if(!p) return; const to = g.over, d = state.boardDate, wasDc = p.status === 'Discharge' && to > d;
+  const wd = new Date(to + 'T12:00:00').toLocaleDateString('en-US', {weekday:'short'});
+  mutate(() => { const r = rowOf('p', g.id); if(!r) return; r.cells.edd.t = to; if(wasDc) r.status = 'Existing'; }, {label:`EDD ${p.bed || ''} → ${wd} ${fmtShort(to)}`, cat:'dc'});
+  toast(`${p.bed || 'Patient'}: EDD → ${wd} ${fmtShort(to)}${wasDc ? ' · status back to Existing' : ''}`);
+}
+$('#dcGrid').addEventListener('pointerdown', e => {
+  const box = e.target.closest('[data-dcbox]'); if(!box || e.button > 0 || ui.dcView !== 'week') return;
+  dcDrag = {id:box.dataset.dcbox, box, from:box.closest('[data-dcday]') && box.closest('[data-dcday]').dataset.dcday, x:e.clientX, y:e.clientY, touch:e.pointerType !== 'mouse', ghost:null, over:null};
+  if(dcDrag.touch) dcDrag.timer = setTimeout(dcDragStart, 300);
+});
+window.addEventListener('pointermove', e => { const g = dcDrag; if(!g) return;
+  if(!g.ghost){ const far = Math.hypot(e.clientX - g.x, e.clientY - g.y) > (g.touch ? 10 : 5);
+    if(far){ if(g.touch){ clearTimeout(g.timer); dcDrag = null; return; } dcDragStart(); } else return; }
+  dcDragMove(e.clientX, e.clientY); });
+window.addEventListener('pointerup', e => { if(dcDrag) dcDragEnd(true); });
+window.addEventListener('pointercancel', e => { if(dcDrag && !dcDrag.ghost) dcDragEnd(false); });
+// while a touch drag is on, the page mustn't scroll
+window.addEventListener('touchmove', e => { if(dcDrag && dcDrag.ghost){ e.preventDefault(); const t = e.touches[0]; if(t) dcDragMove(t.clientX, t.clientY); } }, {passive:false});
+window.addEventListener('touchend', e => { if(dcDrag && dcDrag.ghost) dcDragEnd(true); });
+$('#dcGrid').addEventListener('contextmenu', e => { if(e.target.closest('[data-dcbox]')) e.preventDefault(); });
 $('#dcGrid').addEventListener('click', e => {
-  const b = e.target.closest('[data-dcbox]'); if(!b) return; const id = b.dataset.dcbox, p = rowOf('p', id); if(!p) return;
+  const b = e.target.closest('[data-dcbox]'); if(!b) return; if(Date.now() - dcNoClick < 400) return; const id = b.dataset.dcbox, p = rowOf('p', id); if(!p) return;
   const bk = dcBucket(p);
   if(bk === 'today' || bk === 'tomorrow' || bk === 'past'){ ui.dcView = 'list'; saveUI(); renderDischarges(); cmdPulse('p', id, false, '#dcGrid'); return; }
   ui.tab = 'census'; saveUI(); renderChrome(); setTimeout(() => cmdPulse('p', id, false, '#censusGrid'), 60);
@@ -10104,6 +10155,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:396, d:'2026-12-15', items:['Discharges → Upcoming week: <b>drag a patient’s box to another day</b> to change their EDD — the Census updates too (on iPad: press and hold, then drag). Undo works as usual.', 'Avatar → Vascular access: <b>Fistula</b>, with just R / L (it’s always in the arm).', 'DVT PPx: <b>Mechanical PPX</b> added.']},
   {v:395, d:'2026-12-15', items:['Discharges: new <b>Upcoming week</b> view — the next 7 days side by side, with a box for each anticipated discharge under its EDD (bed, intern, problem, signed count, Med Ready, disposition). Past-EDD and Status = Discharge patients sit under today. Tap a box to jump to that patient. Switch with <b>Today &amp; tomorrow / Upcoming week</b> at the top.']},
   {v:394, d:'2026-12-15', items:['Consults: <b>Rad Onc</b> (Radiation Oncology) added.']},
   {v:393, d:'2026-12-15', items:['Consults: <b>EAT</b> added.']},
