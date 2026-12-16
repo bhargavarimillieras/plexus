@@ -1053,6 +1053,7 @@ body.touch .gttsearch input{font-size:16px;padding:9px 11px}
 .gttlock{display:flex;align-items:center;gap:8px;padding:7px 10px;margin-bottom:6px;border:1px dashed var(--line2);border-radius:8px;background:var(--head);font-size:12.5px}
 .gttlock .muted{flex:1;font-size:11.5px}
 .gttpill small{font-weight:600;opacity:.7}
+.ldtunk{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;color:var(--muted);white-space:nowrap;cursor:pointer}body.touch .ldtunk{font-size:13px}
 .gttrow[hidden],.ldtgrp[hidden],.ldtrow[hidden],.consrow[hidden]{display:none}
 .pop:has(.consfol){width:min(440px,94vw)!important;max-width:94vw}
 .consfol{border:1px solid var(--line);border-radius:8px;margin-bottom:8px;overflow:hidden}
@@ -2162,7 +2163,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '400';
+const APP_VERSION = '401';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -3447,7 +3448,10 @@ function admitDateModal(id){
 /* ---------- lines / drains / tubes (Avatar) ---------- */
 const LDT_SHORT = {'Intraosseous (IO)':'IO', 'Foley catheter':'Foley', 'Arterial line':'A-line', 'HD catheter':'HD cath', 'G-tube / PEG':'G-tube', 'Chest tube':'Chest tube', 'NG tube':'NGT', 'OG tube':'OGT', 'JP drain':'JP', 'Rectal tube':'Rectal tube'};
 const ldtAge = it => isISO(it.d) ? daysBetween(it.d, isISO(it.rm) ? it.rm : state.boardDate) : null;          // days in place (until removal)
-const ldtOld = it => { if(it.rm) return false; const a = ldtAge(it); return a !== null && a > state.settings.ldtDays; };
+// v401: an AV fistula is lifelong — never flagged for its age, and its placement date can be “unknown”
+const LDT_LIFELONG = new Set(['Fistula']);
+const ldtNoDate = it => it && it.unk ? 'date unknown' : 'no date';
+const ldtOld = it => { if(it.rm || LDT_LIFELONG.has(it.k)) return false; const a = ldtAge(it); return a !== null && a > state.settings.ldtDays; };
 const ldtItems = cell => (cell && Array.isArray(cell.items)) ? cell.items : [];
 // removed devices stay on record (it.rm = date removed): the board shows them struck through for a day, then only in the details
 const ldtActive = cell => ldtItems(cell).filter(it => !it.rm);
@@ -3472,7 +3476,7 @@ const LDT_SITE_SHORT = {forearm:'FA', 'upper arm':'UA'};
 const ldtLoc = it => [it.side, it.site].filter(Boolean).join(' ');
 const ldtLocShort = it => [it.side, LDT_SITE_SHORT[it.site] || it.site].filter(Boolean).join(' ');
 const ldtLabel = it => it.k + (ldtLoc(it) ? ' ' + ldtLoc(it) : '');
-function ldtSummary(cell){ const a = ldtActive(cell).map(it => `${ldtLabel(it)}${isISO(it.d) ? ` (since ${fmtShort(it.d)}, day ${ldtAge(it)})` : ' (no date)'}`).join('; ');
+function ldtSummary(cell){ const a = ldtActive(cell).map(it => `${ldtLabel(it)}${isISO(it.d) ? ` (since ${fmtShort(it.d)}, day ${ldtAge(it)})` : ` (${ldtNoDate(it)})`}`).join('; ');
   const g = ldtRemoved(cell).map(it => `${ldtLabel(it)} removed ${isISO(it.rm) ? fmtShort(it.rm) : ''}${ldtAge(it) !== null ? ` (in ${ldtAge(it)} day${ldtAge(it) === 1 ? '' : 's'})` : ''}`).join('; ');
   return [a, g && 'Removed: ' + g].filter(Boolean).join(' — '); }
 // cell text: "PIV R AC · PIV L FA · Foley", identical ones collapsed ("PIV ×2")
@@ -3519,7 +3523,7 @@ function bodyMapHTML(cell, mode){
   ['R', 'L'].forEach(sd => { const col = items.filter(m => m.side === sd).sort((a, b) => a.xy[1] - b.xy[1]); let last = -1e9;
     col.forEach(m => { m.ly = Math.max(m.xy[1], last + 22); last = m.ly; });
     const over = last - 455; if(over > 0) col.forEach(m => { m.ly -= over; }); });
-  const tag = it => mode === 'date' ? (isISO(it.d) ? fmtShort(it.d) : 'no date') : (isISO(it.d) ? 'day ' + ldtAge(it) : 'no date');
+  const tag = it => mode === 'date' ? (isISO(it.d) ? fmtShort(it.d) : ldtNoDate(it)) : (isISO(it.d) ? 'day ' + ldtAge(it) : ldtNoDate(it));
   const marks = items.map(m => { const [x, y] = m.xy, L = m.side === 'R', lx = L ? -6 : 206, old = ldtOld(m.it);
     return `<g class="bmm ${old ? 'old' : ''} ${m.p.set ? '' : 'unset'}" data-bmi="${m.i}">
       <polyline class="bmlead" points="${x},${y} ${L ? 18 : 182},${m.ly} ${lx},${m.ly}"/>
@@ -3571,7 +3575,7 @@ function ldtGoneRowHTML(it){
 function ldtRowHTML(n, it, extra){
   const age = it ? ldtAge(it) : null, old = it && ldtOld(it), sites = LDT_SITES[n], dis = it ? '' : 'disabled';
   return `<label class="ldtrow ${it ? 'on' : ''} ${old ? 'old' : ''}"><input type="checkbox" data-ldt="${esc(n)}" ${it ? 'checked' : ''} ${extra ? 'data-extra="1"' : ''}><span class="ldtn">${esc(n)}</span>
-    <input type="date" data-ldtd value="${esc(it && isISO(it.d) ? it.d : '')}" max="${state.boardDate}" ${dis} title="Date placed"><span class="ldtage">${age !== null ? `day ${age}` : ''}</span>
+    <input type="date" data-ldtd value="${esc(it && isISO(it.d) ? it.d : '')}" max="${state.boardDate}" ${dis || (it && it.unk ? 'disabled' : '')} title="Date placed">${LDT_LIFELONG.has(n) ? `<label class="ldtunk" title="Placement date not known"><input type="checkbox" data-ldtunk ${it && it.unk ? 'checked' : ''} ${dis}> Unknown</label>` : ''}<span class="ldtage">${age !== null ? `day ${age}` : it && it.unk ? 'date unknown' : ''}</span>
     ${sites || LDT_SIDE_ONLY.has(n) ? `<span class="ldtloc"><select data-ldtside ${dis} aria-label="Side"><option value="">R / L</option>${['R', 'L'].map(x => `<option ${it && it.side === x ? 'selected' : ''}>${x}</option>`).join('')}</select>
       ${sites ? `<select data-ldtsite ${dis} aria-label="Site"><option value="">Site…</option>${sites.map(x => `<option ${it && it.site === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>` : ''}
       ${LDT_MULTI.has(n) ? `<button type="button" class="ldtmore" data-ldtmore="${esc(n)}" ${dis} title="Add another ${esc(n)}">＋ another</button>` : ''}</span>` : ''}
@@ -3597,11 +3601,12 @@ function wireLdtSearch(el){
 }
 function wireLdtPop(el){
   setTimeout(() => wireLdtSearch(el), 0);
-  const refreshRow = lab => { const cb = lab.querySelector('[data-ldt]'), d = lab.querySelector('[data-ldtd]'), ag = lab.querySelector('.ldtage');
-    d.disabled = !cb.checked; if(cb.checked && !d.value) d.value = state.boardDate;
+  const refreshRow = lab => { const cb = lab.querySelector('[data-ldt]'), d = lab.querySelector('[data-ldtd]'), ag = lab.querySelector('.ldtage'), unk = lab.querySelector('[data-ldtunk]'), life = LDT_LIFELONG.has(cb.dataset.ldt);
+    if(unk){ unk.disabled = !cb.checked; if(!cb.checked) unk.checked = false; if(unk.checked) d.value = ''; }
+    d.disabled = !cb.checked || !!(unk && unk.checked); if(cb.checked && !d.value && !(unk && unk.checked)) d.value = state.boardDate;
     lab.querySelectorAll('.ldtloc select, .ldtloc button, [data-ldtrmb]').forEach(x => x.disabled = !cb.checked);
     const age = cb.checked && isISO(d.value) ? daysBetween(d.value, state.boardDate) : null;
-    lab.classList.toggle('on', cb.checked); lab.classList.toggle('old', age !== null && age > state.settings.ldtDays); ag.textContent = age !== null ? `day ${age}` : ''; };
+    lab.classList.toggle('on', cb.checked); lab.classList.toggle('old', !life && age !== null && age > state.settings.ldtDays); ag.textContent = age !== null ? `day ${age}` : unk && unk.checked ? 'date unknown' : ''; };
   el.querySelector('.ldtlist').addEventListener('change', e => { const lab = e.target.closest('.ldtrow'); if(lab) refreshRow(lab); });
   const nw = el.querySelector('[data-ldtnew]');
   const add = () => { const n = nw.value.trim(); if(!n) return; nw.value = '';
@@ -3634,7 +3639,7 @@ function wireLdtPop(el){
 }
 function commitLdt(p, r, el){
   const items = [...el.querySelectorAll('.ldtrow')].map(l => ({cb:l.querySelector('[data-ldt]'), d:l.querySelector('[data-ldtd]'), side:l.querySelector('[data-ldtside]'), site:l.querySelector('[data-ldtsite]')}))
-    .filter(x => x.cb.checked).map(x => { const it = {k:x.cb.dataset.ldt, d:isISO(x.d.value) ? x.d.value : ''};
+    .filter(x => x.cb.checked).map(x => { const it = {k:x.cb.dataset.ldt, d:isISO(x.d.value) ? x.d.value : ''}; const u = x.cb.closest('.ldtrow').querySelector('[data-ldtunk]'); if(u && u.checked && !it.d) it.unk = 1;
       if(x.side && x.side.value) it.side = x.side.value; if(x.site && x.site.value) it.site = x.site.value; return it; });
   // removed devices stay on record for 30 days
   [...el.querySelectorAll('.ldtgone-row')].forEach(g => { const rm = g.querySelector('[data-ldtrm]').value, it = {k:g.dataset.rmk, d:g.dataset.rmd || ''};
@@ -10174,6 +10179,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:401, d:'2026-12-16', items:['Avatar: a <b>Fistula</b> is never flagged red for its age (it’s lifelong), and its placement date can be ticked <b>Unknown</b>.']},
   {v:400, d:'2026-12-15', items:['Consults: <b>Derm</b> (Dermatology) added.']},
   {v:399, d:'2026-12-15', items:['Discharges: the <b>Upcoming week</b> now sits at the top with the <b>Today / Tomorrow</b> tables (every discharge dropdown) right below it — no more switching. Tapping a box for today or tomorrow jumps to its row.', 'Consults: <b>Pulm HTN</b> (Pulmonary Hypertension) added.']},
   {v:398, d:'2026-12-15', items:['Consults: the service picker is now a <b>searchable dropdown</b> — type to filter (or tap ▾ to see the whole list), then tap a service or use ↑ ↓ and Enter. Typing a name that isn’t there still adds it.', 'Consults: <b>Hepatology</b>, <b>Transplant Hepatology</b>, <b>Transplant ID</b> and <b>Transplant Renal</b> added.']},
