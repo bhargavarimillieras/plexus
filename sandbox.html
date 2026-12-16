@@ -147,6 +147,11 @@ table.grid{border-collapse:separate;border-spacing:0;font-variant-numeric:tabula
 .bedpc{display:flex;align-items:center;height:100%;padding-right:4px}
 .bedpc .bedbox,.bedpc>input{flex:1;min-width:0!important}
 .chunkseg button{font-weight:700;min-width:46px}
+.colpickpop{position:fixed;z-index:9000;width:min(560px,calc(100vw - 16px));max-height:min(70vh,560px);display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line2);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.2)}
+.colpickpop .cph{padding:10px 12px 6px;display:flex;flex-direction:column;gap:2px}.colpickpop .cpbody{overflow:auto;padding:4px 12px 8px}
+.colpickpop .cpg{padding:6px 0;border-top:1px solid var(--line)}.colpickpop .cpg:first-child{border-top:0}.colpickpop .cpgh{font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.03em;display:flex;gap:6px;align-items:center}
+.colpickpop .cpcols{display:flex;flex-wrap:wrap;gap:4px 14px;padding:4px 0 0 20px}.colpickpop .cpc{display:inline-flex;gap:5px;align-items:center;font-size:13px;white-space:nowrap}
+body.touch .colpickpop .cpc{font-size:15px;padding:3px 0}.colpickpop .cpf{display:flex;justify-content:space-between;gap:8px;padding:8px 12px;border-top:1px solid var(--line)}
 .chunkseg .chn{font-style:normal;font-size:10.5px;font-weight:800;margin-left:5px;padding:0 5px;border-radius:999px;background:rgba(0,0,0,.08);vertical-align:1px}
 .chunkseg button.on .chn{background:rgba(255,255,255,.28)}
 #groupToggles.chunked{display:none}
@@ -2034,6 +2039,7 @@ body.touch .lrow{padding:14px 16px}
           <button data-ch="dispo" title="Dispo — SW, PT, OT, Services, Dispo notes">Dispo</button>
           <button data-ch="all" title="Every column">All</button>
         </div>
+        <button class="btn sm colpickbtn" id="colPickBtn" title="Show only the columns you pick">Columns ▾</button>
         <div class="seg" id="filterSeg">
           <button data-f="all" class="on">All</button>
           <button data-f="open" title="Patients with daily checklist boxes not yet done">Open boxes</button>
@@ -2173,7 +2179,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '408';
+const APP_VERSION = '409';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -2490,6 +2496,7 @@ const WATCH_COLS = new Set(['vitals', 'fsg', 'io', 'labrev', 'img', 'avatar', 'g
 const fcpOpts = () => [...new Set([...(state.settings.interns || []), ...(state.settings.residents || [])].filter(x => x && x !== ME))];   // v387: First Contact Provider
 const watchOn = () => { try{ return !!typeOf(activeType).watch; }catch(e){ return false; } };
 const watchLists = () => [...new Set([...WATCH_LISTS, ...(state.settings.watchLists || [])])];
+const colPickOn = () => ui.chunk === 'all' && Array.isArray(ui.colPick) && ui.colPick.some(k => COLMAP[k] && !colHidden(k));
 const colHidden = k => (watchOn() && COLMAP[k] && !WATCH_COLS.has(k)) || (k === 'hc' && !showHC()) || (COLMAP[k] && COLMAP[k].icu && !isCritCare()) || (state.settings.hiddenCols || []).includes(k);
 const visibleCols = g => orderedKeys(g).filter(k => !colHidden(k)).map(k => COLMAP[k]);
 const dcOk = t => t === 'Signed' || t === 'N/A';   // N/A counts as done
@@ -2975,7 +2982,7 @@ function save(){
   }
 }
 const ui = (() => { try{ return Object.assign({filter:'all', intern:'', hidden:[], admitView:'today', tab:'census'}, JSON.parse(localStorage.getItem(UI_KEY)||'{}')); }catch(e){ return {filter:'all', intern:'', hidden:[], admitView:'today', tab:'census'}; } })();
-ui.search = ''; if(!['all','open','flagged'].includes(ui.filter)) ui.filter = 'all'; if(!['am','pm','dispo','all'].includes(ui.chunk)) ui.chunk = 'all';
+ui.search = ''; if(!['all','open','flagged'].includes(ui.filter)) ui.filter = 'all'; if(!['am','pm','dispo','all'].includes(ui.chunk)) ui.chunk = 'all'; if(!Array.isArray(ui.colPick)) ui.colPick = [];
 ui.tab = 'overview';   // Plexus always opens to the Overview
 function saveUI(){ try{ const {search, ...rest} = ui; localStorage.setItem(UI_KEY, JSON.stringify(rest)); }catch(e){} }
 
@@ -4013,6 +4020,7 @@ function gridHTML(patients, {ro=false} = {}){
   const ck = !ro && CHUNK[ui.chunk] ? CHUNK[ui.chunk] : null;
   const rvCol = ck && ck.k === 'pm' && patients.some(p => followKeys(p).length) ? [{k:'_rv'}] : [];
   const visGroups = ck ? [{k:ck.g, label:ck.name, cols:[...rvCol, ...chunkKeys(ck.k).map(k => COLMAP[k])]}].filter(g => g.cols.length)
+    : colPickOn() && !ro ? CENSUS_GROUPS().map(g => ({...g, cols:visibleCols(g).filter(c => ui.colPick.includes(c.k))})).filter(g => g.cols.length)   // v409: only the columns picked under Columns ▾
     : CENSUS_GROUPS().filter(g => !ui.hidden.includes(g.k) || ro).map(g => ({...g, cols:visibleCols(g)})).filter(g => g.cols.length);
   const totalCols = STK.length + 2 + visGroups.reduce((n,g) => n + g.cols.length, 0);
   const grouped = !ro && ui.groupBy === 'intern';
@@ -4229,7 +4237,9 @@ function renderCensus(){
   document.querySelectorAll('#filterSeg button').forEach(b => b.classList.toggle('on', b.dataset.f === ui.filter));
   document.querySelectorAll('#chunkSeg button').forEach(b => { const c = b.dataset.ch; b.classList.toggle('on', c === (CHUNK[ui.chunk] ? ui.chunk : 'all'));
     const n = CHUNK[c] ? state.patients.reduce((x, p) => x + chunkOpen(p, c), 0) : 0; b.innerHTML = esc(c === 'all' ? 'All' : CHUNK[c].label) + (n ? `<i class="chn">${n}</i>` : ''); });
-  if($('#groupToggles')) $('#groupToggles').classList.toggle('chunked', !!CHUNK[ui.chunk]);
+  if($('#groupToggles')) $('#groupToggles').classList.toggle('chunked', !!CHUNK[ui.chunk] || colPickOn());
+  { const b = $('#colPickBtn'); if(b){ const on = colPickOn(); b.classList.toggle('primary', on); b.textContent = on ? `Columns · ${ui.colPick.filter(k => COLMAP[k] && !colHidden(k)).length} ▾` : 'Columns ▾';
+    if(on) document.querySelectorAll('#chunkSeg button[data-ch="all"]').forEach(x => x.classList.remove('on')); } }
   const iSel = $('#internFilter');
   const interns = [...new Set([...state.settings.interns, ...state.patients.map(p => p.intern).filter(Boolean)])];
   iSel.innerHTML = `<option value="">All</option>` + interns.map(i => `<option${i===ui.intern?' selected':''}>${esc(i)}</option>`).join('');
@@ -5906,7 +5916,28 @@ document.addEventListener('keydown', e => {
 
 /* ---------- toolbar & header wiring ---------- */
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; ui.tab = b.dataset.tab; saveUI(); closePop(); renderChrome(); });
-$('#chunkSeg').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; ui.chunk = b.dataset.ch; saveUI(); renderCensus(); });
+$('#chunkSeg').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; ui.chunk = b.dataset.ch; if(b.dataset.ch === 'all') ui.colPick = []; saveUI(); renderCensus(); });
+// v409: Columns ▾ — tick the columns to show on the main grid (stays until you tap All or Show all)
+function colPickClose(){ const m = document.querySelector('.colpickpop'); if(m) m.remove(); document.removeEventListener('pointerdown', colPickOut, true); }
+function colPickOut(e){ if(!e.target.closest('.colpickpop,#colPickBtn')) colPickClose(); }
+function colPickOpen(){
+  if(document.querySelector('.colpickpop')){ colPickClose(); return; }
+  const sel = new Set(colPickOn() ? ui.colPick : []);
+  const groups = CENSUS_GROUPS().map(g => ({g, cols:visibleCols(g)})).filter(x => x.cols.length);
+  const el = document.createElement('div'); el.className = 'colpickpop';
+  el.innerHTML = `<div class="cph"><b>Show only these columns</b><span class="muted small">Bed, intern, problem, status, EDD and acuity always stay.</span></div>
+    <div class="cpbody">${groups.map(({g, cols}) => `<div class="cpg"><label class="cpgh"><input type="checkbox" data-cpg="${esc(g.k)}"> ${esc(g.label || g.k)}</label><div class="cpcols">${cols.map(c => `<label class="cpc"><input type="checkbox" data-cpk="${esc(c.k)}" ${sel.has(c.k) ? 'checked' : ''}> ${esc(colCfg(c.k).h)}</label>`).join('')}</div></div>`).join('')}</div>
+    <div class="cpf"><button type="button" class="btn sm" data-cpall>Show all columns</button><button type="button" class="btn sm primary" data-cpdone>Done</button></div>`;
+  document.body.appendChild(el);
+  const r = $('#colPickBtn').getBoundingClientRect(); el.style.top = (r.bottom + 6) + 'px'; el.style.left = Math.max(8, Math.min(r.left, innerWidth - el.offsetWidth - 8)) + 'px';
+  const syncG = () => el.querySelectorAll('[data-cpg]').forEach(gb => { const bs = [...gb.closest('.cpg').querySelectorAll('[data-cpk]')], n = bs.filter(b => b.checked).length; gb.checked = n === bs.length; gb.indeterminate = n > 0 && n < bs.length; });
+  const apply = () => { ui.colPick = [...el.querySelectorAll('[data-cpk]:checked')].map(b => b.dataset.cpk); if(ui.colPick.length) ui.chunk = 'all'; saveUI(); renderCensus(); syncG(); };
+  syncG();
+  el.addEventListener('change', e => { const gb = e.target.closest('[data-cpg]'); if(gb) gb.closest('.cpg').querySelectorAll('[data-cpk]').forEach(b => b.checked = gb.checked); apply(); });
+  el.addEventListener('click', e => { if(e.target.closest('[data-cpdone]')) colPickClose(); else if(e.target.closest('[data-cpall]')){ el.querySelectorAll('[data-cpk]').forEach(b => b.checked = false); apply(); colPickClose(); } });
+  setTimeout(() => document.addEventListener('pointerdown', colPickOut, true), 0);
+}
+$('#colPickBtn').addEventListener('click', e => { e.preventDefault(); colPickOpen(); });
 $('#filterSeg').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; ui.filter = b.dataset.f; saveUI(); renderCensus(); });
 $('#summary').addEventListener('click', e => {
   const xo = e.target.closest('[data-xferopen]'); if(xo){ transferModal(xo.dataset.xferopen); return; }
@@ -10216,6 +10247,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:409, d:'2026-12-16', items:['Census: new <b>Columns ▾</b> button next to AM / PM / Dispo / All — tick just the columns you want (whole groups or single columns) and the grid shows only those. It stays until you tap <b>All</b> or “Show all columns”.']},
   {v:408, d:'2026-12-16', items:['Rounds: the <b>EDD</b> under the bed number is now editable — pick a date, clear it, mark it Unknown (?) or tentative (~) without leaving Rounds.']},
   {v:407, d:'2026-12-16', items:['Rounds: each patient now has a <b>🗣 IDT talking points</b> card (right column, under the Scratchpad) showing today’s confirmed text — or the live draft — with ✎ Edit, 📋 Copy and ✓ Confirm.']},
   {v:406, d:'2026-12-16', items:['<b>Tentative discharge</b>: tap the <b>~</b> next to any EDD (Census, Discharges) or the ~ chip on a patient’s Upcoming-week box. Tentative patients get a <b>dashed outline</b> on the Discharges tab (and a dashed EDD). Tap again to make it firm. Dragging to a new day keeps it tentative.']},
