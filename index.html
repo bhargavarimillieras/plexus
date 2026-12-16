@@ -401,6 +401,10 @@ tr.rowpulse td{animation:pulse 1.6s ease-out}
 .dcdb{padding:7px;display:flex;flex-direction:column;gap:6px;flex:1}
 .dcbox{background:var(--panel);border:1px solid var(--line2);border-left:4px solid var(--line2);border-radius:6px;padding:6px 8px;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
 .dcbox:hover{background:var(--hover)}
+.dcbox.tent{border-style:dashed;border-width:2px;border-left-width:4px;border-left-style:dashed;background:transparent}
+.dcbox .tg.tentg{cursor:pointer;border:1px dashed var(--line2);background:none}.dcbox .tg.tentg.on{border-color:#e37400;color:#b06000;background:rgba(227,116,0,.08)}
+.dwrap.tentw>input{outline:2px dashed #e37400;outline-offset:-3px}.eddtent.on{color:#b06000;background:rgba(227,116,0,.12)}
+.tenttag{font-size:10.5px;font-weight:700;color:#b06000;border:1px dashed #e37400;border-radius:9px;padding:0 6px;margin-left:4px}
 .dcbox.rdy{border-left-color:#34A853}.dcbox.mr{border-left-color:#1a73e8}.dcbox.late{border-left-color:#EA4335}
 .dcbox .t1{display:flex;align-items:baseline;gap:6px}.dcbox .t1 b{font-size:13px}.dcbox .t1 .muted{font-size:11.5px;margin-left:auto;white-space:nowrap}
 .dcbox .pr{font-size:12px;margin:2px 0 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2146,7 +2150,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '405';
+const APP_VERSION = '406';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -4116,9 +4120,13 @@ const eddUnknown = p => p.cells.edd.t === 'Unknown';
 const acuHTML = (p, ro) => `<select class="acusel ${acuCls(p)}" data-field="cell:acuity" data-kind="p" data-id="${p.id}" ${ro ? 'disabled' : ''} title="Acuity — Stable / Watcher / Hotspot" aria-label="Acuity"><option value="">—</option>${[...acuKeys(), ...(acuOf(p) && !acuKeys().includes(acuOf(p)) ? [acuOf(p)] : [])].map(a => `<option value="${a}" ${acuOf(p) === a ? 'selected' : ''}>${ACU[a].ic} ${a}</option>`).join('')}</select>`;
 function eddHTML(p, ro, cls = 'cell'){
   if(eddUnknown(p)) return `<span class="dwrap"><button type="button" class="eddunk" ${ro ? 'disabled' : `data-eddset="${p.id}"`} title="EDD unknown${ro ? '' : ' — tap to set a date'}">Unknown</button></span>`;
-  const t = isISO(p.cells.edd.t) ? p.cells.edd.t : '';
-  return `<span class="dwrap"><input ${cls ? `class="${cls}"` : ''} type="date" data-field="cell:edd" data-kind="p" data-id="${p.id}" value="${esc(t)}" ${ro ? 'disabled' : ''} title="Estimated discharge date">${ro ? '' : dClr(!!t) + `<button type="button" class="dclr eddq" data-eddunk="${p.id}" tabindex="-1" title="EDD unknown" aria-label="Mark EDD unknown" ${t ? 'hidden' : ''}>?</button>`}</span>`;
+  const t = isISO(p.cells.edd.t) ? p.cells.edd.t : '', tent = !!(t && p.cells.edd.tent);
+  return `<span class="dwrap${tent ? ' tentw' : ''}"><input ${cls ? `class="${cls}"` : ''} type="date" data-field="cell:edd" data-kind="p" data-id="${p.id}" value="${esc(t)}" ${ro ? 'disabled' : ''} title="Estimated discharge date">${ro ? '' : dClr(!!t) + `<button type="button" class="dclr eddq" data-eddunk="${p.id}" tabindex="-1" title="EDD unknown" aria-label="Mark EDD unknown" ${t ? 'hidden' : ''}>?</button><button type="button" class="dclr eddtent${tent ? ' on' : ''}" data-eddtent="${p.id}" tabindex="-1" title="${tent ? 'Tentative discharge — tap to make it firm' : 'Mark as a tentative discharge (might slip)'}" aria-pressed="${tent}" ${t ? '' : 'hidden'}>~</button>`}</span>`;
 }
+// v406: tentative discharge — the ~ next to an EDD (or the chip on its Upcoming-week box) toggles it; shown dashed
+function eddTentToggle(id){ const p = rowOf('p', id); if(!p) return; const on = !p.cells.edd.tent;
+  mutate(() => { const r = rowOf('p', id); if(r) r.cells.edd.tent = on; }, {label:`${p.bed || 'Patient'}: discharge ${on ? 'tentative' : 'firm'}`, cat:'dc'}); toast(`${p.bed || 'Patient'}: ${on ? 'tentative discharge' : 'discharge firm'}`); }
+document.addEventListener('click', e => { const tb = e.target.closest('[data-eddtent],[data-dctent]'); if(!tb) return; e.preventDefault(); e.stopPropagation(); eddTentToggle(tb.dataset.eddtent || tb.dataset.dctent); }, true);
 document.addEventListener('click', e => { const u = e.target.closest('[data-eddunk]'), d = e.target.closest('[data-eddset]'); if(!u && !d) return; e.preventDefault(); e.stopPropagation();
   if(u) setCell('p', u.dataset.eddunk, 'edd', {t:'Unknown'});
   else { const id = d.dataset.eddset; setCell('p', id, 'edd', {t:''}); setTimeout(() => { const i = document.querySelector(`input[data-field="cell:edd"][data-id="${id}"]`); if(i){ i.focus(); try{ i.showPicker && i.showPicker(); }catch(err){} } }, 60); } });
@@ -4245,12 +4253,12 @@ function dcWeekHTML(){
   });
   const wd = iso => new Date(iso + 'T12:00:00').toLocaleDateString('en-US', {weekday:'short'});
   const box = p => {
-    const e = p.cells.edd && p.cells.edd.t, n = dcSigned(p), rdy = n === DC_KEYS.length, late = isISO(e) && e < d;
+    const e = p.cells.edd && p.cells.edd.t, n = dcSigned(p), rdy = n === DC_KEYS.length, late = isISO(e) && e < d, tent = !!(isISO(e) && p.cells.edd.tent);
     const mr = !!(p.cells.medready && p.cells.medready.t), dest = p.cells.dest && p.cells.dest.t;
     const tags = [rdy ? '<span class="tg ok">Ready for DC</span>' : `<span class="tg">${n}/${DC_KEYS.length} signed</span>`,
       mr ? '<span class="tg mr">Med Ready</span>' : '', dest ? `<span class="tg">${esc(dest)}</span>` : '',
-      late ? `<span class="tg bad">Past EDD ${esc(fmtShort(e))}</span>` : '', p.status === 'Discharge' && !late && e !== d ? '<span class="tg">Status: Discharge</span>' : ''].join('');
-    return `<button class="dcbox${rdy ? ' rdy' : late ? ' late' : mr ? ' mr' : ''}" data-dcbox="${p.id}" title="${esc(p.problem || '')}"><div class="t1"><b>${esc(p.bed || '—')}</b><span class="muted">${esc(p.intern || '')}</span></div><div class="pr">${esc(p.problem || '')}</div><div class="tags">${tags}</div></button>`;
+      late ? `<span class="tg bad">Past EDD ${esc(fmtShort(e))}</span>` : '', isISO(e) ? `<span class="tg tentg${tent ? ' on' : ''}" role="button" tabindex="0" data-dctent="${p.id}" title="${tent ? 'Tentative — tap to make it firm' : 'Tap to mark tentative'}">${tent ? '~ Tentative' : '~'}</span>` : '', p.status === 'Discharge' && !late && e !== d ? '<span class="tg">Status: Discharge</span>' : ''].join('');
+    return `<button class="dcbox${rdy ? ' rdy' : late ? ' late' : mr ? ' mr' : ''}${tent ? ' tent' : ''}" data-dcbox="${p.id}" title="${esc(p.problem || '')}"><div class="t1"><b>${esc(p.bed || '—')}</b><span class="muted">${esc(p.intern || '')}</span></div><div class="pr">${esc(p.problem || '')}</div><div class="tags">${tags}</div></button>`;
   };
   const total = days.reduce((a, x) => a + by[x].length, 0);
   return `<div class="dchead">Upcoming week — ${esc(fmtShort(d))} to ${esc(fmtShort(days[6]))} <span class="muted">· ${total} anticipated discharge${total === 1 ? '' : 's'}</span></div>
@@ -4278,7 +4286,7 @@ function renderDischarges(){
     h += `<th>Signed</th><th></th></tr></thead><tbody>`;
     list.forEach(p => {
       const n = dcSigned(p);
-      h += `<tr data-id="${p.id}"><td style="padding:0 8px;font-weight:700;white-space:nowrap">${esc(p.bed||'—')}</td><td style="padding:0 8px;white-space:nowrap">${esc(p.intern)}</td><td style="padding:0 8px;min-width:180px">${esc(p.problem)}</td>`;
+      h += `<tr data-id="${p.id}"><td style="padding:0 8px;font-weight:700;white-space:nowrap">${esc(p.bed||'—')}${isISO(p.cells.edd.t) && p.cells.edd.tent ? ' <span class="tenttag" title="Tentative discharge">~ tentative</span>' : ''}</td><td style="padding:0 8px;white-space:nowrap">${esc(p.intern)}</td><td style="padding:0 8px;min-width:180px">${esc(p.problem)}</td>`;
       h += `<td style="min-width:104px">${selHTML('status', p.status, STATUS_OPTS, {blank:false, kind:'p', id:p.id})}</td>`;
       h += `<td style="min-width:138px">${eddHTML(p, false)}</td><td class="acutd">${acuHTML(p, false)}</td>`;
       cols.forEach(k => h += ctlHTML(p, k));
@@ -5830,7 +5838,7 @@ function dcDragEnd(drop){
   toast(`${p.bed || 'Patient'}: EDD → ${wd} ${fmtShort(to)}${wasDc ? ' · status back to Existing' : ''}`);
 }
 $('#dcGrid').addEventListener('pointerdown', e => {
-  const box = e.target.closest('[data-dcbox]'); if(!box || e.button > 0) return;
+  const box = e.target.closest('[data-dcbox]'); if(!box || e.button > 0 || e.target.closest('[data-dctent]')) return;
   dcDrag = {id:box.dataset.dcbox, box, from:box.closest('[data-dcday]') && box.closest('[data-dcday]').dataset.dcday, x:e.clientX, y:e.clientY, touch:e.pointerType !== 'mouse', ghost:null, over:null};
   if(dcDrag.touch) dcDrag.timer = setTimeout(dcDragStart, 300);
 });
@@ -10078,6 +10086,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:406, d:'2026-12-16', items:['<b>Tentative discharge</b>: tap the <b>~</b> next to any EDD (Census, Discharges) or the ~ chip on a patient’s Upcoming-week box. Tentative patients get a <b>dashed outline</b> on the Discharges tab (and a dashed EDD). Tap again to make it firm. Dragging to a new day keeps it tentative.']},
   {v:405, d:'2026-12-16', items:['🗣 <b>IDT / social work rounds talking points</b> (from the Sandbox): open an <b>SW</b> cell → 🗣 IDT talking points, or 🗣 IDT rounds on the Discharges tab for the whole team. Drafted from the board on this device (no AI, nothing sent anywhere) — editable, copyable, ✓ Confirm marks SW Complete, plus an email report.', 'Rounds: each AM / PM / Dispo section now shows <b>every box its count includes</b> — I/O, drips, Avatar, Diet, DVT PPx, Consults and Disposition also appear in the section (marked ↑ because they’re in At a glance too). AM no longer says /7 with only 6 boxes.']},
   {v:404, d:'2026-12-16', items:['DVT PPx: a <b>comment</b> box under the options (e.g. “hold for IR in AM”, “SCDs on”). The comment shows in the cell after the choice; Clear removes both.']},
   {v:403, d:'2026-12-16', items:['DVT PPx: <b>Warfarin</b> added.']},
