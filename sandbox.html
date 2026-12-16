@@ -1288,6 +1288,7 @@ body.touch .rs-pi{padding:10px 10px}
 .rfields input[data-field="problem"]{font-size:16px;font-weight:600}
 .rflags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .rflags .flag{font-size:12px;padding:2px 9px}
+.rs-also{font-style:normal;font-size:10px;color:var(--muted);font-weight:700}
 .rsec{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .rsec h4{margin:0;padding:7px 14px;font-size:11px;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)}
 .rtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:12px 14px}
@@ -2164,7 +2165,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '404';
+const APP_VERSION = '405';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -5808,7 +5809,8 @@ function renderRoundsSplit(){
     const trail = L.length > 1 ? `<div class="rs-iotrail">${L.map(e => `<span><b>${e.at ? esc(hhmmOf(e.at)) : 'earlier'}</b> ${esc(ioNetTxt(e) || ioEntryTxt(e))}</span>`).join('<i>→</i>')}</div>` : '';
     return parts.length || g ? `<div class="rs-iodet">${parts.join('<span style="display:inline-block;width:14px"></span>')}${parts.length && g ? ' · ' : ''}${g ? `<span class="${ioNet(c) !== null && ioGoalMet(ioNet(c), c.goal) ? 'met' : 'miss'}">${g}</span>` : ''}${lt && lt.at ? ` <span class="muted small">as of ${esc(hhmmOf(lt.at))}</span>` : ''}</div>${trail}` : ''; };
   const glance = RS_GLANCE.filter(k => COLMAP[k] && !colHidden(k)).map(k => `<span class="rs-gl">${esc(colCfg(k).h)}</span><div class="rs-gv ${k === 'io' ? 'rs-io' : ''} ${k === 'gtt' || k === 'cons' ? 'rs-gtt' : ''}">${k === 'cons' && consItems(p.cells.cons).length ? `<div class="tc t-cons rs-gttdet" tabindex="0" data-kind="p" data-id="${p.id}" data-col="cons" data-ri="0" data-ci="0" title="Edit consults">${consPills(p.cells.cons)}</div>` : k === 'gtt' && gttShown(p.cells.gtt, p).length ? `<div class="tc t-gtt rs-gttdet" tabindex="0" data-kind="p" data-id="${p.id}" data-col="gtt" data-ri="0" data-ci="0" title="Edit drips">${gttPills(p.cells.gtt, p)}</div>${cm.gtt ? `<div class="rcmt">${esc(cm.gtt)}</div>` : ''}` : tile(k)}${k === 'io' ? ioDet(p.cells.io) + fickIoHTML(p) : ''}</div>`).join('');
-  const ckCard = c => { const all = chunkKeys(c.k), show = all.filter(k => !RS_GLANCE.includes(k)); if(!show.length) return '';
+  // v405: every box the count includes is in the card (items also shown in At a glance get a small ↑) — AM said /7 but showed 6 when I/O lived only up top
+  const ckCard = c => { const all = chunkKeys(c.k), show = all; if(!show.length) return '';
     const fk = c.k === 'pm' ? followKeys(p) : [], doneK = k => isDone(colCfg(k), p.cells[k] || {}) || (c.k === 'am' && isFollow(p, k)) || (c.k === 'night' && newCovers(p, k));
     const req = all.filter(k => !OPTIONAL_KEYS.has(k)), done = req.filter(doneK).length, inGl = all.filter(k => RS_GLANCE.includes(k)).map(k => colCfg(k).h);
     const tot = req.length + fk.length, left = tot - done, cntCls = !left ? 'ok' : left <= 2 ? 'near' : '';
@@ -5817,7 +5819,7 @@ function renderRoundsSplit(){
     if(col){ const ok = openKeys(p, c.k).map(k => keyLabel(p, k, c.k));
       return `<div class="rs-card rs-chunk rs-${c.k} rs-col" data-rcx="${key}" role="button" tabindex="0" title="Tap to open"><div class="rs-cardh"><span>▸ ${esc(c.name)}${c.k === 'am' && isPc(p) ? ' <span class="rs-pcok">✓ pre-charted</span>' : ''}</span> ${cnt}</div>
         <div class="rs-colsum">${left ? `Left: ${ok.slice(0, 6).map(esc).join(', ')}${ok.length > 6 ? ` +${ok.length - 6}` : ''}` : '✓ All done'}</div></div>`; }
-    return `<div class="rs-card rs-chunk rs-${c.k}"><div class="rs-cardh"><span class="rs-cxh" data-rcx="${key}" role="button" title="Collapse">▾ ${esc(c.name)}${c.k === 'am' && isPc(p) ? ' <span class="rs-pcok">✓ pre-charted</span>' : ''}</span> ${cnt}</div><div class="rs-chk">${fk.map(k => `<div class="rs-ck2 rv"><span>${esc(rvLabel(k))}</span>${tile(k)}</div>`).join('')}${show.map(k => `<div class="rs-ck2 ${!OPTIONAL_KEYS.has(k) && doneK(k) ? 'ok' : ''}"><span>${esc(colCfg(k).h)}</span>${tile(k)}</div>`).join('')}</div></div>`; };
+    return `<div class="rs-card rs-chunk rs-${c.k}"><div class="rs-cardh"><span class="rs-cxh" data-rcx="${key}" role="button" title="Collapse">▾ ${esc(c.name)}${c.k === 'am' && isPc(p) ? ' <span class="rs-pcok">✓ pre-charted</span>' : ''}</span> ${cnt}</div><div class="rs-chk">${fk.map(k => `<div class="rs-ck2 rv"><span>${esc(rvLabel(k))}</span>${tile(k)}</div>`).join('')}${show.map(k => `<div class="rs-ck2 ${!OPTIONAL_KEYS.has(k) && doneK(k) ? 'ok' : ''}"><span>${esc(colCfg(k).h)}${RS_GLANCE.includes(k) ? ' <i class="rs-also" title="Also in At a glance above">↑</i>' : ''}</span>${tile(k)}</div>`).join('')}</div></div>`; };
   const nx = rdNext(list, i) || (i < list.length - 1 ? list[i + 1] : null);
   const todos = patientTodos(p.id);
   body.innerHTML = `<div class="rs">${rail}<section class="rs-main">
@@ -10192,6 +10194,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:405, d:'2026-12-16', items:['Rounds: each AM / PM / Dispo section now shows <b>every box its count includes</b> — I/O, drips, Avatar, Diet, DVT PPx, Consults and Disposition also appear in the section (marked ↑ because they’re in At a glance too). AM no longer says /7 with only 6 boxes.']},
   {v:404, d:'2026-12-16', items:['DVT PPx: a <b>comment</b> box under the options (e.g. “hold for IR in AM”, “SCDs on”). The comment shows in the cell after the choice; Clear removes both.']},
   {v:403, d:'2026-12-16', items:['DVT PPx: <b>Warfarin</b> added.']},
   {v:402, d:'2026-12-16', items:['DVT PPx: <b>Mechanical PPX</b> now shows <b>orange</b> in the grid.']},
