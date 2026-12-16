@@ -837,6 +837,8 @@ body.touch .rs-focus .seg button{padding:8px 13px}
 .rs-cardh .rs-cxh,.rs-col .rs-cardh > span:first-child{cursor:pointer}
 .rs-col{cursor:pointer;padding-top:10px;padding-bottom:10px}.rs-col .rs-cardh{margin-bottom:4px}
 .rs-colsum{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rs-idtcard{border-left:4px solid #00796B}.rs-idtcard .rs-cardh{display:flex;align-items:center;gap:8px}.rs-idtcard .idted{margin-left:auto;font-size:11.5px;font-weight:700}
+.rs-idttxt{max-height:190px;overflow:auto;font-size:13px;margin:4px 0 8px}.rs-idtbtns{display:flex;gap:6px;flex-wrap:wrap}
 .rs-plancol{display:flex;flex-direction:column;gap:14px;position:sticky;top:0;min-width:0}
 .rs-plancol .rs-plan{position:static;min-height:300px}
 .rs-talkta{width:100%;box-sizing:border-box;border:1px solid var(--line2);border-radius:10px;padding:9px 10px;font:14px/1.4 inherit;font-family:inherit;resize:vertical;background:#FFFBEA;color:var(--ink);min-height:64px}
@@ -2150,7 +2152,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '406';
+const APP_VERSION = '407';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -5600,6 +5602,15 @@ function openPresent(id){
 function talkSave(id, v){ clearTimeout(talkT); talkT = setTimeout(() => { const p = rowOf('p', id); if(!p || (p.scratch || '') === v) return;
   mutate(() => { const q = rowOf('p', id); q.scratch = v; q.scratchAt = v ? localISO() : ''; }, {render:false, label:`Talking points — ${p.bed || 'patient'}`, cat:'rounds'});
   document.querySelectorAll(`#roundsBody [data-rgo="${id}"] .rs-talk`).forEach(x => x.hidden = !v); }, 500); }
+// v407: 🗣 IDT talking points live in each patient's Rounds view — today's confirmed / edited text, or the live draft
+const idtCardHTML = p => { const cf = idtConf(p), ed = idtEdited(p), txt = idtText(p);
+  return `<div class="rs-card rs-idtcard ${cf ? 'cf' : ''}"><div class="rs-cardh"><span>🗣 IDT talking points</span><span class="idted ${cf ? 'cf' : 'dr'}">${cf ? '✓ Confirmed today' : ed ? 'Edited draft' : 'Draft'}</span></div>
+    <pre class="idtpre rs-idttxt">${esc(txt)}</pre>
+    <div class="rs-idtbtns"><button type="button" class="btn sm" data-idt="${p.id}">✎ Edit</button><button type="button" class="btn sm" data-rsidtcopy="${p.id}">📋 Copy</button>${cf ? '' : `<button type="button" class="btn sm primary" data-rsidtconf="${p.id}">✓ Confirm</button>`}</div></div>`; };
+document.addEventListener('click', e => { const c = e.target.closest('[data-rsidtcopy]'), k = e.target.closest('[data-rsidtconf]'); if(!c && !k) return; e.preventDefault(); e.stopPropagation();
+  const q = rowOf('p', (c || k).dataset[c ? 'rsidtcopy' : 'rsidtconf']); if(!q) return;
+  if(c){ copyText(idtText(q)); toast(`Copied ${q.bed || ''} talking points`); }
+  else { idtConfirm(q.id, idtText(q).trim()); toast(`${q.bed || ''}: talking points confirmed · SW Complete`); } });
 const talkHTML = p => `<div class="rs-card rs-talkcard"><div class="rs-cardh"><span>📝 Scratchpad</span>${p.scratch ? `<button type="button" class="linkbtn" data-talkclr="${p.id}">Clear</button>` : ''}</div>
   <textarea class="rs-talkta" data-talk="${p.id}" rows="3" placeholder="Notes to yourself, questions for the day team… (no names or identifiers). Clears when you start the next shift.">${esc(p.scratch || '')}</textarea>${p.scratchAt ? `<div class="muted small">Edited ${esc(agoText(p.scratchAt))}</div>` : ''}</div>`;
 /* Rounds order: by intern (each intern's patients together), by bed, or as listed on the Census.
@@ -5748,7 +5759,7 @@ function renderRoundsSplit(){
       ${rdLeaveCard(p)}
       ${(() => { const f = rFocus(), fc = f === 'night' ? CHUNK.night : CHUNKS.find(c => c.k === f); const gl = (rGlanceCx() ? `<div class="rs-card rs-col rs-glcard" data-rglx="1" role="button" tabindex="0" title="Tap to open"><div class="rs-cardh"><span>▸ At a glance</span></div></div>` : `<div class="rs-card rs-glcard"><div class="rs-cardh"><span class="rs-cxh" data-rglx="0" role="button" title="Collapse">▾ At a glance</span></div><div class="rs-glance">${glance}</div></div>`) + (f === 'night' ? '' : CHUNKS.filter(c => c !== fc).map(ckCard).join('')); return f === 'night' ? gl + (fc ? ckCard(fc) : '') : (fc ? ckCard(fc) : '') + gl + (f === 'night' ? '' : '')})()}
     </div>
-    <div class="rs-plancol">${talkHTML(p)}${evCardHTML(p)}<div class="rs-card rs-plan"><div class="rs-cardh">Plan from rounds <span class="rs-cnt">${todos.length ? todos.length + ' open' : ''}</span></div>
+    <div class="rs-plancol">${talkHTML(p)}${idtCardHTML(p)}${evCardHTML(p)}<div class="rs-card rs-plan"><div class="rs-cardh">Plan from rounds <span class="rs-cnt">${todos.length ? todos.length + ' open' : ''}</span></div>
       <div class="rs-todos" id="rTodos">${todos.map(t => todoRowHTML(t, false)).join('') || '<div class="muted small" style="padding:6px 2px">Nothing yet.</div>'}</div>
       <div class="rs-quick">${RS_QUICK.map(q => `<button type="button" data-rsq="${esc(q)}">+ ${esc(q.replace(': ', ''))}</button>`).join('')}</div>
       <textarea id="rsAdd" data-pid="${p.id}" rows="2" placeholder="Type a to-do (e.g. “echo today”, “cards recs 2pm”) — Enter adds it"></textarea>
@@ -10086,6 +10097,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:407, d:'2026-12-16', items:['Rounds: each patient now has a <b>🗣 IDT talking points</b> card (right column, under the Scratchpad) showing today’s confirmed text — or the live draft — with ✎ Edit, 📋 Copy and ✓ Confirm.']},
   {v:406, d:'2026-12-16', items:['<b>Tentative discharge</b>: tap the <b>~</b> next to any EDD (Census, Discharges) or the ~ chip on a patient’s Upcoming-week box. Tentative patients get a <b>dashed outline</b> on the Discharges tab (and a dashed EDD). Tap again to make it firm. Dragging to a new day keeps it tentative.']},
   {v:405, d:'2026-12-16', items:['🗣 <b>IDT / social work rounds talking points</b> (from the Sandbox): open an <b>SW</b> cell → 🗣 IDT talking points, or 🗣 IDT rounds on the Discharges tab for the whole team. Drafted from the board on this device (no AI, nothing sent anywhere) — editable, copyable, ✓ Confirm marks SW Complete, plus an email report.', 'Rounds: each AM / PM / Dispo section now shows <b>every box its count includes</b> — I/O, drips, Avatar, Diet, DVT PPx, Consults and Disposition also appear in the section (marked ↑ because they’re in At a glance too). AM no longer says /7 with only 6 boxes.']},
   {v:404, d:'2026-12-16', items:['DVT PPx: a <b>comment</b> box under the options (e.g. “hold for IR in AM”, “SCDs on”). The comment shows in the cell after the choice; Clear removes both.']},
