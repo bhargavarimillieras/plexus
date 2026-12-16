@@ -2179,7 +2179,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '410';
+const APP_VERSION = '411';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -5061,6 +5061,7 @@ function openPop(cellEl, focusEditor=false){
     el.querySelector('[data-pradd]').addEventListener('click', e => { e.stopPropagation(); const tmp = document.createElement('div'); tmp.innerHTML = procRowHTML(); cur = tmp.firstElementChild; list.appendChild(cur); cur.querySelector('[data-proct]').focus(); });
     el.querySelectorAll('[data-pday]').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); if(!cur || !list.contains(cur)) cur = list.querySelector('.prow'); cur.querySelector('[data-procd]').value = addDays(state.boardDate, +b.dataset.pday); cur.querySelector('[data-proct]').focus(); }));
   }
+  if(!cellEl.isConnected || !cellEl.getClientRects().length){ const a = popAnchor(kind, id, k, cellEl); if(a) cellEl = a; }   // v411: never anchor to a hidden / re-drawn cell
   const rc = cellEl.getBoundingClientRect(), pw = el.offsetWidth, ph = el.offsetHeight;
   let x = Math.min(rc.left, window.innerWidth - pw - 8), y = rc.bottom + 4;
   if(y + ph > window.innerHeight - 8) y = Math.max(8, rc.top - ph - 4);
@@ -5137,6 +5138,13 @@ function openPop(cellEl, focusEditor=false){
 document.addEventListener('mousedown', e => { if(pop && !pop.el.contains(e.target)) closePop(true); });
 
 /* ---------- interactions: cells ---------- */
+// the visible copy of a cell, preferring the view the tap came from (Census, Rounds, Admissions… each draw their own)
+function popAnchor(kind, id, col, near){
+  const sel = `.tc[data-kind="${kind}"][data-id="${id}"][data-col="${col}"]`, root = near && near.closest && near.closest('#roundsBody, #censusGrid, #admitGrid, #dcGrid, #xferGrid');
+  const vis = el => el && el.isConnected && el.getClientRects().length > 0;
+  const inRoot = root && root.isConnected ? [...root.querySelectorAll(sel)].find(vis) : null;
+  return inRoot || [...document.querySelectorAll(sel)].find(vis) || null;
+}
 function onCellClick(e){
   const c = e.target.closest('.tc[tabindex]'); if(!c) return;
   const {kind,id,col} = c.dataset;
@@ -5146,7 +5154,7 @@ function onCellClick(e){
     if(r.cells[col].c && r.cells[col].t === 'Lab holiday'){ setCell(kind,id,col,{c:false, t:''}); return; }   // tapping the holiday box clears it
     setCell(kind,id,col,{c: ticking});
     if(ticking){   // ticking the box opens the times field right away
-      const el = document.querySelector(`.tc[data-kind="${kind}"][data-id="${id}"][data-col="${col}"]`);
+      const el = popAnchor(kind, id, col, c);   // v411: the re-drawn cell in the SAME view (was the first match on the page — in Rounds that's the hidden Census grid, so the pop landed far off)
       if(el) openPop(el, true);
     }
     return;
@@ -10248,6 +10256,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:411, d:'2026-12-16', items:['Fix: ticking <b>Lab Ord</b> (in Rounds especially) opened its times box far from the cell — it was anchoring to the hidden Census copy of that cell. Pops now always open next to the box you tapped.']},
   {v:410, d:'2026-12-16', items:['Census ring: <b>green at cap</b> (e.g. 14/14) and red only when <b>over</b> cap (15/14).']},
   {v:409, d:'2026-12-16', items:['Census: new <b>Columns ▾</b> button next to AM / PM / Dispo / All — tick just the columns you want (whole groups or single columns) and the grid shows only those. It stays until you tap <b>All</b> or “Show all columns”.']},
   {v:408, d:'2026-12-16', items:['Rounds: the <b>EDD</b> under the bed number is now editable — pick a date, clear it, mark it Unknown (?) or tentative (~) without leaving Rounds.']},
