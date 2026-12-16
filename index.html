@@ -2160,7 +2160,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '409';
+const APP_VERSION = '410';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -4015,12 +4015,13 @@ function filteredPatients(){
 }
 
 function ringSVG(n, cap, what = 'Census'){
-  const r = 40, C = 2*Math.PI*r, frac = cap ? Math.min(n/cap, 1) : 0, full = cap && n >= cap;
-  const col = full ? '#EA4335' : 'var(--accent)';
+  // v410: census ring — red only when OVER cap; exactly at cap is green (other rings keep red at cap)
+  const r = 40, C = 2*Math.PI*r, frac = cap ? Math.min(n/cap, 1) : 0, cen = what === 'Census', full = cap && (cen ? n > cap : n >= cap), atCap = cen && cap && n === cap;
+  const col = full ? '#EA4335' : atCap ? '#34A853' : 'var(--accent)';
   return `<svg class="ring" viewBox="0 0 100 100" width="104" height="104" role="img" aria-label="${what} ${n}${cap ? ' of '+cap : ''}">
     <circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--line)" stroke-width="10"/>
     ${cap ? `<circle cx="50" cy="50" r="${r}" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(frac*C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 50 50)"/>` : what === 'Census' ? `<circle cx="50" cy="50" r="${r}" fill="none" stroke="#34A853" stroke-width="10"/>` : ''}
-    <text x="50" y="${cap ? 54 : 58}" text-anchor="middle" class="ringnum" fill="${full ? '#EA4335' : 'var(--ink)'}">${n}${cap ? `<tspan class="ringcap" fill="${full ? '#EA4335' : 'var(--muted)'}">/${cap}</tspan>` : ''}</text>
+    <text x="50" y="${cap ? 54 : 58}" text-anchor="middle" class="ringnum" fill="${full ? '#EA4335' : atCap ? '#188038' : 'var(--ink)'}">${n}${cap ? `<tspan class="ringcap" fill="${full ? '#EA4335' : atCap ? '#188038' : 'var(--muted)'}">/${cap}</tspan>` : ''}</text>
   </svg>`;
 }
 const DC_ABBR = {dcint:'INT', dcmdr:'MDR', dcsum:'SUM', dcord:'ORD'};
@@ -4072,9 +4073,9 @@ function setCapToday(){
 document.addEventListener('click', e => { if(e.target.closest('[data-capset]')){ e.preventDefault(); setCapToday(); } });
 function renderSummary(){
   const ps = state.patients, d = state.boardDate, ci = capInfo(), cap = ci.cap;
-  const n = ps.length, full = cap && n >= cap;
+  const n = ps.length, full = cap && n > cap;   // v410: only over cap is red
   const flagged = ps.filter(p => flagsFor(p).some(f => f[0]==='warn' || f[0]==='bad')).length;
-  const capLine = ci.mode === 'nocap' ? '<span class="muted">No census cap on this service</span>' : ci.mode === 'varies' && !cap ? '<a href="#" data-capset>Set today’s cap (flex rooms)</a>' : !cap ? `<a href="#" data-go="settings">Set a team cap</a>` : n > cap ? `<b class="red">Over cap by ${n-cap}</b>` : n === cap ? `<b class="red">At cap</b>` : `${cap-n} spot${cap-n===1?'':'s'} left`;
+  const capLine = ci.mode === 'nocap' ? '<span class="muted">No census cap on this service</span>' : ci.mode === 'varies' && !cap ? '<a href="#" data-capset>Set today’s cap (flex rooms)</a>' : !cap ? `<a href="#" data-go="settings">Set a team cap</a>` : n > cap ? `<b class="red">Over cap by ${n-cap}</b>` : n === cap ? `<b style="color:#188038">At cap ✓</b>` : `${cap-n} spot${cap-n===1?'':'s'} left`;
 
   const today = ps.filter(p => dcBucket(p) === 'today'), tom = ps.filter(p => dcBucket(p) === 'tomorrow');
   const signedToday = today.reduce((x,p) => x + dcSigned(p), 0), totToday = today.length * DC_KEYS.length;
@@ -10131,6 +10132,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:410, d:'2026-12-16', items:['Census ring: <b>green at cap</b> (e.g. 14/14) and red only when <b>over</b> cap (15/14).']},
   {v:409, d:'2026-12-16', items:['Census: new <b>Columns ▾</b> button next to AM / PM / Dispo / All — tick just the columns you want (whole groups or single columns) and the grid shows only those. It stays until you tap <b>All</b> or “Show all columns”.']},
   {v:408, d:'2026-12-16', items:['Rounds: the <b>EDD</b> under the bed number is now editable — pick a date, clear it, mark it Unknown (?) or tentative (~) without leaving Rounds.']},
   {v:407, d:'2026-12-16', items:['Rounds: each patient now has a <b>🗣 IDT talking points</b> card (right column, under the Scratchpad) showing today’s confirmed text — or the live draft — with ✎ Edit, 📋 Copy and ✓ Confirm.']},
