@@ -1053,7 +1053,8 @@ body.touch .gttsearch input{font-size:16px;padding:9px 11px}
 .gttlock{display:flex;align-items:center;gap:8px;padding:7px 10px;margin-bottom:6px;border:1px dashed var(--line2);border-radius:8px;background:var(--head);font-size:12.5px}
 .gttlock .muted{flex:1;font-size:11.5px}
 .gttpill small{font-weight:600;opacity:.7}
-.ldtunk{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;color:var(--muted);white-space:nowrap;cursor:pointer}body.touch .ldtunk{font-size:13px}
+.ldtunk{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;color:var(--muted);white-space:nowrap;cursor:pointer}.cnote{margin-top:8px}.cnote input{width:100%}
+body.touch .ldtunk{font-size:13px}
 .gttrow[hidden],.ldtgrp[hidden],.ldtrow[hidden],.consrow[hidden]{display:none}
 .pop:has(.consfol){width:min(440px,94vw)!important;max-width:94vw}
 .consfol{border:1px solid var(--line);border-radius:8px;margin-bottom:8px;overflow:hidden}
@@ -2133,7 +2134,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '403';
+const APP_VERSION = '404';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -3783,9 +3784,11 @@ function cellHTML0(cell, col, kind, id, ri, ci, ro){
   if(col.type === 'date' && isISO(txt)) txt = fmtShort(txt);
   if(PTOT.has(col.k) && isISO(cell.d)) txt = (txt ? txt + ' · ' : 'Seen ') + fmtShort(cell.d);
   if(col.type === 'choice' && txt){ const o = optOf(col, col.k === 'diet' ? dietParse(txt).base : txt); if(o && o.color) ocls = `oc oc-${o.color}`; }
-  const title = statusy ? [col.h, st ? st.label : 'Not started', cell.t ? `— ${cell.t}` : ''].join(' ') : `${col.h}${cell.t ? ': '+cell.t : ''}`;
+  const cnote = NOTE_CHOICE.has(col.k) && cell.n ? cell.n : '';
+  const title = statusy ? [col.h, st ? st.label : 'Not started', cell.t ? `— ${cell.t}` : ''].join(' ') : `${col.h}${cell.t ? ': '+cell.t : ''}${cnote ? ' — ' + cnote : ''}`;
   if(col.type === 'check' || col.type === 'checkNote') txt = '';
   const glyph = st ? `<i class="sglyph" aria-hidden="true">${st.g}</i>` : '';
+  if(cnote) txt = (txt ? txt + ' · ' : '💬 ') + cnote;
   const cls = `tc s-${(statusy && cell.s)||'0'} ${ocls} t-${col.type} ${col.size||''} ${glyph && !txt ? 'gonly' : ''}`;
   return `<div class="${cls}" style="${style}" ${ro ? '' : 'tabindex="0"'} data-kind="${kind}" data-id="${id}" data-col="${col.k}" data-ri="${ri}" data-ci="${ci}" title="${esc(title)}">${col.type === 'checkNote' ? `<span class="cnwrap">${cell.c && cell.t === 'N/A' ? '<span class="box na" data-box="1">N/A</span>' : cell.c && cell.t === 'Lab holiday' ? '<span class="box na hol" data-box="1" title="Lab holiday — no labs planned">🏖 Holiday</span>' : `<span class="box ${cell.c?'on':''}" data-box="1">${cell.c?'✓':''}</span>${cell.t ? `<span class="cntimes">${esc(cell.t)}</span>` : ''}`}</span>` : col.type === 'check' ? (cell.t === 'N/A' ? '<span class="box na">N/A</span>' : `<span class="box ${cell.t?'on':''}">${cell.t?'✓':''}</span>`) : `${glyph}<span class="txt">${esc(txt)}</span>`}</div>`;
 }
@@ -4783,6 +4786,8 @@ function colOf(kind,k){ return kind==='p' ? colCfg(k) : admitCfg(k); }
 function acuSet(pid, a){ const p = rowOf('p', pid); if(!p) return; mutate(() => { const q = rowOf('p', pid); q.cells.acuity = {...(q.cells.acuity || {}), t:a || ''}; }, {label:`${p.bed || 'Patient'}: ${a ? 'tagged ' + a : 'acuity tag cleared'}`}); }
 function ovAcuHTML(){ const L = state.patients.filter(p => ['Critically Ill', 'Hotspot', 'Watcher'].includes(acuOf(p))).sort((a, b) => ACU[acuOf(a)].rank - ACU[acuOf(b)].rank || bedCmp(a, b)); if(!state.patients.length || colHidden('acuity')) return '';
   return `<div class="hp s12 acupanel"><div class="hph"><h4>${isIcuBoard() ? 'Critically ill, hotspots &amp; watchers' : 'Hotspots &amp; watchers'}</h4><span class="n">${L.length}</span></div>${L.length ? `<div class="acuL">${L.map(p => `<button type="button" class="acuP ${acuCls(p)}" data-ovround="${p.id}" data-ovfocus="auto"><b>${esc(p.bed || '—')}</b><span>${ACU[acuOf(p)].ic} ${acuOf(p)}</span><span class="muted">${esc(p.problem || '')}</span></button>`).join('')}</div>` : '<div class="muted small">No one tagged Watcher or Hotspot. Tag patients in the Acuity column, at the top of a patient in Rounds, or with <b>10E05 hotspot</b>.</div>'}</div>`; }
+// v404: choice columns that also take a free-text comment (stored as cell.n)
+const NOTE_CHOICE = new Set(['dvt']);
 function setCell(kind,id,k,patch){
   mutate(() => {
     const r = rowOf(kind,id); if(!r) return; Object.assign(r.cells[k], patch);
@@ -4801,6 +4806,7 @@ function closePop(commit=true){
     const r = rowOf(p.kind,p.id);
     const cb = p.el.querySelector('[data-cn]'), gl = p.el.querySelector('.gttlist'), cl = p.el.querySelector('.consfol'), lw = p.el.querySelector('.ldtlist:not(.gttlist)'), dm = p.el.querySelector('.dmods');
     if(dm && r && dm.dataset.val !== (r.cells[p.k].t || '')) setCell(p.kind, p.id, p.k, {t:dm.dataset.val});
+    const cno = p.el.querySelector('[data-cnote]'); if(cno && r){ const v = cno.value.trim(); if(v !== (r.cells[p.k].n || '')) setCell(p.kind, p.id, p.k, {n:v}); }
     const ptd = p.el.querySelector('[data-ptd]'); if(ptd && r){ const v = isISO(ptd.value) ? ptd.value : ''; if(v !== (r.cells[p.k].d || '')) setCell(p.kind, p.id, p.k, {d:v}); }
     const pd = p.el.querySelector('[data-procd]');
     const ioIn = p.el.querySelector('[data-ioin]');
@@ -4861,6 +4867,7 @@ function openPop(cellEl, focusEditor=false){
   } else if(col.type === 'choice'){
     body += `<div class="opts">${col.opts.map((o,i) => `<button class="optbtn ${cell.t===o.label?'on':''}" data-o="${esc(o.label)}"><i class="oc oc-${o.color||'none'}">${i<9?i+1:''}</i>${esc(o.label)}</button>`).join('')}
       ${cell.t && !optOf(col, cell.t) ? `<div class="muted" style="font-size:11px;margin-top:4px">Current value “${esc(cell.t)}” isn't in the list.</div>` : ''}</div>`;
+    if(NOTE_CHOICE.has(col.k)) body += `<div class="ed cnote"><input type="text" data-cnote value="${esc(cell.n || '')}" placeholder="Comment (optional) — e.g. hold for IR in AM, SCDs on" maxlength="160" autocomplete="off" enterkeyhint="done"></div>`;
     if(PTOT.has(col.k)) body += `<div class="ed ptseen"><label>Last seen</label><input type="date" data-ptd value="${esc(isISO(cell.d) ? cell.d : '')}" max="${state.boardDate}"><button class="btn sm" data-ptdtoday>Today</button></div>`;
     body += OPTADD_HTML;
   } else if(col.type === 'io'){
@@ -4950,10 +4957,10 @@ function openPop(cellEl, focusEditor=false){
       if(!ex){ mutate(() => { const cols = state.settings.columns; cols[col.k] = {...(cols[col.k] || {}), opts:[...colCfg(col.k).opts.map(o => ({...o})), O(lab)]}; }, {render:false, label:`${col.h}: added “${lab}” to the list`, cat:'system'}); toast(`“${lab}” added to ${col.h} — it'll be there for every patient`); }
       const dm = el.querySelector('.dmods'); finish({t:dm ? dietJoin(ex ? ex.label : lab, dietParse(dm.dataset.val).mods) : (ex ? ex.label : lab)}); return; }
     if(b.dataset.o !== undefined){ const dm = el.querySelector('.dmods'), pd = el.querySelector('[data-ptd]'); const patch = {t:dm ? dietJoin(b.dataset.o, dietParse(dm.dataset.val).mods) : b.dataset.o};
-      if(pd) patch.d = isISO(pd.value) ? pd.value : ''; finish(patch); return; }
+      if(pd) patch.d = isISO(pd.value) ? pd.value : ''; const cno = el.querySelector('[data-cnote]'); if(cno) patch.n = cno.value.trim(); finish(patch); return; }
     if(b.hasAttribute('data-clear')){ finish(edEl ? {s:'', t:edEl.value} : {s:''}); return; }
     if(b.dataset.pday !== undefined) return;
-    if(b.hasAttribute('data-clearval')){ finish(col.type === 'ldt' || col.type === 'gtt' || col.type === 'cons' ? {t:'', s:'', items:[]} : col.type === 'proc' ? {t:'', s:'', d:'', items:[]} : col.type === 'io' ? {t:'', s:'', in:undefined, out:undefined} : {t:'', s:''}); return; }
+    if(b.hasAttribute('data-clearval')){ finish(col.type === 'ldt' || col.type === 'gtt' || col.type === 'cons' ? {t:'', s:'', items:[]} : col.type === 'proc' ? {t:'', s:'', d:'', items:[]} : col.type === 'io' ? {t:'', s:'', in:undefined, out:undefined} : NOTE_CHOICE.has(col.k) ? {t:'', s:'', n:''} : {t:'', s:''}); return; }
     if(b.hasAttribute('data-today')){ finish({t:state.boardDate}); return; }
     if(b.dataset.iodel){ const rr = rowOf(kind, id), c = rr ? rr.cells[k] : null; if(c){ const L = ioLog(c).filter(e => e.id !== b.dataset.iodel), top = L[L.length - 1] || {}; finish({log:L, in:ioNum(top.in) ? top.in : undefined, out:ioNum(top.out) ? top.out : undefined}); toast('I/O check removed'); } return; }
     if(b.hasAttribute('data-consna')){ finish({t:'N/A', s:'', items:[]}); return; }
@@ -4988,6 +4995,7 @@ function openPop(cellEl, focusEditor=false){
     if(e.key === 'Escape'){ e.preventDefault(); closePop(false); }
     else if(e.key === 'Enter' && e.target.tagName !== 'BUTTON'){ e.preventDefault(); closePop(true); }
     else if(e.target === edEl) return;
+    else if(e.target.matches && e.target.matches('[data-cnote]')) return;   // digits typed in a comment are not shortcuts
     else if(/^[1-9]$/.test(e.key)){
       const btns = el.querySelectorAll(statusy ? '.chip' : '.optbtn');
       const b = btns[+e.key-1]; if(b){ e.preventDefault(); b.click(); }
@@ -9971,6 +9979,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:404, d:'2026-12-16', items:['DVT PPx: a <b>comment</b> box under the options (e.g. “hold for IR in AM”, “SCDs on”). The comment shows in the cell after the choice; Clear removes both.']},
   {v:403, d:'2026-12-16', items:['DVT PPx: <b>Warfarin</b> added.']},
   {v:402, d:'2026-12-16', items:['DVT PPx: <b>Mechanical PPX</b> now shows <b>orange</b> in the grid.']},
   {v:401, d:'2026-12-16', items:['Avatar: a <b>Fistula</b> is never flagged red for its age (it’s lifelong), and its placement date can be ticked <b>Unknown</b>.']},
