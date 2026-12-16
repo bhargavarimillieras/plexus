@@ -2162,7 +2162,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '399';
+const APP_VERSION = '400';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -3718,7 +3718,7 @@ function commitGtt(p, r, el){
   if(JSON.stringify(items) !== JSON.stringify(gttItems(r.cells[p.k])) || (items.length && r.cells[p.k].t === 'N/A')) setCell(p.kind, p.id, p.k, {items, s:'', t:''});
 }
 /* v309: Consults — services following the patient, each with the date of their last note and a signed-off date */
-const CONS_LIST = [['Anesthesia', 'Anesthesia', 'anes'], ['Cardiology', 'Cards', 'cards'], ['Cardiothoracic Surgery', 'CT Surg', 'ctsurg cts cardiac surgery thoracic surgery'], ['CASAC', 'CASAC', 'casac substance use counselor addiction alcohol'], ['CATCH', 'CATCH', 'catch addiction consult substance use opioid alcohol'], ['EAT', 'EAT', 'eat'], ['Critical Care', 'Critical Care', 'icu micu'], ['Endocrinology', 'Endocrine', 'endo'], ['ENT', 'ENT', 'otolaryngology ear nose throat'], ['EP', 'EP', 'electrophysiology cardiology arrhythmia'], ['Heart Failure', 'HF', 'chf advanced heart failure cardiology'],
+const CONS_LIST = [['Anesthesia', 'Anesthesia', 'anes'], ['Cardiology', 'Cards', 'cards'], ['Cardiothoracic Surgery', 'CT Surg', 'ctsurg cts cardiac surgery thoracic surgery'], ['CASAC', 'CASAC', 'casac substance use counselor addiction alcohol'], ['CATCH', 'CATCH', 'catch addiction consult substance use opioid alcohol'], ['EAT', 'EAT', 'eat'], ['Critical Care', 'Critical Care', 'icu micu'], ['Dermatology', 'Derm', 'derm dermatology skin rash'], ['Endocrinology', 'Endocrine', 'endo'], ['ENT', 'ENT', 'otolaryngology ear nose throat'], ['EP', 'EP', 'electrophysiology cardiology arrhythmia'], ['Heart Failure', 'HF', 'chf advanced heart failure cardiology'],
   ['Gastroenterology', 'GI', 'gi gastro liver'], ['Hepatology', 'Hepatology', 'hep hepatology liver'], ['Transplant Hepatology', 'Tx Hepatology', 'transplant hepatology liver tx hep'], ['Transplant ID', 'Tx ID', 'transplant id infectious disease tx'], ['Transplant Renal', 'Tx Renal', 'transplant renal nephrology kidney tx'], ['Geriatrics', 'Geri', 'geri'], ['Hematology', 'Heme', 'heme'], ['Infectious Disease', 'ID', 'id'], ['Interventional Radiology', 'IR', 'ir radiology'], ['Nephrology', 'Renal', 'renal'], ['Neurology', 'Neuro', 'neuro stroke'],
   ['Neurosurgery', 'NSGY', 'nsgy nsx neurosurg'], ['Obstetrics/Gynecology', 'OB/GYN', 'ob gyn obgyn obstetrics gynecology'], ['Oncology', 'Onc', 'onc'], ['Radiation Oncology', 'Rad Onc', 'radonc rad onc radiation oncology xrt rt'], ['Ophthalmology', 'Ophtho', 'ophtho eye'], ['Orthopedics', 'Ortho', 'ortho'],
   ['Pain Management', 'Pain', 'pain'], ['Palliative Care', 'Pall Care', 'pall palliative pc'], ['Plastic Surgery', 'Plastics', 'plastics'], ['PM&R', 'PM&R', 'pmr physiatry rehab'], ['Podiatry', 'Podiatry', 'pod'],
@@ -10174,6 +10174,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:400, d:'2026-12-15', items:['Consults: <b>Derm</b> (Dermatology) added.']},
   {v:399, d:'2026-12-15', items:['Discharges: the <b>Upcoming week</b> now sits at the top with the <b>Today / Tomorrow</b> tables (every discharge dropdown) right below it — no more switching. Tapping a box for today or tomorrow jumps to its row.', 'Consults: <b>Pulm HTN</b> (Pulmonary Hypertension) added.']},
   {v:398, d:'2026-12-15', items:['Consults: the service picker is now a <b>searchable dropdown</b> — type to filter (or tap ▾ to see the whole list), then tap a service or use ↑ ↓ and Enter. Typing a name that isn’t there still adds it.', 'Consults: <b>Hepatology</b>, <b>Transplant Hepatology</b>, <b>Transplant ID</b> and <b>Transplant Renal</b> added.']},
   {v:397, d:'2026-12-15', items:['Consults: <b>Vascular</b> (Vascular Surgery) added.']},
