@@ -2133,7 +2133,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '401';
+const APP_VERSION = '402';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -2389,7 +2389,7 @@ const GROUPS = [
   {k:'standing', label:'Standing', cols:[
     {k:'bm',h:'Last BM',type:'date'},{k:'ts',h:'T&S exp',type:'date'},
     {k:'diet',h:'Diet',type:'choice',size:'mid',opts:[O('General'),O('Diabetic'),O('Heart Healthy'),O('Renal'),O('Full Liquid'),O('Clear Liquid'),O('TF'),O('NPO','red')]},
-    {k:'dvt',h:'DVT PPx',type:'choice',size:'mid',opts:[O('SQH'),O('HEP GTT'),O('LMWH'),O('DOAC'),O('Mechanical PPX'),O('HELD','red')]},
+    {k:'dvt',h:'DVT PPx',type:'choice',size:'mid',opts:[O('SQH'),O('HEP GTT'),O('LMWH'),O('DOAC'),O('Mechanical PPX','orange'),O('HELD','red')]},
     {k:'gtt',h:'GTT',type:'gtt',fixedType:true,size:'mid',icu:true},
     {k:'proc',h:'Proc',type:'proc',fixedType:true,size:'mid'},{k:'cons',h:'Consults',type:'cons',fixedType:true,size:'mid'},{k:'sw',h:'SW',type:'choice',fixedType:true,opts:[O('Complete','green'),O('N/A')]},
     {k:'pt',h:'PT',type:'choice',fixedType:true,size:'mid',opts:[O('Pending','orange'),O('Home','green'),O('Home w/ services','green'),O('Acute Rehab','blue'),O('SAR','blue'),O('LTACH','blue'),O('Signed off','green'),O('N/A')]},
@@ -2822,9 +2822,11 @@ function normalize(s){
       if(!has('ETT')){ const i = at('Trach'); av.opts.splice(i >= 0 ? i : av.opts.length, 0, {label:'ETT'}); } }
     s.settings.avEttIabp = 1; }
   s.settings.colOrder = s.settings.colOrder || {};
+  if(!s.settings.mechPpxOrange){ const c = (s.settings.columns || {}).dvt;   // v402: Mechanical PPX shows orange, in customised lists too
+    if(c && Array.isArray(c.opts)) c.opts.forEach(o => { if(o && /^mechanical ppx$/i.test(String(o.label)) && !o.color) o.color = 'orange'; }); s.settings.mechPpxOrange = 1; }
   if(!s.settings.fistulaMechOpts){ const C = s.settings.columns || {};   // v396: Fistula (Avatar) + Mechanical PPX (DVT PPx) reach customised option lists too
     const ins = (k, lab, before) => { const c = C[k]; if(!c || !Array.isArray(c.opts) || c.opts.some(o => o && String(o.label).toLowerCase() === lab.toLowerCase())) return; const i = c.opts.findIndex(o => o && o.label === before); c.opts.splice(i < 0 ? c.opts.length : i, 0, O(lab)); };
-    ins('avatar', 'Fistula', 'Port'); ins('dvt', 'Mechanical PPX', 'HELD'); s.settings.fistulaMechOpts = 1; }
+    ins('avatar', 'Fistula', 'Port'); ins('dvt', 'Mechanical PPX', 'HELD'); { const m = ((C.dvt || {}).opts || []).find(o => o && o.label === 'Mechanical PPX'); if(m && !m.color) m.color = 'orange'; } s.settings.fistulaMechOpts = 1; }
   if(!s.settings.medReadyCol){ const o = s.settings.colOrder.dispo; if(Array.isArray(o) && !o.includes('medready')) o.unshift('medready'); s.settings.medReadyCol = 1; }   // v391: Med Ready leads the Dispo group
   if(!(s.settings.cap >= 0)) s.settings.cap = 0;   // 0 = no cap set
   if(!(s.settings.admitCap >= 0)) s.settings.admitCap = 0;   // admissions per shift; 0 = no cap set
@@ -9966,6 +9968,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:402, d:'2026-12-16', items:['DVT PPx: <b>Mechanical PPX</b> now shows <b>orange</b> in the grid.']},
   {v:401, d:'2026-12-16', items:['Avatar: a <b>Fistula</b> is never flagged red for its age (it’s lifelong), and its placement date can be ticked <b>Unknown</b>.']},
   {v:400, d:'2026-12-15', items:['Consults: <b>Derm</b> (Dermatology) added.']},
   {v:399, d:'2026-12-15', items:['Discharges: the <b>Upcoming week</b> now sits at the top with the <b>Today / Tomorrow</b> tables (every discharge dropdown) right below it — no more switching. Tapping a box for today or tomorrow jumps to its row.', 'Consults: <b>Pulm HTN</b> (Pulmonary Hypertension) added.']},
