@@ -842,6 +842,11 @@ body.touch .rs-focus .seg button{padding:8px 13px}
 .rs-cardh .rs-cxh,.rs-col .rs-cardh > span:first-child{cursor:pointer}
 .rs-col{cursor:pointer;padding-top:10px;padding-bottom:10px}.rs-col .rs-cardh{margin-bottom:4px}
 .rs-colsum{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tc.t-scratch{display:flex;align-items:center;justify-content:center;min-width:38px;cursor:pointer;color:var(--muted)}.tc.t-scratch .scrico{display:block}.tc.t-scratch.scr-off{opacity:.55}.tc.t-scratch:hover{opacity:1}
+.pop.scrpop{width:min(380px,calc(100vw - 16px))}.scrta{width:100%;min-height:120px;resize:vertical;font:inherit;font-size:14px;line-height:1.4;padding:8px;border:1px solid var(--line2);border-radius:7px;background:#FFFBE6;color:#3c3200}
+.scrwhen{margin:4px 0 6px}.scrbtns{display:flex;justify-content:space-between;gap:8px}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .scrta{background:#3a3417;color:#f6eecb} }
+:root[data-theme="dark"] .scrta{background:#3a3417;color:#f6eecb}
 .rs-idtwhen{font-size:11.5px;margin:2px 0 0}.idtwhen{margin:2px 0 4px}
 .idtlog{margin:6px 0 2px;font-size:12.5px}.idtlog summary{cursor:pointer;color:var(--muted);font-weight:600}.idtlogi{margin:6px 0;padding:6px 8px;border:1px solid var(--line);border-radius:7px}.idtlogh{display:flex;align-items:center;gap:8px;margin-bottom:4px}.idtlogh .btn{margin-left:auto}.idtlogi .idtpre{margin:0;font-size:12px;max-height:120px;overflow:auto}
 .rs-idtcard{border-left:4px solid #00796B}.rs-idtcard .rs-cardh{display:flex;align-items:center;gap:8px}.rs-idtcard .idted{margin-left:auto;font-size:11.5px;font-weight:700}
@@ -2162,7 +2167,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '414';
+const APP_VERSION = '415';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -2395,7 +2400,7 @@ const TYPES = {
   ldt:          {label:'Lines / drains / tubes', help:'Tick each line, drain or tube with the date it went in. Grey when there are none; red once any has been in longer than the limit set in Settings.'},
 };
 // v310: built-in types that aren't offered for other columns (fixed to their own column)
-const FIXED_TYPES = {io:{label:'Intake / output'}, gtt:{label:'Drips (GTT)'}, cons:{label:'Consult services'}};
+const FIXED_TYPES = {scratch:{label:'Scratchpad (sticky note)'}, io:{label:'Intake / output'}, gtt:{label:'Drips (GTT)'}, cons:{label:'Consult services'}};
 const typeInfo = t => TYPES[t] || FIXED_TYPES[t] || {label:t || '—', help:''};
 const isStatusType = t => t === 'status' || t === 'statusChoice';
 const hasOpts = t => t === 'choice' || t === 'statusChoice' || t === 'ldt';
@@ -2416,6 +2421,7 @@ const GROUPS = [
     {k:'hc',h:'Hosp Course',type:'check'},
     {k:'attest',h:'Attest',type:'check'},{k:'labord',h:'Lab Ord',type:'checkNote'},{k:'handoff',h:'Handoff',type:'check'},{k:'ordrev',h:'Ord Rev',type:'check'}]},
   {k:'standing', label:'Standing', cols:[
+    {k:'scratch',h:'📝',type:'scratch',fixedType:true},
     {k:'bm',h:'Last BM',type:'date'},{k:'ts',h:'T&S exp',type:'date'},
     {k:'diet',h:'Diet',type:'choice',size:'mid',opts:[O('General'),O('Diabetic'),O('Heart Healthy'),O('Renal'),O('Full Liquid'),O('Clear Liquid'),O('TF'),O('NPO','red')]},
     {k:'dvt',h:'DVT PPx',type:'choice',size:'mid',opts:[O('SQH'),O('HEP GTT'),O('LMWH'),O('DOAC'),O('Warfarin'),O('Mechanical PPX','orange'),O('HELD','red')]},
@@ -2860,6 +2866,7 @@ function normalize(s){
   if(!s.settings.fistulaMechOpts){ const C = s.settings.columns || {};   // v396: Fistula (Avatar) + Mechanical PPX (DVT PPx) reach customised option lists too
     const ins = (k, lab, before) => { const c = C[k]; if(!c || !Array.isArray(c.opts) || c.opts.some(o => o && String(o.label).toLowerCase() === lab.toLowerCase())) return; const i = c.opts.findIndex(o => o && o.label === before); c.opts.splice(i < 0 ? c.opts.length : i, 0, O(lab)); };
     ins('avatar', 'Fistula', 'Port'); ins('dvt', 'Mechanical PPX', 'HELD'); { const m = ((C.dvt || {}).opts || []).find(o => o && o.label === 'Mechanical PPX'); if(m && !m.color) m.color = 'orange'; } s.settings.fistulaMechOpts = 1; }
+  if(!s.settings.scratchCol){ const o = s.settings.colOrder && s.settings.colOrder.standing; if(Array.isArray(o) && o.length && !o.includes('scratch')) o.unshift('scratch'); s.settings.scratchCol = 1; }   // v415: 📝 Scratchpad column leads Standing
   if(!s.settings.medReadyCol){ const o = s.settings.colOrder.dispo; if(Array.isArray(o) && !o.includes('medready')) o.unshift('medready'); s.settings.medReadyCol = 1; }   // v391: Med Ready leads the Dispo group
   if(!(s.settings.cap >= 0)) s.settings.cap = 0;   // 0 = no cap set
   if(!(s.settings.admitCap >= 0)) s.settings.admitCap = 0;   // admissions per shift; 0 = no cap set
@@ -3772,7 +3779,14 @@ function cellHTML(cell, col, kind, id, ri, ci, ro){
 }
 // v292/v300: Last BM ≥ Settings no-BM days (default 2) ago, or T&S collected ≥ 3 days ago (Settings T&S hours) → light red
 const cellOverdue = (cell, col) => !!cell && isISO(cell.t) && (col.k === 'bm' ? daysBetween(cell.t, state.boardDate) >= (state.settings.bmDays || 2) : col.k === 'ts' ? tsExpired(cell.t) : false);
+// v415: 📝 Scratchpad as a sticky note — blank when empty, scribbled when it has text; tap to read / edit
+const SCR_SVG = full => `<svg class="scrico" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 3.5h16a.5.5 0 0 1 .5.5v11.2L15.2 20.5H4a.5.5 0 0 1-.5-.5V4a.5.5 0 0 1 .5-.5z" fill="${full ? '#FDD663' : 'none'}" stroke="${full ? '#C99A06' : 'currentColor'}" stroke-width="1.3" stroke-linejoin="round"/><path d="M20.5 15.2h-4.8a.5.5 0 0 0-.5.5v4.8" fill="${full ? '#F2C230' : 'none'}" stroke="${full ? '#C99A06' : 'currentColor'}" stroke-width="1.3" stroke-linejoin="round"/>${full ? '<path d="M6.5 8c1-.9 1.9.9 2.9 0s1.9.9 2.9 0 1.9.9 2.9 0 1.6.6 2.3.2M6.5 11.4c1-.9 1.9.9 2.9 0s1.9.9 2.9 0 1.9.9 2.9 0M6.5 14.8c.9-.8 1.7.8 2.6 0s1.7.8 2.5 0" fill="none" stroke="#5f4b00" stroke-width="1.2" stroke-linecap="round"/>' : ''}</svg>`;
+const scrWhen = iso => { const t = new Date(iso); if(isNaN(t)) return ''; return `${t.toLocaleDateString('en-US', {weekday:'short', month:'numeric', day:'numeric'})}, ${t.toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'})}`; };
 function cellHTML0(cell, col, kind, id, ri, ci, ro){
+  if(col.type === 'scratch'){ const r = kind === 'p' ? rowOf('p', id) : null, t = r ? String(r.scratch || '') : '';
+    if(!r) return `<div class="tc t-scratch" data-kind="${kind}" data-id="${id}" data-col="${col.k}" data-ri="${ri}" data-ci="${ci}"></div>`;
+    const tip = t ? `Scratchpad: ${t.length > 180 ? t.slice(0, 180) + '…' : t}${r.scratchAt ? ` (last edited ${scrWhen(r.scratchAt)})` : ''}` : 'Scratchpad — empty. Tap to write.';
+    return `<div class="tc t-scratch ${t ? 'scr-on' : 'scr-off'}" ${ro ? '' : 'tabindex="0"'} data-kind="${kind}" data-id="${id}" data-col="${col.k}" data-ri="${ri}" data-ci="${ci}" title="${esc(tip)}">${SCR_SVG(!!t)}</div>`; }
   if(col.type === 'proc'){
     if(cell.t === 'N/A') return `<div class="tc t-proc proc-none ${col.size||''}" ${ro ? '' : 'tabindex="0"'} data-kind="${kind}" data-id="${id}" data-col="${col.k}" data-ri="${ri}" data-ci="${ci}" title="${esc(col.h)}: N/A — no procedures planned"><span class="txt">N/A</span></div>`;
     const its = procSorted(cell), f = its[0] || {}, name = String(f.t || '').trim(), d = f.d || '', w = procWhen(d), st = !its.length ? 'none' : w || 'nodate';
@@ -4844,6 +4858,7 @@ function closePop(commit=true){
     const r = rowOf(p.kind,p.id);
     const cb = p.el.querySelector('[data-cn]'), gl = p.el.querySelector('.gttlist'), cl = p.el.querySelector('.consfol'), lw = p.el.querySelector('.ldtlist:not(.gttlist)'), dm = p.el.querySelector('.dmods');
     if(dm && r && dm.dataset.val !== (r.cells[p.k].t || '')) setCell(p.kind, p.id, p.k, {t:dm.dataset.val});
+    const scr = p.el.querySelector('[data-scr]'); if(scr && r && p.kind === 'p'){ const v = scr.value.replace(/\s+$/, ''); if(v !== (r.scratch || '')){ clearTimeout(talkT); mutate(() => { const q = rowOf('p', p.id); if(q){ q.scratch = v; q.scratchAt = v ? localISO() : ''; } }, {label:`Scratchpad — ${r.bed || 'patient'}`, cat:'rounds'}); } }
     const cno = p.el.querySelector('[data-cnote]'); if(cno && r){ const v = cno.value.trim(); if(v !== (r.cells[p.k].n || '')) setCell(p.kind, p.id, p.k, {n:v}); }
     const ptd = p.el.querySelector('[data-ptd]'); if(ptd && r){ const v = isISO(ptd.value) ? ptd.value : ''; if(v !== (r.cells[p.k].d || '')) setCell(p.kind, p.id, p.k, {d:v}); }
     const pd = p.el.querySelector('[data-procd]');
@@ -4935,6 +4950,9 @@ function openPop(cellEl, focusEditor=false){
   } else if(col.type === 'statusChoice'){
     const list = [...col.opts.map(o => o.label)]; if(cell.t && !list.includes(cell.t)) list.unshift(cell.t);
     body += `<div class="ed"><select data-ed><option value=""></option>${list.map(o => `<option${o===cell.t?' selected':''}>${esc(o)}</option>`).join('')}</select></div>`;
+  } else if(col.type === 'scratch'){
+    body += `<textarea class="scrta" data-scr rows="6" placeholder="Notes to yourself, questions for the day team… (no names or identifiers). Kept from shift to shift.">${esc(r.scratch || '')}</textarea>
+      <div class="muted small scrwhen">${r.scratchAt ? `Last edited ${esc(scrWhen(r.scratchAt))}` : 'Not written yet'}</div>`;
   } else if(col.type === 'checkNote'){
     body += `<label class="cnrow"><input type="checkbox" data-cn ${cell.c ? 'checked' : ''}> Done</label>
       <div class="ed"><input type="text" data-ed value="${esc(cell.t)}" placeholder="Times, e.g. 9 am, 9 pm"><button class="btn sm" data-now title="Add the current time">+ Now</button></div>
@@ -4957,6 +4975,8 @@ function openPop(cellEl, focusEditor=false){
   if(col.type === 'ldt') wireLdtPop(el);
   if(col.type === 'gtt') wireGttPop(el);
   if(col.type === 'cons') wireConsPop(el);
+  if(col.type === 'scratch'){ const ta = el.querySelector('[data-scr]'); el.classList.add('scrpop');
+    setTimeout(() => { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }, 30); }
   if(col.type === 'io'){ const upd = () => { const a = ioParse(el.querySelector('[data-ioin]').value), b = ioParse(el.querySelector('[data-ioout]').value), o = el.querySelector('[data-ionet]');
       const bad = Number.isNaN(a) || Number.isNaN(b); o.textContent = bad ? 'check numbers' : a !== null && b !== null ? ioSigned(a - b) : '—';
       o.className = bad ? 'bad' : a !== null && b !== null ? (a - b < 0 ? 'neg' : a - b > 0 ? 'pos' : '') : '';
@@ -5000,6 +5020,7 @@ function openPop(cellEl, focusEditor=false){
       if(pd) patch.d = isISO(pd.value) ? pd.value : ''; const cno = el.querySelector('[data-cnote]'); if(cno) patch.n = cno.value.trim(); finish(patch); return; }
     if(b.hasAttribute('data-clear')){ finish(edEl ? {s:'', t:edEl.value} : {s:''}); return; }
     if(b.dataset.pday !== undefined) return;
+    if(b.hasAttribute('data-clearval') && col.type === 'scratch'){ const sc = el.querySelector('[data-scr]'); if(sc) sc.value = ''; closePop(true); return; }   // Clear empties the scratchpad
     if(b.hasAttribute('data-clearval')){ finish(col.type === 'ldt' || col.type === 'gtt' || col.type === 'cons' ? {t:'', s:'', items:[]} : col.type === 'proc' ? {t:'', s:'', d:'', items:[]} : col.type === 'io' ? {t:'', s:'', in:undefined, out:undefined} : NOTE_CHOICE.has(col.k) ? {t:'', s:'', n:''} : {t:'', s:''}); return; }
     if(b.hasAttribute('data-today')){ finish({t:state.boardDate}); return; }
     if(b.dataset.iodel){ const rr = rowOf(kind, id), c = rr ? rr.cells[k] : null; if(c){ const L = ioLog(c).filter(e => e.id !== b.dataset.iodel), top = L[L.length - 1] || {}; finish({log:L, in:ioNum(top.in) ? top.in : undefined, out:ioNum(top.out) ? top.out : undefined}); toast('I/O check removed'); } return; }
@@ -5033,9 +5054,10 @@ function openPop(cellEl, focusEditor=false){
   });
   el.addEventListener('keydown', e => {
     if(e.key === 'Escape'){ e.preventDefault(); closePop(false); }
+    else if(e.key === 'Enter' && e.target.matches && e.target.matches('[data-scr]')) return;   // new lines in the scratchpad
     else if(e.key === 'Enter' && e.target.tagName !== 'BUTTON'){ e.preventDefault(); closePop(true); }
     else if(e.target === edEl) return;
-    else if(e.target.matches && e.target.matches('[data-cnote]')) return;   // digits typed in a comment are not shortcuts
+    else if(e.target.matches && e.target.matches('[data-cnote],[data-scr]')) return;   // digits typed in a comment are not shortcuts
     else if(/^[1-9]$/.test(e.key)){
       const btns = el.querySelectorAll(statusy ? '.chip' : '.optbtn');
       const b = btns[+e.key-1]; if(b){ e.preventDefault(); b.click(); }
@@ -5656,7 +5678,7 @@ document.addEventListener('click', e => { const c = e.target.closest('[data-rsid
   if(c){ copyText(idtText(q)); toast(`Copied ${q.bed || ''} talking points`); }
   else { idtConfirm(q.id, idtText(q).trim()); toast(`${q.bed || ''}: talking points confirmed · SW Complete`); } });
 const talkHTML = p => `<div class="rs-card rs-talkcard"><div class="rs-cardh"><span>📝 Scratchpad</span>${p.scratch ? `<button type="button" class="linkbtn" data-talkclr="${p.id}">Clear</button>` : ''}</div>
-  <textarea class="rs-talkta" data-talk="${p.id}" rows="3" placeholder="Notes to yourself, questions for the day team… (no names or identifiers). Clears when you start the next shift.">${esc(p.scratch || '')}</textarea>${p.scratchAt ? `<div class="muted small">Edited ${esc(agoText(p.scratchAt))}</div>` : ''}</div>`;
+  <textarea class="rs-talkta" data-talk="${p.id}" rows="3" placeholder="Notes to yourself, questions for the day team… (no names or identifiers). Kept from shift to shift.">${esc(p.scratch || '')}</textarea>${p.scratchAt ? `<div class="muted small rs-scrwhen">Last edited ${esc(scrWhen(p.scratchAt))}</div>` : ''}</div>`;
 /* Rounds order: by intern (each intern's patients together), by bed, or as listed on the Census.
    Each patient you leave with Next is marked ✓ seen for the day; Next then goes to the next one not yet seen, so after jumping out of
    order (tap a bed in the strip) you pick up where you left off. ← → keys still step one by one. */
@@ -5819,7 +5841,7 @@ function rsAddTodo(pid, text){ text = (text || '').trim(); const p = rowOf('p', 
     {label:`Task added on rounds — ${p.bed || 'patient'}: “${text}”`, cat:'tasks'});
   renderRounds(); const t = $('#rsAdd'); if(t) t.focus(); }
 $('#roundsBody').addEventListener('input', e => { const t = e.target.closest && e.target.closest('[data-talk]'); if(t){ t.style.height = 'auto'; t.style.height = Math.min(320, t.scrollHeight + 2) + 'px'; talkSave(t.dataset.talk, t.value); } });
-$('#roundsBody').addEventListener('focusout', e => { const t = e.target.closest && e.target.closest('[data-talk]'); if(t){ clearTimeout(talkT); talkT = null; const p = rowOf('p', t.dataset.scratch); if(p && (p.scratch || '') !== t.value) { mutate(() => { p.scratch = t.value; p.scratchAt = t.value ? localISO() : ''; }, {render:false, label:`Talking points — ${p.bed || 'patient'}`, cat:'rounds'}); } } });
+$('#roundsBody').addEventListener('focusout', e => { const t = e.target.closest && e.target.closest('[data-talk]'); if(t){ clearTimeout(talkT); talkT = null; const p = rowOf('p', t.dataset.talk); if(p && (p.scratch || '') !== t.value) { mutate(() => { p.scratch = t.value; p.scratchAt = t.value ? localISO() : ''; }, {render:false, label:`Talking points — ${p.bed || 'patient'}`, cat:'rounds'}); } } });
 $('#roundsBody').addEventListener('keydown', e => { const ei = e.target.closest && e.target.closest('[data-evadd]');
   if(ei && e.key === 'Enter'){ e.preventDefault(); e.stopPropagation(); const pid = ei.dataset.evadd; if(evAdd(pid, ei.value)){ renderRounds(); const n = document.querySelector(`#roundsBody [data-evadd="${pid}"]`); if(n) n.focus(); toast('Event logged'); } return; } }, true);
 $('#roundsBody').addEventListener('keydown', e => { if(e.target.id === 'rsAdd' && e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); rsAddTodo(e.target.dataset.pid, e.target.value); } });
@@ -6179,7 +6201,6 @@ function newDay(target){
         }
         state.patients.forEach(p => {
           if(p.status === 'New') p.status = 'Existing';
-          delete p.scratch; delete p.scratchAt;   // v344: the scratchpad is per shift
           DAILY_KEYS.forEach(k => { if(colCfg(k).type === 'ldt') return; const g = colCfg(k).type === 'io' && p.cells[k] && ioNum(p.cells[k].goal) ? p.cells[k].goal : null;
             p.cells[k] = g === null ? {s:'', t:''} : {s:'', t:'', goal:g}; if(p.comments) delete p.comments[k]; });   // an I/O goal carries over   // lines/drains/tubes stay in
           const nc = colCfg('note');
@@ -10162,6 +10183,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:415, d:'2026-12-17', items:['📝 <b>Scratchpad</b> now carries over from shift to shift and shows when it was <b>last edited</b> (date and time).', 'Census: new <b>📝 sticky-note column</b> (first in Standing). A blank note means the scratchpad is empty; a yellow note with scribbles means there’s text. Tap it to read or edit the scratchpad in a pop-up — the same notes as in Rounds.']},
   {v:414, d:'2026-12-17', items:['🗣 IDT talking points show when they were <b>last edited</b> (date and time) — on the Rounds card and in the editor — plus when they were confirmed.']},
   {v:413, d:'2026-12-16', items:['🗣 IDT: the Rounds card now shows your <b>saved draft</b> right away (it kept showing the confirmed text). A draft saved after confirming is labelled “Draft — edited since ✓ confirm” with a ✓ Confirm button. Closing the editor keeps unsaved edits as a draft.']},
   {v:412, d:'2026-12-16', items:['🗣 IDT talking points are now <b>kept from shift to shift</b>: your saved / confirmed text carries over to the next day (marked “Saved Tue 12/15 — review”), with the hospital day and EDD line refreshed automatically. ✓ Confirm each day still marks SW Complete. ↺ Rebuild starts over from the board.', 'The editor also keeps your <b>earlier confirmed versions</b> (last 14 days) — tap “Use this” to bring one back.']},
