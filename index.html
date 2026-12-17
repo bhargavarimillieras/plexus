@@ -411,10 +411,10 @@ tr.rowpulse td{animation:pulse 1.6s ease-out}
 .dwrap.tentw>input{outline:2px dashed #e37400;outline-offset:-3px}.eddtent.on{color:#b06000;background:rgba(227,116,0,.12)}
 .tenttag{font-size:10.5px;font-weight:700;color:#b06000;border:1px dashed #e37400;border-radius:9px;padding:0 6px;margin-left:4px}
 .tc.ts-ord{background:#E8F0FE;color:#1967d2;font-weight:600}
-.dcbox.dbn{box-shadow:inset 0 3px 0 #F9AB00}
-.dcbox .tg.dbng{cursor:pointer;border:1px dashed var(--line2);background:none}.dcbox .tg.dbng.on{border:1px solid #F9AB00;background:#FEF7E0;color:#8a5a00}
-.edddbn{font-size:10px;font-weight:800;letter-spacing:.02em;padding:0 4px}.edddbn.on{color:#8a5a00;background:#FEF7E0;box-shadow:inset 0 0 0 1px #F9AB00}
-.dbntag{font-size:10.5px;font-weight:800;color:#8a5a00;background:#FEF7E0;border:1px solid #F9AB00;border-radius:9px;padding:0 6px;margin-left:4px}
+.dcbox.dbn{box-shadow:inset 0 3px 0 #9334E6}
+.dcbox .tg.dbng{cursor:pointer;border:1px dashed var(--line2);background:none}.dcbox .tg.dbng.on{border:1px solid #9334E6;background:#F3E8FD;color:#6A1B9A}
+.edddbn{font-size:10px;font-weight:800;letter-spacing:.02em;padding:0 4px}.edddbn.on{color:#6A1B9A;background:#F3E8FD;box-shadow:inset 0 0 0 1px #9334E6}
+.dbntag{font-size:10.5px;font-weight:800;color:#6A1B9A;background:#F3E8FD;border:1px solid #9334E6;border-radius:9px;padding:0 6px;margin-left:4px}
 .dcbox.rdy{border-left-color:#34A853}.dcbox.mr{border-left-color:#1a73e8}.dcbox.late{border-left-color:#EA4335}
 .dcbox .t1{display:flex;align-items:baseline;gap:6px}.dcbox .t1 b{font-size:13px}.dcbox .t1 .muted{font-size:11.5px;margin-left:auto;white-space:nowrap}
 .dcbox .pr{font-size:12px;margin:2px 0 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2172,7 +2172,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '419';
+const APP_VERSION = '420';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -10198,6 +10198,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:420, d:'2026-12-17', items:['DBN is now <b>purple</b> (button, tag and the stripe on its Upcoming-week box) instead of gold.']},
   {v:419, d:'2026-12-17', items:['T&amp;S: new <b>Ordered</b> button — for when you’ve ordered it but don’t know the expiry yet. The cell shows “Ordered” in light blue until you pick the expiry date.']},
   {v:418, d:'2026-12-17', items:['<b>DBN</b> (discharge before noon): tap <b>DBN</b> next to any EDD (Census, Discharges, Rounds) or the “DBN?” chip on a patient’s Upcoming-week box. DBNs get a gold ☀ DBN tag and sit at the <b>top of their day</b> — in the Upcoming week and in the Today / Tomorrow tables. Clearing the EDD clears it.']},
   {v:417, d:'2026-12-17', items:['Disposition: <b>OSH</b> (outside hospital) added.']},
