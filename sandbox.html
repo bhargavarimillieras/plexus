@@ -847,7 +847,7 @@ body.touch .rs-focus .seg button{padding:8px 13px}
 .scrwhen{margin:4px 0 6px}.scrbtns{display:flex;justify-content:space-between;gap:8px}
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .scrta{background:#3a3417;color:#f6eecb} }
 :root[data-theme="dark"] .scrta{background:#3a3417;color:#f6eecb}
-.rs-idtwhen{font-size:11.5px;margin:2px 0 0}.idtwhen{margin:2px 0 4px}
+.rs-idtwhen{margin-top:6px}.idtwhen{margin:2px 0 4px}
 .idtlog{margin:6px 0 2px;font-size:12.5px}.idtlog summary{cursor:pointer;color:var(--muted);font-weight:600}.idtlogi{margin:6px 0;padding:6px 8px;border:1px solid var(--line);border-radius:7px}.idtlogh{display:flex;align-items:center;gap:8px;margin-bottom:4px}.idtlogh .btn{margin-left:auto}.idtlogi .idtpre{margin:0;font-size:12px;max-height:120px;overflow:auto}
 .rs-idtcard{border-left:4px solid #00796B}.rs-idtcard .rs-cardh{display:flex;align-items:center;gap:8px}.rs-idtcard .idted{margin-left:auto;font-size:11.5px;font-weight:700}
 .rs-idttxt{max-height:190px;overflow:auto;font-size:13px;margin:4px 0 8px}.rs-idtbtns{display:flex;gap:6px;flex-wrap:wrap}
@@ -2186,7 +2186,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '415';
+const APP_VERSION = '416';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -5762,9 +5762,8 @@ function talkSave(id, v){ clearTimeout(talkT); talkT = setTimeout(() => { const 
 // v407: 🗣 IDT talking points live in each patient's Rounds view — today's confirmed / edited text, or the live draft
 const idtCardHTML = p => { const cf = idtConf(p) && !idtStale(p), ed = idtEdited(p), txt = idtText(p);
   return `<div class="rs-card rs-idtcard ${cf ? 'cf' : ''}"><div class="rs-cardh"><span>🗣 IDT talking points</span><span class="idted ${cf ? 'cf' : 'dr'}">${esc(idtStatus(p))}</span></div>
-    <div class="rs-idtwhen muted">${esc(idtEditedLine(p))}</div>
     <pre class="idtpre rs-idttxt">${esc(txt)}</pre>
-    <div class="rs-idtbtns"><button type="button" class="btn sm" data-idt="${p.id}">✎ Edit</button><button type="button" class="btn sm" data-rsidtcopy="${p.id}">📋 Copy</button>${cf ? '' : `<button type="button" class="btn sm primary" data-rsidtconf="${p.id}">✓ Confirm</button>`}</div></div>`; };
+    <div class="rs-idtbtns"><button type="button" class="btn sm" data-idt="${p.id}">✎ Edit</button><button type="button" class="btn sm" data-rsidtcopy="${p.id}">📋 Copy</button>${cf ? '' : `<button type="button" class="btn sm primary" data-rsidtconf="${p.id}">✓ Confirm</button>`}</div><div class="muted small rs-idtwhen">${esc(idtEditedLine(p))}</div></div>`; };
 document.addEventListener('click', e => { const c = e.target.closest('[data-rsidtcopy]'), k = e.target.closest('[data-rsidtconf]'); if(!c && !k) return; e.preventDefault(); e.stopPropagation();
   const q = rowOf('p', (c || k).dataset[c ? 'rsidtcopy' : 'rsidtconf']); if(!q) return;
   if(c){ copyText(idtText(q)); toast(`Copied ${q.bed || ''} talking points`); }
@@ -10299,6 +10298,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:416, d:'2026-12-17', items:['Rounds: the IDT card’s “Last edited” line now sits at the bottom of the box, styled like the Scratchpad’s.']},
   {v:415, d:'2026-12-17', items:['📝 <b>Scratchpad</b> now carries over from shift to shift and shows when it was <b>last edited</b> (date and time).', 'Census: new <b>📝 sticky-note column</b> (first in Standing). A blank note means the scratchpad is empty; a yellow note with scribbles means there’s text. Tap it to read or edit the scratchpad in a pop-up — the same notes as in Rounds.']},
   {v:414, d:'2026-12-17', items:['🗣 IDT talking points show when they were <b>last edited</b> (date and time) — on the Rounds card and in the editor — plus when they were confirmed.']},
   {v:413, d:'2026-12-16', items:['🗣 IDT: the Rounds card now shows your <b>saved draft</b> right away (it kept showing the confirmed text). A draft saved after confirming is labelled “Draft — edited since ✓ confirm” with a ✓ Confirm button. Closing the editor keeps unsaved edits as a draft.']},
