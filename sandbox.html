@@ -410,6 +410,7 @@ tr.rowpulse td{animation:pulse 1.6s ease-out}
 .dcbox .tg.tentg{cursor:pointer;border:1px dashed var(--line2);background:none}.dcbox .tg.tentg.on{border-color:#e37400;color:#b06000;background:rgba(227,116,0,.08)}
 .dwrap.tentw>input{outline:2px dashed #e37400;outline-offset:-3px}.eddtent.on{color:#b06000;background:rgba(227,116,0,.12)}
 .tenttag{font-size:10.5px;font-weight:700;color:#b06000;border:1px dashed #e37400;border-radius:9px;padding:0 6px;margin-left:4px}
+.tc.ts-ord{background:#E8F0FE;color:#1967d2;font-weight:600}
 .dcbox.dbn{box-shadow:inset 0 3px 0 #F9AB00}
 .dcbox .tg.dbng{cursor:pointer;border:1px dashed var(--line2);background:none}.dcbox .tg.dbng.on{border:1px solid #F9AB00;background:#FEF7E0;color:#8a5a00}
 .edddbn{font-size:10px;font-weight:800;letter-spacing:.02em;padding:0 4px}.edddbn.on{color:#8a5a00;background:#FEF7E0;box-shadow:inset 0 0 0 1px #F9AB00}
@@ -2190,7 +2191,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '418';
+const APP_VERSION = '419';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -3914,6 +3915,7 @@ function cellHTML0(cell, col, kind, id, ri, ci, ro){
   const style = st ? `background:${st.bg};color:${st.fg}` : '';
   let txt = cell.t, ocls = '';
   if(col.type === 'date' && isISO(txt)) txt = fmtShort(txt);
+  if(col.k === 'ts' && cell.t === 'Ordered'){ txt = 'Ordered'; ocls = 'ts-ord'; }
   if(PTOT.has(col.k) && isISO(cell.d)) txt = (txt ? txt + ' · ' : 'Seen ') + fmtShort(cell.d);
   if(col.type === 'choice' && txt){ const o = optOf(col, col.k === 'diet' ? dietParse(txt).base : txt); if(o && o.color) ocls = `oc oc-${o.color}`; }
   const cnote = NOTE_CHOICE.has(col.k) && cell.n ? cell.n : '';
@@ -4987,7 +4989,7 @@ function closePop(commit=true){
       let c = cb.checked; if(t && t !== (cell.t||'') && !cell.c && c === !!cell.c) c = true;   // typing a new time ticks the box
       if(t !== (cell.t||'') || c !== !!cell.c) setCell(p.kind,p.id,p.k,{t, c});
     }
-    else if(ed && !ed.disabled && r && ed.value !== r.cells[p.k].t) setCell(p.kind,p.id,p.k,{t:ed.value});
+    else if(ed && !ed.disabled && r && ed.value !== r.cells[p.k].t && !(r.cells[p.k].t === 'Ordered' && !ed.value)) setCell(p.kind,p.id,p.k,{t:ed.value});
   }
   p.el.remove();
   const back = document.querySelector(`.tc[data-kind="${p.kind}"][data-id="${p.id}"][data-col="${p.k}"]`);
@@ -5063,7 +5065,7 @@ function openPop(cellEl, focusEditor=false){
       <div class="ed"><input type="text" data-ed value="${esc(cell.t)}" placeholder="Times, e.g. 9 am, 9 pm"><button class="btn sm" data-now title="Add the current time">+ Now</button></div>
       ${col.k === 'labord' ? labChipsHTML(cell.t) : ''}<div class="muted" style="font-size:11px;margin-top:5px">Separate rounds with commas. Typing a time ticks the box.${col.k === 'labord' ? ' Tap a time to add or remove it.' : ''}</div>${col.k === 'labord' ? `<button class="btn sm ${cell.c && cell.t === 'Lab holiday' ? 'primary' : ''}" data-labhol style="margin-top:8px;width:100%">🏖 Lab holiday${cell.c && cell.t === 'Lab holiday' ? ' ✓' : ''}</button>` : ''}`;
   } else if(col.type === 'date'){
-    body += `<div class="ed"><input type="date" data-ed value="${esc(isISO(cell.t)?cell.t:'')}" ${cell.t==='N/A'?'disabled':''}><button class="btn sm" data-today>Today</button><button class="btn sm ${cell.t==='N/A'?'primary':''}" data-na>N/A</button></div>`;
+    body += `<div class="ed"><input type="date" data-ed value="${esc(isISO(cell.t)?cell.t:'')}" ${cell.t==='N/A'?'disabled':''}><button class="btn sm" data-today>Today</button><button class="btn sm ${cell.t==='N/A'?'primary':''}" data-na>N/A</button>${col.k === 'ts' ? `<button class="btn sm ${cell.t==='Ordered'?'primary':''}" data-tsord title="T&amp;S ordered — expiry date not known yet. Pick the date once it’s back.">Ordered</button>` : ''}</div>${col.k === 'ts' && cell.t === 'Ordered' ? '<div class="muted small" style="margin-top:6px">Ordered — pick the expiry date once it’s back.</div>' : ''}`;
     if(col.k === 'bm' && isISO(cell.t) && daysBetween(cell.t, state.boardDate) > 1) body += `<button class="btn sm ${cell.ck === state.boardDate ? 'primary' : ''}" data-bmck style="margin-top:8px;width:100%">${cell.ck === state.boardDate ? '✓ Checked today — still no BM since ' : 'Still no BM since '}${esc(fmtShort(cell.t))} — mark checked</button>`;
     if(col.k === 'ts' && tsExpired(cell.t)) body += `<div class="muted" style="font-size:11.5px;margin-top:6px">This T&amp;S has expired — enter the new one’s expiry date, or N/A if none is needed.</div>`;
   } else {
@@ -5150,6 +5152,7 @@ function openPop(cellEl, focusEditor=false){
       edEl.focus(); return;
     }
     if(b.hasAttribute('data-na')){ finish({t: cell.t==='N/A' ? '' : 'N/A'}); return; }
+    if(b.hasAttribute('data-tsord')){ finish({t: cell.t==='Ordered' ? '' : 'Ordered'}); return; }   // v419: T&S ordered, expiry not known yet
     if(b.hasAttribute('data-gttna')){ finish(cell.t === 'N/A' ? {t:'', items:[], s:''} : {t:'N/A', items:[], s:''}); return; }
     if(b.hasAttribute('data-bmck')){ finish(cell.ck === state.boardDate ? {ck:''} : {ck:state.boardDate}); return; }
     if(b.hasAttribute('data-procna')){ finish(cell.t === 'N/A' ? {t:'', items:[], d:''} : {t:'N/A', items:[], d:''}); return; }
@@ -10311,6 +10314,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:419, d:'2026-12-17', items:['T&amp;S: new <b>Ordered</b> button — for when you’ve ordered it but don’t know the expiry yet. The cell shows “Ordered” in light blue until you pick the expiry date.']},
   {v:418, d:'2026-12-17', items:['<b>DBN</b> (discharge before noon): tap <b>DBN</b> next to any EDD (Census, Discharges, Rounds) or the “DBN?” chip on a patient’s Upcoming-week box. DBNs get a gold ☀ DBN tag and sit at the <b>top of their day</b> — in the Upcoming week and in the Today / Tomorrow tables. Clearing the EDD clears it.']},
   {v:417, d:'2026-12-17', items:['Disposition: <b>OSH</b> (outside hospital) added.']},
   {v:416, d:'2026-12-17', items:['Rounds: the IDT card’s “Last edited” line now sits at the bottom of the box, styled like the Scratchpad’s.']},
