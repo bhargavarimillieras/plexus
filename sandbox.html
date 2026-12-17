@@ -2186,7 +2186,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '416';
+const APP_VERSION = '417';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -2467,7 +2467,7 @@ const GROUPS = [
     {k:'transport',h:'Transportation',type:'choice',size:'mid',opts:['Family / friend','Taxi / rideshare','Medical transport','Ambulance (BLS)','Ambulance (ALS)','Facility transport','Public transit'].map(x=>O(x))}]},
   {k:'dispo', label:'Dispo', cols:[
     {k:'medready',h:'Med Ready',type:'check'},
-    {k:'dest',h:'Disposition',type:'choice',size:'mid',opts:['Home','SAR/SNF','LTACH','Nursing Home','Hospice','ALF','Shelter','Acute Rehab','Safe Haven','LOH','Telemetry','Med Surg','Pulse Ox','SDU','cSDU','MICU','CCU','ALOC'].map(x=>O(x))},
+    {k:'dest',h:'Disposition',type:'choice',size:'mid',opts:['Home','SAR/SNF','LTACH','Nursing Home','Hospice','ALF','Shelter','Acute Rehab','Safe Haven','LOH','OSH','Telemetry','Med Surg','Pulse Ox','SDU','cSDU','MICU','CCU','ALOC'].map(x=>O(x))},
     {k:'services',h:'Services',type:'text',size:'mid'},
     {k:'dispo',h:'Dispo notes',type:'text',size:'wide'}]},
 ];
@@ -2929,6 +2929,9 @@ function normalize(s){
       if(!has('ETT')){ const i = at('Trach'); av.opts.splice(i >= 0 ? i : av.opts.length, 0, {label:'ETT'}); } }
     s.settings.avEttIabp = 1; }
   s.settings.colOrder = s.settings.colOrder || {};
+  if(!s.settings.oshOpt){ const c = (s.settings.columns || {}).dest;   // v417: OSH (outside hospital) reaches customised Disposition lists too
+    if(c && Array.isArray(c.opts) && !c.opts.some(o => o && /^osh$/i.test(String(o.label)))){ const i = c.opts.findIndex(o => o && o.label === 'LOH'); c.opts.splice(i < 0 ? c.opts.length : i + 1, 0, O('OSH')); }
+    s.settings.oshOpt = 1; }
   if(!s.settings.warfarinOpt){ const c = (s.settings.columns || {}).dvt;   // v403: Warfarin reaches customised DVT PPx lists too
     if(c && Array.isArray(c.opts) && !c.opts.some(o => o && /^warfarin$/i.test(String(o.label)))){ const i = c.opts.findIndex(o => o && o.label === 'DOAC'); c.opts.splice(i < 0 ? c.opts.length : i + 1, 0, O('Warfarin')); }
     s.settings.warfarinOpt = 1; }
@@ -10298,6 +10301,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:417, d:'2026-12-17', items:['Disposition: <b>OSH</b> (outside hospital) added.']},
   {v:416, d:'2026-12-17', items:['Rounds: the IDT card’s “Last edited” line now sits at the bottom of the box, styled like the Scratchpad’s.']},
   {v:415, d:'2026-12-17', items:['📝 <b>Scratchpad</b> now carries over from shift to shift and shows when it was <b>last edited</b> (date and time).', 'Census: new <b>📝 sticky-note column</b> (first in Standing). A blank note means the scratchpad is empty; a yellow note with scribbles means there’s text. Tap it to read or edit the scratchpad in a pop-up — the same notes as in Rounds.']},
   {v:414, d:'2026-12-17', items:['🗣 IDT talking points show when they were <b>last edited</b> (date and time) — on the Rounds card and in the editor — plus when they were confirmed.']},
