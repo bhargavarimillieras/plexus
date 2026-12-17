@@ -2195,7 +2195,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '421';
+const APP_VERSION = '422';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -4398,7 +4398,7 @@ function dcWeekHTML(){
     const mr = !!(p.cells.medready && p.cells.medready.t), dest = p.cells.dest && p.cells.dest.t;
     const tags = [rdy ? '<span class="tg ok">Ready for DC</span>' : `<span class="tg">${n}/${DC_KEYS.length} signed</span>`,
       mr ? '<span class="tg mr">Med Ready</span>' : '', dest ? `<span class="tg">${esc(dest)}</span>` : '',
-      late ? `<span class="tg bad">Past EDD ${esc(fmtShort(e))}</span>` : '', soon && !dan ? `<span class="tg dbng${dbn ? ' on' : ''}" role="button" tabindex="0" data-dcdbn="${p.id}" title="${dbn ? 'Discharge before noon — tap to unflag' : 'Tap to flag DBN (discharge before noon)'}">${dbn ? '☀ DBN' : 'DBN?'}</span>` : '', soon && !dbn ? `<span class="tg dang${dan ? ' on' : ''}" role="button" tabindex="0" data-dcdan="${p.id}" title="${dan ? 'Discharge in the afternoon — tap to unflag' : 'Tap to flag DAN (discharge afternoon)'}">${dan ? '◐ DAN' : 'DAN?'}</span>` : '', isISO(e) ? `<span class="tg tentg${tent ? ' on' : ''}" role="button" tabindex="0" data-dctent="${p.id}" title="${tent ? 'Tentative — tap to make it firm' : 'Tap to mark tentative'}">${tent ? '~ Tentative' : '~'}</span>` : '', p.status === 'Discharge' && !late && e !== d ? '<span class="tg">Status: Discharge</span>' : ''].join('');
+      late ? `<span class="tg bad">Past EDD ${esc(fmtShort(e))}</span>` : '', soon ? `<span class="tg dbng${dbn ? ' on' : ''}" role="button" tabindex="0" data-dcdbn="${p.id}" title="${dbn ? 'Discharge before noon — tap to unflag' : 'Tap to flag DBN (discharge before noon)'}">${dbn ? '☀ DBN' : 'DBN?'}</span>` : '', soon ? `<span class="tg dang${dan ? ' on' : ''}" role="button" tabindex="0" data-dcdan="${p.id}" title="${dan ? 'Discharge in the afternoon — tap to unflag' : 'Tap to flag DAN (discharge afternoon)'}">${dan ? '◐ DAN' : 'DAN?'}</span>` : '', isISO(e) ? `<span class="tg tentg${tent ? ' on' : ''}" role="button" tabindex="0" data-dctent="${p.id}" title="${tent ? 'Tentative — tap to make it firm' : 'Tap to mark tentative'}">${tent ? '~ Tentative' : '~'}</span>` : '', p.status === 'Discharge' && !late && e !== d ? '<span class="tg">Status: Discharge</span>' : ''].join('');
     return `<button class="dcbox${rdy ? ' rdy' : late ? ' late' : mr ? ' mr' : ''}${tent ? ' tent' : ''}${dbn ? ' dbn' : dan ? ' dan' : ''}" data-dcbox="${p.id}" title="${esc(p.problem || '')}"><div class="t1"><b>${esc(p.bed || '—')}</b><span class="muted">${esc(p.intern || '')}</span></div><div class="pr">${esc(p.problem || '')}</div><div class="tags">${tags}</div></button>`;
   };
   const total = days.reduce((a, x) => a + by[x].length, 0);
@@ -10325,6 +10325,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:422, d:'2026-12-17', items:['DBN and DAN always appear <b>together</b> — and only when the EDD is today or tomorrow (the one you picked is highlighted; tap the other to switch).']},
   {v:421, d:'2026-12-17', items:['DBN only shows when the EDD is <b>today or tomorrow</b>.', 'New <b>DAN</b> (discharge afternoon) flag, right under DBN — pick one or the other. On the Discharges tab each day lists ☀ DBN first, then ◐ DAN (teal), then everyone else.']},
   {v:420, d:'2026-12-17', items:['DBN is now <b>purple</b> (button, tag and the stripe on its Upcoming-week box) instead of gold.']},
   {v:419, d:'2026-12-17', items:['T&amp;S: new <b>Ordered</b> button — for when you’ve ordered it but don’t know the expiry yet. The cell shows “Ordered” in light blue until you pick the expiry date.']},
