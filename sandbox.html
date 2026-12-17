@@ -842,6 +842,7 @@ body.touch .rs-focus .seg button{padding:8px 13px}
 .rs-cardh .rs-cxh,.rs-col .rs-cardh > span:first-child{cursor:pointer}
 .rs-col{cursor:pointer;padding-top:10px;padding-bottom:10px}.rs-col .rs-cardh{margin-bottom:4px}
 .rs-colsum{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rs-idtwhen{font-size:11.5px;margin:2px 0 0}.idtwhen{margin:2px 0 4px}
 .idtlog{margin:6px 0 2px;font-size:12.5px}.idtlog summary{cursor:pointer;color:var(--muted);font-weight:600}.idtlogi{margin:6px 0;padding:6px 8px;border:1px solid var(--line);border-radius:7px}.idtlogh{display:flex;align-items:center;gap:8px;margin-bottom:4px}.idtlogh .btn{margin-left:auto}.idtlogi .idtpre{margin:0;font-size:12px;max-height:120px;overflow:auto}
 .rs-idtcard{border-left:4px solid #00796B}.rs-idtcard .rs-cardh{display:flex;align-items:center;gap:8px}.rs-idtcard .idted{margin-left:auto;font-size:11.5px;font-weight:700}
 .rs-idttxt{max-height:190px;overflow:auto;font-size:13px;margin:4px 0 8px}.rs-idtbtns{display:flex;gap:6px;flex-wrap:wrap}
@@ -2180,7 +2181,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '413';
+const APP_VERSION = '414';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -5637,13 +5638,17 @@ const idtText = p => { const I = idtOf(p); return I.text ? (I.td === state.board
 const idtEdited = p => !!idtOf(p).text;
 const idtCarried = p => { const I = idtOf(p); return !!(I.text && I.td && I.td !== state.boardDate); };
 // v413: a draft saved after confirming shows as such (it used to keep saying “Confirmed” and the Rounds card didn't refresh)
+// v414: “Last edited Wed 12/16, 7:42 AM” (and when it was confirmed)
+const idtWhen = iso => { const t = new Date(iso); if(isNaN(t)) return ''; return `${t.toLocaleDateString('en-US', {weekday:'short', month:'numeric', day:'numeric'})}, ${t.toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'})}`; };
+const idtEditedLine = p => { const I = idtOf(p); if(!I.text) return 'Auto-drafted from the board — not edited yet';
+  const e = I.at ? `Last edited ${idtWhen(I.at)}` : `Last edited ${idtDay(I.td)}`; return idtConf(p) && I.cat && !idtStale(p) && idtWhen(I.cat) !== idtWhen(I.at) ? `${e} · confirmed ${idtWhen(I.cat)}` : e; };
 const idtStale = p => { const I = idtOf(p); return idtConf(p) && !!I.text && I.ctext !== undefined && I.text !== I.ctext; };
 const idtStatus = p => idtStale(p) ? 'Draft — edited since ✓ confirm' : idtConf(p) ? '✓ Confirmed today' : idtCarried(p) ? `Saved ${idtDay(idtOf(p).conf && idtOf(p).conf !== state.boardDate ? idtOf(p).conf : idtOf(p).td)} — review` : idtEdited(p) ? 'Edited draft' : 'Draft';
 const idtConf = p => idtOf(p).conf === state.boardDate;
 // v383: ✓ Confirm — saves the text for today and marks the SW column Complete
 function idtConfirm(pid, text){ const p = rowOf('p', pid); if(!p) return;
   mutate(() => { const q = rowOf('p', pid), I = q.idt || {}, log = [{d:state.boardDate, text}, ...(I.log || []).filter(x => x && x.d !== state.boardDate)].slice(0, 14);
-    q.idt = {...I, text, ctext:text, td:state.boardDate, conf:state.boardDate, log}; q.cells.sw = {...(q.cells.sw || {s:'', t:''}), t:'Complete'}; }, {label:`${p.bed}: IDT talking points confirmed · SW Complete`}); }
+    const now = new Date().toISOString(); q.idt = {...I, text, ctext:text, td:state.boardDate, conf:state.boardDate, at:text === I.text && I.at ? I.at : now, cat:now, log}; q.cells.sw = {...(q.cells.sw || {s:'', t:''}), t:'Complete'}; }, {label:`${p.bed}: IDT talking points confirmed · SW Complete`}); }
 function idtReportText(withDrafts){ const L = idtSorted(), C = L.filter(idtConf), use = withDrafts ? L : C, d = state.boardDate, [y, mo, da] = d.split('-').map(Number);
   const day = new Date(y, mo - 1, da).toLocaleDateString('en-US', {weekday:'short', month:'numeric', day:'numeric', year:'numeric'}), team = state.settings.team || (isRot(activeType) ? ROTS[activeType].name : '');
   return [`IDT rounds — ${team ? team + ' — ' : ''}${day}`, `${L.length} patients · ${C.length} confirmed${withDrafts && C.length < L.length ? ` · ${L.length - C.length} unconfirmed draft${L.length - C.length === 1 ? '' : 's'} included` : ''}`, '',
@@ -5658,7 +5663,8 @@ function idtReport(){ let withDrafts = true; const C = idtSorted().filter(idtCon
      ['📋 Copy report', 'primary', () => { copyText(modalEl.querySelector('[data-idtrep]').value); toast('Report copied — paste it into an email to yourself'); return false; }]],
     md => { md.classList.add('idtrepm'); const ta = md.querySelector('[data-idtrep]'), fill = () => { ta.value = idtReportText(withDrafts); }; fill();
       md.querySelector('[data-idtrd]').addEventListener('change', e => { withDrafts = e.target.checked; fill(); }); }); }
-function idtSave(pid, patch, label, render = false){ mutate(() => { const q = rowOf('p', pid); if(q) q.idt = {...(q.idt || {}), ...patch}; }, {label, render}); }
+function idtSave(pid, patch, label, render = false){ if('text' in patch) patch = {...patch, at:patch.text ? new Date().toISOString() : ''};   // v414: when the text was last edited
+  mutate(() => { const q = rowOf('p', pid); if(q) q.idt = {...(q.idt || {}), ...patch}; }, {label, render}); }
 function idtModal(pid, back){ const p = rowOf('p', pid); if(!p) return; const I = idtOf(p), auto = idtAuto(p); let dirty = idtEdited(p);
   modal(`<h3>🗣 IDT talking points · ${esc(p.bed || 'patient')}</h3>
     <div class="idtsec">From the board <span>tap to leave one out</span></div><div class="idtchips">${auto.length ? auto.map(a => `<button type="button" class="idtc auto ${(I.skip || []).includes(a) ? '' : 'on'}" data-idta="${esc(a)}">${esc(a)}</button>`).join('') : '<span class="muted small">Nothing flagged automatically</span>'}</div>
@@ -5666,6 +5672,7 @@ function idtModal(pid, back){ const p = rowOf('p', pid); if(!p) return; const I 
     <input type="text" class="idtother" data-idtother maxlength="80" value="${esc(I.other || '')}" placeholder="Other barrier — short, no names / MRNs" autocomplete="off">
     <div class="idtsec">Talking points <span>${idtStale(p) ? 'draft saved since today’s ✓ confirm — ✓ Confirm again to make it final' : idtConf(p) ? '✓ confirmed today — edit and confirm again to update' : idtCarried(p) ? `kept from ${esc(idtDay(idtOf(p).td))} (HD and EDD refreshed) — review, then ✓ Confirm · ↺ starts over from the board` : dirty ? 'saved — kept from shift to shift · ↺ rebuilds from the board' : 'edit freely, then ✓ Confirm (marks SW Complete)'}</span></div>
     <textarea class="idttext" data-idttext rows="7">${esc(idtText(p))}</textarea>
+    <div class="muted small idtwhen">${esc(idtEditedLine(p))}</div>
     ${(I.log || []).filter(x => x && x.d !== state.boardDate).length ? `<details class="idtlog"><summary>Earlier confirmed versions (${(I.log || []).filter(x => x && x.d !== state.boardDate).length})</summary>${(I.log || []).filter(x => x && x.d !== state.boardDate).map((x, i) => `<div class="idtlogi"><div class="idtlogh"><b>${esc(idtDay(x.d))}</b><button type="button" class="btn sm" data-idtuse="${i}">Use this</button></div><pre class="idtpre">${esc(x.text)}</pre></div>`).join('')}</details>` : ''}
     <p class="muted small">Drafted from Problem, Proc, Imaging, PT/OT, Diet, Avatar, Consults, Acuity, EDD and Dispo — nothing leaves this device.</p>`,
     [['Close', '', () => { const ta = modalEl.querySelector('[data-idttext]'), v = ta ? ta.value : ''; if(dirty && v.trim() && v !== (idtOf(rowOf('p', pid)).text || '')){ idtSave(pid, {text:v, td:state.boardDate}, `${p.bed}: IDT draft kept`, true); toast('Draft kept'); } if(back) setTimeout(idtRounds, 0); }], ['↺ Rebuild', '', () => { const md = modalEl.querySelector('.modal'); idtSave(pid, {text:'', td:''}, `${p.bed}: IDT draft rebuilt`); md.querySelector('[data-idttext]').value = idtDraft(rowOf('p', pid)); dirty = false; return false; }],
@@ -5733,6 +5740,7 @@ function talkSave(id, v){ clearTimeout(talkT); talkT = setTimeout(() => { const 
 // v407: 🗣 IDT talking points live in each patient's Rounds view — today's confirmed / edited text, or the live draft
 const idtCardHTML = p => { const cf = idtConf(p) && !idtStale(p), ed = idtEdited(p), txt = idtText(p);
   return `<div class="rs-card rs-idtcard ${cf ? 'cf' : ''}"><div class="rs-cardh"><span>🗣 IDT talking points</span><span class="idted ${cf ? 'cf' : 'dr'}">${esc(idtStatus(p))}</span></div>
+    <div class="rs-idtwhen muted">${esc(idtEditedLine(p))}</div>
     <pre class="idtpre rs-idttxt">${esc(txt)}</pre>
     <div class="rs-idtbtns"><button type="button" class="btn sm" data-idt="${p.id}">✎ Edit</button><button type="button" class="btn sm" data-rsidtcopy="${p.id}">📋 Copy</button>${cf ? '' : `<button type="button" class="btn sm primary" data-rsidtconf="${p.id}">✓ Confirm</button>`}</div></div>`; };
 document.addEventListener('click', e => { const c = e.target.closest('[data-rsidtcopy]'), k = e.target.closest('[data-rsidtconf]'); if(!c && !k) return; e.preventDefault(); e.stopPropagation();
@@ -10270,6 +10278,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:414, d:'2026-12-17', items:['🗣 IDT talking points show when they were <b>last edited</b> (date and time) — on the Rounds card and in the editor — plus when they were confirmed.']},
   {v:413, d:'2026-12-16', items:['🗣 IDT: the Rounds card now shows your <b>saved draft</b> right away (it kept showing the confirmed text). A draft saved after confirming is labelled “Draft — edited since ✓ confirm” with a ✓ Confirm button. Closing the editor keeps unsaved edits as a draft.']},
   {v:412, d:'2026-12-16', items:['🗣 IDT talking points are now <b>kept from shift to shift</b>: your saved / confirmed text carries over to the next day (marked “Saved Tue 12/15 — review”), with the hospital day and EDD line refreshed automatically. ✓ Confirm each day still marks SW Complete. ↺ Rebuild starts over from the board.', 'The editor also keeps your <b>earlier confirmed versions</b> (last 14 days) — tap “Use this” to bring one back.']},
   {v:411, d:'2026-12-16', items:['Fix: ticking <b>Lab Ord</b> (in Rounds especially) opened its times box far from the cell — it was anchoring to the hidden Census copy of that cell. Pops now always open next to the box you tapped.']},
