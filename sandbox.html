@@ -2243,7 +2243,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '425';
+const APP_VERSION = '426';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -5949,7 +5949,7 @@ const RS_GLANCE = ['avatar', 'io', 'diet', 'gtt', 'cons', 'dvt', 'dest'];
 const RS_QUICK = ['Labs: ', 'Imaging: ', 'Consult: ', 'Call family: ', 'Med change: '];
 function rsFlagged(p){ return flagsFor(p).some(f => f[0] === 'warn' || f[0] === 'bad'); }
 // ── v425: Rounds · Focus view — only what's left for this part of the day; everything else one tap away ──
-const rModeSeg = () => `<span class="seg rmodeseg" role="group" aria-label="Rounds view"><button type="button" data-rmode="focus" class="${ui.roundsMode !== 'full' ? 'on' : ''}" title="Only what’s left">Focus</button><button type="button" data-rmode="full" class="${ui.roundsMode === 'full' ? 'on' : ''}" title="Every card and box">Full</button></span>`;
+const rModeSeg = () => `<span class="seg rmodeseg" role="group" aria-label="Rounds view"><button type="button" data-rmode="focus" class="${ui.roundsMode !== 'full' ? 'on' : ''}" title="Only what’s left">Focus</button><button type="button" data-rmode="full" class="${ui.roundsMode === 'full' ? 'on' : ''}" title="The classic view: every card and box">Classic</button></span>`;
 const rfPhases = () => { const f = rFocus(), L = CHUNKS.filter(c => chunkKeys(c.k).length).map(c => c.k); if(f === 'night' || nightRoundsAvail()) L.push('night'); return L; };
 const rfPhase = () => { const L = rfPhases(), f = rounds.fph && L.includes(rounds.fph) ? rounds.fph : rFocus(); return L.includes(f) ? f : L[0]; };
 const rfDoneFrac = p => { const ks = ['am', 'pm', 'dispo'].filter(k => CHUNK[k]); let tot = 0, open = 0; ks.forEach(k => { tot += chunkReq(k).length + (k === 'pm' ? followKeys(p).length : 0); open += chunkOpen(p, k); }); return tot ? Math.max(0, (tot - open) / tot) : 1; };
@@ -10450,6 +10450,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:426, d:'2026-12-18', items:['Rounds: the switch is now <b>Focus / Classic</b>.']},
   {v:425, d:'2026-12-18', items:['Rounds: new <b>Focus</b> view (now the default) — a slim rail of every patient, and for the one you’re on only <b>what’s left</b> for this part of the day (AM until noon, PM after), finished items folded into one line, At a glance as one row, the discharge card only when the EDD is close, and Notes / Plan / IDT as tabs. <b>Details</b> slides out everything else. Switch with <b>Focus / Full</b> at the top — Full is the previous view.']},
   {v:424, d:'2026-12-17', items:['Fix: <b>I/O</b> counted as incomplete in AM rounds unless <b>both</b> intake and output were entered. Charting either one now counts as done.']},
   {v:423, d:'2026-12-17', items:['<b>Med Ready</b> no longer counts toward “All done” — an unticked Med Ready box doesn’t hold a patient or the Dispo section open.']},
