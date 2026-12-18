@@ -862,6 +862,54 @@ body.touch .rs-focus .seg button{padding:8px 13px}
 .rs-idttxt{max-height:190px;overflow:auto;font-size:13px;margin:4px 0 8px}.rs-idtbtns{display:flex;gap:6px;flex-wrap:wrap}
 .rs-id>.muted{display:inline}.rs-edd{display:inline-flex;align-items:center;gap:4px;vertical-align:middle;margin-left:2px}.rs-edd .dwrap input{font:inherit;font-size:13px;padding:2px 6px;border:1px solid var(--line2);border-radius:6px;background:var(--panel);color:inherit;max-width:150px}
 body.touch .rs-edd .dwrap input{font-size:15px;padding:5px 8px}
+.rmodeseg{margin-right:6px}.rmodeseg button{font-weight:700}
+#rounds .rs.rf{grid-template-columns:96px 1fr}
+.rf-rail{border-right:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
+.rf-railhd{font-size:11px;font-weight:800;color:var(--muted);text-align:center;padding:10px 4px 6px;letter-spacing:.03em}
+.rf-list{overflow:auto;padding:0 7px 10px;display:flex;flex-direction:column;gap:4px}
+.rf-r{position:relative;border:0;background:none;border-radius:10px;padding:7px 4px 8px;font:600 13px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink);cursor:pointer;text-align:center}
+.rf-r:hover{background:var(--hover)}.rf-r.on{background:var(--accent);color:var(--accent-ink,#fff)}
+.rf-bar{display:block;margin:5px auto 0;width:42px;height:4px;border-radius:2px;background:var(--line);overflow:hidden}.rf-bar i{display:block;height:100%;background:#34A853}
+.rf-r.on .rf-bar{background:rgba(255,255,255,.35)}.rf-r.on .rf-bar i{background:#fff}
+.rf-fl{position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:#d93025}
+.rf-new{display:block;font:700 9.5px system-ui,sans-serif;text-transform:uppercase;color:#1967d2;font-style:normal;margin-top:1px}.rf-r.on .rf-new{color:#fff}
+.rf-hd{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid var(--line);background:var(--panel)}
+.rf-id{min-width:0;flex:1}.rf-prob{font-size:16px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rf-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center}.rf-chips .acusel{width:auto;flex:none;font-size:12.5px;padding:2px 6px;border-radius:99px;min-height:0;height:auto}
+.rf-chip{display:inline-flex;align-items:center;padding:3px 10px;border-radius:99px;font-size:12.5px;font-weight:600;background:var(--head);color:var(--ink);white-space:nowrap}
+.rf-chip.acc{background:#E8F0FE;color:#1967d2}.rf-chip.bad{background:var(--bad-bg);color:var(--bad-ink)}.rf-chip.dbn{background:#F3E8FD;color:#6A1B9A}.rf-chip.dan{background:#E4F7FB;color:#007B83}
+.rf-act{display:flex;align-items:center;gap:8px;flex:none}.rf-x{padding:6px 10px}
+.rf-body{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,34%);gap:16px;padding:14px 18px;min-height:0;overflow:auto;align-items:start}
+.rf-phases{display:flex;gap:6px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.rf-ph{border:0;border-radius:99px;padding:6px 14px;font:inherit;font-weight:700;font-size:13px;background:var(--head);color:var(--muted);cursor:pointer}
+.rf-ph.done{background:rgba(52,168,83,.14);color:#188038}.rf-ph.on{background:var(--ink);color:var(--panel)}
+.rf-auto{margin-left:auto}
+.rf-card{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.rf-row{display:flex;align-items:center;gap:12px;padding:8px 10px 8px 16px;border-bottom:1px solid var(--line);min-height:52px}.rf-row:last-child{border-bottom:0}
+.rf-lab{font-weight:650;font-size:15px;min-width:110px}.rf-row.rv .rf-lab{color:#1967d2}
+.rf-ctl{flex:1;min-width:0;display:flex;justify-content:flex-end}.rf-ctl>.tc{min-width:160px;max-width:100%;min-height:36px;border-radius:8px;border:1px solid var(--line)}
+.rf-row.dn .rf-lab{color:var(--muted);font-weight:600}.rf-ok{font-style:normal;color:#188038;margin-right:6px}
+.rf-alldone{padding:16px;font-weight:700;color:#188038;background:rgba(52,168,83,.08)}
+.rf-doneln{display:flex;gap:6px;align-items:baseline;width:100%;border:0;background:none;padding:9px 16px;font:inherit;font-size:13px;text-align:left;cursor:pointer;color:inherit}
+.rf-doneln b{color:#188038}.rf-doneln .muted{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}.rf-show{color:var(--muted);flex:none}
+.rf-glance{margin-top:10px;padding:8px 12px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.rf-g{display:inline-flex;align-items:center;gap:5px;max-width:100%}.rf-g>.tc{min-height:30px;border-radius:7px;border:1px solid var(--line);max-width:260px;padding:3px 8px}
+.rf-gl{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.rf-main .rs-leave{margin-top:10px}.rf-eddrow{display:flex;align-items:center;gap:6px;margin:6px 2px 0}
+.rf-dcline{margin-top:10px;padding:10px 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rf-side{position:sticky;top:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.rf-tabs{display:flex;border-bottom:1px solid var(--line)}.rf-tabs button{flex:1;border:0;background:none;padding:10px 4px;font:inherit;font-weight:700;font-size:13px;color:var(--muted);cursor:pointer}
+.rf-tabs button.on{color:var(--ink);box-shadow:inset 0 -2px 0 var(--ink)}
+.rf-pane>.rs-card{border:0;border-radius:0;margin:0;box-shadow:none}
+.rf .rs-foot{border-top:1px solid var(--line)}
+.rf-scrim{position:absolute;inset:0;background:rgba(17,24,39,.28);z-index:20}
+.rf-drawer{position:absolute;top:0;right:0;bottom:0;width:min(460px,92%);background:var(--panel);z-index:21;box-shadow:-8px 0 24px rgba(0,0,0,.18);display:flex;flex-direction:column}
+.rf-dh{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)}
+.rf-db{overflow:auto;padding:4px 16px 16px}.rf-kv{display:grid;grid-template-columns:100px 1fr;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.rf-kv>span{color:var(--muted);font-size:13px}
+.rf-dsec{padding:10px 0;border-bottom:1px solid var(--line)}.rf-dgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin-top:6px}
+.rf-dk{display:flex;flex-direction:column;gap:2px}.rf-dk>span{font-size:11.5px;color:var(--muted);font-weight:600}.rf-dk>.tc{min-height:32px;border:1px solid var(--line);border-radius:7px}
+#rounds .rs.rf .rs-main{position:relative}
+@media (max-width:900px){ .rf-body{grid-template-columns:1fr} .rf-side{position:static} }
 .rs-plancol{display:flex;flex-direction:column;gap:14px;position:sticky;top:0;min-width:0}
 .rs-plancol .rs-plan{position:static;min-height:300px}
 .rs-talkta{width:100%;box-sizing:border-box;border:1px solid var(--line2);border-radius:10px;padding:9px 10px;font:14px/1.4 inherit;font-family:inherit;resize:vertical;background:#FFFBEA;color:var(--ink);min-height:64px}
@@ -2195,7 +2243,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '424';
+const APP_VERSION = '425';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -5807,7 +5855,7 @@ const rdNext = (list, i) => list.slice(i + 1).find(q => !rdSeen(q)) || list.slic
 function rdMark(p, on){ if(!p || rdSeen(p) === on) return; if(on) p.rd = state.boardDate; else delete p.rd; save(); }
 function roundsList(){
   let list = filteredPatients();
-  { const rf = rFilter(); if(rf !== 'all') list = list.filter(p => p.id === rounds.id || (rf === 'notd' ? p.status !== 'New' && !rdSeen(p) : p.status !== 'New' && rLeft(p) > 0)); }
+  { const rf = ui.roundsMode === 'full' ? rFilter() : 'all'; if(rf !== 'all') list = list.filter(p => p.id === rounds.id || (rf === 'notd' ? p.status !== 'New' && !rdSeen(p) : p.status !== 'New' && rLeft(p) > 0)); }
   if(roundsOrder() === 'bed') return list.slice().sort(bedCmp);
   if(roundsOrder() === 'acuity'){ const r = p => acuOf(p) ? ACU[acuOf(p)].rank : 3; return list.slice().sort((a, b) => r(a) - r(b) || bedCmp(a, b)); }
   if(roundsOrder() === 'intern'){
@@ -5830,7 +5878,8 @@ function roundsTo(id){ closePop(); rounds.id = id; lastFocus = null; renderRound
 function focusRounds(){ const r = $('#rounds'); if(r) r.focus({preventScroll:true}); }
 function renderRounds(){
   if(!rounds.open) return;
-  return renderRoundsSplit();   // v330: Split is the only Rounds layout (Classic retired)
+  if(ui.roundsMode === 'full') return renderRoundsSplit();   // v330: Split = the “Full” view
+  return renderRoundsFocus();   // v425: Focus is the default
   $('#rounds').classList.remove('rsplit');
   const list = roundsList(), body = $('#roundsBody');
   let i = list.findIndex(p => p.id === rounds.id);
@@ -5899,6 +5948,77 @@ function rdLeaveCard(p){
 const RS_GLANCE = ['avatar', 'io', 'diet', 'gtt', 'cons', 'dvt', 'dest'];
 const RS_QUICK = ['Labs: ', 'Imaging: ', 'Consult: ', 'Call family: ', 'Med change: '];
 function rsFlagged(p){ return flagsFor(p).some(f => f[0] === 'warn' || f[0] === 'bad'); }
+// ── v425: Rounds · Focus view — only what's left for this part of the day; everything else one tap away ──
+const rModeSeg = () => `<span class="seg rmodeseg" role="group" aria-label="Rounds view"><button type="button" data-rmode="focus" class="${ui.roundsMode !== 'full' ? 'on' : ''}" title="Only what’s left">Focus</button><button type="button" data-rmode="full" class="${ui.roundsMode === 'full' ? 'on' : ''}" title="Every card and box">Full</button></span>`;
+const rfPhases = () => { const f = rFocus(), L = CHUNKS.filter(c => chunkKeys(c.k).length).map(c => c.k); if(f === 'night' || nightRoundsAvail()) L.push('night'); return L; };
+const rfPhase = () => { const L = rfPhases(), f = rounds.fph && L.includes(rounds.fph) ? rounds.fph : rFocus(); return L.includes(f) ? f : L[0]; };
+const rfDoneFrac = p => { const ks = ['am', 'pm', 'dispo'].filter(k => CHUNK[k]); let tot = 0, open = 0; ks.forEach(k => { tot += chunkReq(k).length + (k === 'pm' ? followKeys(p).length : 0); open += chunkOpen(p, k); }); return tot ? Math.max(0, (tot - open) / tot) : 1; };
+function renderRoundsFocus(){
+  $('#rounds').classList.add('rsplit');
+  const list = roundsList(), body = $('#roundsBody');
+  let i = list.findIndex(p => p.id === rounds.id); if(i < 0 && list.length){ i = 0; rounds.id = list[0].id; }
+  const seenN = list.filter(rdSeen).length, dTot = list.filter(q => q.status !== 'New').length;
+  const rail = `<aside class="rf-rail"><div class="rf-railhd" title="Discussed on rounds today (new admits aren't counted)">✓ ${seenN}/${dTot}</div><div class="rf-list">${list.map(q => {
+      const fr = rfDoneFrac(q);
+      return `<button type="button" class="rf-r ${q.id === rounds.id ? 'on' : ''}" data-rgo="${q.id}" title="${esc((q.problem || '') + (rdSeen(q) ? ' · discussed' : ''))}">${esc(q.bed || '—')}${rsFlagged(q) ? '<i class="rf-fl" title="Flagged"></i>' : ''}${q.status === 'New' ? '<i class="rf-new">new</i>' : ''}<span class="rf-bar"><i style="width:${Math.round(fr * 100)}%"></i></span></button>`; }).join('')}</div></aside>`;
+  if(!list.length){ body.innerHTML = `<div class="rs rf">${rail}<section class="rs-main"><div class="rempty">No patients in this view.</div><div class="rs-foot"><span style="flex:1"></span><button class="btn" data-r="close">✕ Close</button></div></section></div>`; return; }
+  const p = list[i], n = hospDay(p), fl = flagsFor(p), ph = rfPhase(), cm = p.comments || {};
+  const tile = k => cellHTML(p.cells[k], colCfg(k), 'p', p.id, 0, 0, false) + (cm[k] ? `<div class="rcmt">${esc(cm[k])}</div>` : '');
+  const edd = p.cells.edd && p.cells.edd.t, dd = isISO(edd) ? daysBetween(state.boardDate, edd) : null;
+  const eddChip = isISO(edd) ? `<span class="rf-chip ${dd !== null && dd <= 1 ? 'acc' : ''}">EDD ${dd === 0 ? 'today' : dd === 1 ? 'tomorrow' : dd < 0 ? 'passed ' + esc(fmtShort(edd)) : esc(idtDay(edd))}</span>` : edd === 'Unknown' ? '<span class="rf-chip">EDD unknown</span>' : '';
+  const dcChip = isDbn(p) ? '<span class="rf-chip dbn">☀ DBN</span>' : isDan(p) ? '<span class="rf-chip dan">◐ DAN</span>' : '';
+  // the phase tabs
+  const tabs = rfPhases().map(k => { const c = CHUNK[k], left = chunkOpen(p, k); return `<button type="button" data-fph="${k}" class="rf-ph ${k === ph ? 'on' : ''} ${!left ? 'done' : ''}">${esc(c.name.replace(/ rounds$/i, ''))}${left ? ` · ${left}${k === ph ? ' left' : ''}` : ' ✓'}</button>`; }).join('');
+  // what's left in this phase, then what's done
+  const open = openKeys(p, ph), req = chunkReq(ph), doneKs = req.filter(k => !open.includes(k) && !newCovers(p, k));
+  const showDone = !!rounds.fshow;
+  const row = (k, done) => { const lab = keyLabel(p, k, ph), ck = keyCol(k);
+    const ctl = k === '_npo' ? `<button type="button" class="npoflag" data-npo="${p.id}" title="Procedure tomorrow — tap once the NPO-after-midnight order is in">NPO ordered?</button>` : tile(ck);
+    return `<div class="rf-row ${done ? 'dn' : ''} ${ph === 'pm' && isFollow(p, k) ? 'rv' : ''}"><span class="rf-lab">${done ? '<i class="rf-ok">✓</i>' : ''}${esc(lab)}</span><div class="rf-ctl">${ctl}</div></div>`; };
+  const todo = open.length ? `<div class="rf-card rf-todo">${open.map(k => row(k, false)).join('')}</div>` : `<div class="rf-card rf-alldone">✓ Everything in ${esc(CHUNK[ph].name)} is done</div>`;
+  const doneLine = doneKs.length ? `<button type="button" class="rf-doneln" data-fshow="1"><b>✓ ${doneKs.length} done</b><span class="muted"> · ${doneKs.map(k => esc(colCfg(k).h)).join(', ')}</span><span class="rf-show">${showDone ? 'hide' : 'show'}</span></button>${showDone ? `<div class="rf-card rf-todo">${doneKs.map(k => row(k, true)).join('')}</div>` : ''}` : '';
+  // one quiet line: everything from At a glance, each still editable
+  const gl = RS_GLANCE.filter(k => COLMAP[k] && !colHidden(k)).map(k => `<span class="rf-g"><span class="rf-gl">${esc(colCfg(k).h)}</span>${tile(k)}</span>`).join('');
+  // discharge / transfer card only when it's close; otherwise one line
+  const leave = rdLeaveCard(p);
+  const dcLine = !leave && (isISO(edd) || (p.cells.dest && p.cells.dest.t)) ? `<div class="rf-card rf-dcline"><span class="rf-gl">Discharge</span>${p.cells.dest && p.cells.dest.t ? `<span class="rf-chip">${esc(p.cells.dest.t)}</span>` : ''}<span class="muted small">EDD</span>${eddHTML(p, false, '')}</div>` : '';
+  const leaveEdd = leave ? `<div class="rf-eddrow"><span class="muted small">EDD</span>${eddHTML(p, false, '')}</div>` : '';
+  // right-hand panel: Notes · Plan · IDT (· Overnight)
+  const todos = patientTodos(p.id);
+  const autoTab = ph === 'dispo' && open.length === 1 && open[0] === 'sw' ? 'idt' : 'notes';
+  const tabK = rounds.ftab && rounds.ftabFor === p.id ? rounds.ftab : autoTab;
+  const T = [['notes', '📝 Notes'], ['plan', `Plan${todos.length ? ' · ' + todos.length : ''}`], ['idt', 'IDT'], ...(evOn() ? [['ev', `Overnight${evList(p).length ? ' · ' + evList(p).length : ''}`]] : [])];
+  const pane = tabK === 'plan' ? `<div class="rs-card rs-plan"><div class="rs-todos" id="rTodos">${todos.map(t => todoRowHTML(t, false)).join('') || '<div class="muted small" style="padding:6px 2px">Nothing yet.</div>'}</div>
+      <div class="rs-quick">${RS_QUICK.map(q => `<button type="button" data-rsq="${esc(q)}">+ ${esc(q.replace(': ', ''))}</button>`).join('')}</div>
+      <textarea id="rsAdd" data-pid="${p.id}" rows="2" placeholder="Type a to-do (e.g. “echo today”, “cards recs 2pm”) — Enter adds it"></textarea>
+      <div class="muted small">Goes on the Tasks tab under ${esc(p.bed || 'this patient')}.</div></div>`
+    : tabK === 'idt' ? idtCardHTML(p) : tabK === 'ev' ? evCardHTML(p) : talkHTML(p);
+  const side = `<div class="rf-side"><div class="rf-tabs" role="tablist">${T.map(([k, l]) => `<button type="button" role="tab" data-ftab="${k}" class="${k === tabK ? 'on' : ''}">${l}</button>`).join('')}</div><div class="rf-pane">${pane}</div></div>`;
+  // Details drawer: problems, flags, pre-charted, every box grouped by phase
+  const det = rounds.fdet ? `<div class="rf-scrim" data-fdet="0"></div><aside class="rf-drawer"><div class="rf-dh"><b>${esc(p.bed || '')} · Details</b><button type="button" class="btn sm" data-fdet="0">Done</button></div><div class="rf-db">
+      <div class="rf-kv"><span>Problems</span><div>${probBtn('p', p, false)}</div></div>
+      <div class="rf-kv"><span>EDD</span><div>${eddHTML(p, false, '')}</div></div>
+      ${fl.length ? `<div class="rf-kv"><span>Flags</span><div class="rs-flags">${fl.map(([l, t]) => `<span class="flag ${l}">${esc(t)}</span>`).join('')}</div></div>` : ''}
+      <div class="rf-kv"><span>Pre-charted</span><div><button type="button" class="rseenbtn rpcbtn ${isPc(p) ? 'on' : ''}" ${p.status === 'New' ? 'disabled' : ''} data-rpc="${p.id}">${isPc(p) ? '✓ Pre-charted' : '○ Mark pre-charted'}</button></div></div>
+      ${['am', 'pm', 'dispo'].filter(k => CHUNK[k] && chunkKeys(k).length).map(k => `<div class="rf-dsec"><div class="rf-gl">${esc(CHUNK[k].name)}</div><div class="rf-dgrid">${chunkKeys(k).map(c => `<div class="rf-dk"><span>${esc(colCfg(c).h)}</span>${tile(c)}</div>`).join('')}</div></div>`).join('')}
+    </div></aside>` : '';
+  const nx = rdNext(list, i) || (i < list.length - 1 ? list[i + 1] : null), pv = i > 0 ? list[i - 1] : null;
+  body.innerHTML = `<div class="rs rf">${rail}<section class="rs-main">
+    <div class="rf-hd"><div class="rs-bigbed">${esc(p.bed || '(no bed)')}</div>
+      <div class="rf-id"><div class="rf-prob">${esc(p.problem || 'No problems listed')}</div><div class="rf-chips"><span class="rf-chip">${n !== null ? 'HD ' + n + ' · ' : ''}${esc(p.intern || 'Unassigned')}</span>${eddChip}${dcChip}${acuHTML(p, false)}${fl.filter(([l]) => l === 'bad').slice(0, 2).map(([l, t]) => `<span class="rf-chip bad">${esc(t)}</span>`).join('')}</div></div>
+      <div class="rf-act">${rModeSeg()}<button type="button" class="btn" data-fdet="1">Details</button><button type="button" class="btn ${rdSeen(p) ? '' : 'primary'} rf-disc" ${p.status === 'New' ? `disabled title="${NA_NEW}"` : ''} data-rseen="${p.id}">${rdSeen(p) ? '✓ Discussed' : 'Mark discussed'}</button><button type="button" class="btn rf-x" data-r="close" title="Close Rounds">✕</button></div></div>
+    <div class="rf-body"><div class="rf-main">
+      <div class="rf-phases">${tabs}<span class="rf-auto muted small">${rounds.fph ? '<button type="button" class="linkbtn" data-fph="">back to Auto</button>' : `Auto: ${esc(CHUNK[ph].name.replace(/ rounds$/i, ''))}${ph === 'am' ? ' until noon' : ''}`}</span></div>
+      ${todo}${doneLine}
+      ${gl ? `<div class="rf-card rf-glance"><span class="rf-gl">At a glance</span>${gl}</div>` : ''}
+      ${leave ? leave + leaveEdd : dcLine}
+    </div>${side}</div>
+    <div class="rs-foot"><button class="btn" data-r="prev" ${pv ? '' : 'disabled'}>‹ ${pv ? esc(pv.bed || 'Previous') : 'Previous'}</button>
+      <span class="rs-nx">${i + 1} of ${list.length} · ${dTot - seenN ? `${dTot - seenN} still to discuss` : '✓ everyone discussed'}</span>
+      <button class="btn primary rs-next" data-r="next" ${nx ? '' : 'disabled'}>${nx ? esc(nx.bed || 'Next') : 'Done'} ›</button></div>
+    ${det}
+  </section></div>`;
+}
 function renderRoundsSplit(){
   $('#rounds').classList.add('rsplit');
   const list = roundsList(), body = $('#roundsBody'), ord = roundsOrder(), seenN = list.filter(rdSeen).length, dTot = list.filter(q => q.status !== 'New').length;
@@ -5937,7 +6057,7 @@ function renderRoundsSplit(){
     <div class="rs-hd2"><div class="rs-id"><div class="rs-bedrow"><div class="rs-bigbed">${esc(p.bed || '(no bed)')}</div>${acuHTML(p, false)}</div><div class="muted">${esc(p.intern || 'Unassigned')}${n !== null ? ' · HD ' + n : ''} · </div><span class="rs-edd" title="Estimated discharge date — edit it here"><span class="muted">EDD</span>${eddHTML(p, false, '')}</span>${rPtWork(p)}</div>
       <div class="rs-oneliner"><label class="rs-gl">Problems</label>${probBtn('p', p, false)}
         ${fl.length ? `<div class="rs-flags">${fl.map(([l, t]) => l === 'xfer' ? `<button class="flag xfer" data-act="xfer" data-id="${p.id}">${esc(t)}</button>` : `<span class="flag ${l}">${esc(t)}</span>`).join('')}</div>` : ''}</div>
-      <div class="rs-act"><button type="button" class="rseenbtn rpcbtn ${isPc(p) ? 'on' : ''}" ${p.status === 'New' ? `disabled title="${NA_NEW}"` : ''} data-rpc="${p.id}" title="${isPc(p) ? 'Pre-charted — tap to undo' : 'Mark pre-charted (same as the ✓ on the census)'}">${isPc(p) ? '✓ Pre-charted' : '○ Mark pre-charted'}</button><button type="button" class="rseenbtn ${rdSeen(p) ? 'on' : ''}" ${p.status === 'New' ? `disabled title="${NA_NEW}"` : ''} data-rseen="${p.id}" title="${rdSeen(p) ? 'Discussed on rounds today — tap to undo' : 'Mark discussed on rounds (separate from the Visit box)'}">💬 ${rdSeen(p) ? 'Discussed' : 'Mark discussed'}</button><button class="btn" data-r="close" title="Close (Esc)">✕</button></div></div>
+      <div class="rs-act">${rModeSeg()}<button type="button" class="rseenbtn rpcbtn ${isPc(p) ? 'on' : ''}" ${p.status === 'New' ? `disabled title="${NA_NEW}"` : ''} data-rpc="${p.id}" title="${isPc(p) ? 'Pre-charted — tap to undo' : 'Mark pre-charted (same as the ✓ on the census)'}">${isPc(p) ? '✓ Pre-charted' : '○ Mark pre-charted'}</button><button type="button" class="rseenbtn ${rdSeen(p) ? 'on' : ''}" ${p.status === 'New' ? `disabled title="${NA_NEW}"` : ''} data-rseen="${p.id}" title="${rdSeen(p) ? 'Discussed on rounds today — tap to undo' : 'Mark discussed on rounds (separate from the Visit box)'}">💬 ${rdSeen(p) ? 'Discussed' : 'Mark discussed'}</button><button class="btn" data-r="close" title="Close (Esc)">✕</button></div></div>
     <div class="rs-body"><div class="rs-colL">
       <div class="rs-focus" role="group" aria-label="Focus">${nightOnly() ? `<span class="rs-nightlbl">🌙 Night rounds</span><span class="muted small">everything except ${[...NIGHT_EXCL].filter(k => COLMAP[k]).map(k => colCfg(k).h).join(', ')}</span>` : `<span class="muted small">Focus</span><span class="seg">${[['auto', `Auto${rFocusPref() === 'auto' ? ' · ' + (rFocus() === 'all' ? 'All' : CHUNK[rFocus()].name.replace(/ rounds/i, '')) : ''}`], ['am', 'AM'], ['pm', 'PM'], ['dispo', 'Dispo'], ...(nightRoundsAvail() ? [['night', '🌙 Night']] : []), ['all', 'All']].map(([k, l]) => `<button type="button" data-rfocus="${k}" class="${rFocusPref() === k ? 'on' : ''}">${esc(l)}</button>`).join('')}</span>`}</div>
       ${rdLeaveCard(p)}
@@ -5965,7 +6085,12 @@ $('#roundsBody').addEventListener('keydown', e => { const ei = e.target.closest 
 $('#roundsBody').addEventListener('keydown', e => { if(e.target.id === 'rsAdd' && e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); rsAddTodo(e.target.dataset.pid, e.target.value); } });
 $('#roundsBtn').addEventListener('click', () => openRounds());
 $('#roundsBody').addEventListener('click', e => {
-  const g = e.target.closest('[data-rgo]'); if(g){ roundsTo(g.dataset.rgo); return; }
+  const g = e.target.closest('[data-rgo]'); if(g){ rounds.ftab = ''; rounds.fdet = false; roundsTo(g.dataset.rgo); return; }
+  const rm = e.target.closest('[data-rmode]'); if(rm){ ui.roundsMode = rm.dataset.rmode; saveUI(); closePop(); renderRounds(); return; }
+  const fp = e.target.closest('[data-fph]'); if(fp){ rounds.fph = fp.dataset.fph; rounds.fshow = false; renderRounds(); return; }
+  const fs = e.target.closest('[data-fshow]'); if(fs){ rounds.fshow = !rounds.fshow; renderRounds(); return; }
+  const ft = e.target.closest('[data-ftab]'); if(ft){ rounds.ftab = ft.dataset.ftab; rounds.ftabFor = rounds.id; renderRounds(); return; }
+  const fd = e.target.closest('[data-fdet]'); if(fd){ rounds.fdet = fd.dataset.fdet === '1'; closePop(); renderRounds(); return; }
   const pz = e.target.closest('[data-present]'); if(pz){ openPresent(pz.dataset.present); return; }
   const gx = !e.target.closest('.tc,button,select,input,textarea') && e.target.closest('[data-rglx]'); if(gx){ try{ localStorage.setItem(RGLX_KEY, gx.dataset.rglx === '1' ? '0' : '1'); }catch(err){} renderRounds(); return; }
   const ed = e.target.closest('[data-evdel]'); if(ed){ const [pid, eid] = ed.dataset.evdel.split('|'); evDel(pid, eid); renderRounds(); return; }
@@ -10325,6 +10450,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:425, d:'2026-12-18', items:['Rounds: new <b>Focus</b> view (now the default) — a slim rail of every patient, and for the one you’re on only <b>what’s left</b> for this part of the day (AM until noon, PM after), finished items folded into one line, At a glance as one row, the discharge card only when the EDD is close, and Notes / Plan / IDT as tabs. <b>Details</b> slides out everything else. Switch with <b>Focus / Full</b> at the top — Full is the previous view.']},
   {v:424, d:'2026-12-17', items:['Fix: <b>I/O</b> counted as incomplete in AM rounds unless <b>both</b> intake and output were entered. Charting either one now counts as done.']},
   {v:423, d:'2026-12-17', items:['<b>Med Ready</b> no longer counts toward “All done” — an unticked Med Ready box doesn’t hold a patient or the Dispo section open.']},
   {v:422, d:'2026-12-17', items:['DBN and DAN always appear <b>together</b> — and only when the EDD is today or tomorrow (the one you picked is highlighted; tap the other to switch).']},
