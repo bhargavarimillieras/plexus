@@ -2224,7 +2224,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '427';
+const APP_VERSION = '428';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -6360,6 +6360,7 @@ function newDay(target){
             p.cells[k] = g === null ? {s:'', t:''} : {s:'', t:'', goal:g}; if(p.comments) delete p.comments[k]; });   // an I/O goal carries over   // lines/drains/tubes stay in
           const nc = colCfg('note');
           if(hasOpts(nc.type) && nc.opts.length) p.cells.note.t = ((p.status === 'Discharge' && optOf(nc,'Discharge')) || optOf(nc,'Progress') || nc.opts[0]).label;
+          if(p.cells.sw && p.cells.sw.t === 'Complete') p.cells.sw.t = '';   // v428: SW “Complete” is per shift (N/A and the saved IDT talking points carry over)
         });
         if(fresh){ state.patients = sameP ? sameP.map(p => Object.assign(p, {id:uid()})) : []; state.todos = []; }
         state.boardDate = nd; state.settings.shift = typeOf(activeType).night ? 'night' : 'day'; delete state.capToday;
@@ -10339,6 +10340,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:428, d:'2026-12-18', items:['<b>SW Complete</b> now resets with every new shift (N/A stays). Your saved 🗣 IDT talking points still carry over from shift to shift — review them and ✓ Confirm to mark SW Complete again.']},
   {v:427, d:'2026-12-18', items:['<b>Visit</b> is now a choice instead of a checkbox: <b>Complete</b> (green), <b>Deferred</b> (orange), <b>Unavailable</b> (grey) or <b>N/A</b>. Complete and N/A count as done; Deferred and Unavailable stay open so you come back. Existing ticks became Complete.']},
   {v:426, d:'2026-12-18', items:['Rounds: new <b>Focus</b> view (now the default) — a slim rail of every patient, and for the one you’re on only <b>what’s left</b> for this part of the day (AM until noon, PM after), finished items folded into one line, At a glance as one row, the discharge card only when the EDD is close, and Notes / Plan / IDT as tabs. <b>Details</b> slides out everything else. Switch with <b>Focus / Classic</b> at the top — Classic is the previous view.']},
   {v:424, d:'2026-12-17', items:['Fix: <b>I/O</b> counted as incomplete in AM rounds unless <b>both</b> intake and output were entered. Charting either one now counts as done.']},
