@@ -2224,7 +2224,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '426';
+const APP_VERSION = '427';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -2473,7 +2473,7 @@ const DC_OPTS = () => [O('Signed','green'),O('Pended','orange'),O('Incomplete','
 const GROUPS = [
   {k:'daily', label:'Daily', cols:[
     {k:'vitals',h:'Vitals',type:'status'},{k:'io',h:'I/O',type:'io',fixedType:true},{k:'avatar',h:'Avatar',type:'ldt',fixedType:true,size:'mid',opts:['PIV','Midline','PICC','CVC','Arterial line','HD catheter','Fistula','Port','Intraosseous (IO)','IABP','S-G catheter','Foley catheter','NG tube','OG tube','G-tube / PEG','Rectal tube','ETT','Trach','Chest tube','JP drain'].map(x=>O(x))},{k:'fsg',h:'FSG',type:'status'},
-    {k:'labrev',h:'Lab Rev',type:'status'},{k:'img',h:'Imaging',type:'status'},{k:'vst',h:'Visit',type:'check'},
+    {k:'labrev',h:'Lab Rev',type:'status'},{k:'img',h:'Imaging',type:'status'},{k:'vst',h:'Visit',type:'choice',opts:[O('Complete','green'),O('Deferred','orange'),O('Unavailable','grey'),O('N/A')]},
     {k:'note',h:'Note',type:'statusChoice',size:'mid',opts:[O('Progress'),O('H&P'),O('Discharge'),O('Transfer')]},
     {k:'hc',h:'Hosp Course',type:'check'},
     {k:'attest',h:'Attest',type:'check'},{k:'labord',h:'Lab Ord',type:'checkNote'},{k:'handoff',h:'Handoff',type:'check'},{k:'ordrev',h:'Ord Rev',type:'check'}]},
@@ -2674,6 +2674,7 @@ function isDone(cfg, cell){ if(cfg.type === 'ldt' || cfg.type === 'proc' || cfg.
   if(cfg.type === 'date' && cfg.k === 'ts' && tsExpired(cell.t)) return false;    // an expired T&S needs a new one (or N/A)
   if(cfg.type === 'date' && cfg.k === 'bm' && !bmCurrent(cell)) return false;     // an old Last BM needs re-checking each day
   if(cfg.type === 'choice' && /^pending/i.test(cell.t || '')) return false;
+  if(cfg.k === 'vst' && cfg.type === 'choice') return cell.t === 'Complete' || cell.t === 'N/A';   // Deferred / Unavailable still need the visit
   if(PTOT.has(cfg.k) && !cell.t) return isISO(cell.d);   // seen, no recommendation yet → still counts as done
   if(cfg.type === 'io') return ioNet(cell) !== null || ioNum(cell.in) || ioNum(cell.out) || cell.t === 'N/A' || DONE.has(cell.s); /* v424: intake OR output counts */ return isStatusType(cfg.type) ? DONE.has(cell.s) : cfg.type === 'checkNote' ? !!cell.c : !!cell.t; }
 function optOf(cfg, label){ return cfg.opts.find(o => o.label === label); }
@@ -2946,7 +2947,10 @@ function normalize(s){
   if(!s.settings.columns.labord) [...s.patients, ...s.archive].forEach(p => { const c = p.cells && p.cells.labord; if(!c) return;
     if(c.s){ c.c = DONE.has(c.s); c.s = ''; if(c.t === 'Yes') c.t = ''; }
     else if(c.t === 'Yes' && !c.c){ c.c = true; c.t = ''; } });
-  ['vst','attest','handoff','ordrev'].forEach(k => {
+  // v427: Visit is Complete / Deferred / Unavailable / N/A (was a checkbox) — a tick becomes Complete
+  { const C = s.settings.columns || {}; if(C.vst && C.vst.type === 'check'){ C.vst.type = 'choice'; C.vst.opts = [O('Complete','green'),O('Deferred','orange'),O('Unavailable','grey'),O('N/A')]; }
+    [...s.patients, ...s.archive].forEach(p => { const c = p.cells && p.cells.vst; if(!c) return; if(c.s){ c.t = DONE.has(c.s) ? 'Complete' : ''; c.s = ''; } else if(c.t === 'Yes') c.t = 'Complete'; }); }
+  ['attest','handoff','ordrev'].forEach(k => {
     if(s.settings.columns[k]) return;
     [...s.patients, ...s.archive].forEach(p => { const c = p.cells && p.cells[k]; if(!c) return;
       if(c.s){ c.t = DONE.has(c.s) ? 'Yes' : ''; c.s = ''; } else if(c.t && c.t !== 'Yes') c.t = ''; });
@@ -3420,7 +3424,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 // a new admit's Note, Visit and Handoff follow the Admissions tab: done there → done on the census (and undone if it's undone there)
 const ADMIT_SYNC = [
   {k:'note', from:'note', done:t => ['Signed', 'N/A'].includes(t), on:c => c.s === 'C', set:c => { c.s = 'C'; if(!c.t) c.t = 'H&P'; }, clear:c => { c.s = ''; }},
-  {k:'vst', from:'visit', done:t => t === 'Yes' || t === 'N/A', on:c => !!c.t, set:c => { c.t = 'Yes'; }, clear:c => { c.t = ''; }},
+  {k:'vst', from:'visit', done:t => t === 'Yes' || t === 'N/A', on:c => c.t === 'Complete' || c.t === 'N/A' || c.t === 'Yes', set:c => { c.t = 'Complete'; }, clear:c => { c.t = ''; }},
   {k:'handoff', from:'handoff', done:t => ['Signed', 'N/A'].includes(t), on:c => !!c.t, set:c => { c.t = 'Yes'; }, clear:c => { c.t = ''; }}];
 // after a board is loaded: bring derived ticks up to date (new-admit Note / Visit / Handoff, auto pre-charted) and save if anything changed
 function afterLoad(){ try{ setTimeout(() => { try{ nightApply(); }catch(e){} }, 0); }catch(e){} try{ const before = JSON.stringify(state); stMigrate(); (state.admits || []).forEach(a => { if(a.intern === 'Me') a.intern = ME; }); (state.patients || []).forEach(p => { if(p.intern === 'Me') p.intern = ME; }); (state.patients || []).forEach(p => { if(p.cells && !p.cells.acuity) p.cells.acuity = {t:'', s:''}; }); (state.patients || []).forEach(p => { if('talk' in p || 'talkAt' in p){ delete p.talk; delete p.talkAt; } });   /* v333: talking points retired */ syncAdmitNotes(); autoPc(); try{ syncLabTasks(null); }catch(e){ console.warn("lab sync", e); } if(JSON.stringify(state) !== before) localStorage.setItem(storeKeyFor(activeType), JSON.stringify(state)); }catch(e){} }
@@ -7162,6 +7166,7 @@ function scRun(a, ctx){
       for(let k = 1; k <= list.length; k++){ const p = list[(i + k) % list.length]; if(p && openCount(p) > 0 && p.id !== rounds.id){ closePop(); rounds.id = p.id; lastFocus = null; renderRounds(); focusRounds(); $('#roundsBody').scrollTop = 0; return; } }
       toast('No other patient in this view has unfinished Daily tasks'); return; }
     case 'rVisit': { const p = rowOf('p', rounds.id); if(!p) return; const cfg = colCfg('vst');
+      if(cfg.type === 'choice'){ const on = p.cells.vst.t === 'Complete'; setCell('p', p.id, 'vst', {t:on ? '' : 'Complete', s:''}); toast(on ? `Visit cleared · ${p.bed || ''}` : `Visit complete · ${p.bed || ''}`); return; }
       if(cfg.type !== 'check'){ toast('Visit isn\'t a checkbox column'); return; }
       setCell('p', p.id, 'vst', {t: p.cells.vst.t ? '' : 'Yes', s:''}); toast(p.cells.vst.t ? `Visit ticked · ${p.bed || ''}` : `Visit unticked · ${p.bed || ''}`); return; }
   }
@@ -10334,6 +10339,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:427, d:'2026-12-18', items:['<b>Visit</b> is now a choice instead of a checkbox: <b>Complete</b> (green), <b>Deferred</b> (orange), <b>Unavailable</b> (grey) or <b>N/A</b>. Complete and N/A count as done; Deferred and Unavailable stay open so you come back. Existing ticks became Complete.']},
   {v:426, d:'2026-12-18', items:['Rounds: new <b>Focus</b> view (now the default) — a slim rail of every patient, and for the one you’re on only <b>what’s left</b> for this part of the day (AM until noon, PM after), finished items folded into one line, At a glance as one row, the discharge card only when the EDD is close, and Notes / Plan / IDT as tabs. <b>Details</b> slides out everything else. Switch with <b>Focus / Classic</b> at the top — Classic is the previous view.']},
   {v:424, d:'2026-12-17', items:['Fix: <b>I/O</b> counted as incomplete in AM rounds unless <b>both</b> intake and output were entered. Charting either one now counts as done.']},
   {v:423, d:'2026-12-17', items:['<b>Med Ready</b> no longer counts toward “All done” — an unticked Med Ready box doesn’t hold a patient or the Dispo section open.']},
