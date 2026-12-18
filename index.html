@@ -2176,7 +2176,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '422';
+const APP_VERSION = '423';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -3339,7 +3339,7 @@ function nightRoundsNow(){ try{ if(!nightRoundsAvail()) return false; const h = 
 const nightOnly = () => { try{ return nightRoundsAvail() && boardHours().base === 'night'; }catch(e){ return false; } };   // a whole night shift: no AM / PM / Dispo at all
 const workChunks = () => (nightRoundsNow() ? [CHUNK.night] : CHUNKS).filter(c => chunkReq(c.k).length);
 const chunkKeys = ck => CHUNK[ck].keys.filter(k => COLMAP[k] && !colHidden(k));
-const OPTIONAL_KEYS = new Set(['services', 'dispo', 'cons']);   // nice-to-have notes: never count as open
+const OPTIONAL_KEYS = new Set(['services', 'dispo', 'cons', 'medready']);   // v423: Med Ready too   // nice-to-have notes: never count as open
 const chunkReq = ck => chunkKeys(ck).filter(k => !OPTIONAL_KEYS.has(k));
 /* New admits, on the day they come in: the admission already covered these, so they're greyed out with a “New admit” pill
    and never count as open. From the next day (status → Existing) they're ordinary boxes again. */
@@ -10209,6 +10209,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:423, d:'2026-12-17', items:['<b>Med Ready</b> no longer counts toward “All done” — an unticked Med Ready box doesn’t hold a patient or the Dispo section open.']},
   {v:422, d:'2026-12-17', items:['DBN and DAN always appear <b>together</b> — and only when the EDD is today or tomorrow (the one you picked is highlighted; tap the other to switch).']},
   {v:421, d:'2026-12-17', items:['DBN only shows when the EDD is <b>today or tomorrow</b>.', 'New <b>DAN</b> (discharge afternoon) flag, right under DBN — pick one or the other. On the Discharges tab each day lists ☀ DBN first, then ◐ DAN (teal), then everyone else.']},
   {v:420, d:'2026-12-17', items:['DBN is now <b>purple</b> (button, tag and the stripe on its Upcoming-week box) instead of gold.']},
