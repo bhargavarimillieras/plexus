@@ -2195,7 +2195,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '423';
+const APP_VERSION = '424';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -2661,7 +2661,7 @@ function isDone(cfg, cell){ if(cfg.type === 'ldt' || cfg.type === 'proc' || cfg.
   if(cfg.type === 'date' && cfg.k === 'bm' && !bmCurrent(cell)) return false;     // an old Last BM needs re-checking each day
   if(cfg.type === 'choice' && /^pending/i.test(cell.t || '')) return false;
   if(PTOT.has(cfg.k) && !cell.t) return isISO(cell.d);   // seen, no recommendation yet → still counts as done
-  if(cfg.type === 'io') return ioNet(cell) !== null || cell.t === 'N/A' || DONE.has(cell.s); return isStatusType(cfg.type) ? DONE.has(cell.s) : cfg.type === 'checkNote' ? !!cell.c : !!cell.t; }
+  if(cfg.type === 'io') return ioNet(cell) !== null || ioNum(cell.in) || ioNum(cell.out) || cell.t === 'N/A' || DONE.has(cell.s); /* v424: intake OR output counts */ return isStatusType(cfg.type) ? DONE.has(cell.s) : cfg.type === 'checkNote' ? !!cell.c : !!cell.t; }
 function optOf(cfg, label){ return cfg.opts.find(o => o.label === label); }
 
 /* ---------- date helpers ---------- */
@@ -10325,6 +10325,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:424, d:'2026-12-17', items:['Fix: <b>I/O</b> counted as incomplete in AM rounds unless <b>both</b> intake and output were entered. Charting either one now counts as done.']},
   {v:423, d:'2026-12-17', items:['<b>Med Ready</b> no longer counts toward “All done” — an unticked Med Ready box doesn’t hold a patient or the Dispo section open.']},
   {v:422, d:'2026-12-17', items:['DBN and DAN always appear <b>together</b> — and only when the EDD is today or tomorrow (the one you picked is highlighted; tap the other to switch).']},
   {v:421, d:'2026-12-17', items:['DBN only shows when the EDD is <b>today or tomorrow</b>.', 'New <b>DAN</b> (discharge afternoon) flag, right under DBN — pick one or the other. On the Discharges tab each day lists ☀ DBN first, then ◐ DAN (teal), then everyone else.']},
