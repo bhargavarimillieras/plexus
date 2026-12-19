@@ -2243,7 +2243,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '429';
+const APP_VERSION = '430';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -5203,10 +5203,10 @@ function openPop(cellEl, focusEditor=false){
     if(b.hasAttribute('data-labaddgo')){ const ni = el.querySelector('[data-labnew]'), hm = labTokHM(ni.value);
       if(!hm){ toast('Type a time — e.g. 1 pm or 13:00'); ni.focus(); return; }
       if(el.querySelector('[data-labkeep]').checked && !LAB_CHIPS.includes(hm)) labCustomSet([...labCustom(), hm]);
-      let ts = labToks(edEl.value === 'Lab holiday' ? '' : edEl.value); if(!ts.some(x => labTokHM(x) === hm)){ ts.push(labChipLabel(hm)); ts.sort((a, c) => (labTokHM(a) || '99').localeCompare(labTokHM(c) || '99')); }
+      let ts = labToks(edEl.value === 'Lab holiday' ? '' : edEl.value); if(!ts.some(x => labTokHM(x) === hm)){ ts.push(labChipLabel(hm)); }   /* v430: kept in the order you tap them (9 pm, then tomorrow's 9 am) */
       edEl.value = ts.join(', '); const cb = el.querySelector('[data-cn]'); if(cb) cb.checked = true; labRe(false); return; }
     if(b.dataset.labchip){ const hm = b.dataset.labchip; let ts = labToks(edEl.value === 'Lab holiday' ? '' : edEl.value); const i = ts.findIndex(x => labTokHM(x) === hm);
-      if(i >= 0) ts.splice(i, 1); else { ts.push(labChipLabel(hm)); ts.sort((a, c) => (labTokHM(a) || '99').localeCompare(labTokHM(c) || '99')); }
+      if(i >= 0) ts.splice(i, 1); else { ts.push(labChipLabel(hm)); }   /* v430: kept in the order you tap them (9 pm, then tomorrow's 9 am) */
       edEl.value = ts.join(', '); b.classList.toggle('on', i < 0); const cb = el.querySelector('[data-cn]'); if(cb) cb.checked = !!ts.length; return; }
     if(b.hasAttribute('data-now')){
       const d = new Date(), h = d.getHours(), now = `${h % 12 || 12}:${pad(d.getMinutes())} ${h < 12 ? 'am' : 'pm'}`;
@@ -10456,6 +10456,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:430, d:'2026-12-19', items:['Lab Ord: time chips stay in the <b>order you tap them</b> — e.g. “9 pm, 9 am” for tonight’s then tomorrow morning’s labs (they were re-sorted to 9 am, 9 pm).']},
   {v:429, d:'2026-12-19', items:['Backups: the <b>hourly prompt</b>, ⚙ Settings → <b>Save full backup</b>, More → Back up and the command bar now all save the <b>same full backup</b> (every board, every rotation, tasks, settings), the same way — and it’s named <b>“Plexus FULL backup - all boards - date time”</b> instead of after the open rotation.']},
   {v:428, d:'2026-12-18', items:['<b>SW Complete</b> now resets with every new shift (N/A stays). Your saved 🗣 IDT talking points still carry over from shift to shift — review them and ✓ Confirm to mark SW Complete again.']},
   {v:427, d:'2026-12-18', items:['<b>Visit</b> is now a choice instead of a checkbox: <b>Complete</b> (green), <b>Deferred</b> (orange), <b>Unavailable</b> (grey) or <b>N/A</b>. Complete and N/A count as done; Deferred and Unavailable stay open so you come back. Existing ticks became Complete.']},
