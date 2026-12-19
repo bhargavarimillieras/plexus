@@ -2224,7 +2224,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '428';
+const APP_VERSION = '429';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -6407,7 +6407,7 @@ function agoText(iso){
 }
 /* Full backup = everything: rotations (name, block, schedule), every board, tasks, settings, logs. This is what every “Back up” button makes. */
 const fullBackupName = () => { const t = new Date(), r = ROTS[activeType], what = r ? `${r.block ? 'Block ' + r.block + ' ' : ''}${r.name}` : typeOf(activeType).short || typeOf(activeType).label;
-  return `Plexus ${SANDBOX ? 'SANDBOX ' : ''}FULL backup - ${what} - ${todayISO()} ${pad(t.getHours())}${pad(t.getMinutes())}.json`.replace(/[\\/:*?"<>|]/g, '').replace('–', '-'); };
+  void what; return `Plexus ${SANDBOX ? 'SANDBOX ' : ''}FULL backup - all boards - ${todayISO()} ${pad(t.getHours())}${pad(t.getMinutes())}.json`.replace(/[\\/:*?"<>|]/g, '').replace('–', '-'); };
 function backupNow(why){
   const t = new Date(), name = fullBackupName(), pkg = collectAll(); pkg.backupKind = 'full';
   download(name, JSON.stringify(pkg), 'application/json');
@@ -6606,7 +6606,7 @@ function settings(){
       m.querySelector('#sAddIntern').onclick = () => { il.insertAdjacentHTML('beforeend', internRowHTML('', '')); il.lastElementChild.querySelector('[data-iname]').focus(); };
       il.addEventListener('click', e => { const b = e.target.closest('[data-irm]'); if(b) b.closest('.irow').remove(); });
       il.addEventListener('keydown', e => { if(e.key === 'Enter' && e.target.matches('[data-iname],[data-icap]')){ e.preventDefault(); m.querySelector('#sAddIntern').click(); } });
-      m.querySelector('#bExport').onclick = () => { closeModal(); backupNow(); };
+      m.querySelector('#bExport').onclick = () => { closeModal(); backupFullNow(); };   // v429: same as the hourly prompt
       m.querySelector('#bBoardOnly').onclick = () => { closeModal(); backupBoardOnly(); };
       m.querySelector('#bSetExp').onclick = () => exportSettings();
       m.querySelector('#mvGo').onclick = () => { const to = m.querySelector('#mvTo').value; closeModal(); moveBoard(to); };
@@ -7159,7 +7159,7 @@ function scRun(a, ctx){
     case 'redo': redo(); return;
     case 'todo': { const p = scPatientFor(ctx); if(!p) return false; todoEditor(p.id); return; }
     case 'todos': todoPanel(); return;
-    case 'backup': backupNow(); return;
+    case 'backup': backupFullNow(); return;
     case 'validate': if(ui.tab === 'admits') admitValidation(); else { if(ui.tab !== 'census') scGoTab('census'); validation(); } return;
     case 'rNext': roundsGo(1); return;
     case 'rPrev': roundsGo(-1); return;
@@ -8861,7 +8861,7 @@ function cmdParse(input){
     full:['Tasks full screen on / off', () => { if(ui.tab !== 'tasks' && !scGoTab('tasks')) return ''; tkFullOn() ? exitTkFull() : enterTkFull(); return ''; }],
     idt:['🗣 IDT / social work rounds talking points', () => { idtRounds(); return ''; }], idtreport:['✉️ IDT report for email', () => { idtReport(); return ''; }], report:['✉️ IDT report for email', () => { idtReport(); return ''; }], sw:['🗣 IDT / social work rounds talking points', () => { idtRounds(); return ''; }],
     rounds:['Start Rounds', () => { if(!state.patients.length) return 'No patients on the census'; openRounds(); return ''; }],
-    backup:['Save a full backup (everything) + automatic copy', () => { backupNow(); autoBackup('manual', true); return ''; }],
+    backup:['Save a full backup (everything) + automatic copy', () => { backupFullNow(); autoBackup('manual', true); return ''; }],
     print:['Print the sign-out sheet', () => { printSheet(); return ''; }], night:['🌙 Night display on / off for now', () => { try{ localStorage.setItem(NIGHT_KEY, nightOn ? 'off' : 'on'); }catch(e){} nightApply(); return nightOn ? 'Night display on (⚙ Settings → Look to set it back to automatic)' : 'Night display off'; }], events:['🌙 Overnight events — all patients, ready to copy', () => { if(!evOn()) return 'Overnight events are for night boards'; evShowAll(); return ''; }], take:['🧳 Take with me — save a copy to carry to the next computer', () => { takeWithMe(); return ''; }], leaving:['🧳 Take with me — save a copy to carry to the next computer', () => { takeWithMe(); return ''; }], hide:['Hide the screen (privacy)', () => { privacyOn('cmd'); return ''; }], lock:['Hide the screen (privacy)', () => { privacyOn('cmd'); return ''; }],
     whatsnew:['What’s new in this version', () => { whatsNew(null); return ''; }], changes:['What’s new in this version', () => { whatsNew(null); return ''; }],
     newshift:['Start the next day (or pre-charting)…', () => { newDay(); return ''; }], start:['Start the next day (or pre-charting)…', () => { newDay(); return ''; }], precharting:['Start pre-charting for the next day…', () => { newDay(); return ''; }],
@@ -9674,10 +9674,10 @@ const filesBackupAt = () => { try{ return localStorage.getItem(FILESBAK_KEY) || 
 const filesBackupDue = () => { if(!isTouch() || !state) return false; const any = allBoardIds().some(k => { try{ const b = k === activeType ? state : JSON.parse(localStorage.getItem(storeKeyFor(k)) || 'null'); return b && ((b.patients || []).length || (b.admits || []).length); }catch(e){ return false; } });
   const at = filesBackupAt(); return any && (!at || Date.now() - Date.parse(at) > (state.settings.backupWarnHours || 12) * 3600e3); };
 function filesBackup(){
-  const t = new Date(), pkg = collectAll(); pkg.backupKind = 'files';
+  const t = new Date(), pkg = collectAll(); pkg.backupKind = 'full';   // v429: identical to ⚙ Settings → Save full backup
   const r = ROTS[activeType], what = r ? `${r.block ? 'Block ' + r.block + ' ' : ''}${r.name}` : typeOf(activeType).short;
   const name = fullBackupName(); void what;
-  const txt = JSON.stringify(pkg), done = how => { try{ localStorage.setItem(FILESBAK_KEY, t.toISOString()); }catch(e){}
+  const txt = JSON.stringify(pkg), done = how => { try{ localStorage.setItem(FILESBAK_KEY, t.toISOString()); localStorage.setItem(backupKeyFor(activeType), t.toISOString()); }catch(e){} renderBackupInd();
     logAdd([{cat:'system', msg:`Backed up everything — ${name}${how ? ' (' + how + ')' : ''}`}]); touchSync(); try{ renderChrome(); }catch(e){} };
   let f = null; try{ f = new File([txt], name, {type:'application/json'}); }catch(e){}
   // iPad: the share sheet → “Save to Files” → OneDrive (NYU). Falls back to a plain download where sharing files isn't supported.
@@ -9699,7 +9699,7 @@ function backupNudge(when){
   const at = filesBackupAt();
   modal(`<h3>⬆ Time for a backup</h3><p>${at ? `Last backup <b>${esc(agoText(at))}</b>.` : 'No backup from this iPad yet.'} Everything lives inside the Plexus app — a backup file means nothing is lost if the app’s data is ever cleared.</p>
     <p class="muted">Tap <b>Back up now</b> → <b>Save to Files</b> → your <b>NYU OneDrive</b> (or <b>On My iPad</b>) → <b>Save</b>. Not iCloud Drive: keep patient details off non-NYU clouds.</p>`,
-    [['Later'], ['⬆ Back up now', 'primary', () => { filesBackup(); }]]);
+    [['Later'], ['⬆ Back up now', 'primary', () => { backupFullNow(); }]]);
   return true;
 }
 function filesRestorePick(){
@@ -9819,7 +9819,7 @@ function shiftEndNudge(){
   try{ localStorage.setItem(BKSHIFT_KEY, tag); }catch(e){}
   modal(`<h3>🌅 Shift's almost over — back up?</h3><p>${at ? `Last backup <b>${esc(agoText(at))}</b>.` : 'No backup from this iPad yet.'} One tap saves <b>everything</b> (every board, tasks, your rotation setup) to a file, so nothing is lost if the app's data is ever cleared.</p>
     <p class="muted">Tap <b>Back up now</b> → <b>Save to Files</b> → your <b>NYU OneDrive</b> (or <b>On My iPad</b>) → <b>Save</b>. Not iCloud Drive.</p>`,
-    [['Later'], ['⬆ Back up now', 'primary', () => { filesBackup(); }]]);
+    [['Later'], ['⬆ Back up now', 'primary', () => { backupFullNow(); }]]);
 }
 setInterval(shiftEndNudge, 60e3);
 /* v326: 🌙 night display — on automatically while you're on a night shift (or always / never, ⚙ Settings → Look) */
@@ -10157,7 +10157,7 @@ function wrapUp(){
       else if(w === 'ev'){ closeModal(); setTimeout(evShowAll, 0); }
       else if(w === 'so'){ copyText(soText(state.boardDate)); toast('Sign-out copied'); }
       else if(w === 'pr'){ closeModal(); setTimeout(() => window.print(), 50); }
-      else if(w === 'bk'){ backupNow(); }
+      else if(w === 'bk'){ backupFullNow(); }
       else if(w === 'fb'){ closeModal(); filesBackup(); }
       else if(w === 'take'){ closeModal(); setTimeout(takeWithMe, 0); } });
   });
@@ -10340,6 +10340,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:429, d:'2026-12-19', items:['Backups: the <b>hourly prompt</b>, ⚙ Settings → <b>Save full backup</b>, More → Back up and the command bar now all save the <b>same full backup</b> (every board, every rotation, tasks, settings), the same way — and it’s named <b>“Plexus FULL backup - all boards - date time”</b> instead of after the open rotation.']},
   {v:428, d:'2026-12-18', items:['<b>SW Complete</b> now resets with every new shift (N/A stays). Your saved 🗣 IDT talking points still carry over from shift to shift — review them and ✓ Confirm to mark SW Complete again.']},
   {v:427, d:'2026-12-18', items:['<b>Visit</b> is now a choice instead of a checkbox: <b>Complete</b> (green), <b>Deferred</b> (orange), <b>Unavailable</b> (grey) or <b>N/A</b>. Complete and N/A count as done; Deferred and Unavailable stay open so you come back. Existing ticks became Complete.']},
   {v:426, d:'2026-12-18', items:['Rounds: new <b>Focus</b> view (now the default) — a slim rail of every patient, and for the one you’re on only <b>what’s left</b> for this part of the day (AM until noon, PM after), finished items folded into one line, At a glance as one row, the discharge card only when the EDD is close, and Notes / Plan / IDT as tabs. <b>Details</b> slides out everything else. Switch with <b>Focus / Classic</b> at the top — Classic is the previous view.']},
