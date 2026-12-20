@@ -1131,6 +1131,8 @@ body.touch .gttsearch input{font-size:16px;padding:9px 11px}
 .gttlock .muted{flex:1;font-size:11.5px}
 .gttpill small{font-weight:600;opacity:.7}
 .ldtunk{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;color:var(--muted);white-space:nowrap;cursor:pointer}.cnote{margin-top:8px}.cnote input{width:100%}
+.ppast{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}.ppasth{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.ppi{display:flex;align-items:center;gap:8px;padding:3px 0;font-size:13px}.ppi .ppt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ppi .btn{padding:1px 7px}
 body.touch .ldtunk{font-size:13px}
 .gttrow[hidden],.ldtgrp[hidden],.ldtrow[hidden],.consrow[hidden]{display:none}
 .pop:has(.consfol){width:min(440px,94vw)!important;max-width:94vw}
@@ -2224,7 +2226,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '430';
+const APP_VERSION = '431';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -4953,7 +4955,8 @@ function closePop(commit=true){
     else if(gl && r) commitGtt(p, r, p.el);
     else if(cl && r) commitCons(p, r, p.el);
     else if(lw && r) commitLdt(p, r, p.el);
-    else if(pd && r){ const items = [...p.el.querySelectorAll('.plist .prow')].map(x => ({t:x.querySelector('[data-proct]').value.trim(), d:isISO(x.querySelector('[data-procd]').value) ? x.querySelector('[data-procd]').value : ''})).filter(it => it.t || it.d);
+    else if(pd && r){ const items = [...p.el.querySelectorAll('.plist .prow')].map(x => ({t:x.querySelector('[data-proct]').value.trim(), d:isISO(x.querySelector('[data-procd]').value) ? x.querySelector('[data-procd]').value : ''})).filter(it => it.t || it.d)
+        .concat([...p.el.querySelectorAll('.ppast .ppi')].map(x => ({t:x.dataset.pt || '', d:x.dataset.pd || ''}))).sort((a, b) => procRank(a) - procRank(b) || String(a.d || '').localeCompare(String(b.d || '')));
       if(JSON.stringify(items) !== JSON.stringify(procSorted(r.cells[p.k]))) setCell(p.kind, p.id, p.k, {items, t:'', d:''}); }
     else if(cb && r){
       const t = ed.value.trim(), cell = r.cells[p.k];
@@ -5021,10 +5024,11 @@ function openPop(cellEl, focusEditor=false){
   } else if(col.type === 'ldt'){
     body += ldtPopHTML(col, cell);
   } else if(col.type === 'proc'){
-    const its = procSorted(cell);
+    const all = procSorted(cell), its = all.filter(it => procWhen(it.d) !== 'past'), past = all.filter(it => procWhen(it.d) === 'past');   // v431: done ones drop to “Past procedures”
     body += `<div class="plist">${(its.length ? its : [{t:'', d:''}]).map(procRowHTML).join('')}</div>
       <div class="ed"><button class="btn sm" data-pradd>+ Add procedure</button><button class="btn sm ${cell.t === 'N/A' ? 'primary' : ''}" data-procna title="No procedures planned">N/A</button><span style="flex:1"></span><button class="btn sm" data-pday="0">Today</button><button class="btn sm" data-pday="1">Tomorrow</button><button class="btn sm" data-pday="2">+2d</button></div>
-      <div class="muted" style="font-size:11px;margin-top:5px">Today / Tomorrow / +2d set the date on the procedure you're typing in. ✕ removes one.</div>`;
+      <div class="muted" style="font-size:11px;margin-top:5px">Today / Tomorrow / +2d set the date on the procedure you're typing in. ✕ removes one.</div>
+      ${past.length ? `<div class="ppast"><div class="ppasth">Past procedures</div>${past.slice().sort((a, b) => String(b.d).localeCompare(String(a.d))).map(it => `<div class="ppi" data-pt="${esc(it.t || '')}" data-pd="${esc(it.d)}"><span class="ppt">${esc(String(it.t || '').trim() || 'Procedure')}</span><span class="muted">${esc(fmtShort(it.d))}</span><button class="btn sm" data-ppdel title="Remove from the list">✕</button></div>`).join('')}</div>` : ''}`;
   } else if(col.type === 'statusChoice'){
     const list = [...col.opts.map(o => o.label)]; if(cell.t && !list.includes(cell.t)) list.unshift(cell.t);
     body += `<div class="ed"><select data-ed><option value=""></option>${list.map(o => `<option${o===cell.t?' selected':''}>${esc(o)}</option>`).join('')}</select></div>`;
@@ -5066,6 +5070,7 @@ function openPop(cellEl, focusEditor=false){
     list.addEventListener('focusin', e => { const r = e.target.closest('.prow'); if(r) cur = r; });
     list.addEventListener('click', e => { const x = e.target.closest('[data-prdel]'); if(!x) return; e.stopPropagation(); const r = x.closest('.prow');
       if(list.querySelectorAll('.prow').length > 1) r.remove(); else { r.querySelector('[data-proct]').value = ''; r.querySelector('[data-procd]').value = ''; } cur = list.querySelector('.prow'); });
+    el.addEventListener('click', e => { const x = e.target.closest('[data-ppdel]'); if(!x) return; e.stopPropagation(); const box = x.closest('.ppast'); x.closest('.ppi').remove(); if(box && !box.querySelector('.ppi')) box.remove(); });
     el.querySelector('[data-pradd]').addEventListener('click', e => { e.stopPropagation(); const tmp = document.createElement('div'); tmp.innerHTML = procRowHTML(); cur = tmp.firstElementChild; list.appendChild(cur); cur.querySelector('[data-proct]').focus(); });
     el.querySelectorAll('[data-pday]').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); if(!cur || !list.contains(cur)) cur = list.querySelector('.prow'); cur.querySelector('[data-procd]').value = addDays(state.boardDate, +b.dataset.pday); cur.querySelector('[data-proct]').focus(); }));
   }
@@ -10340,6 +10345,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:431, d:'2026-12-19', items:['Proc: procedures whose date has passed move to a <b>Past procedures</b> list at the bottom of the pop-up (newest first, ✕ to remove one), so the editable list only holds what’s coming up.']},
   {v:430, d:'2026-12-19', items:['Lab Ord: time chips stay in the <b>order you tap them</b> — e.g. “9 pm, 9 am” for tonight’s then tomorrow morning’s labs (they were re-sorted to 9 am, 9 pm).']},
   {v:429, d:'2026-12-19', items:['Backups: the <b>hourly prompt</b>, ⚙ Settings → <b>Save full backup</b>, More → Back up and the command bar now all save the <b>same full backup</b> (every board, every rotation, tasks, settings), the same way — and it’s named <b>“Plexus FULL backup - all boards - date time”</b> instead of after the open rotation.']},
   {v:428, d:'2026-12-18', items:['<b>SW Complete</b> now resets with every new shift (N/A stays). Your saved 🗣 IDT talking points still carry over from shift to shift — review them and ✓ Confirm to mark SW Complete again.']},
