@@ -2196,7 +2196,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '434';
+const APP_VERSION = '435';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -5220,8 +5220,8 @@ function onCellKey(e){
     const structural = ['status','intern','date','origin','method','admitDate','arrived','timeIn','bed'].includes(f);
     mutate(() => {
       r[f] = t.value; if(f === 'timeOut') delete r.timeOutAuto;   // typed by hand: leave it alone from now on
-      if(kind === 'a'){ const p = patientOfAdmit(r); if(p){ if(SYNC_FIELDS.includes(f)) p[f] = t.value; if(f === 'date') p.admitDate = t.value; } }
-      else { const a = admitOf(r); if(a && SYNC_FIELDS.includes(f)) a[f] = t.value; }
+      if(kind === 'a'){ const p = patientOfAdmit(r); if(p){ if(SYNC_FIELDS.includes(f)) p[f] = t.value; if(f === 'date') p.admitDate = t.value; if(f === 'bed' && SYNC_FIELDS.includes('bed')) placeByBed(p); } }
+      else { const a = admitOf(r); if(a && SYNC_FIELDS.includes(f)) a[f] = t.value; if(f === 'bed') placeByBed(r); }
     }, {render: structural});
     if(!structural){ kind === 'a' ? renderCensus() : renderAdmits(); renderDischarges(); }
     if(f === 'bed' && t.value.trim()) setTimeout(() => {   // the bed box just became text + ✎: carry on to the next box in the row
@@ -6045,6 +6045,11 @@ $('#addPt').addEventListener('click', () => {
 });
 const dueCmp = (a, b) => { const x = a.due || '\uffff', y = b.due || '\uffff'; return x < y ? -1 : x > y ? 1 : 0; };   // untimed last (plain compare: localeCompare puts “~” before digits)
 const bedCmp = (a,b) => (a.bed||'~').localeCompare(b.bed||'~', undefined, {numeric:true});
+// v435: a patient whose bed was just typed slides into bed order (only that row moves; blank-bed rows stay at the bottom)
+function placeByBed(p){ const L = state.patients, i = L.indexOf(p); if(i < 0 || !(p.bed || '').trim()) return;
+  L.splice(i, 1); let j = L.findIndex(q => (q.bed || '').trim() && bedCmp(p, q) < 0);
+  if(j < 0){ j = L.length; while(j > 0 && !(L[j-1].bed || '').trim()) j--; }
+  L.splice(j, 0, p); }
 const SORTS = {
   bed: bedCmp,
   intern: (a,b) => { const L = state.settings.interns, r = i => { const n = L.indexOf(i); return n < 0 ? (i ? 500 : 1000) : n; }; return r(a.intern) - r(b.intern) || (a.intern||'').localeCompare(b.intern||'') || bedCmp(a,b); },
@@ -10285,6 +10290,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:435, d:'2026-12-20', items:['Census: when you type a bed number, that patient <b>slides into bed order</b> right away — no more View → Sort by bed after adding someone. Only that row moves; the rest of your order stays put.']},
   {v:434, d:'2026-12-20', items:['<b>Discharge readiness</b>: every discharge now shows what it’s still <b>waiting on</b> — Med Ready, the 4 documents, transport and SW — on its Upcoming-week box (“Ready 5/7” plus the missing items), in a new <b>Waiting on</b> column in the Today / Tomorrow tables, and on the Rounds discharge card.', '<b>☀ 11 AM DBN check</b>: at 11 AM, if any discharge-before-noon is still missing something, Plexus lists them (once a day).', 'Backups: the save icon turns red once it’s been <b>4 hours</b> since your last backup and you’ve edited since; the end-of-shift “back up?” prompt now shows on computers too.', 'Census layout: columns <b>nobody used on this board in the past week</b> are marked “unused”, with one button to hide them all.', 'Under the hood: the retired Focus view’s code is gone (a smaller, quicker file).']},
   {v:433, d:'2026-12-20', items:['Shift strip: <b>today</b> is now the date from the clock — solid green outline with “today” under it, even on a day off. If the board is still on an earlier day it gets a faint dashed outline, and earlier days dim from today rather than from the board’s date.']},
   {v:432, d:'2026-12-20', items:['Rounds: <b>Focus</b> view retired — Rounds is the Classic view again.', '<b>AM rounds</b> now starts with an <b>EDD</b> box: re-confirm (or change) the EDD each morning — tap <b>Confirm</b>, or just edit the date. Then Vitals, I/O, FSG, Lab rev, Imaging, Last BM.', '<b>PM rounds</b> is just Visit, Note, Attest, Lab Ord, Handoff, Ord Rev, Proc and <b>T&amp;S</b> (moved from AM). Avatar, Diet, DVT PPx and Consults stay in At a glance; <b>Disposition</b> moved to Dispo.', '<b>Services</b>: one-tap HHA, MLTC, Dialysis (several at once; you can still type anything).', 'Rounds header tidied into two rows — bed, acuity, intern · HD and progress on top; EDD and Problems underneath.']},
