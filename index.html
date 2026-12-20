@@ -2196,7 +2196,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '435';
+const APP_VERSION = '436';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -4102,9 +4102,12 @@ function workloadRows(){
   const un = ps.filter(p => !p.intern);
   if(un.length) rows.push({name:'', i:1e6, n:un.length, nw:un.filter(p => p.status === 'New').length, dc:un.filter(p => dcBucket(p) === 'today').length, open:un.reduce((x,p) => x + openCount(p), 0), am:un.reduce((x,p) => x + chunkOpen(p, 'am'), 0), pm:un.reduce((x,p) => x + chunkOpen(p, 'pm'), 0), dx:un.reduce((x,p) => x + chunkOpen(p, 'dispo'), 0), todo:todoOpenFor(un), full:false, listed:false});
   // next up for an admission: a listed intern under cap with the fewest new admits, then the smallest census
-  const cand = rows.filter(r => r.listed && !r.full).sort((a,b) => a.nw - b.nw || a.n - b.n || a.i - b.i);
+  const listed = rows.filter(r => r.listed), tc = capInfo().cap, teamFull = tc > 0 && ps.length >= tc;
+  let cand = teamFull ? [] : listed.filter(r => !r.full).sort((a,b) => a.nw - b.nw || a.n - b.n || a.i - b.i);
+  // v436: everyone at cap → next up is whoever has discharges expected today (most DCs first), since their spot opens first
+  if(!cand.length && (teamFull || listed.every(r => r.full))) cand = listed.filter(r => r.dc > 0).sort((a,b) => b.dc - a.dc || a.nw - b.nw || a.n - b.n || a.i - b.i).map(r => (r.viaDc = true, r));
   // (not on ICU / CCU boards — admissions there aren't handed out in turn)
-  if(cand.length && rows.filter(r => r.listed).length > 1 && !isCritCare()) cand[0].next = true;
+  if(cand.length && listed.length > 1 && !isCritCare()) cand[0].next = true;
   return rows;
 }
 function workloadCard(){
@@ -4113,7 +4116,7 @@ function workloadCard(){
   return `<div class="card">
     <div class="cardhead"><h5>Interns</h5>${anyCap ? '' : `<a href="#" data-go="settings" class="lnk small">Set intern caps</a>`}</div>
     ${rows.map(r => `<div class="wlrow ${ui.intern === r.name && r.name ? 'sel' : ''}" data-wl="${esc(r.name)}" title="${r.name ? `Show only ${esc(r.name)}'s patients (click again to show all)` : 'Patients with no intern assigned'}">
-      <div class="wlname"><span>${esc(r.name || 'Unassigned')}</span>${r.next ? '<i class="wlnext" title="Fewest new admits and under cap">NEXT UP</i>' : ''}</div>
+      <div class="wlname"><span>${esc(r.name || 'Unassigned')}</span>${r.next ? (r.viaDc ? `<i class="wlnext" title="Everyone is at cap — ${esc(r.name)} has ${r.dc} discharge${r.dc > 1 ? 's' : ''} expected today, so their spot opens first">NEXT UP · DC today</i>` : '<i class="wlnext" title="Fewest new admits and under cap">NEXT UP</i>') : ''}</div>
       <div class="wlnum ${r.full ? 'full' : ''}">${r.n}${r.cap ? `<span class="muted" style="font-weight:600">/${r.cap}</span>` : ''}</div>
       <div class="wlbar"><i class="${r.full ? 'full' : ''}" style="width:${Math.min(100, r.n / (r.cap || max) * 100)}%"></i></div>
       <div class="wlstats"><span><b>${r.nw}</b> new</span><span><b>${r.dc}</b> DC today</span><span title="Census boxes not yet done — AM (pre-charting: Vitals, I/O, FSG, Lab Rev…), PM (after rounds: Note, Attest, Handoff…) and Dispo (SW, PT, OT)"><b>${r.am}</b> AM · <b>${r.pm}</b> PM${r.dx ? ` · <b>${r.dx}</b> Dispo` : ''} open</span>${r.todo ? `<span title="Unfinished items on the Tasks tab for this intern’s patients"><b>${r.todo}</b> task${r.todo===1?'':'s'}</span>` : ''}</div>
@@ -9426,7 +9429,7 @@ function renderOverview(){
     ${band5(`
         ${kpi('census', 'Census', cap && n >= cap ? 'red' : cap && n >= cap - 2 ? 'amb' : '',
           `${n}${cap ? `<small>/ ${cap}</small>` : ci.mode === 'varies' ? `<small class="capnote">/ <a href="#" data-capset style="color:#9fb0c8">set today’s cap</a></small>` : '<small class="capnote">/ no census cap</small>'}`,
-          `<b>${nw}</b> new · <b>${n - nw}</b> existing${cap ? ` · ${spots <= 0 ? `<span class="r">${spots < 0 ? -spots + ' over cap' : 'at cap'}</span>` : `<b>${spots}</b> open`}` : ''}${next ? ` · next up: <b>${esc(next.name)}</b>` : ''}${ci.mode === 'varies' && cap ? ` <a href="#" data-capset style="color:#9fb0c8" title="Change today’s cap">✎</a>` : ''}`, censusMini)}
+          `<b>${nw}</b> new · <b>${n - nw}</b> existing${cap ? ` · ${spots <= 0 ? `<span class="r">${spots < 0 ? -spots + ' over cap' : 'at cap'}</span>` : `<b>${spots}</b> open`}` : ''}${next ? ` · next up: <b>${esc(next.name)}</b>${next.viaDc ? ' <span class="muted">(DC today)</span>' : ''}` : ''}${ci.mode === 'varies' && cap ? ` <a href="#" data-capset style="color:#9fb0c8" title="Change today’s cap">✎</a>` : ''}`, censusMini)}
         ${kpi('admits', 'Admits in progress', admDot, `${inProg}<small>/${adm.length}</small>`, `<b>${lanes.wait.length}</b> not seen${longest ? ` · longest <span class="${longest > 2*3600e3 ? 'r' : longest > 3600e3 ? 'a' : ''}">${asgHM(longest)}</span>` : ''}${holds.length ? ` · <b>${holds.length}</b> hold${holds.length === 1 ? '' : 's'}` : ''}`)}
         ${kpi('discharges', 'Discharges', dcT.length ? (dcReady === dcT.length ? '' : 'amb') : 'off', `${dcT.length}`, `<b>${dcReady}</b> ready · <b>${dcT.length - dcReady}</b> in progress · <b>${dcTm.length}</b> tmrw${xf.length ? ` · <b>${xf.length}</b> xfer` : ''}`)}
         ${kpi(T.tasks ? 'tasks' : 'census', 'Open tasks', over.length ? 'red' : in1h.length ? 'amb' : '', `${open.length}`, `${over.length ? `<span class="r">${over.length} overdue</span>` : '<b>0</b> overdue'} · <b>${in1h.length}</b> due in 1 h`)}
@@ -10290,6 +10293,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:436, d:'2026-12-20', items:['<b>Next up</b> when everyone is at cap (each intern at their own cap, or the team at its cap): it now goes to the intern with <b>discharges expected today</b> — most DCs first — marked “NEXT UP · DC today”. If nobody has a discharge today, no one is shown as next up.']},
   {v:435, d:'2026-12-20', items:['Census: when you type a bed number, that patient <b>slides into bed order</b> right away — no more View → Sort by bed after adding someone. Only that row moves; the rest of your order stays put.']},
   {v:434, d:'2026-12-20', items:['<b>Discharge readiness</b>: every discharge now shows what it’s still <b>waiting on</b> — Med Ready, the 4 documents, transport and SW — on its Upcoming-week box (“Ready 5/7” plus the missing items), in a new <b>Waiting on</b> column in the Today / Tomorrow tables, and on the Rounds discharge card.', '<b>☀ 11 AM DBN check</b>: at 11 AM, if any discharge-before-noon is still missing something, Plexus lists them (once a day).', 'Backups: the save icon turns red once it’s been <b>4 hours</b> since your last backup and you’ve edited since; the end-of-shift “back up?” prompt now shows on computers too.', 'Census layout: columns <b>nobody used on this board in the past week</b> are marked “unused”, with one button to hide them all.', 'Under the hood: the retired Focus view’s code is gone (a smaller, quicker file).']},
   {v:433, d:'2026-12-20', items:['Shift strip: <b>today</b> is now the date from the clock — solid green outline with “today” under it, even on a day off. If the board is still on an earlier day it gets a faint dashed outline, and earlier days dim from today rather than from the board’s date.']},
