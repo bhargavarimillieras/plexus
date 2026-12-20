@@ -910,6 +910,17 @@ body.touch .rs-edd .dwrap input{font-size:15px;padding:5px 8px}
 .rf-dk{display:flex;flex-direction:column;gap:2px}.rf-dk>span{font-size:11.5px;color:var(--muted);font-weight:600}.rf-dk>.tc{min-height:32px;border:1px solid var(--line);border-radius:7px}
 #rounds .rs.rf .rs-main{position:relative}
 @media (max-width:900px){ .rf-body{grid-template-columns:1fr} .rf-side{position:static} }
+.rs-hd2.rs-hd3{flex-direction:column;align-items:stretch;justify-content:center;gap:9px;padding:10px 20px}
+.rh-top{display:flex;align-items:center;gap:12px;min-width:0}.rh-top .acusel{width:auto;min-width:0;font-size:13px;min-height:30px;padding:3px 6px}
+.rh-meta{font-size:14px;color:var(--muted);white-space:nowrap}.rh-top .rptw{margin:0;flex-wrap:nowrap}.rh-sp{flex:1}
+.rh-bot{display:flex;align-items:center;gap:8px 18px;min-width:0;flex-wrap:wrap}
+.rh-lbl{font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-right:6px}
+.rs-hd3 .rs-edd{margin:0}.rs-hd3 .dbnstack{flex-direction:row;gap:3px}
+.rh-prob{display:inline-flex;align-items:center;min-width:0;flex:1}.rh-prob .probbtn{min-height:30px;max-width:100%;overflow:hidden}
+.rs-hd3 .rs-flags{margin:0;flex-wrap:nowrap;overflow:hidden}
+.eddcf{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:36px}.eddv{font-weight:700;font-size:14px}.eddcfb{border:1.5px solid var(--line2);background:var(--panel);border-radius:8px;padding:4px 10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;color:var(--ink)}
+.eddcfb.on{border-color:#34A853;background:rgba(52,168,83,.12);color:#188038}
+.svcchips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
 .rs-plancol{display:flex;flex-direction:column;gap:14px;position:sticky;top:0;min-width:0}
 .rs-plancol .rs-plan{position:static;min-height:300px}
 .rs-talkta{width:100%;box-sizing:border-box;border:1px solid var(--line2);border-radius:10px;padding:9px 10px;font:14px/1.4 inherit;font-family:inherit;resize:vertical;background:#FFFBEA;color:var(--ink);min-height:64px}
@@ -2226,7 +2237,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '431';
+const APP_VERSION = '432';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -2676,6 +2687,7 @@ function isDone(cfg, cell){ if(cfg.type === 'ldt' || cfg.type === 'proc' || cfg.
   if(cfg.type === 'date' && cfg.k === 'ts' && tsExpired(cell.t)) return false;    // an expired T&S needs a new one (or N/A)
   if(cfg.type === 'date' && cfg.k === 'bm' && !bmCurrent(cell)) return false;     // an old Last BM needs re-checking each day
   if(cfg.type === 'choice' && /^pending/i.test(cell.t || '')) return false;
+  if(cfg.k === 'edd') return !!cell && cell.cf === state.boardDate;   // v432: EDD re-confirmed this morning
   if(cfg.k === 'vst' && cfg.type === 'choice') return cell.t === 'Complete' || cell.t === 'N/A';   // Deferred / Unavailable still need the visit
   if(PTOT.has(cfg.k) && !cell.t) return isISO(cell.d);   // seen, no recommendation yet → still counts as done
   if(cfg.type === 'io') return ioNet(cell) !== null || ioNum(cell.in) || ioNum(cell.out) || cell.t === 'N/A' || DONE.has(cell.s); /* v424: intake OR output counts */ return isStatusType(cfg.type) ? DONE.has(cell.s) : cfg.type === 'checkNote' ? !!cell.c : !!cell.t; }
@@ -3378,9 +3390,10 @@ function flagsFor(p){
 /* AM / PM / Dispo chunks: AM = what you review while pre-charting, PM = acting on the plan after rounds, Dispo = discharge planning.
    Only changes how columns are shown and counted — what carries over overnight is unchanged. */
 const CHUNKS = [
-  {k:'am', label:'AM', g:'daily', name:'AM rounds', keys:['vitals', 'io', 'fsg', 'gtt', 'labrev', 'img', 'bm', 'ts']},
-  {k:'pm', label:'PM', g:'standing', name:'PM rounds', keys:['avatar', 'diet', 'dvt', 'dest', 'vst', 'note', 'hc', 'attest', 'labord', 'handoff', 'ordrev', 'proc', 'cons']},
-  {k:'dispo', label:'Dispo', g:'dispo', name:'Dispo', keys:['medready', 'sw', 'pt', 'ot', 'services', 'dispo']}];
+  // v432: EDD (re-confirm each morning) leads AM · PM is just the day-team boxes + T&S · Avatar / Diet / DVT / Consults live in At a glance · Disposition in Dispo
+  {k:'am', label:'AM', g:'daily', name:'AM rounds', keys:['edd', 'vitals', 'io', 'fsg', 'gtt', 'labrev', 'img', 'bm']},
+  {k:'pm', label:'PM', g:'standing', name:'PM rounds', keys:['vst', 'note', 'hc', 'attest', 'labord', 'handoff', 'ordrev', 'proc', 'ts']},
+  {k:'dispo', label:'Dispo', g:'dispo', name:'Dispo', keys:['dest', 'medready', 'sw', 'pt', 'ot', 'services', 'dispo']}];
 const CHUNK = Object.fromEntries(CHUNKS.map(c => [c.k, c]));
 /* v327: 🌙 Night rounds — ICU boards (Bellevue MICU / CCU, Tisch MICU, VA ICU) on a night shift, or the night half of a 24-hour shift:
    one pass over every column except the day-team ones (Note, Attest, Lab Ord, Handoff, Ord Rev). Not part of CHUNKS, so the census keeps AM / PM / Dispo. */
@@ -3393,6 +3406,7 @@ function nightRoundsNow(){ try{ if(!nightRoundsAvail()) return false; const h = 
 const nightOnly = () => { try{ return nightRoundsAvail() && boardHours().base === 'night'; }catch(e){ return false; } };   // a whole night shift: no AM / PM / Dispo at all
 const workChunks = () => (nightRoundsNow() ? [CHUNK.night] : CHUNKS).filter(c => chunkReq(c.k).length);
 const chunkKeys = ck => CHUNK[ck].keys.filter(k => COLMAP[k] && !colHidden(k));
+const SVC_OPTS = ['HHA', 'MLTC', 'Dialysis'];
 const OPTIONAL_KEYS = new Set(['services', 'dispo', 'cons', 'medready']);   // v423: Med Ready too   // nice-to-have notes: never count as open
 const chunkReq = ck => chunkKeys(ck).filter(k => !OPTIONAL_KEYS.has(k));
 /* New admits, on the day they come in: the admission already covered these, so they're greyed out with a “New admit” pill
@@ -3437,7 +3451,7 @@ function syncAdmitNotes(){
       else if(c.auto){ m.clear(c); delete c.auto; } }); });
 }
 const openCount = p => chunkOpen(p, 'am') + chunkOpen(p, 'pm') + chunkOpen(p, 'dispo');   // “boxes open” = AM + PM + Dispo (SW / PT / OT)
-const amComplete = p => chunkOpen(p, 'am') === 0;
+const amComplete = p => !openKeys(p, 'am').some(k => k !== 'edd');   // v432: the morning EDD check doesn't block Pre-charted
 /* Pre-charted ticks itself when every AM box is done (and unticks if one is cleared again, unless you ticked it yourself).
    Untick it by hand and it stays unticked for that day. */
 function autoPc(){
@@ -4233,6 +4247,8 @@ function eddDanToggle(id){ const p = rowOf('p', id); if(!p) return; const on = !
   mutate(() => { const r = rowOf('p', id); if(r){ r.cells.edd.dan = on; if(on) r.cells.edd.dbn = false; } }, {label:`${p.bed || 'Patient'}: ${on ? 'DAN' : 'not DAN'}`, cat:'dc'}); toast(`${p.bed || 'Patient'}: ${on ? 'discharge in the afternoon' : 'DAN removed'}`); }
 document.addEventListener('click', e => { const tb = e.target.closest('[data-edddan],[data-dcdan]'); if(!tb) return; e.preventDefault(); e.stopPropagation(); eddDanToggle(tb.dataset.edddan || tb.dataset.dcdan); }, true);
 document.addEventListener('click', e => { const tb = e.target.closest('[data-edddbn],[data-dcdbn]'); if(!tb) return; e.preventDefault(); e.stopPropagation(); eddDbnToggle(tb.dataset.edddbn || tb.dataset.dcdbn); }, true);
+document.addEventListener('click', e => { const b = e.target.closest('[data-eddcf]'); if(!b) return; e.preventDefault(); e.stopPropagation(); const p = rowOf('p', b.dataset.eddcf); if(!p) return; const on = p.cells.edd.cf !== state.boardDate;
+  mutate(() => { const r = rowOf('p', p.id); if(r) r.cells.edd.cf = on ? state.boardDate : ''; }, {label:`${p.bed || 'Patient'}: EDD ${on ? 'confirmed' : 'unconfirmed'}`}); if(on) toast(`${p.bed || 'Patient'}: EDD confirmed`); }, true);
 function eddTentToggle(id){ const p = rowOf('p', id); if(!p) return; const on = !p.cells.edd.tent;
   mutate(() => { const r = rowOf('p', id); if(r) r.cells.edd.tent = on; }, {label:`${p.bed || 'Patient'}: discharge ${on ? 'tentative' : 'firm'}`, cat:'dc'}); toast(`${p.bed || 'Patient'}: ${on ? 'tentative discharge' : 'discharge firm'}`); }
 document.addEventListener('click', e => { const tb = e.target.closest('[data-eddtent],[data-dctent]'); if(!tb) return; e.preventDefault(); e.stopPropagation(); eddTentToggle(tb.dataset.eddtent || tb.dataset.dctent); }, true);
@@ -4920,7 +4936,8 @@ function ovAcuHTML(){ const L = state.patients.filter(p => ['Critically Ill', 'H
 // v404: choice columns that also take a free-text comment (stored as cell.n)
 const NOTE_CHOICE = new Set(['dvt']);
 function setCell(kind,id,k,patch){
-  if(k === 'edd' && patch && 't' in patch && !isISO(patch.t)) patch = {...patch, tent:false, dbn:false, dan:false};   // a cleared / Unknown EDD isn't tentative any more
+  if(k === 'edd' && patch && 't' in patch && !isISO(patch.t)) patch = {...patch, tent:false, dbn:false, dan:false};
+  if(k === 'edd' && patch && 't' in patch) patch = {...patch, cf:state.boardDate};   // changing the EDD counts as confirming it   // a cleared / Unknown EDD isn't tentative any more
   mutate(() => {
     const r = rowOf(kind,id); if(!r) return; Object.assign(r.cells[k], patch);
     if(kind === 'p' && k === 'bm' && 't' in patch) r.cells.bm.ck = patch.t ? state.boardDate : '';   // entering a BM date today counts as checking it
@@ -5046,6 +5063,8 @@ function openPop(cellEl, focusEditor=false){
   } else {
     const rv = statusy ? [] : recentVals(col.k).filter(v => v !== cell.t);
     body += `<div class="ed"><input type="text" data-ed value="${esc(cell.t)}" placeholder="${statusy?'Comment (optional)':'Type here'}" enterkeyhint="done" ${rv.length ? 'list="edRecent"' : ''}>${rv.length ? `<datalist id="edRecent">${rv.map(v => `<option value="${esc(v)}">`).join('')}</datalist>` : ''}</div>`;
+    if(col.k === 'services' && !statusy){ const on = new Set(String(cell.t || '').split(/\s*,\s*/).map(x => x.toLowerCase()));   // v432: one-tap services
+      body += `<div class="svcchips">${SVC_OPTS.map(x => `<button type="button" class="btn sm ${on.has(x.toLowerCase()) ? 'primary' : ''}" data-svc="${x}">${x}</button>`).join('')}<span class="muted small">tap to add / remove · or type anything</span></div>`; }
   }
   const left = statusy ? `<button class="btn sm" data-clear>Clear status</button>` : col.type === 'io' ? `<span style="display:flex;gap:6px"><button class="btn sm" data-clearval>Clear</button><button class="btn sm ${cell.t === 'N/A' ? 'primary' : ''}" data-iona title="I/O not being tracked for this patient">N/A</button></span>` : col.type === 'cons' ? `<span style="display:flex;gap:6px"><button class="btn sm" data-clearval>Clear</button><button class="btn sm ${cell.t === 'N/A' && !consItems(cell).length ? 'primary' : ''}" data-consna title="No consults needed for this patient">N/A</button></span>` : `<button class="btn sm" data-clearval>Clear</button>`;
   const editLink = (hasOpts(col.type) && optKey) ? `<button class="linkbtn" data-editopts="${optKey}">Edit options…</button>` : '';
@@ -5118,6 +5137,8 @@ function openPop(cellEl, focusEditor=false){
       if(el.querySelector('[data-labkeep]').checked && !LAB_CHIPS.includes(hm)) labCustomSet([...labCustom(), hm]);
       let ts = labToks(edEl.value === 'Lab holiday' ? '' : edEl.value); if(!ts.some(x => labTokHM(x) === hm)){ ts.push(labChipLabel(hm)); }   /* v430: kept in the order you tap them (9 pm, then tomorrow's 9 am) */
       edEl.value = ts.join(', '); const cb = el.querySelector('[data-cn]'); if(cb) cb.checked = true; labRe(false); return; }
+    if(b.dataset.svc){ const x = b.dataset.svc; let ts = String(edEl.value || '').split(/\s*,\s*/).filter(Boolean); const i = ts.findIndex(t => t.toLowerCase() === x.toLowerCase());
+      if(i >= 0) ts.splice(i, 1); else ts.push(x); edEl.value = ts.join(', '); b.classList.toggle('primary', i < 0); return; }
     if(b.dataset.labchip){ const hm = b.dataset.labchip; let ts = labToks(edEl.value === 'Lab holiday' ? '' : edEl.value); const i = ts.findIndex(x => labTokHM(x) === hm);
       if(i >= 0) ts.splice(i, 1); else { ts.push(labChipLabel(hm)); }   /* v430: kept in the order you tap them (9 pm, then tomorrow's 9 am) */
       edEl.value = ts.join(', '); b.classList.toggle('on', i < 0); const cb = el.querySelector('[data-cn]'); if(cb) cb.checked = !!ts.length; return; }
@@ -5226,7 +5247,7 @@ function onCellKey(e){
     }
     if(f.startsWith('cell:')){
       const k = f.slice(5); const txt = t.tagName === 'INPUT' && t.type === 'text';
-      mutate(() => { r.cells[k].t = t.value; if(k === 'edd' && !isISO(t.value)){ r.cells.edd.tent = false; r.cells.edd.dbn = false; r.cells.edd.dan = false; } const a = admitOf(r); if(a && (k === 'diet' || k === 'dvt')) a.cells[k].t = t.value; }, {render: !txt});
+      mutate(() => { r.cells[k].t = t.value; if(k === 'edd') r.cells.edd.cf = state.boardDate; if(k === 'edd' && !isISO(t.value)){ r.cells.edd.tent = false; r.cells.edd.dbn = false; r.cells.edd.dan = false; } const a = admitOf(r); if(a && (k === 'diet' || k === 'dvt')) a.cells[k].t = t.value; }, {render: !txt});
       return;
     }
     if(t.type === 'checkbox'){ mutate(() => { r[f] = t.checked; }); return; }
@@ -5772,7 +5793,7 @@ const rdNext = (list, i) => list.slice(i + 1).find(q => !rdSeen(q)) || list.slic
 function rdMark(p, on){ if(!p || rdSeen(p) === on) return; if(on) p.rd = state.boardDate; else delete p.rd; save(); }
 function roundsList(){
   let list = filteredPatients();
-  { const rf = ui.roundsMode === 'full' ? rFilter() : 'all'; if(rf !== 'all') list = list.filter(p => p.id === rounds.id || (rf === 'notd' ? p.status !== 'New' && !rdSeen(p) : p.status !== 'New' && rLeft(p) > 0)); }
+  { const rf = rFilter(); if(rf !== 'all') list = list.filter(p => p.id === rounds.id || (rf === 'notd' ? p.status !== 'New' && !rdSeen(p) : p.status !== 'New' && rLeft(p) > 0)); }
   if(roundsOrder() === 'bed') return list.slice().sort(bedCmp);
   if(roundsOrder() === 'acuity'){ const r = p => acuOf(p) ? ACU[acuOf(p)].rank : 3; return list.slice().sort((a, b) => r(a) - r(b) || bedCmp(a, b)); }
   if(roundsOrder() === 'intern'){
@@ -5795,8 +5816,7 @@ function roundsTo(id){ closePop(); rounds.id = id; lastFocus = null; renderRound
 function focusRounds(){ const r = $('#rounds'); if(r) r.focus({preventScroll:true}); }
 function renderRounds(){
   if(!rounds.open) return;
-  if(ui.roundsMode === 'full') return renderRoundsSplit();   // v330: Split = the “Classic” view
-  return renderRoundsFocus();   // v425: Focus is the default
+  return renderRoundsSplit();   // v432: Classic only (Focus retired)
   $('#rounds').classList.remove('rsplit');
   const list = roundsList(), body = $('#roundsBody');
   let i = list.findIndex(p => p.id === rounds.id);
@@ -5866,7 +5886,8 @@ const RS_GLANCE = ['avatar', 'io', 'diet', 'gtt', 'cons', 'dvt', 'dest'];
 const RS_QUICK = ['Labs: ', 'Imaging: ', 'Consult: ', 'Call family: ', 'Med change: '];
 function rsFlagged(p){ return flagsFor(p).some(f => f[0] === 'warn' || f[0] === 'bad'); }
 // ── v425: Rounds · Focus view — only what's left for this part of the day; everything else one tap away ──
-const rModeSeg = () => `<span class="seg rmodeseg" role="group" aria-label="Rounds view"><button type="button" data-rmode="focus" class="${ui.roundsMode !== 'full' ? 'on' : ''}" title="Only what’s left">Focus</button><button type="button" data-rmode="full" class="${ui.roundsMode === 'full' ? 'on' : ''}" title="The classic view: every card and box">Classic</button></span>`;
+const rModeSeg = () => '';   // v432: Focus retired
+const rModeSegOld = () => `<span class="seg rmodeseg" role="group" aria-label="Rounds view"><button type="button" data-rmode="focus" class="${ui.roundsMode !== 'full' ? 'on' : ''}" title="Only what’s left">Focus</button><button type="button" data-rmode="full" class="${ui.roundsMode === 'full' ? 'on' : ''}" title="The classic view: every card and box">Classic</button></span>`;
 const rfPhases = () => { const f = rFocus(), L = CHUNKS.filter(c => chunkKeys(c.k).length).map(c => c.k); if(f === 'night' || nightRoundsAvail()) L.push('night'); return L; };
 const rfPhase = () => { const L = rfPhases(), f = rounds.fph && L.includes(rounds.fph) ? rounds.fph : rFocus(); return L.includes(f) ? f : L[0]; };
 const rfDoneFrac = p => { const ks = ['am', 'pm', 'dispo'].filter(k => CHUNK[k]); let tot = 0, open = 0; ks.forEach(k => { tot += chunkReq(k).length + (k === 'pm' ? followKeys(p).length : 0); open += chunkOpen(p, k); }); return tot ? Math.max(0, (tot - open) / tot) : 1; };
@@ -5951,7 +5972,9 @@ function renderRoundsSplit(){
     <div class="rs-key"><i class="rs-d pc"></i> pre-charted &nbsp;<i class="rs-d fl"></i> flag &nbsp;💬 discussed</div></aside>`;
   if(!list.length){ body.innerHTML = `<div class="rs">${rail}<section class="rs-main"><div class="rempty">No patients in this view.</div><div class="rs-foot"><span style="flex:1"></span><button class="btn" data-r="close">✕ Close</button></div></section></div>`; return; }
   const p = list[i], fl = flagsFor(p), n = hospDay(p), cm = p.comments || {};
-  const tile = k => { const cfg = colCfg(k); return cellHTML(p.cells[k], cfg, 'p', p.id, 0, 0, false) + (cm[k] ? `<div class="rcmt">${esc(cm[k])}</div>` : ''); };
+  const tile = k => { if(k === 'edd'){ const cf = p.cells.edd && p.cells.edd.cf === state.boardDate, ev = p.cells.edd && p.cells.edd.t, dd = isISO(ev) ? daysBetween(state.boardDate, ev) : null;
+      return `<div class="eddcf"><span class="eddv" title="Change it in the header above">${isISO(ev) ? esc(idtDay(ev)) + (dd === 0 ? ' · today' : dd === 1 ? ' · tomorrow' : dd < 0 ? ' · passed' : '') : ev === 'Unknown' ? 'Unknown' : '<span class="muted">not set</span>'}</span><button type="button" class="eddcfb ${cf ? 'on' : ''}" data-eddcf="${p.id}" title="${cf ? 'EDD confirmed this morning — tap to undo' : 'Tap once you’ve re-confirmed the EDD'}">${cf ? '✓ Confirmed' : 'Confirm'}</button></div>`; }
+    const cfg = colCfg(k); return cellHTML(p.cells[k], cfg, 'p', p.id, 0, 0, false) + (cm[k] ? `<div class="rcmt">${esc(cm[k])}</div>` : ''); };
   const ioDet = c => { if(!c) return ''; const parts = [ioNum(c.in) && `<i class="iosym" title="Intake" aria-label="Intake">+</i><b>${esc(ioVol(c.in))}</b>`, ioNum(c.out) && `<i class="iosym" title="Output" aria-label="Output">−</i><b>${esc(ioVol(c.out))}</b>`].filter(Boolean);
     const g = ioNum(c.goal) ? esc(ioGoalTxt(ioNet(c), c.goal)) : '', L = ioLog(c), lt = ioLast(c);
     const trail = L.length > 1 ? `<div class="rs-iotrail">${L.map(e => `<span><b>${e.at ? esc(hhmmOf(e.at)) : 'earlier'}</b> ${esc(ioNetTxt(e) || ioEntryTxt(e))}</span>`).join('<i>→</i>')}</div>` : '';
@@ -5971,10 +5994,10 @@ function renderRoundsSplit(){
   const nx = rdNext(list, i) || (i < list.length - 1 ? list[i + 1] : null);
   const todos = patientTodos(p.id);
   body.innerHTML = `<div class="rs">${rail}<section class="rs-main">
-    <div class="rs-hd2"><div class="rs-id"><div class="rs-bedrow"><div class="rs-bigbed">${esc(p.bed || '(no bed)')}</div>${acuHTML(p, false)}</div><div class="muted">${esc(p.intern || 'Unassigned')}${n !== null ? ' · HD ' + n : ''} · </div><span class="rs-edd" title="Estimated discharge date — edit it here"><span class="muted">EDD</span>${eddHTML(p, false, '')}</span>${rPtWork(p)}</div>
-      <div class="rs-oneliner"><label class="rs-gl">Problems</label>${probBtn('p', p, false)}
-        ${fl.length ? `<div class="rs-flags">${fl.map(([l, t]) => l === 'xfer' ? `<button class="flag xfer" data-act="xfer" data-id="${p.id}">${esc(t)}</button>` : `<span class="flag ${l}">${esc(t)}</span>`).join('')}</div>` : ''}</div>
+    <div class="rs-hd2 rs-hd3"><div class="rh-top"><div class="rs-bigbed">${esc(p.bed || '(no bed)')}</div>${acuHTML(p, false)}<span class="rh-meta">${esc(p.intern || 'Unassigned')}${n !== null ? ' · HD ' + n : ''}</span>${rPtWork(p)}<span class="rh-sp"></span>
       <div class="rs-act">${rModeSeg()}<button type="button" class="rseenbtn rpcbtn ${isPc(p) ? 'on' : ''}" ${p.status === 'New' ? `disabled title="${NA_NEW}"` : ''} data-rpc="${p.id}" title="${isPc(p) ? 'Pre-charted — tap to undo' : 'Mark pre-charted (same as the ✓ on the census)'}">${isPc(p) ? '✓ Pre-charted' : '○ Mark pre-charted'}</button><button type="button" class="rseenbtn ${rdSeen(p) ? 'on' : ''}" ${p.status === 'New' ? `disabled title="${NA_NEW}"` : ''} data-rseen="${p.id}" title="${rdSeen(p) ? 'Discussed on rounds today — tap to undo' : 'Mark discussed on rounds (separate from the Visit box)'}">💬 ${rdSeen(p) ? 'Discussed' : 'Mark discussed'}</button><button class="btn" data-r="close" title="Close (Esc)">✕</button></div></div>
+      <div class="rh-bot"><span class="rs-edd" title="Estimated discharge date — edit it here"><span class="rh-lbl">EDD</span>${eddHTML(p, false, '')}</span><span class="rh-prob"><span class="rh-lbl">Problems</span>${probBtn('p', p, false)}</span>
+        ${fl.length ? `<span class="rs-flags">${fl.map(([l, t]) => l === 'xfer' ? `<button class="flag xfer" data-act="xfer" data-id="${p.id}">${esc(t)}</button>` : `<span class="flag ${l}">${esc(t)}</span>`).join('')}</span>` : ''}</div></div>
     <div class="rs-body"><div class="rs-colL">
       <div class="rs-focus" role="group" aria-label="Focus">${nightOnly() ? `<span class="rs-nightlbl">🌙 Night rounds</span><span class="muted small">everything except ${[...NIGHT_EXCL].filter(k => COLMAP[k]).map(k => colCfg(k).h).join(', ')}</span>` : `<span class="muted small">Focus</span><span class="seg">${[['auto', `Auto${rFocusPref() === 'auto' ? ' · ' + (rFocus() === 'all' ? 'All' : CHUNK[rFocus()].name.replace(/ rounds/i, '')) : ''}`], ['am', 'AM'], ['pm', 'PM'], ['dispo', 'Dispo'], ...(nightRoundsAvail() ? [['night', '🌙 Night']] : []), ['all', 'All']].map(([k, l]) => `<button type="button" data-rfocus="${k}" class="${rFocusPref() === k ? 'on' : ''}">${esc(l)}</button>`).join('')}</span>`}</div>
       ${rdLeaveCard(p)}
@@ -10345,6 +10368,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:432, d:'2026-12-20', items:['Rounds: <b>Focus</b> view retired — Rounds is the Classic view again.', '<b>AM rounds</b> now starts with an <b>EDD</b> box: re-confirm (or change) the EDD each morning — tap <b>Confirm</b>, or just edit the date. Then Vitals, I/O, FSG, Lab rev, Imaging, Last BM.', '<b>PM rounds</b> is just Visit, Note, Attest, Lab Ord, Handoff, Ord Rev, Proc and <b>T&amp;S</b> (moved from AM). Avatar, Diet, DVT PPx and Consults stay in At a glance; <b>Disposition</b> moved to Dispo.', '<b>Services</b>: one-tap HHA, MLTC, Dialysis (several at once; you can still type anything).', 'Rounds header tidied into two rows — bed, acuity, intern · HD and progress on top; EDD and Problems underneath.']},
   {v:431, d:'2026-12-19', items:['Proc: procedures whose date has passed move to a <b>Past procedures</b> list at the bottom of the pop-up (newest first, ✕ to remove one), so the editable list only holds what’s coming up.']},
   {v:430, d:'2026-12-19', items:['Lab Ord: time chips stay in the <b>order you tap them</b> — e.g. “9 pm, 9 am” for tonight’s then tomorrow morning’s labs (they were re-sorted to 9 am, 9 pm).']},
   {v:429, d:'2026-12-19', items:['Backups: the <b>hourly prompt</b>, ⚙ Settings → <b>Save full backup</b>, More → Back up and the command bar now all save the <b>same full backup</b> (every board, every rotation, tasks, settings), the same way — and it’s named <b>“Plexus FULL backup - all boards - date time”</b> instead of after the open rotation.']},
