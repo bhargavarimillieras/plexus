@@ -1924,7 +1924,8 @@ body.touch:not(.cmd-open) .toast{bottom:calc(var(--tbarh) + env(safe-area-inset-
 .daystrip .sd i{display:block;font-style:normal;font-size:9.5px;font-weight:600;opacity:.85;white-space:nowrap}
 .sd.b-day{background:#fff1d6;color:#8a5600}.sd.b-night,.sd.b-admit{background:#e7e9fd;color:#2f3aa8}.sd.b-24h{background:#fde4e4;color:#9b1c12}
 @media (prefers-color-scheme: dark){.sd.b-day{background:#3a2c12;color:#f7c96b}.sd.b-night,.sd.b-admit{background:#1f2448;color:#aab3ff}.sd.b-24h{background:#3d1b19;color:#f39a92}}
-.daystrip .sd.past{opacity:.5}.daystrip .sd.today{box-shadow:inset 0 -3px 0 #1e8e3e}.daystrip .sd.cur{outline:2px solid var(--accent);outline-offset:1px;opacity:1}
+.daystrip .sd.past{opacity:.5}.daystrip .sd.today{outline:2.5px solid #1e8e3e;outline-offset:1px;opacity:1;color:var(--ink)}.daystrip .sd.today::after{content:"today";display:block;font-size:8.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:#1e8e3e}
+.daystrip .sd.cur{outline:1.5px dashed var(--accent);outline-offset:1px;opacity:.85}   /* v433: today = solid green (from the clock); the board's own date, if behind, = dashed blue */
 body.touch .daystrip .sd{min-width:50px;padding:6px 4px}
 .shiftpill.k-day.on i{background:#f4a62a}.shiftpill.k-night.on i,.shiftpill.k-admit.on i{background:#5b6bd6}.shiftpill.k-24h.on i{background:#d93025}
 #newDayBtn.now{background:#1e8e3e;border-color:#1e8e3e}
@@ -2256,7 +2257,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '432';
+const APP_VERSION = '433';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -10314,7 +10315,7 @@ function renderDayStrip(){
   const w = rotWorkDate(r), b = state.boardDate, out = [];
   for(let d = r.start, i = 0; d <= r.end && i < 120; d = addDays(d, 1), i++){
     const k = rotDay(r, d), dt = new Date(toUTC(d)), lab = dt.toLocaleDateString(undefined, {weekday:'short', timeZone:'UTC'}).slice(0, 2) + ' ' + dt.getUTCDate();
-    out.push(`<button type="button" class="sd ${k ? 'b-' + k.base : 'off'} ${d === b ? 'cur' : ''} ${d < b ? 'past' : ''} ${d === w ? 'today' : ''}" data-sd="${d}" title="${esc(fmtNoYear(d))} — ${k ? esc(k.label + (k.roleLabel ? ' · ' + k.roleLabel : '') + ' · ' + k.start + '–' + k.end) : 'Off'}${d === b ? ' (this board)' : ''}">${lab}<i>${k ? esc(k.roleLabel ? k.roleLabel.replace(/^Tisch |^Night /, '') : k.label) : 'Off'}</i></button>`);
+    out.push(`<button type="button" class="sd ${k ? 'b-' + k.base : 'off'} ${d === b && b !== w ? 'cur' : ''} ${d < w ? 'past' : ''} ${d === w ? 'today' : ''}" data-sd="${d}" title="${esc(fmtNoYear(d))} — ${k ? esc(k.label + (k.roleLabel ? ' · ' + k.roleLabel : '') + ' · ' + k.start + '–' + k.end) : 'Off'}${d === w ? ' · today' : ''}${d === b && b !== w ? ' · the board is still on this day' : ''}">${lab}<i>${k ? esc(k.roleLabel ? k.roleLabel.replace(/^Tisch |^Night /, '') : k.label) : 'Off'}</i></button>`);
   }
   el.innerHTML = `<span class="sdname">${esc(r.icon || '')} ${esc(r.name)}</span><div class="sdrow">${out.join('')}</div><button type="button" class="btn sm" data-sdedit>Edit schedule</button>`;
 }
@@ -10484,6 +10485,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:433, d:'2026-12-20', items:['Shift strip: <b>today</b> is now the date from the clock — solid green outline with “today” under it, even on a day off. If the board is still on an earlier day it gets a faint dashed outline, and earlier days dim from today rather than from the board’s date.']},
   {v:432, d:'2026-12-20', items:['Rounds: <b>Focus</b> view retired — Rounds is the Classic view again.', '<b>AM rounds</b> now starts with an <b>EDD</b> box: re-confirm (or change) the EDD each morning — tap <b>Confirm</b>, or just edit the date. Then Vitals, I/O, FSG, Lab rev, Imaging, Last BM.', '<b>PM rounds</b> is just Visit, Note, Attest, Lab Ord, Handoff, Ord Rev, Proc and <b>T&amp;S</b> (moved from AM). Avatar, Diet, DVT PPx and Consults stay in At a glance; <b>Disposition</b> moved to Dispo.', '<b>Services</b>: one-tap HHA, MLTC, Dialysis (several at once; you can still type anything).', 'Rounds header tidied into two rows — bed, acuity, intern · HD and progress on top; EDD and Problems underneath.']},
   {v:431, d:'2026-12-19', items:['Proc: procedures whose date has passed move to a <b>Past procedures</b> list at the bottom of the pop-up (newest first, ✕ to remove one), so the editable list only holds what’s coming up.']},
   {v:430, d:'2026-12-19', items:['Lab Ord: time chips stay in the <b>order you tap them</b> — e.g. “9 pm, 9 am” for tonight’s then tomorrow morning’s labs (they were re-sorted to 9 am, 9 pm).']},
