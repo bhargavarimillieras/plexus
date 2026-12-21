@@ -1384,6 +1384,7 @@ kbd{font:600 11px ui-monospace,Menlo,monospace;border:1px solid var(--line2);bor
 .incbed{white-space:nowrap}.incbed input.cell{width:96px;text-transform:uppercase}.incbed input.cell::placeholder{text-transform:none}.incbed input.cell:disabled{background:transparent}.incunk{font-size:12px;margin-left:6px;color:var(--muted);white-space:nowrap}.incprob{min-width:180px}
 .incorig{min-width:150px}.incorig .incsub{display:block;margin-top:4px;width:100%;min-width:150px;box-sizing:border-box}.incck{text-align:center}.incck label{display:inline-flex;gap:6px;align-items:center;font-size:12px;color:#188038;font-weight:700}
 .incck input{width:20px;height:20px}
+.ptdecl{flex-wrap:wrap}.ptdecl .ptxlist{flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.ptxchip{display:inline-flex;align-items:center;gap:2px;background:#FEEFE3;color:#B06000;border-radius:10px;padding:1px 4px 1px 8px;font-size:12px;font-weight:600}.ptxchip .ib{font-size:11px;padding:0 3px}
 .inchoc{min-width:150px;text-align:center}.incho{min-width:150px}.incho.ok{background:#E6F4EA;color:#137333;font-weight:600}.incho.nr{background:#FEEFE3;color:#B06000;font-weight:600}.incho.pend{background:#FEF7E0;color:#8D6E00;font-weight:600}.incho.na{background:#F1F3F4;color:#5F6368}
 .increm{font-size:11px;color:#B06000;font-weight:600;margin-top:3px}.inchoc .lnk{display:block;margin:3px auto 0;background:none;border:0;cursor:pointer}.incarr{white-space:nowrap;text-align:center}.incarr .ib{margin-left:6px;opacity:.6}
 .pop{position:fixed;z-index:50;background:var(--panel);border:1px solid var(--line2);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:10px;width:280px;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain}
@@ -2198,7 +2199,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '439';
+const APP_VERSION = '440';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -2645,7 +2646,10 @@ function ioText(c){ if(!c) return ''; const n = ioNet(c), g = ioNum(c.goal) ? ' 
   if(n !== null) return `In ${ioVol(c.in)} · Out ${ioVol(c.out)} · Net ${ioSigned(n)}${g}`;
   if(!ioNum(c.in) && !ioNum(c.out)) return g.replace(/^ · /, '');
   return [ioNum(c.in) && `In ${ioVol(c.in)}`, ioNum(c.out) && `Out ${ioVol(c.out)}`].filter(Boolean).join(' · ') + g; }
-const PTOT = new Set(['pt', 'ot']);   // PT / OT: a recommendation plus a “last seen” date (cell.d)
+const PTOT = new Set(['pt', 'ot']);
+// v440: PT/OT came by but the patient declined — dates kept in cell.x (newest last)
+const ptDecl = c => (Array.isArray(c && c.x) ? c.x.filter(isISO) : []).slice().sort();
+const ptDeclHTML = L => L.length ? L.slice().reverse().map(d => `<span class="ptxchip">${esc(fmtShort(d))}<button type="button" class="ib" data-ptxdel="${d}" title="Remove">✕</button></span>`).join('') : '<span class="muted small">None</span>';   // PT / OT: a recommendation plus a “last seen” date (cell.d)
 // v392: the T&S date is its EXPIRY date (as printed by the blood bank) — red once that date has passed, light orange on the day it expires
 const tsExpired = t => isISO(t) && t < state.boardDate;
 const tsSoon = t => isISO(t) && t === state.boardDate;   // expires today → redraw with the next labs
@@ -3874,6 +3878,7 @@ function cellHTML0(cell, col, kind, id, ri, ci, ro){
   if(col.type === 'date' && isISO(txt)) txt = fmtShort(txt);
   if(col.k === 'ts' && cell.t === 'Ordered'){ txt = 'Ordered'; ocls = 'ts-ord'; }
   if(PTOT.has(col.k) && isISO(cell.d)) txt = (txt ? txt + ' · ' : 'Seen ') + fmtShort(cell.d);
+  if(PTOT.has(col.k)){ const xl = ptDecl(cell), xd = xl[xl.length - 1]; if(xd && !(isISO(cell.d) && cell.d >= xd)) txt = (txt ? txt + ' · ' : '') + 'Declined ' + fmtShort(xd); }
   if(col.type === 'choice' && txt){ const o = optOf(col, col.k === 'diet' ? dietParse(txt).base : txt); if(o && o.color) ocls = `oc oc-${o.color}`; }
   const cnote = NOTE_CHOICE.has(col.k) && cell.n ? cell.n : '';
   const title = statusy ? [col.h, st ? st.label : 'Not started', cell.t ? `— ${cell.t}` : ''].join(' ') : `${col.h}${cell.t ? ': '+cell.t : ''}${cnote ? ' — ' + cnote : ''}`;
@@ -4937,6 +4942,7 @@ function closePop(commit=true){
     if(dm && r && dm.dataset.val !== (r.cells[p.k].t || '')) setCell(p.kind, p.id, p.k, {t:dm.dataset.val});
     const scr = p.el.querySelector('[data-scr]'); if(scr && r && p.kind === 'p'){ const v = scr.value.replace(/\s+$/, ''); if(v !== (r.scratch || '')){ clearTimeout(talkT); mutate(() => { const q = rowOf('p', p.id); if(q){ q.scratch = v; q.scratchAt = v ? localISO() : ''; } }, {label:`Scratchpad — ${r.bed || 'patient'}`, cat:'rounds'}); } }
     const cno = p.el.querySelector('[data-cnote]'); if(cno && r){ const v = cno.value.trim(); if(v !== (r.cells[p.k].n || '')) setCell(p.kind, p.id, p.k, {n:v}); }
+    const pxw = p.el.querySelector('.ptdecl'); if(pxw && r){ const L = JSON.parse(pxw.dataset.x || '[]'); if(JSON.stringify(L) !== JSON.stringify(ptDecl(r.cells[p.k]))) setCell(p.kind, p.id, p.k, {x:L}); }
     const ptd = p.el.querySelector('[data-ptd]'); if(ptd && r){ const v = isISO(ptd.value) ? ptd.value : ''; if(v !== (r.cells[p.k].d || '')) setCell(p.kind, p.id, p.k, {d:v}); }
     const pd = p.el.querySelector('[data-procd]');
     const ioIn = p.el.querySelector('[data-ioin]');
@@ -5000,7 +5006,9 @@ function openPop(cellEl, focusEditor=false){
       ${cell.t && !optOf(col, cell.t) ? `<div class="muted" style="font-size:11px;margin-top:4px">Current value “${esc(cell.t)}” isn't in the list.</div>` : ''}</div>`;
     if(NOTE_CHOICE.has(col.k)) body += `<div class="ed cnote"><input type="text" data-cnote value="${esc(cell.n || '')}" placeholder="Comment (optional) — e.g. hold for IR in AM, SCDs on" maxlength="160" autocomplete="off" enterkeyhint="done"></div>`;
     if(col.k === 'sw' && kind === 'p') body += `<div class="idtpop"><button type="button" class="btn sm primary" data-idt="${id}">🗣 IDT talking points</button><button type="button" class="btn sm" data-idtall>Whole team →</button></div>`;
-    if(PTOT.has(col.k)) body += `<div class="ed ptseen"><label>Last seen</label><input type="date" data-ptd value="${esc(isISO(cell.d) ? cell.d : '')}" max="${state.boardDate}"><button class="btn sm" data-ptdtoday>Today</button></div>`;
+    if(PTOT.has(col.k)) body += `<div class="ed ptseen"><label>Last seen</label><input type="date" data-ptd value="${esc(isISO(cell.d) ? cell.d : '')}" max="${state.boardDate}"><button class="btn sm" data-ptdtoday>Today</button></div>
+      <div class="ed ptseen ptdecl" data-x='${esc(JSON.stringify(ptDecl(cell)))}'><label>Pt declined</label><input type="date" data-ptx value="" max="${state.boardDate}"><button class="btn sm" data-ptxtoday>+ Today</button><button class="btn sm" data-ptxadd hidden>Add</button>
+        <div class="ptxlist">${ptDeclHTML(ptDecl(cell))}</div></div>`;
     body += OPTADD_HTML;
   } else if(col.type === 'io'){
     const iol = ioLog(cell).slice().reverse();
@@ -5085,6 +5093,7 @@ function openPop(cellEl, focusEditor=false){
   const edEl = el.querySelector('[data-ed]');
   const finish = patch => { const p = pop; pop = null; p.el.remove(); setCell(kind,id,k,patch); };
   el.addEventListener('mousedown', e => e.stopPropagation());
+  el.addEventListener('change', e => { if(e.target.matches && e.target.matches('[data-ptx]') && isISO(e.target.value)) el.querySelector('[data-ptxadd]').click(); });   // v440: picking a declined date adds it
   el.addEventListener('click', e => {
     const b = e.target.closest('button'); if(!b) return;
     if(b.dataset.s){ finish(edEl ? {s:b.dataset.s, t:edEl.value} : {s:b.dataset.s}); return; }
@@ -5092,6 +5101,10 @@ function openPop(cellEl, focusEditor=false){
       const mods = on ? [...cur.mods, m] : cur.mods.filter(x => x !== m); dm.dataset.val = dietJoin(cur.base, mods);
       b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.textContent = (on ? '✓ ' : '') + m; return; }
     if(b.hasAttribute('data-ptdtoday')){ el.querySelector('[data-ptd]').value = state.boardDate; return; }
+    if(b.hasAttribute('data-ptxtoday') || b.hasAttribute('data-ptxadd') || b.dataset.ptxdel){ const w = el.querySelector('.ptdecl'); let L = JSON.parse(w.dataset.x || '[]');
+      if(b.dataset.ptxdel) L = L.filter(d => d !== b.dataset.ptxdel);
+      else { const v = b.hasAttribute('data-ptxtoday') ? state.boardDate : el.querySelector('[data-ptx]').value; if(!isISO(v)){ el.querySelector('[data-ptx]').focus(); return; } if(!L.includes(v)) L.push(v); L.sort(); el.querySelector('[data-ptx]').value = ''; }
+      w.dataset.x = JSON.stringify(L); w.querySelector('.ptxlist').innerHTML = ptDeclHTML(L); return; }
     if(b.hasAttribute('data-optaddshow')){ const r = el.querySelector('.optaddrow'); r.hidden = false; b.hidden = true; const i = r.querySelector('[data-optnew]'); i.focus();
       i.addEventListener('keydown', ev => { if(ev.key === 'Enter'){ ev.preventDefault(); ev.stopPropagation(); el.querySelector('[data-optadd]').click(); } }); return; }
     if(b.hasAttribute('data-optadd')){ const i = el.querySelector('[data-optnew]'), lab = i.value.trim(); if(!lab){ i.focus(); return; }
@@ -5099,7 +5112,7 @@ function openPop(cellEl, focusEditor=false){
       if(!ex){ mutate(() => { const cols = state.settings.columns; cols[col.k] = {...(cols[col.k] || {}), opts:[...colCfg(col.k).opts.map(o => ({...o})), O(lab)]}; }, {render:false, label:`${col.h}: added “${lab}” to the list`, cat:'system'}); toast(`“${lab}” added to ${col.h} — it'll be there for every patient`); }
       const dm = el.querySelector('.dmods'); finish({t:dm ? dietJoin(ex ? ex.label : lab, dietParse(dm.dataset.val).mods) : (ex ? ex.label : lab)}); return; }
     if(b.dataset.o !== undefined){ const dm = el.querySelector('.dmods'), pd = el.querySelector('[data-ptd]'); const patch = {t:dm ? dietJoin(b.dataset.o, dietParse(dm.dataset.val).mods) : b.dataset.o};
-      if(pd) patch.d = isISO(pd.value) ? pd.value : ''; const cno = el.querySelector('[data-cnote]'); if(cno) patch.n = cno.value.trim(); finish(patch); return; }
+      if(pd) patch.d = isISO(pd.value) ? pd.value : ''; const pxw = el.querySelector('.ptdecl'); if(pxw) patch.x = JSON.parse(pxw.dataset.x || '[]'); const cno = el.querySelector('[data-cnote]'); if(cno) patch.n = cno.value.trim(); finish(patch); return; }
     if(b.hasAttribute('data-clear')){ finish(edEl ? {s:'', t:edEl.value} : {s:''}); return; }
     if(b.dataset.pday !== undefined) return;
     if(b.hasAttribute('data-clearval') && col.type === 'scratch'){ const sc = el.querySelector('[data-scr]'); if(sc) sc.value = ''; closePop(true); return; }   // Clear empties the scratchpad
@@ -10321,6 +10334,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:440, d:'2026-12-21', items:['PT / OT: new <b>Pt declined</b> line in the pop-up — log the date(s) the therapist came by but the patient declined (<b>+ Today</b> or pick a date). The cell shows “Declined 12/21” until they’re actually seen; every attempt stays listed in the pop-up.']},
   {v:439, d:'2026-12-21', items:['🛬 Incoming: new <b>Handoff received?</b> column — Complete, Called - No Response, Pending, N/A. Picking <b>Called - No Response</b> pops up a call-back task (reminder in <b>30 min</b> by default — change it if you like); the time shows under the choice. When the patient arrives, the task moves with them.']},
   {v:438, d:'2026-12-21', items:['Admissions: the <b>Diet</b> picker now matches the Census one exactly — the same diet list (no extra N/A) plus the same modifiers (Kosher, Halal, Mod Con, Fluid Restriction). Whatever you pick still flows to the Census.']},
   {v:437, d:'2026-12-21', items:['New consult option: <b>Glycemic</b> — on Tisch / Kimmel boards only.']},
