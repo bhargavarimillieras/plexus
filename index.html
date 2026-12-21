@@ -2196,7 +2196,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '437';
+const APP_VERSION = '438';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -4553,31 +4553,40 @@ function admitCtl(a, k){
   if(ADMIT_COLMAP[k].check){ const on = a.cells[k].t === 'Yes', tmr = k === 'visit' && !isHold(a) ? asgTimerHTML(a) : '';
     return `<td class="socell${tmr ? ' vcell' : ''}"><label class="sobox ${on ? 'on' : ''}" title="${esc(ADMIT_COLMAP[k].h)}: ${on ? 'done — click to undo' : 'not done'}"><input type="checkbox" data-field="acell:${k}" data-kind="a" data-id="${a.id}" ${on ? 'checked' : ''}><span>${on ? '✓' : ''}</span></label>${tmr}</td>`; }
   const cfg = admitCfg(k), v = a.cells[k].t;
-  const list = withNA(cfg.opts.map(o => o.label)); if(v && !list.includes(v)) list.unshift(v);
-  const o = optOf(cfg, v);
+  const list = admitOpts(k, v);
+  const o = optOf(cfg, aDiet(k) ? dietParse(v).base : v);
   // v348: a colored tile like the census status cells — tap for numbered choices, or type 1–${list.length} while it's focused
   return `<td class="${v === 'N/A' ? 'na' : o && o.color ? 'oc oc-'+o.color : ''}" style="min-width:${cfg.from ? 128 : 112}px"><button type="button" class="atile" data-field="acell:${k}" data-kind="a" data-id="${a.id}" data-apick="${k}" title="${esc(cfg.h)}: ${esc(v || 'not set')} — tap to change, or type 1–${list.length}">${v ? esc(v) : '<span class="atph">—</span>'}</button></td>`;
 }
 const OC_HEX = {green:'#34A853', yellow:'#FBBC04', orange:'#FB8C00', red:'#EA4335', blue:'#4285F4', purple:'#9900FF', teal:'#12B5CB', pink:'#E91E63', grey:'#9AA0A6', gray:'#9AA0A6'};
-function admitOpts(k, v){ const cfg = admitCfg(k), list = withNA(cfg.opts.map(o => o.label)); if(v && !list.includes(v)) list.unshift(v); return list.map(x => { const o = optOf(cfg, x); return {label:x, hex:x === 'N/A' ? '#999999' : o && o.color ? (OC_HEX[o.color] || '#9AA0A6') : '#9AA0A6'}; }); }
+// v438: Admissions Diet uses the Census Diet list exactly — same core diets (no extra N/A), same modifiers (Kosher, Halal…)
+const aDiet = k => (ADMIT_COLMAP[k] || {}).from === 'diet';
+const aCur = (k, v) => aDiet(k) ? dietParse(v).base : v;
+function admitPick(id, k, label){ const r = rowOf('a', id); if(!r) return; admitSet(id, k, aDiet(k) && label ? dietJoin(label, dietParse(r.cells[k].t).mods) : label); }
+function admitOpts(k, v){ const cfg = admitCfg(k), cur = aCur(k, v), list = aDiet(k) ? cfg.opts.map(o => o.label) : withNA(cfg.opts.map(o => o.label)); if(cur && !list.includes(cur)) list.unshift(cur); return list.map(x => { const o = optOf(cfg, x); return {label:x, hex:x === 'N/A' ? '#999999' : o && o.color ? (OC_HEX[o.color] || '#9AA0A6') : '#9AA0A6'}; }); }
 function admitSet(id, k, val){ const r = rowOf('a', id); if(!r || (r.cells[k].t || '') === val) return; const from = ADMIT_COLMAP[k].from;
   mutate(() => { r.cells[k].t = val; const p = patientOfAdmit(r); if(from && p) p.cells[from].t = val; }, {label:`${r.bed || 'Admission'}: ${ADMIT_COLMAP[k].h} → ${val || 'cleared'}`}); }
 let aPop = null;
 function closeAPop(){ if(aPop){ aPop.remove(); aPop = null; } }
 function openAPop(btn){ closeAPop(); const id = btn.dataset.id, k = btn.dataset.apick, r = rowOf('a', id); if(!r) return; const v = r.cells[k].t || '', L = admitOpts(k, v);
   aPop = document.createElement('div'); aPop.className = 'pop apop';
-  aPop.innerHTML = `<h4>${esc(ADMIT_COLMAP[k].h)} <span class="muted">· ${esc(r.bed || 'admission')}</span></h4><div class="chips">${L.map((x, i) => `<button type="button" class="chip ${x.label === v ? 'on' : ''}" data-aval="${esc(x.label)}"><i style="background:${x.hex};color:#fff">${i + 1}</i>${esc(x.label)}</button>`).join('')}</div>
+  aPop.innerHTML = `<h4>${esc(ADMIT_COLMAP[k].h)} <span class="muted">· ${esc(r.bed || 'admission')}</span></h4><div class="chips">${L.map((x, i) => `<button type="button" class="chip ${x.label === aCur(k, v) ? 'on' : ''}" data-aval="${esc(x.label)}"><i style="background:${x.hex};color:#fff">${i + 1}</i>${esc(x.label)}</button>`).join('')}</div>
+    ${aDiet(k) ? (() => { const dp = dietParse(v); return `<div class="dmods"><div class="dmh">Modifiers</div><div class="dmrow">${DIET_MODS.map(m => `<button type="button" class="dmod ${dp.mods.includes(m) ? 'on' : ''}" data-amod="${esc(m)}" aria-pressed="${dp.mods.includes(m)}">${dp.mods.includes(m) ? '✓ ' : ''}${esc(m)}</button>`).join('')}</div></div>`; })() : ''}
     <div class="row2"><button type="button" class="btn sm" data-aval="">Clear</button><span class="muted small">Keys 1–${L.length} · Esc closes</span></div>`;
   document.body.appendChild(aPop); const b = btn.getBoundingClientRect(), w = aPop.offsetWidth, h = aPop.offsetHeight;
   aPop.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, b.left)) + 'px'; aPop.style.top = (b.bottom + h + 8 > window.innerHeight ? Math.max(8, b.top - h - 6) : b.bottom + 6) + window.scrollY + 'px';
   aPop._btn = btn; aPop._k = k; aPop._id = id; aPop._L = L;
-  aPop.addEventListener('click', e => { const c = e.target.closest('[data-aval]'); if(!c) return; const val = c.dataset.aval; closeAPop(); admitSet(id, k, val); refocusA(id, k); }); }
+  aPop.addEventListener('click', e => {
+    const md = e.target.closest('[data-amod]');
+    if(md){ const r = rowOf('a', id); if(!r) return; const dp = dietParse(r.cells[k].t), m = md.dataset.amod, mods = dp.mods.includes(m) ? dp.mods.filter(x => x !== m) : [...dp.mods, m];
+      closeAPop(); admitSet(id, k, dietJoin(dp.base, mods)); const nb = document.querySelector(`#admitGrid [data-apick="${k}"][data-id="${id}"]`); if(nb) openAPop(nb); return; }
+    const c = e.target.closest('[data-aval]'); if(!c) return; const val = c.dataset.aval; closeAPop(); admitPick(id, k, val); refocusA(id, k); }); }
 const refocusA = (id, k) => setTimeout(() => { const n = document.querySelector(`#admitGrid [data-apick="${k}"][data-id="${id}"]`); if(n) n.focus(); }, 30);
 document.addEventListener('click', e => { const t = e.target.closest('#admitGrid [data-apick]'); if(t){ e.preventDefault(); if(aPop && aPop._btn === t){ closeAPop(); return; } openAPop(t); return; } if(aPop && !e.target.closest('.apop')) closeAPop(); });
 document.addEventListener('keydown', e => { const t = document.activeElement && document.activeElement.closest && document.activeElement.closest('#admitGrid [data-apick]');
   if(e.key === 'Escape' && aPop){ e.preventDefault(); closeAPop(); return; }
   if(!t || e.ctrlKey || e.metaKey || e.altKey) return; const n = +e.key; const L = admitOpts(t.dataset.apick, (rowOf('a', t.dataset.id) || {cells:{}}).cells[t.dataset.apick]?.t || '');
-  if(n >= 1 && n <= L.length){ e.preventDefault(); closeAPop(); admitSet(t.dataset.id, t.dataset.apick, L[n - 1].label); refocusA(t.dataset.id, t.dataset.apick); }
+  if(n >= 1 && n <= L.length){ e.preventDefault(); closeAPop(); admitPick(t.dataset.id, t.dataset.apick, L[n - 1].label); refocusA(t.dataset.id, t.dataset.apick); }
   else if((e.key === 'Backspace' || e.key === 'Delete')){ e.preventDefault(); closeAPop(); admitSet(t.dataset.id, t.dataset.apick, ''); refocusA(t.dataset.id, t.dataset.apick); }
   else if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openAPop(t); } }, true);
 function phaseCell(a){
@@ -10293,6 +10302,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:438, d:'2026-12-21', items:['Admissions: the <b>Diet</b> picker now matches the Census one exactly — the same diet list (no extra N/A) plus the same modifiers (Kosher, Halal, Mod Con, Fluid Restriction). Whatever you pick still flows to the Census.']},
   {v:437, d:'2026-12-21', items:['New consult option: <b>Glycemic</b> — on Tisch / Kimmel boards only.']},
   {v:436, d:'2026-12-20', items:['<b>Next up</b> when everyone is at cap (each intern at their own cap, or the team at its cap): it now goes to the intern with <b>discharges expected today</b> — most DCs first — marked “NEXT UP · DC today”. If nobody has a discharge today, no one is shown as next up.']},
   {v:435, d:'2026-12-20', items:['Census: when you type a bed number, that patient <b>slides into bed order</b> right away — no more View → Sort by bed after adding someone. Only that row moves; the rest of your order stays put.']},
