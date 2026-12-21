@@ -1383,7 +1383,9 @@ kbd{font:600 11px ui-monospace,Menlo,monospace;border:1px solid var(--line2);bor
 .incscroll{overflow-x:auto}.incg{width:100%}.incg th{font-size:12px;padding:4px 8px;white-space:nowrap}.incg td{padding:4px 6px;vertical-align:middle}
 .incbed{white-space:nowrap}.incbed input.cell{width:96px;text-transform:uppercase}.incbed input.cell::placeholder{text-transform:none}.incbed input.cell:disabled{background:transparent}.incunk{font-size:12px;margin-left:6px;color:var(--muted);white-space:nowrap}.incprob{min-width:180px}
 .incorig{min-width:150px}.incorig .incsub{display:block;margin-top:4px;width:100%;min-width:150px;box-sizing:border-box}.incck{text-align:center}.incck label{display:inline-flex;gap:6px;align-items:center;font-size:12px;color:#188038;font-weight:700}
-.incck input{width:20px;height:20px}.incarr{white-space:nowrap;text-align:center}.incarr .ib{margin-left:6px;opacity:.6}
+.incck input{width:20px;height:20px}
+.inchoc{min-width:150px;text-align:center}.incho{min-width:150px}.incho.ok{background:#E6F4EA;color:#137333;font-weight:600}.incho.nr{background:#FEEFE3;color:#B06000;font-weight:600}.incho.pend{background:#FEF7E0;color:#8D6E00;font-weight:600}.incho.na{background:#F1F3F4;color:#5F6368}
+.increm{font-size:11px;color:#B06000;font-weight:600;margin-top:3px}.inchoc .lnk{display:block;margin:3px auto 0;background:none;border:0;cursor:pointer}.incarr{white-space:nowrap;text-align:center}.incarr .ib{margin-left:6px;opacity:.6}
 .pop{position:fixed;z-index:50;background:var(--panel);border:1px solid var(--line2);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:10px;width:280px;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain}
 .pop h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted)}
 .pop h4 b{color:var(--ink)}
@@ -2196,7 +2198,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '438';
+const APP_VERSION = '439';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -6170,6 +6172,19 @@ const incList = () => state.incoming || [];
 const incBeds = () => incList().map(r => r.unk || !r.bed ? '?' : r.bed).join(', ');
 const incLinkHTML = cls => { const n = incList().length; return n ? `<a href="#" data-goinc class="${cls}" title="Not here yet — tap to open Incoming on the Admissions tab">🛬 ${n} incoming <span class="incbeds">(${esc(incBeds())})</span> →</a>` : ''; };
 document.addEventListener('click', e => { const g = e.target.closest('[data-goinc]'); if(!g) return; e.preventDefault(); e.stopPropagation(); ovGoTab('admits'); setTimeout(() => { const w = $('#incomingWrap'); if(w && !w.hidden) w.scrollIntoView({block:'nearest', behavior:'smooth'}); }, 60); }, true);
+// v439: Incoming “Handoff received?” — Called - No Response offers a 30-min call-back task
+const INC_HO = [['Complete','ok'], ['Called - No Response','nr'], ['Pending','pend'], ['N/A','na']];
+const incHoSel = r => `<select class="cell incho ${(INC_HO.find(x => x[0] === r.handoff) || [,''])[1]}" data-inf="handoff" aria-label="Handoff received?"><option value=""></option>${INC_HO.map(([o]) => `<option${r.handoff === o ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+const incName = r => [r.unk || !r.bed ? '' : r.bed, r.problem].filter(Boolean).join(' · ') || 'incoming patient';
+function incCallback(id){ const r = rowOf('i', id); if(!r) return;
+  modal(`<h3>📞 No answer — call back?</h3><p class="muted small">Makes a to-do for <b>${esc(incName(r))}</b>. Plexus will remind you when it’s due.</p>
+    <label class="f">Task</label><input id="icbT" value="${esc(`Re-call for handoff — incoming ${incName(r)}`)}" maxlength="160" style="width:100%;box-sizing:border-box">
+    <label class="f">Remind me in</label><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input type="number" id="icbM" min="1" max="240" value="30" style="width:80px"> <span class="muted">minutes</span>${[15,30,60].map(m => `<button type="button" class="btn sm" data-icbm="${m}">${m} min</button>`).join('')}</div>`,
+    [['Not now'], ['Create task', 'primary', () => { const txt = ($('#icbT').value || '').trim(), mins = Math.max(1, Math.min(240, Math.round(+$('#icbM').value || 30))); if(!txt) return;
+      const due = localISO(new Date(Date.now() + mins * 60000));
+      mutate(() => { state.todos.push({id:uid(), pid:null, aid:'', inc:id, bed:r.unk ? '' : (r.bed || ''), team:'', text:txt, due, done:false, doneAt:'', result:'', series:'', every:0, src:'incoming', pri:'', createdAt:localISO()}); }, {label:`Call-back task for ${incName(r)} at ${hhmmOf(due)}`});
+      toast(`⏰ Reminder set for ${hhmmOf(due)}`); }]],
+    m => { m.addEventListener('click', e => { const b = e.target.closest('[data-icbm]'); if(b){ m.querySelector('#icbM').value = b.dataset.icbm; } }); setTimeout(() => { const i = m.querySelector('#icbT'); if(i){ i.focus(); i.select(); } }, 50); }); }
 const INC_SUB = {'OSH Transfer':['osh', 'Sending hospital'], 'Internal Transfer':['fromBed', 'Current bed']};
 function renderIncoming(){ const W = $('#incomingWrap'); if(!W) return; const L = state.incoming || [];
   if(!L.length){ W.innerHTML = ''; W.hidden = true; return; } W.hidden = false;
@@ -6180,16 +6195,18 @@ function renderIncoming(){ const W = $('#incomingWrap'); if(!W) return; const L 
       <td class="incorig">${selHTML('origin', r.origin, ORIGIN_OPTS, {kind:'i', id:r.id}).replace('<select', '<select data-inf="origin"')}${sub ? `<input class="cell incsub" data-inf="${sub[0]}" value="${esc(r[sub[0]] || '')}" placeholder="${sub[1]}" autocomplete="off">` : ''}</td>
       <td>${selHTML('method', r.method, METHOD_OPTS, {kind:'i', id:r.id}).replace('<select', '<select data-inf="method"')}</td>
       <td class="incck"><label><input type="checkbox" data-inf="chart" ${r.chart ? 'checked' : ''}><span>${r.chart ? 'Done' : ''}</span></label></td>
+      <td class="inchoc">${incHoSel(r)}${r.handoff === 'Called - No Response' ? (() => { const t = state.todos.find(x => x.inc === r.id && !x.done); return t ? `<div class="increm" title="${esc(t.text)}">⏰ ${hhmmOf(t.due)}</div>` : `<button type="button" class="lnk small" data-inccb="${r.id}">+ call-back reminder</button>`; })() : ''}</td>
       <td class="incarr"><button type="button" class="btn sm primary" data-incarr="${r.id}" title="They’re on the floor — move to Admissions and start the Visit clock">🛏 Arrived</button><button type="button" class="ib" data-incdel="${r.id}" title="Remove (cancelled / went elsewhere)">✕</button></td></tr>`; };
   W.innerHTML = `<div class="inccard"><div class="inchd"><b>🛬 Incoming</b><span class="muted small">${L.length} · admissions &amp; transfers to your service who haven’t arrived yet — chart-check now; the Visit clock starts when you tap Arrived</span></div>
-    <div class="incscroll"><table class="grid incg"><thead><tr><th class="l">Assigned bed</th><th class="l">Problem</th><th class="l">Origin</th><th class="l">Method</th><th>Chart review</th><th>Patient arrived?</th></tr></thead><tbody>${L.map(row).join('')}</tbody></table></div></div>`; }
+    <div class="incscroll"><table class="grid incg"><thead><tr><th class="l">Assigned bed</th><th class="l">Problem</th><th class="l">Origin</th><th class="l">Method</th><th>Chart review</th><th>Handoff received?</th><th>Patient arrived?</th></tr></thead><tbody>${L.map(row).join('')}</tbody></table></div></div>`; }
 function addIncoming(){ const id = uid(); mutate(() => { (state.incoming = state.incoming || []).push({id, bed:'', unk:false, problem:'', origin:'', method:'', chart:false, createdAt:new Date().toISOString()}); }, {label:'Incoming patient added'});
   toast('Incoming added — fill in the bed when you know it'); renderAdmits(); setTimeout(() => { const i = document.querySelector(`[data-inc="${id}"] [data-inf="bed"]`); if(i) i.focus(); }, 30); }
 function incArrive(id, who){ const r = rowOf('i', id); if(!r) return; const t = new Date(), hm = `${pad(t.getHours())}:${pad(t.getMinutes())}`;
   mutate(() => { const q = rowOf('i', id); if(!q) return;
     const seq = Math.max(0, ...state.admits.filter(x => x.date === state.boardDate && !isHold(x)).map(x => x.seq || 0)) + 1;
-    const a = {id:uid(), seq, createdAt:t.toISOString(), date:state.boardDate, bed:q.unk ? '' : (q.bed || ''), intern:who || '', problem:q.problem || '', origin:q.origin || '', method:q.method || '', team:state.settings.team, timeIn:hm, arrived:hm, timeOut:'', cells:blankCells(ADMIT_COLS), fromOsh:q.osh || '', fromBed:q.fromBed || '', chartReviewed:!!q.chart};
-    state.admits.push(a); if(!typeOf(activeType).admitOnly) state.patients.push(newPatientFromAdmit(a));
+    const a = {id:uid(), seq, createdAt:t.toISOString(), date:state.boardDate, bed:q.unk ? '' : (q.bed || ''), intern:who || '', problem:q.problem || '', origin:q.origin || '', method:q.method || '', team:state.settings.team, timeIn:hm, arrived:hm, timeOut:'', cells:blankCells(ADMIT_COLS), fromOsh:q.osh || '', fromBed:q.fromBed || '', chartReviewed:!!q.chart, handoffRcvd:q.handoff || ''};
+    state.admits.push(a); let np = null; if(!typeOf(activeType).admitOnly){ np = newPatientFromAdmit(a); state.patients.push(np); }
+    state.todos.filter(t => t.inc === id).forEach(t => { t.aid = a.id; if(np){ t.pid = np.id; t.bed = ''; } });
     state.incoming = state.incoming.filter(x => x.id !== id); }, {label:`${r.unk || !r.bed ? 'Incoming patient' : r.bed} arrived — moved to Admissions`});
   toast(`🛏 Arrived ${hm} — in Admissions${typeOf(activeType).admitOnly ? '' : ' and on the census'}; Visit clock started`); ui.admitView = ui.admitView === 'open' ? 'today' : ui.admitView; renderAdmits(); }
 function incArriveFlow(id){ if(!admitAssignOn()) return incArrive(id, ''); const opts = assignOpts();
@@ -6199,8 +6216,10 @@ $('#addIncoming').addEventListener('click', () => addIncoming());
 $('#incomingWrap').addEventListener('change', e => { const f = e.target.closest('[data-inf]'), tr = e.target.closest('[data-inc]'); if(!f || !tr) return; const id = tr.dataset.inc, k = f.dataset.inf;
   const v = f.type === 'checkbox' ? f.checked : k === 'bed' || k === 'fromBed' ? f.value.trim().toUpperCase() : f.value.trim();
   mutate(() => { const q = rowOf('i', id); if(!q) return; q[k] = v; if(k === 'unk' && v) q.bed = ''; if(k === 'origin'){ if(v !== 'OSH Transfer') delete q.osh; if(v !== 'Internal Transfer') delete q.fromBed; } }, {label:`Incoming: ${k} → ${v === true ? 'yes' : v === false ? 'no' : v || 'cleared'}`, render:false});
-  renderIncoming(); if(k === 'origin' && INC_SUB[v]) setTimeout(() => { const i = document.querySelector(`[data-inc="${id}"] .incsub`); if(i) i.focus(); }, 30); });
-$('#incomingWrap').addEventListener('click', e => { const a = e.target.closest('[data-incarr]'), d = e.target.closest('[data-incdel]');
+  renderIncoming(); if(k === 'handoff' && v === 'Called - No Response') incCallback(id);
+  if(k === 'origin' && INC_SUB[v]) setTimeout(() => { const i = document.querySelector(`[data-inc="${id}"] .incsub`); if(i) i.focus(); }, 30); });
+$('#incomingWrap').addEventListener('click', e => { const a = e.target.closest('[data-incarr]'), d = e.target.closest('[data-incdel]'), cb = e.target.closest('[data-inccb]');
+  if(cb){ e.preventDefault(); incCallback(cb.dataset.inccb); return; }
   if(a){ e.preventDefault(); incArriveFlow(a.dataset.incarr); }
   else if(d){ e.preventDefault(); const r = rowOf('i', d.dataset.incdel); mutate(() => { state.incoming = (state.incoming || []).filter(x => x.id !== d.dataset.incdel); }, {label:`Incoming removed${r && r.bed ? ' — ' + r.bed : ''}`}); toast('Incoming removed', true); renderIncoming(); } });
 function addAdmitNow(who){
@@ -10302,6 +10321,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:439, d:'2026-12-21', items:['🛬 Incoming: new <b>Handoff received?</b> column — Complete, Called - No Response, Pending, N/A. Picking <b>Called - No Response</b> pops up a call-back task (reminder in <b>30 min</b> by default — change it if you like); the time shows under the choice. When the patient arrives, the task moves with them.']},
   {v:438, d:'2026-12-21', items:['Admissions: the <b>Diet</b> picker now matches the Census one exactly — the same diet list (no extra N/A) plus the same modifiers (Kosher, Halal, Mod Con, Fluid Restriction). Whatever you pick still flows to the Census.']},
   {v:437, d:'2026-12-21', items:['New consult option: <b>Glycemic</b> — on Tisch / Kimmel boards only.']},
   {v:436, d:'2026-12-20', items:['<b>Next up</b> when everyone is at cap (each intern at their own cap, or the team at its cap): it now goes to the intern with <b>discharges expected today</b> — most DCs first — marked “NEXT UP · DC today”. If nobody has a discharge today, no one is shown as next up.']},
