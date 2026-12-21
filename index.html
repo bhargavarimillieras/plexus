@@ -2196,7 +2196,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '436';
+const APP_VERSION = '437';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -3729,7 +3729,7 @@ function commitGtt(p, r, el){
 }
 /* v309: Consults — services following the patient, each with the date of their last note and a signed-off date */
 const CONS_LIST = [['Anesthesia', 'Anesthesia', 'anes'], ['Cardiology', 'Cards', 'cards'], ['Cardiothoracic Surgery', 'CT Surg', 'ctsurg cts cardiac surgery thoracic surgery'], ['CASAC', 'CASAC', 'casac substance use counselor addiction alcohol'], ['CATCH', 'CATCH', 'catch addiction consult substance use opioid alcohol'], ['EAT', 'EAT', 'eat'], ['Critical Care', 'Critical Care', 'icu micu'], ['Dermatology', 'Derm', 'derm dermatology skin rash'], ['Endocrinology', 'Endocrine', 'endo'], ['ENT', 'ENT', 'otolaryngology ear nose throat'], ['EP', 'EP', 'electrophysiology cardiology arrhythmia'], ['Heart Failure', 'HF', 'chf advanced heart failure cardiology'],
-  ['Gastroenterology', 'GI', 'gi gastro liver'], ['Hepatology', 'Hepatology', 'hep hepatology liver'], ['Transplant Hepatology', 'Tx Hepatology', 'transplant hepatology liver tx hep'], ['Transplant ID', 'Tx ID', 'transplant id infectious disease tx'], ['Transplant Renal', 'Tx Renal', 'transplant renal nephrology kidney tx'], ['Geriatrics', 'Geri', 'geri'], ['Hematology', 'Heme', 'heme'], ['Infectious Disease', 'ID', 'id'], ['Interventional Radiology', 'IR', 'ir radiology'], ['Nephrology', 'Renal', 'renal'], ['Neurology', 'Neuro', 'neuro stroke'],
+  ['Gastroenterology', 'GI', 'gi gastro liver'], ['Glycemic', 'Glycemic', 'glycemic glucose diabetes insulin hyperglycemia endo', 'tisch'], ['Hepatology', 'Hepatology', 'hep hepatology liver'], ['Transplant Hepatology', 'Tx Hepatology', 'transplant hepatology liver tx hep'], ['Transplant ID', 'Tx ID', 'transplant id infectious disease tx'], ['Transplant Renal', 'Tx Renal', 'transplant renal nephrology kidney tx'], ['Geriatrics', 'Geri', 'geri'], ['Hematology', 'Heme', 'heme'], ['Infectious Disease', 'ID', 'id'], ['Interventional Radiology', 'IR', 'ir radiology'], ['Nephrology', 'Renal', 'renal'], ['Neurology', 'Neuro', 'neuro stroke'],
   ['Neurosurgery', 'NSGY', 'nsgy nsx neurosurg'], ['Obstetrics/Gynecology', 'OB/GYN', 'ob gyn obgyn obstetrics gynecology'], ['Oncology', 'Onc', 'onc'], ['Radiation Oncology', 'Rad Onc', 'radonc rad onc radiation oncology xrt rt'], ['Ophthalmology', 'Ophtho', 'ophtho eye'], ['Orthopedics', 'Ortho', 'ortho'],
   ['Pain Management', 'Pain', 'pain'], ['Palliative Care', 'Pall Care', 'pall palliative pc'], ['Plastic Surgery', 'Plastics', 'plastics'], ['PM&R', 'PM&R', 'pmr physiatry rehab'], ['Podiatry', 'Podiatry', 'pod'],
   ['Psychiatry', 'Psych', 'psych cl'], ['Pulmonology', 'Pulm', 'pulm'], ['Pulmonary Hypertension', 'Pulm HTN', 'pulm htn ph pah pulmonary hypertension'], ['Rheumatology', 'Rheum', 'rheum'], ['Surgery', 'Surg', 'surg gen surg acs'], ['Toxicology', 'Tox', 'tox poison'], ['Urology', 'Uro', 'uro gu'], ['Vascular Surgery', 'Vascular', 'vascular vasc surgery vs']]
@@ -3741,7 +3741,7 @@ function extraList(key){ let a = []; try{ a = JSON.parse(localStorage.getItem(`$
 function extraSet(key, list){ const L = [...new Set(list.map(x => String(x).trim()).filter(Boolean))]; try{ localStorage.setItem(`${KEY_PREFIX}.${key}`, JSON.stringify(L)); }catch(e){}
   if(state && state.settings && JSON.stringify(state.settings[key] || []) !== JSON.stringify(L)) mutate(() => { state.settings[key] = L; }, {render:false, label:'Updated your list', cat:'system'}); }
 const consExtra = () => extraList('consExtra').filter(n => !CONS_LIST.some(c => c[0].toLowerCase() === n.toLowerCase()));
-const consAll = () => [...CONS_LIST.map(c => c[0]), ...consExtra()].sort((a, b) => a.localeCompare(b));
+const consAll = () => [...CONS_LIST.filter(c => !c[3] || c[3] === boardSiteK()).map(c => c[0]), ...consExtra()]   /* v437: a 4th entry limits a service to one site (Glycemic → Tisch / KP) */.sort((a, b) => a.localeCompare(b));
 const gttExtra = () => extraList('gttExtra').filter(n => !GTT_GROUPS.some(g => g[1].some(x => x.toLowerCase() === n.toLowerCase())));
 const consItems = cell => (cell && Array.isArray(cell.items)) ? cell.items : [];
 const consActive = cell => consItems(cell).filter(i => !i.off);
@@ -10293,6 +10293,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:437, d:'2026-12-21', items:['New consult option: <b>Glycemic</b> — on Tisch / Kimmel boards only.']},
   {v:436, d:'2026-12-20', items:['<b>Next up</b> when everyone is at cap (each intern at their own cap, or the team at its cap): it now goes to the intern with <b>discharges expected today</b> — most DCs first — marked “NEXT UP · DC today”. If nobody has a discharge today, no one is shown as next up.']},
   {v:435, d:'2026-12-20', items:['Census: when you type a bed number, that patient <b>slides into bed order</b> right away — no more View → Sort by bed after adding someone. Only that row moves; the rest of your order stays put.']},
   {v:434, d:'2026-12-20', items:['<b>Discharge readiness</b>: every discharge now shows what it’s still <b>waiting on</b> — Med Ready, the 4 documents, transport and SW — on its Upcoming-week box (“Ready 5/7” plus the missing items), in a new <b>Waiting on</b> column in the Today / Tomorrow tables, and on the Rounds discharge card.', '<b>☀ 11 AM DBN check</b>: at 11 AM, if any discharge-before-noon is still missing something, Plexus lists them (once a day).', 'Backups: the save icon turns red once it’s been <b>4 hours</b> since your last backup and you’ve edited since; the end-of-shift “back up?” prompt now shows on computers too.', 'Census layout: columns <b>nobody used on this board in the past week</b> are marked “unused”, with one button to hide them all.', 'Under the hood: the retired Focus view’s code is gone (a smaller, quicker file).']},
