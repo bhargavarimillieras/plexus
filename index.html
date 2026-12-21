@@ -2199,7 +2199,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '440';
+const APP_VERSION = '441';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -2657,6 +2657,7 @@ const bmCurrent = c => !isISO(c.t) || daysBetween(c.t, state.boardDate) <= 1 || 
 function isDone(cfg, cell){ if(cfg.type === 'ldt' || cfg.type === 'proc' || cfg.type === 'gtt' || cfg.type === 'cons') return true;
   if(cfg.type === 'date' && cfg.k === 'ts' && tsExpired(cell.t)) return false;    // an expired T&S needs a new one (or N/A)
   if(cfg.type === 'date' && cfg.k === 'bm' && !bmCurrent(cell)) return false;     // an old Last BM needs re-checking each day
+  if(PTOT.has(cfg.k)){ const xl = ptDecl(cell), xd = xl[xl.length - 1]; if(xd && !(isISO(cell.d) && cell.d > xd)) return true; }   // v441: patient declined PT / OT → counts as done
   if(cfg.type === 'choice' && /^pending/i.test(cell.t || '')) return false;
   if(cfg.k === 'edd') return !!cell && cell.cf === state.boardDate;   // v432: EDD re-confirmed this morning
   if(cfg.k === 'vst' && cfg.type === 'choice') return cell.t === 'Complete' || cell.t === 'N/A';   // Deferred / Unavailable still need the visit
@@ -10334,6 +10335,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:441, d:'2026-12-21', items:['PT / OT: a logged <b>Pt declined</b> now counts as <b>done</b> (even if the recommendation still says Pending) — you did your due diligence. If PT/OT later sees the patient, the usual rules apply again.']},
   {v:440, d:'2026-12-21', items:['PT / OT: new <b>Pt declined</b> line in the pop-up — log the date(s) the therapist came by but the patient declined (<b>+ Today</b> or pick a date). The cell shows “Declined 12/21” until they’re actually seen; every attempt stays listed in the pop-up.']},
   {v:439, d:'2026-12-21', items:['🛬 Incoming: new <b>Handoff received?</b> column — Complete, Called - No Response, Pending, N/A. Picking <b>Called - No Response</b> pops up a call-back task (reminder in <b>30 min</b> by default — change it if you like); the time shows under the choice. When the patient arrives, the task moves with them.']},
   {v:438, d:'2026-12-21', items:['Admissions: the <b>Diet</b> picker now matches the Census one exactly — the same diet list (no extra N/A) plus the same modifiers (Kosher, Halal, Mod Con, Fluid Restriction). Whatever you pick still flows to the Census.']},
