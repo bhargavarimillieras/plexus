@@ -2201,7 +2201,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '442';
+const APP_VERSION = '443';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -3025,11 +3025,12 @@ function labTokHM(tok){ const x = String(tok || '').trim().toLowerCase().replace
   if(ap){ if(h < 1 || h > 12) return null; if(ap === 'p' && h < 12) h += 12; if(ap === 'a' && h === 12) h = 0; } else if(h > 23) return null;
   return `${pad(h)}:${pad(mi)}`; }
 const labToks = t => (t || '').split(',').map(x => x.trim()).filter(Boolean);
-const labHMs = cell => cell && cell.t !== 'Lab holiday' ? labToks(cell.t).map(labTokHM).filter(Boolean) : [];
+const labSpec = t => t === 'Lab holiday' || t === 'Discharge';   // v443: “Discharge” (no labs — going home today) works like Lab holiday
+const labHMs = cell => cell && !labSpec(cell.t) ? labToks(cell.t).map(labTokHM).filter(Boolean) : [];
 function labDue(hm){   // the next time this clock time comes round (from the start of the board's shift, if that's still ahead)
   const [h, m] = hm.split(':').map(Number); let base = new Date(); try{ const a = shiftStartDate(); if(a > base) base = new Date(a.getTime() - 3 * 3600e3); }catch(e){}
   const d = new Date(base.getFullYear(), base.getMonth(), base.getDate(), h, m); if(d < base) d.setDate(d.getDate() + 1); return localISO(d); }
-function labCellEdit(p, fn){ const c = p.cells.labord; if(!c) return; let toks = labToks(c.t === 'Lab holiday' ? '' : c.t); toks = fn(toks); c.t = toks.join(', '); if(toks.length) c.c = true; }
+function labCellEdit(p, fn){ const c = p.cells.labord; if(!c) return; let toks = labToks(labSpec(c.t) ? '' : c.t); toks = fn(toks); c.t = toks.join(', '); if(toks.length) c.c = true; }
 const labTaskNew = (p, hm) => ({id:uid(), pid:p.id, aid:'', bed:'', team:'', text:'Labs', due:labDue(hm), done:false, doneAt:'', result:'', series:'', every:0, src:'labord', lab:true, labT:hm, pri:'', createdAt:localISO()});
 function syncLabTasks(prev){
   if(!state || !state.todos || !COLMAP.labord) return;
@@ -3889,7 +3890,7 @@ function cellHTML0(cell, col, kind, id, ri, ci, ro){
   const glyph = st ? `<i class="sglyph" aria-hidden="true">${st.g}</i>` : '';
   if(cnote) txt = (txt ? txt + ' · ' : '💬 ') + cnote;
   const cls = `tc s-${(statusy && cell.s)||'0'} ${ocls} t-${col.type} ${col.size||''} ${glyph && !txt ? 'gonly' : ''}`;
-  return `<div class="${cls}" style="${style}" ${ro ? '' : 'tabindex="0"'} data-kind="${kind}" data-id="${id}" data-col="${col.k}" data-ri="${ri}" data-ci="${ci}" title="${esc(title)}">${col.type === 'checkNote' ? `<span class="cnwrap">${cell.c && cell.t === 'N/A' ? '<span class="box na" data-box="1">N/A</span>' : cell.c && cell.t === 'Lab holiday' ? '<span class="box na hol" data-box="1" title="Lab holiday — no labs planned">🏖 Holiday</span>' : `<span class="box ${cell.c?'on':''}" data-box="1">${cell.c?'✓':''}</span>${cell.t ? `<span class="cntimes">${esc(cell.t)}</span>` : ''}`}</span>` : col.type === 'check' ? (cell.t === 'N/A' ? '<span class="box na">N/A</span>' : `<span class="box ${cell.t?'on':''}">${cell.t?'✓':''}</span>`) : `${glyph}<span class="txt">${esc(txt)}</span>`}</div>`;
+  return `<div class="${cls}" style="${style}" ${ro ? '' : 'tabindex="0"'} data-kind="${kind}" data-id="${id}" data-col="${col.k}" data-ri="${ri}" data-ci="${ci}" title="${esc(title)}">${col.type === 'checkNote' ? `<span class="cnwrap">${cell.c && cell.t === 'N/A' ? '<span class="box na" data-box="1">N/A</span>' : cell.c && cell.t === 'Lab holiday' ? '<span class="box na hol" data-box="1" title="Lab holiday — no labs planned">🏖 Holiday</span>' : cell.c && cell.t === 'Discharge' && col.k === 'labord' ? '<span class="box na hol" data-box="1" title="Discharge today — no labs">🏠 Discharge</span>' : `<span class="box ${cell.c?'on':''}" data-box="1">${cell.c?'✓':''}</span>${cell.t ? `<span class="cntimes">${esc(cell.t)}</span>` : ''}`}</span>` : col.type === 'check' ? (cell.t === 'N/A' ? '<span class="box na">N/A</span>' : `<span class="box ${cell.t?'on':''}">${cell.t?'✓':''}</span>`) : `${glyph}<span class="txt">${esc(txt)}</span>`}</div>`;
 }
 function selHTML(field, val, opts, {blank=true, cls='cell', ro=false, kind, id} = {}){
   const list = [...opts]; if(val && !list.includes(val)) list.unshift(val);
@@ -5046,7 +5047,7 @@ function openPop(cellEl, focusEditor=false){
   } else if(col.type === 'checkNote'){
     body += `<label class="cnrow"><input type="checkbox" data-cn ${cell.c ? 'checked' : ''}> Done</label>
       <div class="ed"><input type="text" data-ed value="${esc(cell.t)}" placeholder="Times, e.g. 9 am, 9 pm"><button class="btn sm" data-now title="Add the current time">+ Now</button></div>
-      ${col.k === 'labord' ? labChipsHTML(cell.t) : ''}<div class="muted" style="font-size:11px;margin-top:5px">Separate rounds with commas. Typing a time ticks the box.${col.k === 'labord' ? ' Tap a time to add or remove it.' : ''}</div>${col.k === 'labord' ? `<button class="btn sm ${cell.c && cell.t === 'Lab holiday' ? 'primary' : ''}" data-labhol style="margin-top:8px;width:100%">🏖 Lab holiday${cell.c && cell.t === 'Lab holiday' ? ' ✓' : ''}</button>` : ''}`;
+      ${col.k === 'labord' ? labChipsHTML(cell.t) : ''}<div class="muted" style="font-size:11px;margin-top:5px">Separate rounds with commas. Typing a time ticks the box.${col.k === 'labord' ? ' Tap a time to add or remove it.' : ''}</div>${col.k === 'labord' ? `${kind === 'p' && (() => { const pr = rowOf('p', id); return pr && (pr.cells.edd && pr.cells.edd.t === state.boardDate || dcBucket(pr) === 'today'); })() || (cell.c && cell.t === 'Discharge') ? `<button class="btn sm ${cell.c && cell.t === 'Discharge' ? 'primary' : ''}" data-labdc style="margin-top:8px;width:100%">🏠 Discharge — no labs${cell.c && cell.t === 'Discharge' ? ' ✓' : ''}</button>` : ''}<button class="btn sm ${cell.c && cell.t === 'Lab holiday' ? 'primary' : ''}" data-labhol style="margin-top:8px;width:100%">🏖 Lab holiday${cell.c && cell.t === 'Lab holiday' ? ' ✓' : ''}</button>` : ''}`;
   } else if(col.type === 'date'){
     body += `<div class="ed"><input type="date" data-ed value="${esc(isISO(cell.t)?cell.t:'')}" ${cell.t==='N/A'?'disabled':''}><button class="btn sm" data-today>Today</button><button class="btn sm ${cell.t==='N/A'?'primary':''}" data-na>N/A</button>${col.k === 'ts' ? `<button class="btn sm ${cell.t==='Ordered'?'primary':''}" data-tsord title="T&amp;S ordered — expiry date not known yet. Pick the date once it’s back.">Ordered</button>` : ''}</div>${col.k === 'ts' && cell.t === 'Ordered' ? '<div class="muted small" style="margin-top:6px">Ordered — pick the expiry date once it’s back.</div>' : ''}`;
     if(col.k === 'bm' && isISO(cell.t) && daysBetween(cell.t, state.boardDate) > 1) body += `<button class="btn sm ${cell.ck === state.boardDate ? 'primary' : ''}" data-bmck style="margin-top:8px;width:100%">${cell.ck === state.boardDate ? '✓ Checked today — still no BM since ' : 'Still no BM since '}${esc(fmtShort(cell.t))} — mark checked</button>`;
@@ -5131,11 +5132,11 @@ function openPop(cellEl, focusEditor=false){
     if(b.hasAttribute('data-labaddgo')){ const ni = el.querySelector('[data-labnew]'), hm = labTokHM(ni.value);
       if(!hm){ toast('Type a time — e.g. 1 pm or 13:00'); ni.focus(); return; }
       if(el.querySelector('[data-labkeep]').checked && !LAB_CHIPS.includes(hm)) labCustomSet([...labCustom(), hm]);
-      let ts = labToks(edEl.value === 'Lab holiday' ? '' : edEl.value); if(!ts.some(x => labTokHM(x) === hm)){ ts.push(labChipLabel(hm)); }   /* v430: kept in the order you tap them (9 pm, then tomorrow's 9 am) */
+      let ts = labToks(labSpec(edEl.value) ? '' : edEl.value); if(!ts.some(x => labTokHM(x) === hm)){ ts.push(labChipLabel(hm)); }   /* v430: kept in the order you tap them (9 pm, then tomorrow's 9 am) */
       edEl.value = ts.join(', '); const cb = el.querySelector('[data-cn]'); if(cb) cb.checked = true; labRe(false); return; }
     if(b.dataset.svc){ const x = b.dataset.svc; let ts = String(edEl.value || '').split(/\s*,\s*/).filter(Boolean); const i = ts.findIndex(t => t.toLowerCase() === x.toLowerCase());
       if(i >= 0) ts.splice(i, 1); else ts.push(x); edEl.value = ts.join(', '); b.classList.toggle('primary', i < 0); return; }
-    if(b.dataset.labchip){ const hm = b.dataset.labchip; let ts = labToks(edEl.value === 'Lab holiday' ? '' : edEl.value); const i = ts.findIndex(x => labTokHM(x) === hm);
+    if(b.dataset.labchip){ const hm = b.dataset.labchip; let ts = labToks(labSpec(edEl.value) ? '' : edEl.value); const i = ts.findIndex(x => labTokHM(x) === hm);
       if(i >= 0) ts.splice(i, 1); else { ts.push(labChipLabel(hm)); }   /* v430: kept in the order you tap them (9 pm, then tomorrow's 9 am) */
       edEl.value = ts.join(', '); b.classList.toggle('on', i < 0); const cb = el.querySelector('[data-cn]'); if(cb) cb.checked = !!ts.length; return; }
     if(b.hasAttribute('data-now')){
@@ -5149,6 +5150,7 @@ function openPop(cellEl, focusEditor=false){
     if(b.hasAttribute('data-gttna')){ finish(cell.t === 'N/A' ? {t:'', items:[], s:''} : {t:'N/A', items:[], s:''}); return; }
     if(b.hasAttribute('data-bmck')){ finish(cell.ck === state.boardDate ? {ck:''} : {ck:state.boardDate}); return; }
     if(b.hasAttribute('data-procna')){ finish(cell.t === 'N/A' ? {t:'', items:[], d:''} : {t:'N/A', items:[], d:''}); return; }
+    if(b.hasAttribute('data-labdc')){ finish(cell.c && cell.t === 'Discharge' ? {c:false, t:''} : {c:true, t:'Discharge'}); return; }
     if(b.hasAttribute('data-labhol')){ finish(cell.c && cell.t === 'Lab holiday' ? {c:false, t:''} : {c:true, t:'Lab holiday'}); return; }
     if(b.dataset.editopts){ closePop(false); columnsEditor(b.dataset.editopts); return; }
     if(b.hasAttribute('data-done')) closePop(true);
@@ -5184,7 +5186,7 @@ function onCellClick(e){
   lastFocus = {kind,id,col};
   if(colOf(kind,col).type === 'checkNote' && e.target.closest('[data-box]')){
     const r = rowOf(kind,id), ticking = !r.cells[col].c;
-    if(r.cells[col].c && r.cells[col].t === 'Lab holiday'){ setCell(kind,id,col,{c:false, t:''}); return; }   // tapping the holiday box clears it
+    if(r.cells[col].c && (r.cells[col].t === 'Lab holiday' || (col === 'labord' && r.cells[col].t === 'Discharge'))){ setCell(kind,id,col,{c:false, t:''}); return; }   // tapping the holiday box clears it
     setCell(kind,id,col,{c: ticking});
     if(ticking){   // ticking the box opens the times field right away
       const el = popAnchor(kind, id, col, c);   // v411: the re-drawn cell in the SAME view (was the first match on the page — in Rounds that's the hidden Census grid, so the pop landed far off)
@@ -10345,6 +10347,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:443, d:'2026-12-22', items:['<b>Lab Ord</b>: patients going home today (EDD today) get a <b>🏠 Discharge — no labs</b> button in the pop-up. Like Lab holiday, it counts as done; tap the box again to clear it.']},
   {v:442, d:'2026-12-22', items:['📚 <b>Tuesday IPT</b> (8–11 AM) on day ward boards — Tisch, Bellevue, VA; not ICU / CCU or nights: Tuesdays are tagged <b>IPT</b> on the shift strip; no backup pop-ups before 11; the DBN check moves to <b>11:30</b>; and Rounds stays on <b>AM catch-up until 1 PM</b> (instead of noon), then switches to PM.']},
   {v:441, d:'2026-12-21', items:['PT / OT: a logged <b>Pt declined</b> now counts as <b>done</b> (even if the recommendation still says Pending) — you did your due diligence. If PT/OT later sees the patient, the usual rules apply again.']},
   {v:440, d:'2026-12-21', items:['PT / OT: new <b>Pt declined</b> line in the pop-up — log the date(s) the therapist came by but the patient declined (<b>+ Today</b> or pick a date). The cell shows “Declined 12/21” until they’re actually seen; every attempt stays listed in the pop-up.']},
