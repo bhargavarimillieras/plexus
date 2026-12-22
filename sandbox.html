@@ -1885,7 +1885,9 @@ body.touch:not(.cmd-open) .toast{bottom:calc(var(--tbarh) + env(safe-area-inset-
 .daystrip .sd i{display:block;font-style:normal;font-size:9.5px;font-weight:600;opacity:.85;white-space:nowrap}
 .sd.b-day{background:#fff1d6;color:#8a5600}.sd.b-night,.sd.b-admit{background:#e7e9fd;color:#2f3aa8}.sd.b-24h{background:#fde4e4;color:#9b1c12}
 @media (prefers-color-scheme: dark){.sd.b-day{background:#3a2c12;color:#f7c96b}.sd.b-night,.sd.b-admit{background:#1f2448;color:#aab3ff}.sd.b-24h{background:#3d1b19;color:#f39a92}}
-.daystrip .sd.past{opacity:.5}.daystrip .sd.today{outline:2.5px solid #1e8e3e;outline-offset:1px;opacity:1;color:var(--ink)}.daystrip .sd.today::after{content:"today";display:block;font-size:8.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:#1e8e3e}
+.daystrip .sd.past{opacity:.5}.daystrip .sdipt{display:block;font-size:8.5px;font-weight:800;letter-spacing:.04em;color:#6a3fb5}
+.rs-ipt{margin-left:10px;font-size:12px;font-weight:600;color:#6a3fb5;background:#F1EAFB;border-radius:10px;padding:2px 10px;white-space:nowrap}
+.sd.today{outline:2.5px solid #1e8e3e;outline-offset:1px;opacity:1;color:var(--ink)}.daystrip .sd.today::after{content:"today";display:block;font-size:8.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:#1e8e3e}
 .daystrip .sd.cur{outline:1.5px dashed var(--accent);outline-offset:1px;opacity:.85}   /* v433: today = solid green (from the clock); the board's own date, if behind, = dashed blue */
 body.touch .daystrip .sd{min-width:50px;padding:6px 4px}
 .shiftpill.k-day.on i{background:#f4a62a}.shiftpill.k-night.on i,.shiftpill.k-admit.on i{background:#5b6bd6}.shiftpill.k-24h.on i{background:#d93025}
@@ -2218,7 +2220,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '441';
+const APP_VERSION = '442';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -5392,7 +5394,13 @@ const RFOCUS_KEY = `${KEY_PREFIX}.rFocus`, RFILT_KEY = `${KEY_PREFIX}.rFilter`, 
 const rGlanceCx = () => { try{ return localStorage.getItem(RGLX_KEY) === '1'; }catch(e){ return false; } };   // v323: At a glance open by default; collapsing it sticks on this device
 const rFocusPref = () => { try{ return localStorage.getItem(RFOCUS_KEY) || 'auto'; }catch(e){ return 'auto'; } };
 const rFilter = () => { try{ return localStorage.getItem(RFILT_KEY) || 'all'; }catch(e){ return 'all'; } };
-function rFocus(){ const f = rFocusPref(); if(nightOnly() || (f === 'auto' && nightRoundsNow())) return 'night'; if(f === 'night' && !nightRoundsAvail()) return new Date().getHours() < 12 ? 'am' : 'pm'; if(f !== 'auto') return f; if(typeOf(activeType).night) return 'all'; return new Date().getHours() < 12 ? 'am' : 'pm'; }
+// v442: Tuesday IPT (inpatient protected teaching, 8–11 AM) for residents on day ward boards (Tisch / Bellevue / VA; not ICU / CCU, not nights)
+function iptBoard(){ return !typeOf(activeType).night && !isCritCare(); }
+function iptDay(d){ d = d || todayISO(); return new Date(toUTC(d)).getUTCDay() === 2 && iptBoard(); }
+function iptNow(){ return iptDay() && new Date().getHours() < 11; }                                   // quiet morning: no pop-ups
+function iptCatchup(){ const h = new Date().getHours(); return iptDay() && h >= 11 && h < 13; }       // AM catch-up window
+function amOrPm(){ return new Date().getHours() < (iptDay() ? 13 : 12) ? 'am' : 'pm'; }              // AM → PM at noon, 1 PM on IPT Tuesdays
+function rFocus(){ const f = rFocusPref(); if(nightOnly() || (f === 'auto' && nightRoundsNow())) return 'night'; if(f === 'night' && !nightRoundsAvail()) return amOrPm(); if(f !== 'auto') return f; if(typeOf(activeType).night) return 'all'; return amOrPm(); }
 const rLeft = p => { const f = rFocus(); return f === 'all' ? openCount(p) : chunkOpen(p, f); };
 const rLeftBadge = p => { if(p.status === 'New') return '<span class="rs-left new" title="New admit">new</span>'; const n = rLeft(p), f = rFocus();
   return `<span class="rs-left ${!n ? 'ok' : n <= 2 ? 'near' : ''}" title="${n ? n + ' box' + (n === 1 ? '' : 'es') + ' left' : 'All done'}${f === 'all' ? '' : ' in ' + (CHUNK[f] ? CHUNK[f].name : f)}">${n ? n : '✓'}</span>`; };
@@ -6015,7 +6023,7 @@ function renderRoundsSplit(){
       <div class="rh-bot"><span class="rs-edd" title="Estimated discharge date — edit it here"><span class="rh-lbl">EDD</span>${eddHTML(p, false, '')}</span><span class="rh-prob"><span class="rh-lbl">Problems</span>${probBtn('p', p, false)}</span>
         ${fl.length ? `<span class="rs-flags">${fl.map(([l, t]) => l === 'xfer' ? `<button class="flag xfer" data-act="xfer" data-id="${p.id}">${esc(t)}</button>` : `<span class="flag ${l}">${esc(t)}</span>`).join('')}</span>` : ''}</div></div>
     <div class="rs-body"><div class="rs-colL">
-      <div class="rs-focus" role="group" aria-label="Focus">${nightOnly() ? `<span class="rs-nightlbl">🌙 Night rounds</span><span class="muted small">everything except ${[...NIGHT_EXCL].filter(k => COLMAP[k]).map(k => colCfg(k).h).join(', ')}</span>` : `<span class="muted small">Focus</span><span class="seg">${[['auto', `Auto${rFocusPref() === 'auto' ? ' · ' + (rFocus() === 'all' ? 'All' : CHUNK[rFocus()].name.replace(/ rounds/i, '')) : ''}`], ['am', 'AM'], ['pm', 'PM'], ['dispo', 'Dispo'], ...(nightRoundsAvail() ? [['night', '🌙 Night']] : []), ['all', 'All']].map(([k, l]) => `<button type="button" data-rfocus="${k}" class="${rFocusPref() === k ? 'on' : ''}">${esc(l)}</button>`).join('')}</span>`}</div>
+      <div class="rs-focus" role="group" aria-label="Focus">${nightOnly() ? `<span class="rs-nightlbl">🌙 Night rounds</span><span class="muted small">everything except ${[...NIGHT_EXCL].filter(k => COLMAP[k]).map(k => colCfg(k).h).join(', ')}</span>` : `<span class="muted small">Focus</span><span class="seg">${[['auto', `Auto${rFocusPref() === 'auto' ? ' · ' + (rFocus() === 'all' ? 'All' : CHUNK[rFocus()].name.replace(/ rounds/i, '')) : ''}`], ['am', 'AM'], ['pm', 'PM'], ['dispo', 'Dispo'], ...(nightRoundsAvail() ? [['night', '🌙 Night']] : []), ['all', 'All']].map(([k, l]) => `<button type="button" data-rfocus="${k}" class="${rFocusPref() === k ? 'on' : ''}">${esc(l)}</button>`).join('')}</span>${!nightOnly() && iptNow() ? '<span class="rs-ipt">📚 IPT until 11 — AM rounds pick up when you’re in</span>' : !nightOnly() && iptCatchup() ? '<span class="rs-ipt">📚 After IPT — AM catch-up until 1 PM, then PM</span>' : ''}`}</div>
       ${rdLeaveCard(p)}
       ${(() => { const f = rFocus(), fc = f === 'night' ? CHUNK.night : CHUNKS.find(c => c.k === f); const gl = (rGlanceCx() ? `<div class="rs-card rs-col rs-glcard" data-rglx="1" role="button" tabindex="0" title="Tap to open"><div class="rs-cardh"><span>▸ At a glance</span></div></div>` : `<div class="rs-card rs-glcard"><div class="rs-cardh"><span class="rs-cxh" data-rglx="0" role="button" title="Collapse">▾ At a glance</span></div><div class="rs-glance">${glance}</div></div>`) + (f === 'night' ? '' : CHUNKS.filter(c => c !== fc).map(ckCard).join('')); return f === 'night' ? gl + (fc ? ckCard(fc) : '') : (fc ? ckCard(fc) : '') + gl + (f === 'night' ? '' : '')})()}
     </div>
@@ -9893,7 +9901,8 @@ setInterval(shiftEndNudge, 60e3);
 const DBN_NUDGE_KEY = `${KEY_PREFIX}.dbnNudge`;
 function dbnNudge(force){
   if(!state || (!force && (modalEl || launching || tabLocked || document.hidden))) return;
-  const n = new Date(), today = todayISO(); if(!force && (n.getHours() !== 11 || state.boardDate !== today)) return;
+  const n = new Date(), today = todayISO(), h = n.getHours(), ipt = iptDay();
+  if(!force && ((ipt ? !((h === 11 && n.getMinutes() >= 30) || h === 12) : h !== 11) || state.boardDate !== today)) return;   // v442: IPT Tuesdays → 11:30 (you've just arrived)
   try{ if(!force && localStorage.getItem(DBN_NUDGE_KEY) === activeType + '|' + today) return; }catch(e){}
   const L = state.patients.filter(p => isDbn(p) && p.cells.edd.t === state.boardDate && dcReady(p).miss.length);
   if(!L.length && !force) return;
@@ -9946,7 +9955,7 @@ function eddAskAuto(){ try{ if(localStorage.getItem(`${KEY_PREFIX}.noEddAsk`) ==
 setTimeout(() => { try{ eddAskAuto(); }catch(e){} }, 3500); setInterval(() => { try{ eddAskAuto(); }catch(e){} }, 120e3);
 document.addEventListener('click', e => { if(e.target.closest('[data-eddask]')){ e.preventDefault(); eddAskModal(); } });
 function hourlyNudge(force){
-  const mins = hrbkMins(); if(!force && (!mins || !state || modalEl || launching || tabLocked || document.hidden || !workingNow())) return;
+  const mins = hrbkMins(); if(!force && (!mins || !state || modalEl || launching || tabLocked || document.hidden || !workingNow() || iptNow())) return;   // v442: quiet during IPT
   if(!force && !state.patients.length && !(state.todos || []).length) return;
   const last = lastAnyBackup(), asked = (() => { try{ return +localStorage.getItem(HRBK_ASK) || 0; }catch(e){ return 0; } })(), due = mins * 60e3;
   if(!force && ((last && Date.now() - Date.parse(last) < due) || Date.now() - asked < due)) return;
@@ -10281,7 +10290,8 @@ function renderDayStrip(){
   const w = rotWorkDate(r), b = state.boardDate, out = [];
   for(let d = r.start, i = 0; d <= r.end && i < 120; d = addDays(d, 1), i++){
     const k = rotDay(r, d), dt = new Date(toUTC(d)), lab = dt.toLocaleDateString(undefined, {weekday:'short', timeZone:'UTC'}).slice(0, 2) + ' ' + dt.getUTCDate();
-    out.push(`<button type="button" class="sd ${k ? 'b-' + k.base : 'off'} ${d === b && b !== w ? 'cur' : ''} ${d < w ? 'past' : ''} ${d === w ? 'today' : ''}" data-sd="${d}" title="${esc(fmtNoYear(d))} — ${k ? esc(k.label + (k.roleLabel ? ' · ' + k.roleLabel : '') + ' · ' + k.start + '–' + k.end) : 'Off'}${d === w ? ' · today' : ''}${d === b && b !== w ? ' · the board is still on this day' : ''}">${lab}<i>${k ? esc(k.roleLabel ? k.roleLabel.replace(/^Tisch |^Night /, '') : k.label) : 'Off'}</i></button>`);
+    const ipt = k && k.base === 'day' && dt.getUTCDay() === 2 && iptBoard();
+    out.push(`<button type="button" class="sd ${k ? 'b-' + k.base : 'off'} ${ipt ? 'ipt' : ''} ${d === b && b !== w ? 'cur' : ''} ${d < w ? 'past' : ''} ${d === w ? 'today' : ''}" data-sd="${d}" title="${esc(fmtNoYear(d))} — ${k ? esc(k.label + (k.roleLabel ? ' · ' + k.roleLabel : '') + ' · ' + k.start + '–' + k.end) : 'Off'}${ipt ? ' · IPT 8–11 AM, then the hospital' : ''}${d === w ? ' · today' : ''}${d === b && b !== w ? ' · the board is still on this day' : ''}">${lab}<i>${k ? esc(k.roleLabel ? k.roleLabel.replace(/^Tisch |^Night /, '') : k.label) : 'Off'}</i>${ipt ? '<b class="sdipt">IPT</b>' : ''}</button>`);
   }
   el.innerHTML = `<span class="sdname">${esc(r.icon || '')} ${esc(r.name)}</span><div class="sdrow">${out.join('')}</div><button type="button" class="btn sm" data-sdedit>Edit schedule</button>`;
 }
@@ -10451,6 +10461,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:442, d:'2026-12-22', items:['📚 <b>Tuesday IPT</b> (8–11 AM) on day ward boards — Tisch, Bellevue, VA; not ICU / CCU or nights: Tuesdays are tagged <b>IPT</b> on the shift strip; no backup pop-ups before 11; the DBN check moves to <b>11:30</b>; and Rounds stays on <b>AM catch-up until 1 PM</b> (instead of noon), then switches to PM.']},
   {v:441, d:'2026-12-21', items:['PT / OT: a logged <b>Pt declined</b> now counts as <b>done</b> (even if the recommendation still says Pending) — you did your due diligence. If PT/OT later sees the patient, the usual rules apply again.']},
   {v:440, d:'2026-12-21', items:['PT / OT: new <b>Pt declined</b> line in the pop-up — log the date(s) the therapist came by but the patient declined (<b>+ Today</b> or pick a date). The cell shows “Declined 12/21” until they’re actually seen; every attempt stays listed in the pop-up.']},
   {v:439, d:'2026-12-21', items:['🛬 Incoming: new <b>Handoff received?</b> column — Complete, Called - No Response, Pending, N/A. Picking <b>Called - No Response</b> pops up a call-back task (reminder in <b>30 min</b> by default — change it if you like); the time shows under the choice. When the patient arrives, the task moves with them.']},
