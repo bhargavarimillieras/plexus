@@ -2202,7 +2202,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '447';
+const APP_VERSION = '448';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -3885,7 +3885,7 @@ function cellHTML0(cell, col, kind, id, ri, ci, ro){
   if(col.k === 'ts' && cell.t === 'Ordered'){ txt = 'Ordered'; ocls = 'ts-ord'; }
   if(PTOT.has(col.k) && isISO(cell.d)) txt = (txt ? txt + ' · ' : 'Seen ') + fmtShort(cell.d);
   if(PTOT.has(col.k)){ const xl = ptDecl(cell), xd = xl[xl.length - 1]; if(xd && !(isISO(cell.d) && cell.d >= xd)) txt = (txt ? txt + ' · ' : '') + 'Declined ' + fmtShort(xd); }
-  if(col.type === 'choice' && txt){ const o = optOf(col, col.k === 'diet' ? dietParse(txt).base : txt); if(o && o.color) ocls = `oc oc-${o.color}`; }
+  if(col.type === 'choice' && txt){ const o = optOf(col, col.k === 'diet' ? dietParse(txt).base : PTOT.has(col.k) ? cell.t : txt); if(o && o.color) ocls = `oc oc-${o.color}`; }   // v448: PT/OT colour comes from the rec, not the “· seen 12/21” text
   const cnote = NOTE_CHOICE.has(col.k) && cell.n ? cell.n : '';
   const title = statusy ? [col.h, st ? st.label : 'Not started', cell.t ? `— ${cell.t}` : ''].join(' ') : `${col.h}${cell.t ? ': '+cell.t : ''}${cnote ? ' — ' + cnote : ''}`;
   if(col.type === 'check' || col.type === 'checkNote') txt = '';
@@ -10359,6 +10359,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:448, d:'2026-12-22', items:['PT / OT: the box <b>keeps its colour</b> (e.g. green for Home) after you add a Last seen or Pt declined date — it used to turn white.']},
   {v:447, d:'2026-12-22', items:['<b>Visit</b>: Deferred and Unavailable now count as done (along with Complete and N/A).']},
   {v:446, d:'2026-12-22', items:['PT / OT: <b>dual planning</b> — tap <b>⇄ Dual plan</b> in the pop-up to pick more than one recommendation (e.g. Home w/ services <i>and</i> SAR). The cell shows “Home w/ services / SAR”. A single tap still picks one and closes, as before.']},
   {v:445, d:'2026-12-22', items:['Rounds fixes: the <b>Dispo notes</b> box no longer spills out of the Dispo card, and the <b>Lab Ord</b> pop-up always opens next to the box you tapped in Rounds (it could latch onto the Census grid behind Rounds and land far off).']},
