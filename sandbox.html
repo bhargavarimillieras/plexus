@@ -1715,6 +1715,7 @@ td.pulsetd{animation:pulse 1.6s ease-out}
 .tc.oc{font-weight:600}
 .lgk{font-size:9.5px;padding:0 3px;margin-left:1px;opacity:.75}
 .opts{display:flex;flex-direction:column;gap:3px;max-height:300px;overflow:auto}
+.opts.dall{max-height:none;overflow:visible}.opts.dall .dg{display:grid;grid-template-columns:1fr 1fr;gap:3px}.opts.dall .optbtn{padding:4px 6px;font-size:13px;min-width:0}.pop:has(.opts.dall){width:360px}   /* v454: Disposition shows every choice at once (2 columns), no hidden scrolling */
 .optbtn{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:6px;padding:5px 8px;background:var(--panel);cursor:pointer;text-align:left}
 .optbtn:hover{background:var(--hover)}
 .optbtn.on{outline:2px solid var(--focus);outline-offset:-1px;font-weight:700}
@@ -2224,7 +2225,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '453';
+const APP_VERSION = '454';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -5105,8 +5106,8 @@ function openPop(cellEl, focusEditor=false){
     // Disposition: leaving the hospital vs. moving within it
     const ob = (o, i) => `<button class="optbtn ${cell.t===o.label?'on':''}" data-o="${esc(o.label)}"><i class="oc oc-${o.color||'none'}">${i<9?i+1:''}</i>${esc(o.label)}</button>`;
     const all = col.opts.map((o, i) => ({o, i})), inH = all.filter(x => isDispoIn(x.o.label)), outH = all.filter(x => !isDispoIn(x.o.label));
-    const gOut = `<div class="optgrp">Leaving hospital</div>${outH.map(x => ob(x.o, x.i)).join('')}`, gIn = `<div class="optgrp">Within hospital</div>${inH.map(x => ob(x.o, x.i)).join('')}`;
-    body += `<div class="opts">${isCritCare() ? gIn + gOut : gOut + gIn}
+    const gOut = `<div class="optgrp">Leaving hospital</div><div class="dg">${outH.map(x => ob(x.o, x.i)).join('')}</div>`, gIn = `<div class="optgrp">Within hospital</div><div class="dg">${inH.map(x => ob(x.o, x.i)).join('')}</div>`;
+    body += `<div class="opts dall">${isCritCare() ? gIn + gOut : gOut + gIn}
       ${cell.t && !optOf(col, cell.t) ? `<div class="muted" style="font-size:11px;margin-top:4px">Current value “${esc(cell.t)}” isn't in the list.</div>` : ''}</div>`;
     body += OPTADD_HTML;
   } else if(col.type === 'choice'){
@@ -10497,6 +10498,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:454, d:'2026-12-23', items:['<b>Disposition</b> pop-up now shows <b>every choice at once</b> in two columns — the same list as the dropdown. (It used to scroll inside a short box, so later choices like Inpatient Psych were hidden.)']},
   {v:453, d:'2026-12-23', items:['New Disposition option: <b>Inpatient Psych</b> (added to every board, including ones with a customised list).']},
   {v:452, d:'2026-12-23', items:['Staffing button: now goes by the day a patient was <b>added to your list</b> (yesterday or today), not their hospital admit date — so a patient new to your service with a longer hospital stay gets it too.']},
   {v:451, d:'2026-12-23', items:['Staffing button just says <b>✓ Staffed</b> (no time).']},
