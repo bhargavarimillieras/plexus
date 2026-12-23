@@ -2224,7 +2224,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '452';
+const APP_VERSION = '453';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -2505,7 +2505,7 @@ const GROUPS = [
     {k:'transport',h:'Transportation',type:'choice',size:'mid',opts:['Family / friend','Taxi / rideshare','Medical transport','Ambulance (BLS)','Ambulance (ALS)','Facility transport','Public transit'].map(x=>O(x))}]},
   {k:'dispo', label:'Dispo', cols:[
     {k:'medready',h:'Med Ready',type:'check'},
-    {k:'dest',h:'Disposition',type:'choice',size:'mid',opts:['Home','SAR/SNF','LTACH','Nursing Home','Hospice','ALF','Shelter','Acute Rehab','Safe Haven','LOH','OSH','Telemetry','Med Surg','Pulse Ox','SDU','cSDU','MICU','CCU','ALOC'].map(x=>O(x))},
+    {k:'dest',h:'Disposition',type:'choice',size:'mid',opts:['Home','SAR/SNF','LTACH','Nursing Home','Hospice','ALF','Shelter','Acute Rehab','Safe Haven','LOH','OSH','Inpatient Psych','Telemetry','Med Surg','Pulse Ox','SDU','cSDU','MICU','CCU','ALOC'].map(x=>O(x))},
     {k:'services',h:'Services',type:'text',size:'mid'},
     {k:'dispo',h:'Dispo notes',type:'text',size:'wide'}]},
 ];
@@ -2983,6 +2983,9 @@ function normalize(s){
   if(!s.settings.oshOpt){ const c = (s.settings.columns || {}).dest;   // v417: OSH (outside hospital) reaches customised Disposition lists too
     if(c && Array.isArray(c.opts) && !c.opts.some(o => o && /^osh$/i.test(String(o.label)))){ const i = c.opts.findIndex(o => o && o.label === 'LOH'); c.opts.splice(i < 0 ? c.opts.length : i + 1, 0, O('OSH')); }
     s.settings.oshOpt = 1; }
+  if(!s.settings.psychOpt){ const c = (s.settings.columns || {}).dest;   // v453: Inpatient Psych reaches customised Disposition lists too
+    if(c && Array.isArray(c.opts) && !c.opts.some(o => o && /^inpatient psych$/i.test(String(o.label)))){ const i = c.opts.findIndex(o => o && o.label === 'OSH'); c.opts.splice(i < 0 ? c.opts.length : i + 1, 0, O('Inpatient Psych')); }
+    s.settings.psychOpt = 1; }
   if(!s.settings.warfarinOpt){ const c = (s.settings.columns || {}).dvt;   // v403: Warfarin reaches customised DVT PPx lists too
     if(c && Array.isArray(c.opts) && !c.opts.some(o => o && /^warfarin$/i.test(String(o.label)))){ const i = c.opts.findIndex(o => o && o.label === 'DOAC'); c.opts.splice(i < 0 ? c.opts.length : i + 1, 0, O('Warfarin')); }
     s.settings.warfarinOpt = 1; }
@@ -10494,6 +10497,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:453, d:'2026-12-23', items:['New Disposition option: <b>Inpatient Psych</b> (added to every board, including ones with a customised list).']},
   {v:452, d:'2026-12-23', items:['Staffing button: now goes by the day a patient was <b>added to your list</b> (yesterday or today), not their hospital admit date — so a patient new to your service with a longer hospital stay gets it too.']},
   {v:451, d:'2026-12-23', items:['Staffing button just says <b>✓ Staffed</b> (no time).']},
   {v:450, d:'2026-12-23', items:['Staffing button now only appears for <b>new admissions</b> — patients added to the census yesterday or today (board date). Anyone still flagged keeps the button until staffed.']},
