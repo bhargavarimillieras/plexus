@@ -2224,7 +2224,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '451';
+const APP_VERSION = '452';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -2624,7 +2624,7 @@ function admitCfg(k){
   return {...c, type:'choice', opts};
 }
 function newPatientFromAdmit(a){
-  const p = {id:uid(), admitId:a.id, bed:a.bed, intern:a.intern, problem:a.problem, status:'New', admitDate:a.date||state.boardDate, cells:blankCells(ALL_COLS)};
+  const p = {id:uid(), admitId:a.id, bed:a.bed, intern:a.intern, problem:a.problem, status:'New', admitDate:a.date||state.boardDate, addedOn:state.boardDate, cells:blankCells(ALL_COLS)};
   p.cells.diet.t = a.cells.diet.t; p.cells.dvt.t = a.cells.dvt.t;
   const nc = colCfg('note'); if(hasOpts(nc.type) && optOf(nc,'H&P')) p.cells.note.t = 'H&P';
   a.patientId = p.id;
@@ -3011,6 +3011,9 @@ function normalize(s){
   if(!s.settings.columns.labord) [...s.patients, ...s.archive].forEach(p => { const c = p.cells && p.cells.labord; if(!c) return;
     if(c.s){ c.c = DONE.has(c.s); c.s = ''; if(c.t === 'Yes') c.t = ''; }
     else if(c.t === 'Yes' && !c.c){ c.c = true; c.t = ''; } });
+  // v452: addedOn = the board date a patient joined this list (separate from admitDate, which drives hospital day). Older patients: earliest daily snapshot they appear in.
+  (s.patients || []).forEach(p => { if(p.addedOn) return; const ds = (s.history || []).filter(h => (h.patients || []).some(q => q.id === p.id)).map(h => h.date).filter(isISO).sort();
+    p.addedOn = ds[0] || (isISO(p.admitDate) ? p.admitDate : ''); });
   // v427: Visit is Complete / Deferred / Unavailable / N/A (was a checkbox) — a tick becomes Complete
   { const C = s.settings.columns || {}; if(C.vst && C.vst.type === 'check'){ C.vst.type = 'choice'; C.vst.opts = [O('Complete','green'),O('Deferred','orange'),O('Unavailable','grey'),O('N/A')]; }
     [...s.patients, ...s.archive].forEach(p => { const c = p.cells && p.cells.vst; if(!c) return; if(c.s){ c.t = DONE.has(c.s) ? 'Complete' : ''; c.s = ''; } else if(c.t === 'Yes') c.t = 'Complete'; }); }
@@ -5906,7 +5909,8 @@ function rdMark(p, on){ if(!p || rdSeen(p) === on) return; if(on) p.rd = state.b
 const stfNeed = p => !!(p.stf && p.stf.need && !p.stf.at);
 const stfDone = p => !!(p.stf && p.stf.need && p.stf.at);
 // v450: only admissions added yesterday or today (by board date) get the button — or anyone still flagged, so a flag can always be finished
-const stfEligible = p => { const d = p.admitDate; return stfNeed(p) || (isISO(d) && daysBetween(d, state.boardDate) >= 0 && daysBetween(d, state.boardDate) <= 1); };
+const stfRecent = d => isISO(d) && daysBetween(d, state.boardDate) >= 0 && daysBetween(d, state.boardDate) <= 1;
+const stfEligible = p => stfNeed(p) || stfRecent(p.addedOn) || stfRecent(p.admitDate);   // v452: new to your list (addedOn) counts, even if the hospital stay is longer
 function stfBtn(p){ if(!stfEligible(p)) return ''; const st = stfDone(p) ? 'done' : stfNeed(p) ? 'need' : '';
   return `<button type="button" class="rseenbtn rstfbtn ${st}" data-rstaff="${p.id}" title="${st === 'done' ? 'Staffed with the attending — tap to clear' : st === 'need' ? 'Needs formal staffing with the attending — tap once staffed' : 'Tap if this patient needs to be formally staffed with the attending'}">${st === 'done' ? '✓ Staffed' : st === 'need' ? '⚑ Needs staffing' : '＋ Needs staffing?'}</button>`; }
 function roundsList(){
@@ -6196,7 +6200,7 @@ document.addEventListener('click', e => { if(e.target.id === 'emptyBulk') bulkAd
 $('#tkBulk').addEventListener('click', () => bulkAdd());
 $('#addPt').addEventListener('click', () => {
   // a patient added by hand is someone you're taking over → Existing; new admissions (Admissions tab) are the ones marked New
-  mutate(() => { const np = {id:uid(), bed:'', intern:'', problem:'', status:'Existing', admitDate:state.boardDate, cells:blankCells(ALL_COLS)}; if(watchOn()) np.cells.acuity = {s:'', t:'Hotspot'}; state.patients.push(np); });
+  mutate(() => { const np = {id:uid(), bed:'', intern:'', problem:'', status:'Existing', admitDate:state.boardDate, addedOn:state.boardDate, cells:blankCells(ALL_COLS)}; if(watchOn()) np.cells.acuity = {s:'', t:'Hotspot'}; state.patients.push(np); });
   ui.filter = 'all'; ui.intern = ''; renderCensus();
   const inputs = document.querySelectorAll('#censusGrid input[data-field="bed"]'); inputs[inputs.length-1]?.focus();
 });
@@ -8371,7 +8375,7 @@ function commitBulk(){
   mutate(() => {
     if(addInt) [...new Set(rows.filter(r => r.newIntern).map(r => r.intern))].forEach(n => { if(!state.settings.interns.some(i => i.toLowerCase() === n.toLowerCase())) state.settings.interns.push(n); });
     adds.forEach(r => { const cells = blankCells(ALL_COLS); cells.avatar = {s:'', t:'', items:[]}; cells.proc = {s:'', t:'', d:''};
-      state.patients.push({id:uid(), bed:r.bed, intern:r.intern, problem:r.problem, status, admitDate: r.hd ? addDays(state.boardDate, -(r.hd - 1)) : date, cells}); });
+      state.patients.push({id:uid(), bed:r.bed, intern:r.intern, problem:r.problem, status, admitDate: r.hd ? addDays(state.boardDate, -(r.hd - 1)) : date, addedOn:state.boardDate, cells}); });
     ups.forEach(r => { const p = state.patients.find(x => x.id === r.existing.id); if(!p) return; if(r.intern) p.intern = r.intern; if(r.problem) p.problem = r.problem; if(r.hd) p.admitDate = addDays(state.boardDate, -(r.hd - 1)); });
     if(link) (state.todos || []).forEach(t => { if(t.pid) return; const p = state.patients.find(x => (x.bed || '').trim().toUpperCase() === (t.bed || '').trim().toUpperCase() && t.bed); if(p){ t.pid = p.id; t.bed = ''; linked++; } });
   }, {label:`Bulk-added ${adds.length} patient${adds.length === 1 ? '' : 's'}${ups.length ? `, updated ${ups.length}` : ''}${adds.length ? ` (${adds.map(r => r.bed).join(', ')})` : ''}`, cat:'census'});
@@ -10490,6 +10494,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:452, d:'2026-12-23', items:['Staffing button: now goes by the day a patient was <b>added to your list</b> (yesterday or today), not their hospital admit date — so a patient new to your service with a longer hospital stay gets it too.']},
   {v:451, d:'2026-12-23', items:['Staffing button just says <b>✓ Staffed</b> (no time).']},
   {v:450, d:'2026-12-23', items:['Staffing button now only appears for <b>new admissions</b> — patients added to the census yesterday or today (board date). Anyone still flagged keeps the button until staffed.']},
   {v:449, d:'2026-12-23', items:['👩‍⚕️ Rounds: <b>formal staffing</b> with the attending. In a patient’s header, tap <b>＋ Needs staffing?</b> to flag them (orange ⚑), tap again once staffed (green ✓ with the time). The left rail shows a <b>“N to staff · beds”</b> summary — tap it (or the <b>To staff</b> filter) to see only those patients.']},
