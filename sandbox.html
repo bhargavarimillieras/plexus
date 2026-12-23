@@ -2221,7 +2221,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '445';
+const APP_VERSION = '446';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -2684,6 +2684,7 @@ function ioText(c){ if(!c) return ''; const n = ioNet(c), g = ioNum(c.goal) ? ' 
   if(!ioNum(c.in) && !ioNum(c.out)) return g.replace(/^ · /, '');
   return [ioNum(c.in) && `In ${ioVol(c.in)}`, ioNum(c.out) && `Out ${ioVol(c.out)}`].filter(Boolean).join(' · ') + g; }
 const PTOT = new Set(['pt', 'ot']);
+const ptSel = t => String(t || '').split(' / ').map(x => x.trim()).filter(Boolean);   // v446: PT / OT can hold several recs (dual planning), joined with “ / ”
 // v440: PT/OT came by but the patient declined — dates kept in cell.x (newest last)
 const ptDecl = c => (Array.isArray(c && c.x) ? c.x.filter(isISO) : []).slice().sort();
 const ptDeclHTML = L => L.length ? L.slice().reverse().map(d => `<span class="ptxchip">${esc(fmtShort(d))}<button type="button" class="ib" data-ptxdel="${d}" title="Remove">✕</button></span>`).join('') : '<span class="muted small">None</span>';   // PT / OT: a recommendation plus a “last seen” date (cell.d)
@@ -2700,7 +2701,7 @@ function isDone(cfg, cell){ if(cfg.type === 'ldt' || cfg.type === 'proc' || cfg.
   if(cfg.k === 'vst' && cfg.type === 'choice') return cell.t === 'Complete' || cell.t === 'N/A';   // Deferred / Unavailable still need the visit
   if(PTOT.has(cfg.k) && !cell.t) return isISO(cell.d);   // seen, no recommendation yet → still counts as done
   if(cfg.type === 'io') return ioNet(cell) !== null || ioNum(cell.in) || ioNum(cell.out) || cell.t === 'N/A' || DONE.has(cell.s); /* v424: intake OR output counts */ return isStatusType(cfg.type) ? DONE.has(cell.s) : cfg.type === 'checkNote' ? !!cell.c : !!cell.t; }
-function optOf(cfg, label){ return cfg.opts.find(o => o.label === label); }
+function optOf(cfg, label){ return cfg.opts.find(o => o.label === label) || (typeof label === 'string' && label.includes(' / ') ? cfg.opts.find(o => o.label === label.split(' / ')[0]) : undefined); }   // v446: “A / B” (PT/OT dual plan) takes the first one's colour
 
 /* ---------- date helpers ---------- */
 const pad = n => String(n).padStart(2,'0');
@@ -5040,6 +5041,7 @@ function closePop(commit=true){
     const scr = p.el.querySelector('[data-scr]'); if(scr && r && p.kind === 'p'){ const v = scr.value.replace(/\s+$/, ''); if(v !== (r.scratch || '')){ clearTimeout(talkT); mutate(() => { const q = rowOf('p', p.id); if(q){ q.scratch = v; q.scratchAt = v ? localISO() : ''; } }, {label:`Scratchpad — ${r.bed || 'patient'}`, cat:'rounds'}); } }
     const cno = p.el.querySelector('[data-cnote]'); if(cno && r){ const v = cno.value.trim(); if(v !== (r.cells[p.k].n || '')) setCell(p.kind, p.id, p.k, {n:v}); }
     const pxw = p.el.querySelector('.ptdecl'); if(pxw && r){ const L = JSON.parse(pxw.dataset.x || '[]'); if(JSON.stringify(L) !== JSON.stringify(ptDecl(r.cells[p.k]))) setCell(p.kind, p.id, p.k, {x:L}); }
+    const pmo = p.el.querySelector('.opts[data-multi="1"]'); if(pmo && r){ const t = JSON.parse(pmo.dataset.sel || '[]').join(' / '); if(t !== (r.cells[p.k].t || '')) setCell(p.kind, p.id, p.k, {t}); }   // v446: dual plan saved on Done / click-away
     const ptd = p.el.querySelector('[data-ptd]'); if(ptd && r){ const v = isISO(ptd.value) ? ptd.value : ''; if(v !== (r.cells[p.k].d || '')) setCell(p.kind, p.id, p.k, {d:v}); }
     const pd = p.el.querySelector('[data-procd]');
     const ioIn = p.el.querySelector('[data-ioin]');
@@ -5099,8 +5101,10 @@ function openPop(cellEl, focusEditor=false){
       ${cell.t && !optOf(col, cell.t) ? `<div class="muted" style="font-size:11px;margin-top:4px">Current value “${esc(cell.t)}” isn't in the list.</div>` : ''}</div>`;
     body += OPTADD_HTML;
   } else if(col.type === 'choice'){
-    body += `<div class="opts">${col.opts.map((o,i) => `<button class="optbtn ${cell.t===o.label?'on':''}" data-o="${esc(o.label)}"><i class="oc oc-${o.color||'none'}">${i<9?i+1:''}</i>${esc(o.label)}</button>`).join('')}
-      ${cell.t && !optOf(col, cell.t) ? `<div class="muted" style="font-size:11px;margin-top:4px">Current value “${esc(cell.t)}” isn't in the list.</div>` : ''}</div>`;
+    const pm = PTOT.has(col.k), psel = pm ? ptSel(cell.t) : [], pmulti = psel.length > 1;
+    body += `<div class="opts" ${pm ? `data-sel='${esc(JSON.stringify(psel))}' data-multi="${pmulti ? 1 : 0}"` : ''}>${col.opts.map((o,i) => `<button class="optbtn ${(pm ? psel.includes(o.label) : cell.t===o.label)?'on':''}" data-o="${esc(o.label)}"><i class="oc oc-${o.color||'none'}">${i<9?i+1:''}</i>${esc(o.label)}</button>`).join('')}
+      ${pm ? `<button type="button" class="btn sm ptmulti ${pmulti ? 'primary' : ''}" data-ptmulti style="margin-top:6px;width:100%">${pmulti ? '✓ Dual plan on — tap each rec, then Done' : '⇄ Dual plan — pick more than one'}</button>` : ''}
+      ${cell.t && !optOf(col, cell.t) && !(pm && ptSel(cell.t).every(x => optOf(col, x))) ? `<div class="muted" style="font-size:11px;margin-top:4px">Current value “${esc(cell.t)}” isn't in the list.</div>` : ''}</div>`;
     if(col.k === 'sw' && kind === 'p') body += `<div class="idtpop"><button type="button" class="btn sm primary" data-idt="${id}">🗣 IDT talking points</button><button type="button" class="btn sm" data-idtall>Whole team →</button></div>`;
     if(NOTE_CHOICE.has(col.k)) body += `<div class="ed cnote"><input type="text" data-cnote value="${esc(cell.n || '')}" placeholder="Comment (optional) — e.g. hold for IR in AM, SCDs on" maxlength="160" autocomplete="off" enterkeyhint="done"></div>`;
     if(PTOT.has(col.k)) body += `<div class="ed ptseen"><label>Last seen</label><input type="date" data-ptd value="${esc(isISO(cell.d) ? cell.d : '')}" max="${state.boardDate}"><button class="btn sm" data-ptdtoday>Today</button></div>
@@ -5208,6 +5212,12 @@ function openPop(cellEl, focusEditor=false){
       const ex = (col.opts || []).find(o => o.label.toLowerCase() === lab.toLowerCase());
       if(!ex){ mutate(() => { const cols = state.settings.columns; cols[col.k] = {...(cols[col.k] || {}), opts:[...colCfg(col.k).opts.map(o => ({...o})), O(lab)]}; }, {render:false, label:`${col.h}: added “${lab}” to the list`, cat:'system'}); toast(`“${lab}” added to ${col.h} — it'll be there for every patient`); }
       const dm = el.querySelector('.dmods'); finish({t:dm ? dietJoin(ex ? ex.label : lab, dietParse(dm.dataset.val).mods) : (ex ? ex.label : lab)}); return; }
+    if(b.hasAttribute('data-ptmulti')){ const od = el.querySelector('.opts'), on = od.dataset.multi !== '1'; let L = JSON.parse(od.dataset.sel || '[]');
+      if(!on && L.length > 1) L = L.slice(0, 1);   // turning it off keeps the first pick
+      od.dataset.multi = on ? '1' : '0'; od.dataset.sel = JSON.stringify(L); od.querySelectorAll('.optbtn').forEach(x => x.classList.toggle('on', L.includes(x.dataset.o)));
+      b.classList.toggle('primary', on); b.textContent = on ? '✓ Dual plan on — tap each rec, then Done' : '⇄ Dual plan — pick more than one'; return; }
+    if(b.dataset.o !== undefined && PTOT.has(col.k)){ const od = el.querySelector('.opts'); if(od && od.dataset.multi === '1'){ let L = JSON.parse(od.dataset.sel || '[]'); const o = b.dataset.o;
+      L = L.includes(o) ? L.filter(x => x !== o) : [...L, o]; od.dataset.sel = JSON.stringify(L); od.querySelectorAll('.optbtn').forEach(x => x.classList.toggle('on', L.includes(x.dataset.o))); return; } }
     if(b.dataset.o !== undefined){ const dm = el.querySelector('.dmods'), pd = el.querySelector('[data-ptd]'); const patch = {t:dm ? dietJoin(b.dataset.o, dietParse(dm.dataset.val).mods) : b.dataset.o};
       if(pd) patch.d = isISO(pd.value) ? pd.value : ''; const pxw = el.querySelector('.ptdecl'); if(pxw) patch.x = JSON.parse(pxw.dataset.x || '[]'); const cno = el.querySelector('[data-cnote]'); if(cno) patch.n = cno.value.trim(); finish(patch); return; }
     if(b.hasAttribute('data-clear')){ finish(edEl ? {s:'', t:edEl.value} : {s:''}); return; }
@@ -10465,6 +10475,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:446, d:'2026-12-22', items:['PT / OT: <b>dual planning</b> — tap <b>⇄ Dual plan</b> in the pop-up to pick more than one recommendation (e.g. Home w/ services <i>and</i> SAR). The cell shows “Home w/ services / SAR”. A single tap still picks one and closes, as before.']},
   {v:445, d:'2026-12-22', items:['Rounds fixes: the <b>Dispo notes</b> box no longer spills out of the Dispo card, and the <b>Lab Ord</b> pop-up always opens next to the box you tapped in Rounds (it could latch onto the Census grid behind Rounds and land far off).']},
   {v:444, d:'2026-12-22', items:['Discharges tab: the Today / Tomorrow tables now include <b>Med Ready</b> and <b>SW</b> boxes — tick them right there; they stay in sync with the Census.']},
   {v:443, d:'2026-12-22', items:['<b>Lab Ord</b>: patients going home today (EDD today) get a <b>🏠 Discharge — no labs</b> button in the pop-up. Like Lab holiday, it counts as done; tap the box again to clear it.']},
