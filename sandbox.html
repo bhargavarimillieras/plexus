@@ -2224,7 +2224,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '450';
+const APP_VERSION = '451';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -5908,7 +5908,7 @@ const stfDone = p => !!(p.stf && p.stf.need && p.stf.at);
 // v450: only admissions added yesterday or today (by board date) get the button — or anyone still flagged, so a flag can always be finished
 const stfEligible = p => { const d = p.admitDate; return stfNeed(p) || (isISO(d) && daysBetween(d, state.boardDate) >= 0 && daysBetween(d, state.boardDate) <= 1); };
 function stfBtn(p){ if(!stfEligible(p)) return ''; const st = stfDone(p) ? 'done' : stfNeed(p) ? 'need' : '';
-  return `<button type="button" class="rseenbtn rstfbtn ${st}" data-rstaff="${p.id}" title="${st === 'done' ? `Staffed with the attending at ${hhmmOf(p.stf.at)} — tap to clear` : st === 'need' ? 'Needs formal staffing with the attending — tap once staffed' : 'Tap if this patient needs to be formally staffed with the attending'}">${st === 'done' ? `✓ Staffed ${esc(hhmmOf(p.stf.at))}` : st === 'need' ? '⚑ Needs staffing' : '＋ Needs staffing?'}</button>`; }
+  return `<button type="button" class="rseenbtn rstfbtn ${st}" data-rstaff="${p.id}" title="${st === 'done' ? 'Staffed with the attending — tap to clear' : st === 'need' ? 'Needs formal staffing with the attending — tap once staffed' : 'Tap if this patient needs to be formally staffed with the attending'}">${st === 'done' ? '✓ Staffed' : st === 'need' ? '⚑ Needs staffing' : '＋ Needs staffing?'}</button>`; }
 function roundsList(){
   let list = filteredPatients();
   { const rf = rFilter(); if(rf !== 'all') list = list.filter(p => p.id === rounds.id || (rf === 'staff' ? stfNeed(p) : rf === 'notd' ? p.status !== 'New' && !rdSeen(p) : p.status !== 'New' && rLeft(p) > 0)); }
@@ -10490,6 +10490,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:451, d:'2026-12-23', items:['Staffing button just says <b>✓ Staffed</b> (no time).']},
   {v:450, d:'2026-12-23', items:['Staffing button now only appears for <b>new admissions</b> — patients added to the census yesterday or today (board date). Anyone still flagged keeps the button until staffed.']},
   {v:449, d:'2026-12-23', items:['👩‍⚕️ Rounds: <b>formal staffing</b> with the attending. In a patient’s header, tap <b>＋ Needs staffing?</b> to flag them (orange ⚑), tap again once staffed (green ✓ with the time). The left rail shows a <b>“N to staff · beds”</b> summary — tap it (or the <b>To staff</b> filter) to see only those patients.']},
   {v:448, d:'2026-12-22', items:['PT / OT: the box <b>keeps its colour</b> (e.g. green for Home) after you add a Last seen or Pt declined date — it used to turn white.']},

@@ -1266,6 +1266,9 @@ body.touch .rchip{padding:8px 12px;font-size:14px}
 .rs-pi.dsc .rs-one{opacity:.7}
 .rs-dots{display:flex;gap:3px}.rs-d{width:9px;height:9px;border-radius:50%;display:inline-block}
 .rs-d.pc{background:#34A853}.rs-d.fl{background:#ea4335}
+.rstfbtn.need{background:#FEEFE3;border-color:#F29900;color:#B06000}.rstfbtn.done{background:#E6F4EA;border-color:#34A853;color:#137333}
+.rs-stf{font-style:normal;font-size:10.5px;font-weight:800;color:#B06000;background:#FEEFE3;border-radius:8px;padding:0 5px;margin-left:3px}.rs-stf.ok{color:#137333;background:#E6F4EA}
+.rs-stfsum{width:100%;text-align:left;border:1px solid #F29900;background:#FEEFE3;color:#B06000;border-radius:8px;padding:5px 9px;font:600 12.5px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rs-stfsum.ok{border-color:#34A853;background:#E6F4EA;color:#137333}
 .rs-key{height:var(--rs-fh);box-sizing:border-box;display:flex;align-items:center;padding:0 12px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted);flex:none;gap:2px}
 .rs-main{display:flex;flex-direction:column;min-width:0;height:100%;min-height:0}
 .rs-hd2{height:var(--rs-hh);box-sizing:border-box;display:flex;gap:16px;align-items:center;padding:12px 20px;background:var(--panel);border-bottom:1px solid var(--line);flex:none;overflow:hidden}
@@ -2202,7 +2205,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '448';
+const APP_VERSION = '451';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -5807,9 +5810,16 @@ const rdSeen = p => !!p && p.rd === state.boardDate;
 // Next → the next patient not yet discussed; new admits (can't be marked discussed) are visited on the way, not again on wrap-around
 const rdNext = (list, i) => list.slice(i + 1).find(q => !rdSeen(q)) || list.slice(0, Math.max(0, i)).find(q => !rdSeen(q) && q.status !== 'New');
 function rdMark(p, on){ if(!p || rdSeen(p) === on) return; if(on) p.rd = state.boardDate; else delete p.rd; save(); }
+// v449: formal staffing with the attending — p.stf = {need:true, at:'<ISO when staffed>'}
+const stfNeed = p => !!(p.stf && p.stf.need && !p.stf.at);
+const stfDone = p => !!(p.stf && p.stf.need && p.stf.at);
+// v450: only admissions added yesterday or today (by board date) get the button — or anyone still flagged, so a flag can always be finished
+const stfEligible = p => { const d = p.admitDate; return stfNeed(p) || (isISO(d) && daysBetween(d, state.boardDate) >= 0 && daysBetween(d, state.boardDate) <= 1); };
+function stfBtn(p){ if(!stfEligible(p)) return ''; const st = stfDone(p) ? 'done' : stfNeed(p) ? 'need' : '';
+  return `<button type="button" class="rseenbtn rstfbtn ${st}" data-rstaff="${p.id}" title="${st === 'done' ? 'Staffed with the attending — tap to clear' : st === 'need' ? 'Needs formal staffing with the attending — tap once staffed' : 'Tap if this patient needs to be formally staffed with the attending'}">${st === 'done' ? '✓ Staffed' : st === 'need' ? '⚑ Needs staffing' : '＋ Needs staffing?'}</button>`; }
 function roundsList(){
   let list = filteredPatients();
-  { const rf = rFilter(); if(rf !== 'all') list = list.filter(p => p.id === rounds.id || (rf === 'notd' ? p.status !== 'New' && !rdSeen(p) : p.status !== 'New' && rLeft(p) > 0)); }
+  { const rf = rFilter(); if(rf !== 'all') list = list.filter(p => p.id === rounds.id || (rf === 'staff' ? stfNeed(p) : rf === 'notd' ? p.status !== 'New' && !rdSeen(p) : p.status !== 'New' && rLeft(p) > 0)); }
   if(roundsOrder() === 'bed') return list.slice().sort(bedCmp);
   if(roundsOrder() === 'acuity'){ const r = p => acuOf(p) ? ACU[acuOf(p)].rank : 3; return list.slice().sort((a, b) => r(a) - r(b) || bedCmp(a, b)); }
   if(roundsOrder() === 'intern'){
@@ -5907,12 +5917,13 @@ function renderRoundsSplit(){
   $('#rounds').classList.add('rsplit');
   const list = roundsList(), body = $('#roundsBody'), ord = roundsOrder(), seenN = list.filter(rdSeen).length, dTot = list.filter(q => q.status !== 'New').length;
   let i = list.findIndex(p => p.id === rounds.id); if(i < 0 && list.length){ i = 0; rounds.id = list[0].id; }
-  const rail = `<aside class="rs-rail"><div class="rs-railhd"><div class="rs-row"><b>Rounds</b><span class="rseen" title="New admits aren't counted">✓ ${seenN}/${dTot} discussed</span></div>${list.length ? `<div class="rs-row rs-workrow">${rWorkHTML(list)}</div>` : ''}
+  const stfAll = filteredPatients().filter(q => q.stf && q.stf.need && stfEligible(q)), stfLeft = stfAll.filter(stfNeed);
+  const rail = `<aside class="rs-rail"><div class="rs-railhd"><div class="rs-row"><b>Rounds</b><span class="rseen" title="New admits aren't counted">✓ ${seenN}/${dTot} discussed</span></div>${stfAll.length ? `<div class="rs-row"><button type="button" class="rs-stfsum ${stfLeft.length ? '' : 'ok'}" data-rfilt="${rFilter() === 'staff' ? 'all' : 'staff'}" title="${stfLeft.length ? 'Still to staff: ' + esc(stfLeft.map(q => q.bed || '—').join(', ')) + ' — tap to show only them' : 'Everyone flagged has been staffed'}">👩‍⚕️ ${stfLeft.length ? `<b>${stfLeft.length}</b> to staff · ${stfLeft.map(q => esc(q.bed || '—')).join(', ')}` : `All ${stfAll.length} staffed ✓`}</button></div>` : ''}${list.length ? `<div class="rs-row rs-workrow">${rWorkHTML(list)}</div>` : ''}
       <span class="seg rord" role="group" aria-label="Order">${[['intern', 'Intern'], ['acuity', 'Acuity'], ['bed', 'Bed'], ['list', 'List']].map(([k, l]) => `<button type="button" data-rord="${k}" class="${ord === k ? 'on' : ''}">${l}</button>`).join('')}</span>
 </div>
-    <div class="rs-filtrow"><span class="seg rfilt" role="group" aria-label="Show">${[['all', 'All'], ['notd', 'To discuss'], ['open', 'Open boxes']].map(([k, l]) => `<button type="button" data-rfilt="${k}" class="${rFilter() === k ? 'on' : ''}">${l}</button>`).join('')}</span></div>
+    <div class="rs-filtrow"><span class="seg rfilt" role="group" aria-label="Show">${[['all', 'All'], ['notd', 'To discuss'], ['open', 'Open boxes'], ...(stfLeft.length || rFilter() === 'staff' ? [['staff', `To staff${stfLeft.length ? ' · ' + stfLeft.length : ''}`]] : [])].map(([k, l]) => `<button type="button" data-rfilt="${k}" class="${rFilter() === k ? 'on' : ''}">${l}</button>`).join('')}</span></div>
     <div class="rs-list">${list.map((q, j) => `${ord === 'intern' && (j === 0 || list[j-1].intern !== q.intern) ? `<div class="rs-grp">${esc(q.intern || 'Unassigned')} · ${list.filter(x => x.intern === q.intern).length}</div>` : ''}${ord === 'acuity' && (j === 0 || acuOf(list[j-1]) !== acuOf(q)) ? `<div class="rs-grp">${acuOf(q) ? ACU[acuOf(q)].ic + ' ' + acuOf(q) : 'Not tagged'} · ${list.filter(x => acuOf(x) === acuOf(q)).length}</div>` : ''}
-      <button type="button" class="rs-pi ${q.id === rounds.id ? 'on' : ''} ${rdSeen(q) ? 'dsc' : ''} ${acuCls(q)}" data-rgo="${q.id}" ${acuOf(q) ? `title="${acuOf(q)}"` : ''}><span class="rs-bed">${esc(q.bed || '—')}${rdSeen(q) ? ' <i class="rs-ck" title="Discussed">💬</i>' : ''}</span>
+      <button type="button" class="rs-pi ${q.id === rounds.id ? 'on' : ''} ${rdSeen(q) ? 'dsc' : ''} ${acuCls(q)}" data-rgo="${q.id}" ${acuOf(q) ? `title="${acuOf(q)}"` : ''}><span class="rs-bed">${esc(q.bed || '—')}${rdSeen(q) ? ' <i class="rs-ck" title="Discussed">💬</i>' : ''}${stfNeed(q) ? ' <i class="rs-stf" title="Needs formal staffing with the attending">⚑ staff</i>' : stfDone(q) && stfEligible(q) ? ' <i class="rs-stf ok" title="Staffed">✓ staffed</i>' : ''}</span>
         <span class="rs-dots">${isPc(q) ? '<i class="rs-d pc" title="Pre-charted"></i>' : ''}${rsFlagged(q) ? '<i class="rs-d fl" title="Flagged"></i>' : ''}</span><span class="rs-hd">${rLeftBadge(q)}</span>
         <span class="rs-one">${esc(q.problem || '')}</span><span class="rs-int">${hospDay(q) !== null ? 'HD' + hospDay(q) + ' · ' : ''}${esc(q.intern || '')}</span></button>`).join('')}</div>
     <div class="rs-key"><i class="rs-d pc"></i> pre-charted &nbsp;<i class="rs-d fl"></i> flag &nbsp;💬 discussed</div></aside>`;
@@ -5941,7 +5952,7 @@ function renderRoundsSplit(){
   const todos = patientTodos(p.id);
   body.innerHTML = `<div class="rs">${rail}<section class="rs-main">
     <div class="rs-hd2 rs-hd3"><div class="rh-top"><div class="rs-bigbed">${esc(p.bed || '(no bed)')}</div>${acuHTML(p, false)}<span class="rh-meta">${esc(p.intern || 'Unassigned')}${n !== null ? ' · HD ' + n : ''}</span>${rPtWork(p)}<span class="rh-sp"></span>
-      <div class="rs-act">${rModeSeg()}<button type="button" class="rseenbtn rpcbtn ${isPc(p) ? 'on' : ''}" ${p.status === 'New' ? `disabled title="${NA_NEW}"` : ''} data-rpc="${p.id}" title="${isPc(p) ? 'Pre-charted — tap to undo' : 'Mark pre-charted (same as the ✓ on the census)'}">${isPc(p) ? '✓ Pre-charted' : '○ Mark pre-charted'}</button><button type="button" class="rseenbtn ${rdSeen(p) ? 'on' : ''}" ${p.status === 'New' ? `disabled title="${NA_NEW}"` : ''} data-rseen="${p.id}" title="${rdSeen(p) ? 'Discussed on rounds today — tap to undo' : 'Mark discussed on rounds (separate from the Visit box)'}">💬 ${rdSeen(p) ? 'Discussed' : 'Mark discussed'}</button><button class="btn" data-r="close" title="Close (Esc)">✕</button></div></div>
+      <div class="rs-act">${rModeSeg()}${stfBtn(p)}<button type="button" class="rseenbtn rpcbtn ${isPc(p) ? 'on' : ''}" ${p.status === 'New' ? `disabled title="${NA_NEW}"` : ''} data-rpc="${p.id}" title="${isPc(p) ? 'Pre-charted — tap to undo' : 'Mark pre-charted (same as the ✓ on the census)'}">${isPc(p) ? '✓ Pre-charted' : '○ Mark pre-charted'}</button><button type="button" class="rseenbtn ${rdSeen(p) ? 'on' : ''}" ${p.status === 'New' ? `disabled title="${NA_NEW}"` : ''} data-rseen="${p.id}" title="${rdSeen(p) ? 'Discussed on rounds today — tap to undo' : 'Mark discussed on rounds (separate from the Visit box)'}">💬 ${rdSeen(p) ? 'Discussed' : 'Mark discussed'}</button><button class="btn" data-r="close" title="Close (Esc)">✕</button></div></div>
       <div class="rh-bot"><span class="rs-edd" title="Estimated discharge date — edit it here"><span class="rh-lbl">EDD</span>${eddHTML(p, false, '')}</span><span class="rh-prob"><span class="rh-lbl">Problems</span>${probBtn('p', p, false)}</span>
         ${fl.length ? `<span class="rs-flags">${fl.map(([l, t]) => l === 'xfer' ? `<button class="flag xfer" data-act="xfer" data-id="${p.id}">${esc(t)}</button>` : `<span class="flag ${l}">${esc(t)}</span>`).join('')}</span>` : ''}</div></div>
     <div class="rs-body"><div class="rs-colL">
@@ -5985,6 +5996,10 @@ $('#roundsBody').addEventListener('click', e => {
   const ac = e.target.closest('[data-acu]'); if(ac){ const [pid, a] = ac.dataset.acu.split('|'); acuSet(pid, acuOf(rowOf('p', pid)) === a ? '' : a); renderRounds(); return; }
   const o = e.target.closest('[data-rord]'); if(o){ ui.roundsOrder = o.dataset.rord; saveUI(); renderRounds(); const c = document.querySelector('#roundsBody .rchip.on'); if(c) c.scrollIntoView({block:'nearest', inline:'center'}); return; }
   const pb = e.target.closest('[data-rpc]'); if(pb){ togglePc(pb.dataset.rpc); renderRounds(); return; }
+  const stb = e.target.closest('[data-rstaff]'); if(stb){ const q = rowOf('p', stb.dataset.rstaff); if(!q) return; const was = stfDone(q) ? 'done' : stfNeed(q) ? 'need' : '';
+    mutate(() => { q.stf = was === '' ? {need:true, at:''} : was === 'need' ? {need:true, at:localISO()} : null; if(!q.stf) delete q.stf; },
+      {label: was === '' ? `${q.bed || 'Patient'}: needs staffing` : was === 'need' ? `${q.bed || 'Patient'}: staffed with attending` : `${q.bed || 'Patient'}: staffing flag cleared`});
+    renderRounds(); return; }
   const sb = e.target.closest('[data-rseen]'); if(sb){ const q = rowOf('p', sb.dataset.rseen), on = !rdSeen(q); rdMark(q, on);
     rounds.keepOpen = rounds.keepOpen || new Set(); if(on) rounds.keepOpen.delete(q.id); else rounds.keepOpen.add(q.id);   // unticked by hand: Next leaves it unticked
     renderRounds(); return; }
@@ -10359,6 +10374,9 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:451, d:'2026-12-23', items:['Staffing button just says <b>✓ Staffed</b> (no time).']},
+  {v:450, d:'2026-12-23', items:['Staffing button now only appears for <b>new admissions</b> — patients added to the census yesterday or today (board date). Anyone still flagged keeps the button until staffed.']},
+  {v:449, d:'2026-12-23', items:['👩‍⚕️ Rounds: <b>formal staffing</b> with the attending. In a patient’s header, tap <b>＋ Needs staffing?</b> to flag them (orange ⚑), tap again once staffed (green ✓ with the time). The left rail shows a <b>“N to staff · beds”</b> summary — tap it (or the <b>To staff</b> filter) to see only those patients.']},
   {v:448, d:'2026-12-22', items:['PT / OT: the box <b>keeps its colour</b> (e.g. green for Home) after you add a Last seen or Pt declined date — it used to turn white.']},
   {v:447, d:'2026-12-22', items:['<b>Visit</b>: Deferred and Unavailable now count as done (along with Complete and N/A).']},
   {v:446, d:'2026-12-22', items:['PT / OT: <b>dual planning</b> — tap <b>⇄ Dual plan</b> in the pop-up to pick more than one recommendation (e.g. Home w/ services <i>and</i> SAR). The cell shows “Home w/ services / SAR”. A single tap still picks one and closes, as before.']},
