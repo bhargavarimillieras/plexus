@@ -2224,7 +2224,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '449';
+const APP_VERSION = '450';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -5905,7 +5905,9 @@ function rdMark(p, on){ if(!p || rdSeen(p) === on) return; if(on) p.rd = state.b
 // v449: formal staffing with the attending — p.stf = {need:true, at:'<ISO when staffed>'}
 const stfNeed = p => !!(p.stf && p.stf.need && !p.stf.at);
 const stfDone = p => !!(p.stf && p.stf.need && p.stf.at);
-function stfBtn(p){ const st = stfDone(p) ? 'done' : stfNeed(p) ? 'need' : '';
+// v450: only admissions added yesterday or today (by board date) get the button — or anyone still flagged, so a flag can always be finished
+const stfEligible = p => { const d = p.admitDate; return stfNeed(p) || (isISO(d) && daysBetween(d, state.boardDate) >= 0 && daysBetween(d, state.boardDate) <= 1); };
+function stfBtn(p){ if(!stfEligible(p)) return ''; const st = stfDone(p) ? 'done' : stfNeed(p) ? 'need' : '';
   return `<button type="button" class="rseenbtn rstfbtn ${st}" data-rstaff="${p.id}" title="${st === 'done' ? `Staffed with the attending at ${hhmmOf(p.stf.at)} — tap to clear` : st === 'need' ? 'Needs formal staffing with the attending — tap once staffed' : 'Tap if this patient needs to be formally staffed with the attending'}">${st === 'done' ? `✓ Staffed ${esc(hhmmOf(p.stf.at))}` : st === 'need' ? '⚑ Needs staffing' : '＋ Needs staffing?'}</button>`; }
 function roundsList(){
   let list = filteredPatients();
@@ -6007,13 +6009,13 @@ function renderRoundsSplit(){
   $('#rounds').classList.add('rsplit');
   const list = roundsList(), body = $('#roundsBody'), ord = roundsOrder(), seenN = list.filter(rdSeen).length, dTot = list.filter(q => q.status !== 'New').length;
   let i = list.findIndex(p => p.id === rounds.id); if(i < 0 && list.length){ i = 0; rounds.id = list[0].id; }
-  const stfAll = filteredPatients().filter(q => q.stf && q.stf.need), stfLeft = stfAll.filter(stfNeed);
+  const stfAll = filteredPatients().filter(q => q.stf && q.stf.need && stfEligible(q)), stfLeft = stfAll.filter(stfNeed);
   const rail = `<aside class="rs-rail"><div class="rs-railhd"><div class="rs-row"><b>Rounds</b><span class="rseen" title="New admits aren't counted">✓ ${seenN}/${dTot} discussed</span></div>${stfAll.length ? `<div class="rs-row"><button type="button" class="rs-stfsum ${stfLeft.length ? '' : 'ok'}" data-rfilt="${rFilter() === 'staff' ? 'all' : 'staff'}" title="${stfLeft.length ? 'Still to staff: ' + esc(stfLeft.map(q => q.bed || '—').join(', ')) + ' — tap to show only them' : 'Everyone flagged has been staffed'}">👩‍⚕️ ${stfLeft.length ? `<b>${stfLeft.length}</b> to staff · ${stfLeft.map(q => esc(q.bed || '—')).join(', ')}` : `All ${stfAll.length} staffed ✓`}</button></div>` : ''}${list.length ? `<div class="rs-row rs-workrow">${rWorkHTML(list)}</div>` : ''}
       <span class="seg rord" role="group" aria-label="Order">${[['intern', 'Intern'], ['acuity', 'Acuity'], ['bed', 'Bed'], ['list', 'List']].map(([k, l]) => `<button type="button" data-rord="${k}" class="${ord === k ? 'on' : ''}">${l}</button>`).join('')}</span>
 </div>
     <div class="rs-filtrow"><span class="seg rfilt" role="group" aria-label="Show">${[['all', 'All'], ['notd', 'To discuss'], ['open', 'Open boxes'], ...(stfLeft.length || rFilter() === 'staff' ? [['staff', `To staff${stfLeft.length ? ' · ' + stfLeft.length : ''}`]] : [])].map(([k, l]) => `<button type="button" data-rfilt="${k}" class="${rFilter() === k ? 'on' : ''}">${l}</button>`).join('')}</span></div>
     <div class="rs-list">${list.map((q, j) => `${ord === 'intern' && (j === 0 || list[j-1].intern !== q.intern) ? `<div class="rs-grp">${esc(q.intern || 'Unassigned')} · ${list.filter(x => x.intern === q.intern).length}</div>` : ''}${ord === 'acuity' && (j === 0 || acuOf(list[j-1]) !== acuOf(q)) ? `<div class="rs-grp">${acuOf(q) ? ACU[acuOf(q)].ic + ' ' + acuOf(q) : 'Not tagged'} · ${list.filter(x => acuOf(x) === acuOf(q)).length}</div>` : ''}
-      <button type="button" class="rs-pi ${q.id === rounds.id ? 'on' : ''} ${rdSeen(q) ? 'dsc' : ''} ${acuCls(q)}" data-rgo="${q.id}" ${acuOf(q) ? `title="${acuOf(q)}"` : ''}><span class="rs-bed">${esc(q.bed || '—')}${rdSeen(q) ? ' <i class="rs-ck" title="Discussed">💬</i>' : ''}${stfNeed(q) ? ' <i class="rs-stf" title="Needs formal staffing with the attending">⚑ staff</i>' : stfDone(q) ? ' <i class="rs-stf ok" title="Staffed">✓ staffed</i>' : ''}</span>
+      <button type="button" class="rs-pi ${q.id === rounds.id ? 'on' : ''} ${rdSeen(q) ? 'dsc' : ''} ${acuCls(q)}" data-rgo="${q.id}" ${acuOf(q) ? `title="${acuOf(q)}"` : ''}><span class="rs-bed">${esc(q.bed || '—')}${rdSeen(q) ? ' <i class="rs-ck" title="Discussed">💬</i>' : ''}${stfNeed(q) ? ' <i class="rs-stf" title="Needs formal staffing with the attending">⚑ staff</i>' : stfDone(q) && stfEligible(q) ? ' <i class="rs-stf ok" title="Staffed">✓ staffed</i>' : ''}</span>
         <span class="rs-dots">${isPc(q) ? '<i class="rs-d pc" title="Pre-charted"></i>' : ''}${rsFlagged(q) ? '<i class="rs-d fl" title="Flagged"></i>' : ''}</span><span class="rs-hd">${rLeftBadge(q)}</span>
         <span class="rs-one">${esc(q.problem || '')}</span><span class="rs-int">${hospDay(q) !== null ? 'HD' + hospDay(q) + ' · ' : ''}${esc(q.intern || '')}</span></button>`).join('')}</div>
     <div class="rs-key"><i class="rs-d pc"></i> pre-charted &nbsp;<i class="rs-d fl"></i> flag &nbsp;💬 discussed</div></aside>`;
@@ -10488,6 +10490,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:450, d:'2026-12-23', items:['Staffing button now only appears for <b>new admissions</b> — patients added to the census yesterday or today (board date). Anyone still flagged keeps the button until staffed.']},
   {v:449, d:'2026-12-23', items:['👩‍⚕️ Rounds: <b>formal staffing</b> with the attending. In a patient’s header, tap <b>＋ Needs staffing?</b> to flag them (orange ⚑), tap again once staffed (green ✓ with the time). The left rail shows a <b>“N to staff · beds”</b> summary — tap it (or the <b>To staff</b> filter) to see only those patients.']},
   {v:448, d:'2026-12-22', items:['PT / OT: the box <b>keeps its colour</b> (e.g. green for Home) after you add a Last seen or Pt declined date — it used to turn white.']},
   {v:447, d:'2026-12-22', items:['<b>Visit</b>: Deferred and Unavailable now count as done (along with Complete and N/A).']},
