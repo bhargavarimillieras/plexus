@@ -1298,6 +1298,7 @@ body.touch .rchip{padding:8px 12px;font-size:14px}
 .rs-ck2{display:flex;flex-direction:column;gap:3px;min-width:0}
 .rs-ck2>span{font-size:11.5px;font-weight:700;color:var(--muted)}
 .rs-ck2 .tc{min-height:34px}
+.rs-ck2 .tc.wide,.rs-ck2 .tc.mid{min-width:0}.rs-ck2:has(.tc.wide){grid-column:span 2}   /* v445: wide boxes (Dispo notes) stay inside the card */
 .rs-plan{display:flex;flex-direction:column;gap:8px;min-height:420px;position:sticky;top:0}
 .rs-todos{display:flex;flex-direction:column}
 .rs-plan .tdrow{flex-wrap:wrap;row-gap:4px}.rs-plan .tdtext{flex:1 1 150px;min-width:0}.rs-plan .tdrow>*{min-width:0}
@@ -2201,7 +2202,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '444';
+const APP_VERSION = '445';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -5085,7 +5086,7 @@ function openPop(cellEl, focusEditor=false){
     el.querySelector('[data-pradd]').addEventListener('click', e => { e.stopPropagation(); const tmp = document.createElement('div'); tmp.innerHTML = procRowHTML(); cur = tmp.firstElementChild; list.appendChild(cur); cur.querySelector('[data-proct]').focus(); });
     el.querySelectorAll('[data-pday]').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); if(!cur || !list.contains(cur)) cur = list.querySelector('.prow'); cur.querySelector('[data-procd]').value = addDays(state.boardDate, +b.dataset.pday); cur.querySelector('[data-proct]').focus(); }));
   }
-  if(!cellEl.isConnected || !cellEl.getClientRects().length){ const a = popAnchor(kind, id, k, cellEl); if(a) cellEl = a; }   // v411: never anchor to a hidden / re-drawn cell
+  if(!cellEl.isConnected || !cellEl.getClientRects().length || (rounds.open && cellEl.closest && !cellEl.closest('#rounds'))){ const a = popAnchor(kind, id, k, cellEl); if(a) cellEl = a; }   // v411: never anchor to a hidden / re-drawn cell
   const rc = cellEl.getBoundingClientRect(), pw = el.offsetWidth, ph = el.offsetHeight;
   let x = Math.min(rc.left, window.innerWidth - pw - 8), y = rc.bottom + 4;
   if(y + ph > window.innerHeight - 8) y = Math.max(8, rc.top - ph - 4);
@@ -5178,7 +5179,8 @@ function popAnchor(kind, id, col, near){
   const sel = `.tc[data-kind="${kind}"][data-id="${id}"][data-col="${col}"]`, root = near && near.closest && near.closest('#roundsBody, #censusGrid, #admitGrid, #dcGrid, #xferGrid');
   const vis = el => el && el.isConnected && el.getClientRects().length > 0;
   const inRoot = root && root.isConnected ? [...root.querySelectorAll(sel)].find(vis) : null;
-  return inRoot || [...document.querySelectorAll(sel)].find(vis) || null;
+  const inRounds = rounds.open ? [...document.querySelectorAll('#roundsBody ' + sel)].find(vis) : null;   // v445: Rounds is open → its copy wins over the Census grid behind it
+  return inRoot || inRounds || [...document.querySelectorAll(sel)].find(vis) || null;
 }
 function onCellClick(e){
   const c = e.target.closest('.tc[tabindex]'); if(!c) return;
@@ -5225,7 +5227,7 @@ function onCellKey(e){
     if(colOf(kind,col).type === 'check'){ const r = rowOf(kind,id); setCell(kind,id,col,{t: r.cells[col].t ? '' : 'Yes'}); }
     else if(colOf(kind,col).type === 'checkNote' && e.key === ' '){
       const r = rowOf(kind,id), ticking = !r.cells[col].c; setCell(kind,id,col,{c: ticking});
-      if(ticking){ const el = document.querySelector(`.tc[data-kind="${kind}"][data-id="${id}"][data-col="${col}"]`); if(el) openPop(el, true); }
+      if(ticking){ const el = popAnchor(kind, id, col, c); if(el) openPop(el, true); }
     }
     else openPop(c, e.key === 'Enter');
   }
@@ -10347,6 +10349,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:445, d:'2026-12-22', items:['Rounds fixes: the <b>Dispo notes</b> box no longer spills out of the Dispo card, and the <b>Lab Ord</b> pop-up always opens next to the box you tapped in Rounds (it could latch onto the Census grid behind Rounds and land far off).']},
   {v:444, d:'2026-12-22', items:['Discharges tab: the Today / Tomorrow tables now include <b>Med Ready</b> and <b>SW</b> boxes — tick them right there; they stay in sync with the Census.']},
   {v:443, d:'2026-12-22', items:['<b>Lab Ord</b>: patients going home today (EDD today) get a <b>🏠 Discharge — no labs</b> button in the pop-up. Like Lab holiday, it counts as done; tap the box again to clear it.']},
   {v:442, d:'2026-12-22', items:['📚 <b>Tuesday IPT</b> (8–11 AM) on day ward boards — Tisch, Bellevue, VA; not ICU / CCU or nights: Tuesdays are tagged <b>IPT</b> on the shift strip; no backup pop-ups before 11; the DBN check moves to <b>11:30</b>; and Rounds stays on <b>AM catch-up until 1 PM</b> (instead of noon), then switches to PM.']},
