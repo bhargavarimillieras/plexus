@@ -2206,7 +2206,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '454';
+const APP_VERSION = '455';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -5896,8 +5896,8 @@ function renderRounds(){
     ${sections}
     <div class="rnav"><button class="btn" data-r="prev" ${i <= 0 ? 'disabled' : ''}>← ${i > 0 ? esc(list[i-1].bed || 'Previous') : 'Previous'}</button>
       <span class="muted small rkeys" style="align-self:center">${scLabel('rNext')} next · ${scLabel('rPrev')} back · ${scLabel('rUnfinished')} next unfinished · ${scLabel('rVisit')} visit · ${scLabel('rowDone')} all Daily done · <kbd>←</kbd><kbd>→</kbd> always move · <kbd>Esc</kbd> closes · <a href="#" data-sc-open>all shortcuts</a></span>
-      ${(() => { const nx = rdNext(list, i) || (i < list.length - 1 ? list[i + 1] : null);
-        return `<button class="btn primary" data-r="next" ${nx ? '' : 'disabled'}>${nx ? esc(nx.bed || 'Next') : 'All seen'} →</button>`; })()}</div>
+      ${(() => { const nx = i < list.length - 1 ? list[i + 1] : null;
+        return `<button class="btn primary" data-r="next" ${nx ? '' : 'disabled'}>${nx ? esc(nx.bed || 'Next') : 'End of list'} →</button>`; })()}</div>
   </div>`;
 }
 /* v297: patients going home or moving — their Discharges / Transfers fields, editable right in Rounds */
@@ -5956,7 +5956,7 @@ function renderRoundsSplit(){
       return `<div class="rs-card rs-chunk rs-${c.k} rs-col" data-rcx="${key}" role="button" tabindex="0" title="Tap to open"><div class="rs-cardh"><span>▸ ${esc(c.name)}${c.k === 'am' && isPc(p) ? ' <span class="rs-pcok">✓ pre-charted</span>' : ''}</span> ${cnt}</div>
         <div class="rs-colsum">${left ? `Left: ${ok.slice(0, 6).map(esc).join(', ')}${ok.length > 6 ? ` +${ok.length - 6}` : ''}` : '✓ All done'}</div></div>`; }
     return `<div class="rs-card rs-chunk rs-${c.k}"><div class="rs-cardh"><span class="rs-cxh" data-rcx="${key}" role="button" title="Collapse">▾ ${esc(c.name)}${c.k === 'am' && isPc(p) ? ' <span class="rs-pcok">✓ pre-charted</span>' : ''}</span> ${cnt}</div><div class="rs-chk">${fk.map(k => `<div class="rs-ck2 rv"><span>${esc(rvLabel(k))}</span>${tile(k)}</div>`).join('')}${show.map(k => `<div class="rs-ck2 ${!OPTIONAL_KEYS.has(k) && doneK(k) ? 'ok' : ''}"><span>${esc(colCfg(k).h)}${RS_GLANCE.includes(k) ? ' <i class="rs-also" title="Also in At a glance above">↑</i>' : ''}</span>${tile(k)}</div>`).join('')}</div></div>`; };
-  const nx = rdNext(list, i) || (i < list.length - 1 ? list[i + 1] : null);
+  const nx = i < list.length - 1 ? list[i + 1] : null, nxd = rdNext(list, i);   // v455: → just goes to the next bed in the list; the hint still names the next one not yet discussed
   const todos = patientTodos(p.id);
   body.innerHTML = `<div class="rs">${rail}<section class="rs-main">
     <div class="rs-hd2 rs-hd3"><div class="rh-top"><div class="rs-bigbed">${esc(p.bed || '(no bed)')}</div>${acuHTML(p, false)}<span class="rh-meta">${esc(p.intern || 'Unassigned')}${n !== null ? ' · HD ' + n : ''}</span>${rPtWork(p)}<span class="rh-sp"></span>
@@ -5975,8 +5975,8 @@ function renderRoundsSplit(){
       <div class="muted small" style="margin-top:auto">Goes on the Tasks tab under ${esc(p.bed || 'this patient')}. Add a time with the clock box if it’s due at a set time.</div></div></div>
     </div>
     <div class="rs-foot"><button class="btn" data-r="prev" ${i <= 0 ? 'disabled' : ''}>← ${i > 0 ? esc(list[i-1].bed || 'Previous') : 'Previous'}</button>
-      <span class="rs-nx">${nx ? `Next not yet discussed: <b>${esc(nx.bed || '—')}</b>` : '✓ Everyone discussed'}</span>
-      <button class="btn primary rs-next" data-r="next" ${nx ? '' : 'disabled'}>${nx ? esc(nx.bed || 'Next') : 'Done'} →</button></div>
+      <span class="rs-nx">${nxd ? `Next not yet discussed: <b>${esc(nxd.bed || '—')}</b>` : '✓ Everyone discussed'}</span>
+      <button class="btn primary rs-next" data-r="next" ${nx ? '' : 'disabled'}>${nx ? esc(nx.bed || 'Next') : 'End of list'} →</button></div>
   </section></div>`;
 }
 function rsAddTodo(pid, text){ text = (text || '').trim(); const p = rowOf('p', pid); if(!text || !p) return;
@@ -6011,7 +6011,7 @@ $('#roundsBody').addEventListener('click', e => {
   const sb = e.target.closest('[data-rseen]'); if(sb){ const q = rowOf('p', sb.dataset.rseen), on = !rdSeen(q); rdMark(q, on);
     rounds.keepOpen = rounds.keepOpen || new Set(); if(on) rounds.keepOpen.delete(q.id); else rounds.keepOpen.add(q.id);   // unticked by hand: Next leaves it unticked
     renderRounds(); return; }
-  const b = e.target.closest('[data-r]'); if(!b || b.disabled) return; const r = b.dataset.r; if(r === 'close') closeRounds(); else roundsGo(r === 'next' ? 1 : -1); });
+  const b = e.target.closest('[data-r]'); if(!b || b.disabled) return; const r = b.dataset.r; if(r === 'close') closeRounds(); else roundsGo(r === 'next' ? 1 : -1, true); });
 wireTodoRows($('#roundsBody'), () => {});
 $('#roundsBody').addEventListener('change', e => { if(e.target.id === 'rJump'){ closePop(); rounds.id = e.target.value; lastFocus = null; renderRounds(); focusRounds(); } });
 document.addEventListener('keydown', e => {
@@ -7180,7 +7180,7 @@ function scRun(a, ctx){
     case 'todos': todoPanel(); return;
     case 'backup': backupFullNow(); return;
     case 'validate': if(ui.tab === 'admits') admitValidation(); else { if(ui.tab !== 'census') scGoTab('census'); validation(); } return;
-    case 'rNext': roundsGo(1); return;
+    case 'rNext': roundsGo(1, true); return;
     case 'rPrev': roundsGo(-1); return;
     case 'rUnfinished': { const list = roundsList(), i = list.findIndex(p => p.id === rounds.id);
       for(let k = 1; k <= list.length; k++){ const p = list[(i + k) % list.length]; if(p && openCount(p) > 0 && p.id !== rounds.id){ closePop(); rounds.id = p.id; lastFocus = null; renderRounds(); focusRounds(); $('#roundsBody').scrollTop = 0; return; } }
@@ -10382,6 +10382,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:455, d:'2026-12-23', items:['Rounds: the <b>← / →</b> buttons now step through the list <b>in order</b> (next bed), whether or not a patient has been discussed. The footer still tells you who’s next not yet discussed.']},
   {v:454, d:'2026-12-23', items:['<b>Disposition</b> pop-up now shows <b>every choice at once</b> in two columns — the same list as the dropdown. (It used to scroll inside a short box, so later choices like Inpatient Psych were hidden.)']},
   {v:453, d:'2026-12-23', items:['New Disposition option: <b>Inpatient Psych</b> (added to every board, including ones with a customised list).']},
   {v:452, d:'2026-12-23', items:['Staffing button: now goes by the day a patient was <b>added to your list</b> (yesterday or today), not their hospital admit date — so a patient new to your service with a longer hospital stay gets it too.']},
