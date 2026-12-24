@@ -1279,6 +1279,7 @@ body.touch .rchip{padding:8px 12px;font-size:14px}
 .rs-pi.dsc .rs-one{opacity:.7}
 .rs-dots{display:flex;gap:3px}.rs-d{width:9px;height:9px;border-radius:50%;display:inline-block}
 .rs-d.pc{background:#34A853}.rs-d.fl{background:#ea4335}
+.stfask{background:#FEEFE3;border-color:#F29900;color:#7a4300}.stfcard{border-color:#F29900}
 .rstfbtn.need{background:#FEEFE3;border-color:#F29900;color:#B06000}.rstfbtn.done{background:#E6F4EA;border-color:#34A853;color:#137333}
 .rs-stf{font-style:normal;font-size:10.5px;font-weight:800;color:#B06000;background:#FEEFE3;border-radius:8px;padding:0 5px;margin-left:3px}.rs-stf.ok{color:#137333;background:#E6F4EA}
 .rs-stfsum{width:100%;text-align:left;border:1px solid #F29900;background:#FEEFE3;color:#B06000;border-radius:8px;padding:5px 9px;font:600 12.5px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rs-stfsum.ok{border-color:#34A853;background:#E6F4EA;color:#137333}
@@ -2225,7 +2226,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '455';
+const APP_VERSION = '456';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -2624,6 +2625,8 @@ function admitCfg(k){
   const opts = ADMIT_TASK_OPTS.map(o => ({...o})); opts.push({label:'N/A', color:''});
   return {...c, type:'choice', opts};
 }
+// v456: an admission that lands on the list in the afternoon or overnight (12 PM – 7 AM, live on today's board) is flagged for formal staffing
+function stfAuto(p){ if(state.boardDate !== todayISO()) return p; const h = new Date().getHours(); if((h >= 12 || h < 7) && !p.stf) p.stf = {need:true, at:'', auto:true}; return p; }
 function newPatientFromAdmit(a){
   const p = {id:uid(), admitId:a.id, bed:a.bed, intern:a.intern, problem:a.problem, status:'New', admitDate:a.date||state.boardDate, addedOn:state.boardDate, cells:blankCells(ALL_COLS)};
   p.cells.diet.t = a.cells.diet.t; p.cells.dvt.t = a.cells.dvt.t;
@@ -3077,12 +3080,17 @@ function redo(){
   try{ const d = diffStates(prev, state); logAdd([{cat:'system', msg:`Redid a change${d.length ? ' → ' + d.slice(0,3).map(x => x.msg).join('; ') + (d.length > 3 ? ` (+${d.length-3} more)` : '') : ''}`}]); }catch(e){}
   save(); renderAll(); toast('Redone');
 }
+// v456: a “Discharge — no labs” Lab Ord only stands while the patient is still going home today; otherwise it reopens
+function labDcSweep(){ const hit = (state.patients || []).filter(r => r.cells.labord && r.cells.labord.t === 'Discharge' && dcBucket(r) !== 'today');
+  hit.forEach(r => { r.cells.labord.c = false; r.cells.labord.t = ''; });
+  if(hit.length) setTimeout(() => toast(`🧪 ${hit.map(r => r.bed || 'Patient').join(', ')}: no longer going home today — Lab Ord is open again`), 0); }
 function mutate(fn, {render=true, label=null, cat='system'} = {}){
   if(tabLocked){ toast('This tab is paused — the board is open in another tab'); return; }
   let nk = null; try{ nk = navFocusKey(); }catch(e){}
   pushUndo(); redoStack.length = 0; const before = undoStack[undoStack.length-1];
   if(SANDBOX){ try{ localStorage.removeItem(PRACTICE_PRISTINE); }catch(e){} }
   fn();
+  try{ labDcSweep(); }catch(e){}   // v456
   try{ syncAdmitNotes(); }catch(e){}
   try{ const got = autoPc(); if(got.length) setTimeout(() => toast(`${got.join(', ')}: pre-charted ✓ (AM boxes done)`), 0); }catch(e){}
   let prev = null; try{ prev = JSON.parse(before); }catch(e){}
@@ -4269,7 +4277,7 @@ function renderSummary(){
           ${incLinkHTML('lnk inclnk')}</div>
       </div>
     </div>
-    ${workloadCard()}
+    ${stfSideCard()}${workloadCard()}
     <div class="card">
       <div class="cardhead"><h5>DC today</h5><span class="big">${today.length}</span></div>
       ${today.length ? `<div class="dcsum"><div class="dcbar wide"><i class="sg" style="flex:${signedToday}"></i><i class="no" style="flex:${totToday - signedToday}"></i></div><span>${signedToday}/${totToday} tasks signed</span></div>` + today.map(dcRow).join('') : `<div class="muted small">No discharges planned today.</div>`}
@@ -5911,6 +5919,13 @@ const rdNext = (list, i) => list.slice(i + 1).find(q => !rdSeen(q)) || list.slic
 function rdMark(p, on){ if(!p || rdSeen(p) === on) return; if(on) p.rd = state.boardDate; else delete p.rd; save(); }
 // v449: formal staffing with the attending — p.stf = {need:true, at:'<ISO when staffed>'}
 const stfNeed = p => !!(p.stf && p.stf.need && !p.stf.at);
+const stfLeftList = () => state.patients.filter(stfNeed).slice().sort(bedCmp);
+function stfSideCard(){ const L = stfLeftList(); if(!L.length) return '';
+  return `<div class="card click stfcard" data-stfgo title="Open Rounds showing only patients still to staff"><div class="cardhead"><h5>👩‍⚕️ To staff</h5><span class="big">${L.length}</span></div><div class="chips2">${L.map(p => `<span>${esc(p.bed || '—')}${p.intern ? ' <b>' + esc(p.intern) + '</b>' : ''}</span>`).join('')}</div></div>`; }
+function stfBanner(){ const L = stfLeftList(); if(!L.length) return '';
+  return `<div class="eddask stfask"><span>👩‍⚕️ <b>${L.length}</b> admission${L.length === 1 ? '' : 's'} still to staff with the attending — <b>${L.map(p => esc(p.bed || '—')).join(', ')}</b></span><button type="button" class="btn sm" data-stfgo>Open in Rounds →</button></div>`; }
+document.addEventListener('click', e => { const g = e.target.closest && e.target.closest('[data-stfgo]'); if(!g || !state) return; e.preventDefault();
+  try{ localStorage.setItem(RFILT_KEY, 'staff'); }catch(err){} const L = stfLeftList(); openRounds(L[0] && L[0].id); });
 const stfDone = p => !!(p.stf && p.stf.need && p.stf.at);
 // v450: only admissions added yesterday or today (by board date) get the button — or anyone still flagged, so a flag can always be finished
 const stfRecent = d => isISO(d) && daysBetween(d, state.boardDate) >= 0 && daysBetween(d, state.boardDate) <= 1;
@@ -6356,7 +6371,7 @@ function incArrive(id, who){ const r = rowOf('i', id); if(!r) return; const t = 
   mutate(() => { const q = rowOf('i', id); if(!q) return;
     const seq = Math.max(0, ...state.admits.filter(x => x.date === state.boardDate && !isHold(x)).map(x => x.seq || 0)) + 1;
     const a = {id:uid(), seq, createdAt:t.toISOString(), date:state.boardDate, bed:q.unk ? '' : (q.bed || ''), intern:who || '', problem:q.problem || '', origin:q.origin || '', method:q.method || '', team:state.settings.team, timeIn:hm, arrived:hm, timeOut:'', cells:blankCells(ADMIT_COLS), fromOsh:q.osh || '', fromBed:q.fromBed || '', chartReviewed:!!q.chart, handoffRcvd:q.handoff || ''};
-    state.admits.push(a); let np = null; if(!typeOf(activeType).admitOnly){ np = newPatientFromAdmit(a); state.patients.push(np); }
+    state.admits.push(a); let np = null; if(!typeOf(activeType).admitOnly){ np = stfAuto(newPatientFromAdmit(a)); state.patients.push(np); }
     state.todos.filter(t => t.inc === id).forEach(t => { t.aid = a.id; if(np){ t.pid = np.id; t.bed = ''; } });
     state.incoming = state.incoming.filter(x => x.id !== id); }, {label:`${r.unk || !r.bed ? 'Incoming patient' : r.bed} arrived — moved to Admissions`});
   toast(`🛏 Arrived ${hm} — in Admissions${typeOf(activeType).admitOnly ? '' : ' and on the census'}; Visit clock started`); ui.admitView = ui.admitView === 'open' ? 'today' : ui.admitView; renderAdmits(); }
@@ -6378,7 +6393,7 @@ function addAdmitNow(who){
   mutate(() => {
     const seq = Math.max(0, ...state.admits.filter(x => x.date === state.boardDate && !isHold(x)).map(x => x.seq || 0)) + 1;
     const a = {id:uid(), seq, createdAt:t.toISOString(), date:state.boardDate, bed:'', intern:who || '', problem:'', origin:'', method:'', team:state.settings.team, timeIn:`${pad(t.getHours())}:${pad(t.getMinutes())}`, timeOut:'', cells:blankCells(ADMIT_COLS)};
-    state.admits.push(a); if(!typeOf(activeType).admitOnly) state.patients.push(newPatientFromAdmit(a));
+    state.admits.push(a); if(!typeOf(activeType).admitOnly) state.patients.push(stfAuto(newPatientFromAdmit(a)));
   });
   toast((typeOf(activeType).admitOnly ? 'New admission logged' : 'New admit added — it’s on the census too') + (who ? ` · assigned to ${assignLbl(who)}` : ''));
   ui.admitView = ui.admitView === 'all' ? 'all' : ui.admitView; renderAdmits();
@@ -8992,7 +9007,7 @@ function cmdParse(input){
             state.admits.push({id, seq, hold:true, mlBy:from, date:d, bed, intern:'', problem, origin:'', method:'', team:'', timeIn:hm, timeOut:'', cells:blankCells(ADMIT_COLS)}); return; }
           const seq = Math.max(0, ...state.admits.filter(x => x.date === d && !isHold(x)).map(x => x.seq || 0)) + 1;
           const a = {id, seq, createdAt:t.toISOString(), date:d, bed, intern:'', problem, origin:'', method:'', team:state.settings.team, timeIn:hm, timeOut:'', cells:blankCells(ADMIT_COLS)};
-          state.admits.push(a); if(!typeOf(activeType).admitOnly) state.patients.push(newPatientFromAdmit(a));
+          state.admits.push(a); if(!typeOf(activeType).admitOnly) state.patients.push(stfAuto(newPatientFromAdmit(a)));
         });
         scGoTab('admits'); if(ui.admitView === 'open'){ ui.admitView = 'today'; saveUI(); renderAdmits(); }
         cmdPulse('a', id); return `${hold ? 'Moonlighter hold' : 'Admission'} added — ${bed}`; }};
@@ -9605,7 +9620,7 @@ function renderOverview(){
     </div>`;
     return;
   }
-  V.innerHTML = `<div class="hub">${(() => { try{ return eddAskBanner(); }catch(e){ return ''; } })()}
+  V.innerHTML = `<div class="hub">${(() => { try{ return eddAskBanner(); }catch(e){ return ''; } })()}${(() => { try{ return stfBanner(); }catch(e){ return ''; } })()}
     ${band5(`
         ${kpi('census', 'Census', cap && n >= cap ? 'red' : cap && n >= cap - 2 ? 'amb' : '',
           `${n}${cap ? `<small>/ ${cap}</small>` : ci.mode === 'varies' ? `<small class="capnote">/ <a href="#" data-capset style="color:#9fb0c8">set today’s cap</a></small>` : '<small class="capnote">/ no census cap</small>'}`,
@@ -9948,6 +9963,21 @@ function dbnNudge(force){
     <div class="dbnlist">${L.map(p => `<div class="dbnrow"><b>${esc(p.bed || '—')}</b><span class="muted">${esc(p.intern || '')}</span><span>${dcReady(p).miss.map(esc).join(' · ')}</span></div>`).join('')}</div>` : '<p>✓ Every DBN patient is ready to go.</p>'}`,
     [['Later'], ['Open Discharges', 'primary', () => { ui.tab = 'discharges'; saveUI(); renderChrome(); }]]);
 }
+// v456: ~5 PM — tomorrow's DBN patients and what each still needs, so the prep happens before you leave
+const DBN_EVE_KEY = DBN_NUDGE_KEY + '.eve';
+function dbnEveNudge(force){
+  if(!state || (!force && (modalEl || launching || tabLocked || document.hidden))) return;
+  const n = new Date(), today = todayISO(), h = n.getHours(); if(!force && (h < 17 || h >= 20 || state.boardDate !== today || typeOf(activeType).night)) return;
+  try{ if(!force && localStorage.getItem(DBN_EVE_KEY) === activeType + '|' + today) return; }catch(e){}
+  const tom = addDays(state.boardDate, 1), L = state.patients.filter(p => isDbn(p) && p.cells.edd.t === tom).sort(bedCmp);
+  if(!L.length && !force) return;
+  try{ localStorage.setItem(DBN_EVE_KEY, activeType + '|' + today); }catch(e){}
+  const need = L.filter(p => dcReady(p).miss.length);
+  modal(`<h3>🌙 Tomorrow’s discharges before noon</h3>${L.length ? `<p>${L.length} DBN patient${L.length === 1 ? '' : 's'} for tomorrow${need.length ? ` — <b>${need.length}</b> still waiting on something:` : ' — all set ✓'}</p>
+    <div class="dbnlist">${L.map(p => { const m = dcReady(p).miss; return `<div class="dbnrow"><b>${esc(p.bed || '—')}</b><span class="muted">${esc(p.intern || '')}</span><span>${m.length ? m.map(esc).join(' · ') : '✓ Ready'}</span></div>`; }).join('')}</div>` : '<p>No DBNs planned for tomorrow.</p>'}`,
+    [['Later'], ['Open Discharges', 'primary', () => { ui.tab = 'discharges'; saveUI(); renderChrome(); }]]);
+}
+setInterval(() => dbnEveNudge(), 60e3); document.addEventListener('visibilitychange', () => { if(!document.hidden) setTimeout(() => dbnEveNudge(), 4000); });
 setInterval(() => dbnNudge(), 60e3); document.addEventListener('visibilitychange', () => { if(!document.hidden) setTimeout(() => dbnNudge(), 3000); });
 /* v326: 🌙 night display — on automatically while you're on a night shift (or always / never, ⚙ Settings → Look) */
 function nightShiftNow(){ try{ const h = boardHours(); if(h.off) return false; const night = !!typeOf(activeType).night || /night|nf/i.test(h.label || '') || +String(h.start).split(':')[0] >= 15 || +String(h.start).split(':')[0] < 4; return night && onShiftNow(); }catch(e){ return false; } }
@@ -10498,6 +10528,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:456, d:'2026-12-24', items:['👩‍⚕️ Admissions that land on your list in the <b>afternoon or overnight</b> (12 PM – 7 AM) are <b>flagged for staffing automatically</b> — just mark them staffed.','👩‍⚕️ <b>To staff</b> now shows outside Rounds too: a card in the side panel and a banner on the Overview. Tap either to open Rounds showing just those patients.','🌙 <b>5 PM check</b>: tomorrow’s DBN patients and what each is still waiting on, once a day.','🧪 If a patient’s EDD moves off today, a <b>“Discharge — no labs”</b> Lab Ord goes back to open (with a heads-up), so labs aren’t missed.']},
   {v:455, d:'2026-12-23', items:['Rounds: the <b>← / →</b> buttons now step through the list <b>in order</b> (next bed), whether or not a patient has been discussed. The footer still tells you who’s next not yet discussed.']},
   {v:454, d:'2026-12-23', items:['<b>Disposition</b> pop-up now shows <b>every choice at once</b> in two columns — the same list as the dropdown. (It used to scroll inside a short box, so later choices like Inpatient Psych were hidden.)']},
   {v:453, d:'2026-12-23', items:['New Disposition option: <b>Inpatient Psych</b> (added to every board, including ones with a customised list).']},
