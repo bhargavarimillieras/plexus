@@ -2237,7 +2237,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '465';
+const APP_VERSION = '466';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -10622,6 +10622,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:466, d:'2026-12-24', items:['🔄 The real Plexus now matches the Sandbox exactly — it gains <b>Hotspots</b> on Night Captain nights, the morning <b>EDD reached → Discharge?</b> check, the <b>searchable consult dropdown</b>, and the Tisch Nights setup (Pulm / ID rosters, cross-cover census, night Rounds card).']},
   {v:465, d:'2026-12-25', items:['🌙 <b>Tisch Nights</b> (this block): ⚙ Settings → Team has <b>Tisch Pulm</b> and <b>Tisch ID</b> rosters (resident + interns). Each night’s Intern list fills itself from the role you’re on — Pulm / ID → that team; Captain / Float → both.','🌙 On a <b>Pulm or ID</b> night the census is a <b>cross-cover list</b>: daytime and standing boxes are hidden; Bed, Intern, HD, Problems, EDD and Disposition stay for context; only <b>SW</b> (night IDT rounds) and <b>Handoff</b> (for the day team) count as tasks. Rounds shows a single 🌙 Night card with those two, plus the IDT talking points.']},
   {v:464, d:'2026-12-25', items:['⚙ Settings → <b>Appearance</b> now has the <b>Theme</b> choice (Automatic / Light / Dark) and 🌙 Night display at the top — they used to be tucked under Board &amp; columns.']},
   {v:463, d:'2026-12-25', items:['Rounds: patients in the left list are <b>numbered 1…N</b> in the current order (bed, acuity, intern or list). Each keeps its number when you filter to To discuss / Open boxes / To staff.']},

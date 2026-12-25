@@ -1114,6 +1114,19 @@ body.touch .ldtunk{font-size:13px}
 .consoff{border:1px solid var(--line2);background:var(--panel);border-radius:12px;padding:2px 8px;font-size:11px;font-weight:600;cursor:pointer;color:var(--muted);white-space:nowrap}
 .consoff.on{background:#E6F4EA;border-color:#34A853;color:#137333}
 .conschips{display:flex;flex-wrap:wrap;gap:5px;max-height:170px;overflow:auto}
+/* v398: the service picker is a searchable dropdown list (was a grid of chips) */
+.consdd{position:relative;margin-bottom:8px}.consdd .gttsearch{margin-bottom:0}
+.consddbtn{border:1px solid var(--line2);background:var(--panel);border-radius:7px;padding:0 10px;cursor:pointer;color:var(--muted);font-size:13px}
+.consdd.ddopen .consddbtn{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.conschips.ddlist{display:none;flex-direction:column;flex-wrap:nowrap;gap:0;max-height:240px;overflow:auto;margin-top:4px;border:1px solid var(--line2);border-radius:8px;background:var(--panel);box-shadow:0 6px 18px rgba(0,0,0,.12)}
+.consdd.ddopen .conschips.ddlist{display:flex}
+.ddlist .conschipw{display:flex;border-top:1px solid var(--line)}.ddlist .conschipw:first-child{border-top:0}.ddlist .conschipw[hidden]{display:none}
+.ddlist .conschip{flex:1;display:flex;align-items:baseline;gap:8px;border:0;border-radius:0;background:none;padding:7px 10px;font-size:13px;text-align:left}
+.ddlist .conschip .sh{margin-left:auto;font-size:11.5px;color:var(--muted);white-space:nowrap}
+.ddlist .conschip:hover,.ddlist .conschip.hl{background:var(--hover)}.ddlist .conschip.mine{border:0;font-style:italic}
+.ddlist .conschipx{position:static;align-self:center;margin-right:8px;display:block;flex:none}
+.ddlist .gttnone{padding:8px 10px}
+body.touch .ddlist .conschip{padding:11px 12px;font-size:15px}body.touch .conschips.ddlist{max-height:300px}
 .conschip{border:1px solid var(--line2);background:var(--panel);border-radius:12px;padding:3px 9px;font-size:12px;cursor:pointer;color:var(--ink)}
 .conschip:hover{border-color:var(--accent)}.conschip[hidden]{display:none}
 body.touch .consrow{padding:6px 8px}body.touch .consoff{padding:6px 10px;font-size:12.5px}body.touch .consnote input{font-size:15px;width:140px}body.touch .conschip{padding:7px 12px;font-size:14px}body.touch .conschips{max-height:200px}
@@ -1270,6 +1283,7 @@ body.touch .rchip{padding:8px 12px;font-size:14px}
 .stfask{background:#FEEFE3;border-color:#F29900;color:#7a4300}.stfcard{border-color:#F29900}
 u.akl{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:2px;text-decoration-color:#1a73e8}
 .akb{position:fixed;z-index:100000;background:#1a73e8;color:#fff;font:800 10px/14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;border-radius:4px;padding:0 4px;pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.tnroster{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}.tnroster h5{margin:0 0 4px;font-size:14px}.tnteam{display:inline-block;vertical-align:top;width:calc(50% - 10px);margin-right:10px}.tnteam input,.tnteam textarea{width:100%;box-sizing:border-box}
 .rstfbtn.need{background:#FEEFE3;border-color:#F29900;color:#B06000}.rstfbtn.done{background:#E6F4EA;border-color:#34A853;color:#137333}
 .rs-stf{font-style:normal;font-size:10.5px;font-weight:800;color:#B06000;background:#FEEFE3;border-radius:8px;padding:0 5px;margin-left:3px}.rs-stf.ok{color:#137333;background:#E6F4EA}
 .rs-stfsum{width:100%;text-align:left;border:1px solid #F29900;background:#FEEFE3;color:#B06000;border-radius:8px;padding:5px 9px;font:600 12.5px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rs-stfsum.ok{border-color:#34A853;background:#E6F4EA;color:#137333}
@@ -1331,16 +1345,6 @@ body.touch .rs-pi{padding:10px 10px}
 .rfields input[data-field="problem"]{font-size:16px;font-weight:600}
 .rflags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .rflags .flag{font-size:12px;padding:2px 9px}
-.idtpop{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
-.idtsec{font-weight:800;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:10px 0 4px}.idtsec span{text-transform:none;letter-spacing:0;font-weight:500;margin-left:6px}
-.idtchips{display:flex;flex-wrap:wrap;gap:5px}.idtc{font:600 12.5px inherit;font-family:inherit;border:1px solid var(--line2);background:var(--panel);color:var(--ink);border-radius:999px;padding:4px 10px;cursor:pointer}
-.idtc.on{background:#00796B;border-color:#00796B;color:#fff}.idtc.auto:not(.on){text-decoration:line-through;opacity:.6}
-.idtother{width:100%;box-sizing:border-box;margin-top:8px;border:1px solid var(--line2);border-radius:8px;padding:6px 10px;font:14px inherit;font-family:inherit;background:var(--panel);color:var(--ink)}
-.idttext{width:100%;box-sizing:border-box;font:14px/1.45 inherit;font-family:inherit;border:1px solid var(--line2);border-radius:9px;padding:8px 10px;background:var(--panel);color:var(--ink)}
-.idtbar{display:flex;justify-content:space-between;align-items:center;margin:4px 0 8px}.idtcard{border:1px solid var(--line);border-left:4px solid #00796B;border-radius:9px;padding:8px 10px;margin-bottom:8px}.idtcard.dn{opacity:.55;border-left-color:#9AA0A6}
-.idthd{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-bottom:4px}.idtck{margin-right:auto;font-size:12.5px;font-weight:700;display:flex;gap:6px;align-items:center}.idted{font-size:11px;font-weight:700;color:#00796B}
-.idted.cf{color:#188038}.idted.dr{color:var(--muted)}.idtrep{font:13px/1.45 ui-monospace,Menlo,monospace}
-.idtpre{white-space:pre-wrap;font:14px/1.45 inherit;font-family:inherit;margin:0}
 .rs-also{font-style:normal;font-size:10px;color:var(--muted);font-weight:700}
 .rsec{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .rsec h4{margin:0;padding:7px 14px;font-size:11px;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)}
@@ -1395,6 +1399,21 @@ kbd{font:600 11px ui-monospace,Menlo,monospace;border:1px solid var(--line2);bor
 .ptdecl{flex-wrap:wrap}.ptdecl .ptxlist{flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.ptxchip{display:inline-flex;align-items:center;gap:2px;background:#FEEFE3;color:#B06000;border-radius:10px;padding:1px 4px 1px 8px;font-size:12px;font-weight:600}.ptxchip .ib{font-size:11px;padding:0 3px}
 .inchoc{min-width:150px;text-align:center}.incho{min-width:150px}.incho.ok{background:#E6F4EA;color:#137333;font-weight:600}.incho.nr{background:#FEEFE3;color:#B06000;font-weight:600}.incho.pend{background:#FEF7E0;color:#8D6E00;font-weight:600}.incho.na{background:#F1F3F4;color:#5F6368}
 .increm{font-size:11px;color:#B06000;font-weight:600;margin-top:3px}.inchoc .lnk{display:block;margin:3px auto 0;background:none;border:0;cursor:pointer}.incarr{white-space:nowrap;text-align:center}.incarr .ib{margin-left:6px;opacity:.6}
+.idtpop{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.idtsec{font-weight:800;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:10px 0 4px}.idtsec span{text-transform:none;letter-spacing:0;font-weight:500;margin-left:6px}
+.idtchips{display:flex;flex-wrap:wrap;gap:5px}.idtc{font:600 12.5px inherit;font-family:inherit;border:1px solid var(--line2);background:var(--panel);color:var(--ink);border-radius:999px;padding:4px 10px;cursor:pointer}
+.idtc.on{background:#00796B;border-color:#00796B;color:#fff}.idtc.auto:not(.on){text-decoration:line-through;opacity:.6}
+.idtother{width:100%;box-sizing:border-box;margin-top:8px;border:1px solid var(--line2);border-radius:8px;padding:6px 10px;font:14px inherit;font-family:inherit;background:var(--panel);color:var(--ink)}
+.idttext{width:100%;box-sizing:border-box;font:14px/1.45 inherit;font-family:inherit;border:1px solid var(--line2);border-radius:9px;padding:8px 10px;background:var(--panel);color:var(--ink)}
+.idtbar{display:flex;justify-content:space-between;align-items:center;margin:4px 0 8px}.idtcard{border:1px solid var(--line);border-left:4px solid #00796B;border-radius:9px;padding:8px 10px;margin-bottom:8px}.idtcard.dn{opacity:.55;border-left-color:#9AA0A6}
+.idthd{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-bottom:4px}.idtck{margin-right:auto;font-size:12.5px;font-weight:700;display:flex;gap:6px;align-items:center}.idted{font-size:11px;font-weight:700;color:#00796B}
+.idted.cf{color:#188038}.idted.dr{color:var(--muted)}.idtrep{font:13px/1.45 ui-monospace,Menlo,monospace}
+.idtpre{white-space:pre-wrap;font:14px/1.45 inherit;font-family:inherit;margin:0}
+.wlist{display:flex;flex-direction:column;gap:4px}.wrow{display:grid;grid-template-columns:70px 90px minmax(120px,1fr) auto 44px;gap:8px;align-items:center;padding:5px 8px;border:1px solid var(--line);border-radius:8px;font-size:13px}
+.wbed{font-weight:800}.wfcp{font-size:11px;color:var(--ink)}.wlst{color:var(--muted);font-size:12px}.wprob{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wchips{display:flex;gap:4px;flex-wrap:wrap}.wdone{text-align:right;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.wchip{font-size:11.5px;border:1px solid var(--line2);border-radius:999px;padding:1px 7px;color:var(--muted)}.wchip.on{border-color:var(--wc,#188038);color:var(--ink)}.wchip b{color:var(--wc,#188038)}
+.eddask{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;background:rgba(26,115,232,.08);border:1px solid #8AB4F8;border-radius:10px;padding:8px 12px;margin:0 0 10px;font-size:13.5px}
+.eddrow{display:grid;grid-template-columns:70px 1fr auto;grid-template-areas:"bed prob when" "btn btn btn";gap:4px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.eddrow>b{grid-area:bed}.eddprob{grid-area:prob}.eddwhen{grid-area:when;font-size:12px;font-weight:700;color:#1A73E8}.eddwhen.late{color:#D93025}.eddbtns{grid-area:btn;display:flex;gap:6px;flex-wrap:wrap}
 .pop{position:fixed;z-index:50;background:var(--panel);border:1px solid var(--line2);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:10px;width:280px;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain}
 .pop h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted)}
 .pop h4 b{color:var(--ink)}
@@ -2075,6 +2094,7 @@ body.touch .lrow{padding:14px 16px}
           <button data-ch="am" title="AM rounds — pre-charting: Vitals, I/O, FSG, GTT, Lab Rev, Imaging, Last BM, T&amp;S">AM</button>
           <button data-ch="pm" title="PM rounds — after rounds: Avatar, Diet, DVT PPx, Disposition, Visit, Note, Attest, Lab Ord, Handoff, Ord Rev, Proc">PM</button>
           <button data-ch="dispo" title="Dispo — SW, PT, OT, Services, Dispo notes">Dispo</button>
+          <button data-ch="night" title="Night — SW (IDT) and Handoff" hidden>Night</button>
           <button data-ch="all" title="Every column">All</button>
         </div>
         <button class="btn sm colpickbtn" id="colPickBtn" title="Show only the columns you pick">Columns ▾</button>
@@ -2111,6 +2131,7 @@ body.touch .lrow{padding:14px 16px}
           <optgroup label="Order"><option value="up">Move up</option><option value="down">Move down</option><option value="top">Move to top</option><option value="bottom">Move to bottom</option></optgroup>
           <optgroup label="Leaving"><option value="left">Left hospital ⇥</option><option value="service">Left service ⇥</option><option value="remove">Remove patient</option></optgroup></select>
         <span style="flex:1"></span><button class="btn sm" id="selAll">Select all</button><button class="btn sm" id="selClr">✕ Clear</button></div>
+      <div id="eddAsk"></div>
       <div class="scroller"><div id="censusGrid"></div></div>
       </div>
       </div>
@@ -2216,7 +2237,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '464';
+const APP_VERSION = '466';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -2292,20 +2313,30 @@ if(SANDBOX){ try{ if(localStorage.getItem(`${KEY_PREFIX}.demoRots`) === '1' && !
     kinds:{night:{label:'Night', base:'night', start:'19:30', end:'09:30'}}, roles:[{k:'captain', label:'Night Captain', census:false}, {k:'float', label:'Float', census:false}, {k:'id', label:'Tisch ID', census:true}, {k:'pulm', label:'Tisch Pulm', census:true}], createdAt:new Date().toISOString()};
   rotSave();
 } }catch(e){} }
-// Sandbox: a practice Bellevue CCU rotation (Nov 18 – Dec 1) with 6 fictional patients — for rehearsing the data-file routine before the real block
-const PRACTICE_SEED = 'practice-ccu-1', PRACTICE_PRISTINE = `${KEY_PREFIX}.practicePristine`;
+// Sandbox: a practice Tisch Pulm (days) rotation — same Long / Short pattern as the real block (Dec 16 – 29), moved to start Dec 3 so it's live now —
+// with 14 fictional general-medicine patients (no real data) for rehearsing before the real block
+const PRACTICE_SEED = 'practice-tkpulm-2', PRACTICE_PRISTINE = `${KEY_PREFIX}.practicePristine`;
 if(SANDBOX){ try{ if(localStorage.getItem(`${KEY_PREFIX}.demoRots`) !== '1' && localStorage.getItem(`${KEY_PREFIX}.practiceSeed`) !== PRACTICE_SEED){
   Object.keys(localStorage).filter(k => k.startsWith(STORE_KEY + '.')).forEach(k => localStorage.removeItem(k));   // every Sandbox board and its log
-  const pat = {'2026-11-18':'long', '2026-11-19':'long', '2026-11-21':'long', '2026-11-22':'long', '2026-11-24':'long', '2026-11-25':'long',
-    '2026-11-27':'nf', '2026-11-28':'nf', '2026-11-29':'nf', '2026-11-30':'nf', '2026-12-01':'nf'}, days = {};
+  const pat = {'2026-12-03':'long', '2026-12-04':'long', '2026-12-05':'short', '2026-12-06':'long', '2026-12-08':'long', '2026-12-09':'short', '2026-12-10':'long',
+    '2026-12-11':'long', '2026-12-12':'short', '2026-12-14':'long', '2026-12-15':'long', '2026-12-16':'short'}, days = {};
   Object.entries(pat).forEach(([d, k]) => days[d] = {k});
-  ROTS = {'r-practice-ccu':{id:'r-practice-ccu', tplKey:'bv-ccu', name:'Practice CCU', site:'bellevue', tpl:'bv-ccu-day', icon:'🫀', roles:[], practice:true,
-    start:'2026-11-18', end:'2026-12-01', days, note:'Fake rotation for practising the data-file routine',
-    kinds:{long:{label:'Long', base:'day', start:'07:00', end:'19:30'}, nf:{label:'NF', base:'night', start:'19:30', end:'10:00'}}, createdAt:new Date().toISOString()}};
+  ROTS = {'r-practice-tkpulm':{id:'r-practice-tkpulm', tplKey:'tisch-days', name:'Practice Tisch Pulm', site:'tisch', tpl:'day-wards', icon:'🫁', roles:[], practice:true, block:13,
+    start:'2026-12-03', end:'2026-12-16', days, note:'Fake rotation (14 fictional patients) for practising before the real Tisch Pulm block',
+    kinds:{long:{label:'Long', base:'day', start:'07:00', end:'19:30'}, short:{label:'Short', base:'day', start:'07:00', end:'16:30'}}, createdAt:new Date().toISOString()}};
   rotSave();
   localStorage.setItem(`${KEY_PREFIX}.rotSeeded2`, '1');
-  localStorage.setItem(`${KEY_PREFIX}.activeShiftType`, 'r-practice-ccu'); localStorage.setItem(`${KEY_PREFIX}.practiceSeed`, PRACTICE_SEED); localStorage.setItem(PRACTICE_PRISTINE, '1');
+  localStorage.setItem(`${KEY_PREFIX}.activeShiftType`, 'r-practice-tkpulm'); localStorage.setItem(`${KEY_PREFIX}.practiceSeed`, PRACTICE_SEED); localStorage.setItem(PRACTICE_PRISTINE, '1');
 } }catch(e){ console.error(e); } }
+// v384: Sandbox — add a practice Tisch Nights rotation (Night Captain nights) next to the practice Pulm block, without wiping it
+if(SANDBOX){ try{ if(localStorage.getItem(`${KEY_PREFIX}.demoRots`) !== '1' && ROTS && !ROTS['r-practice-tknights']){
+  const nd = {}; [['2026-12-03', 'captain'], ['2026-12-04', 'captain'], ['2026-12-05', 'pulm'], ['2026-12-06', 'id'], ['2026-12-08', 'captain'], ['2026-12-09', 'float']].forEach(([d, r]) => nd[d] = {k:'night', role:r});
+  ROTS['r-practice-tknights'] = {id:'r-practice-tknights', tplKey:'tisch-nights', name:'Practice Tisch Nights', site:'tisch', tpl:'night-med-tisch', icon:'🌙', fresh:true, practice:true, start:'2026-12-03', end:'2026-12-09', days:nd,
+    note:'Fake rotation for practising Night Captain nights (Hotspot watch)', kinds:{night:{label:'Night', base:'night', start:'19:30', end:'09:30'}},
+    roles:[{k:'captain', label:'Night Captain', census:false}, {k:'float', label:'Float', census:false}, {k:'id', label:'Tisch ID', census:true}, {k:'pulm', label:'Tisch Pulm', census:true}], createdAt:new Date().toISOString()};
+  rotSave(); }
+  if(localStorage.getItem(`${KEY_PREFIX}.practiceNights`) !== '2'){ Object.keys(localStorage).filter(k => k.startsWith(`${STORE_KEY}.r-practice-tknights`)).forEach(k => localStorage.removeItem(k)); localStorage.setItem(`${KEY_PREFIX}.practiceNights`, '2'); }   // v387: re-seed with Team / FCP
+}catch(e){ console.error(e); } }
 // Sandbox (automated checks): your real PGY-3 rotations with their real dates (schedules only), with demo patients on each board
 var SANDBOX_ROTS = [{"id": "r-pgy3-b11-ccu", "tplKey": "bv-ccu", "name": "Bellevue CCU", "start": "2026-11-18", "end": "2026-12-01", "days": {"2026-11-21": {"k": "long"}, "2026-11-22": {"k": "long"}, "2026-11-24": {"k": "long"}, "2026-11-25": {"k": "long"}, "2026-11-27": {"k": "nf"}, "2026-11-28": {"k": "nf"}, "2026-11-29": {"k": "nf"}, "2026-11-30": {"k": "nf"}, "2026-12-01": {"k": "nf"}}, "createdAt": "2026-11-17T21:30:00.000Z", "site": "bellevue", "tpl": "bv-ccu-day", "icon": "🫀", "kinds": {"long": {"label": "Long", "base": "day", "start": "07:00", "end": "19:30"}, "nf": {"label": "NF", "base": "night", "start": "19:30", "end": "10:00"}}, "roles": [], "block": 11}, {"id": "r-pgy3-b13-tkpulm", "tplKey": "tisch-days", "name": "Tisch Pulm (Days)", "start": "2026-12-16", "end": "2026-12-29", "days": {"2026-12-16": {"k": "long"}, "2026-12-17": {"k": "long"}, "2026-12-19": {"k": "long"}, "2026-12-21": {"k": "long"}, "2026-12-23": {"k": "long"}, "2026-12-24": {"k": "long"}, "2026-12-27": {"k": "long"}, "2026-12-28": {"k": "long"}, "2026-12-18": {"k": "short"}, "2026-12-22": {"k": "short"}, "2026-12-25": {"k": "short"}, "2026-12-29": {"k": "short"}}, "createdAt": "2026-11-17T21:30:00.000Z", "site": "tisch", "tpl": "day-wards", "icon": "🫁", "kinds": {"long": {"label": "Long", "base": "day", "start": "07:00", "end": "19:30"}, "short": {"label": "Short", "base": "day", "start": "07:00", "end": "16:30"}}, "roles": [], "block": 13}, {"id": "r-pgy3-b14-tknights", "tplKey": "tisch-nights", "name": "Tisch Nights", "start": "2026-12-30", "end": "2027-01-12", "days": {"2026-12-30": {"k": "night", "role": "captain"}, "2026-12-31": {"k": "night", "role": "captain"}, "2027-01-02": {"k": "night", "role": "captain"}, "2027-01-07": {"k": "night", "role": "captain"}, "2027-01-08": {"k": "night", "role": "captain"}, "2027-01-03": {"k": "night", "role": "pulm"}, "2027-01-04": {"k": "night", "role": "pulm"}, "2027-01-05": {"k": "night", "role": "pulm"}, "2027-01-10": {"k": "night", "role": "id"}, "2027-01-11": {"k": "night", "role": "id"}, "2027-01-12": {"k": "night", "role": "id"}}, "createdAt": "2026-11-17T21:30:00.000Z", "site": "tisch", "tpl": "night-med-tisch", "icon": "🌙", "fresh": true, "kinds": {"night": {"label": "Night", "base": "night", "start": "19:30", "end": "09:30"}}, "roles": [{"k": "captain", "label": "Night Captain", "census": false}, {"k": "float", "label": "Float", "census": false}, {"k": "id", "label": "Tisch ID", "census": true}, {"k": "pulm", "label": "Tisch Pulm", "census": true}], "block": 14}, {"id": "r-pgy3-b17-jeop", "tplKey": "jeopardy", "name": "Jeopardy (Block 17)", "start": "2027-02-10", "end": "2027-02-23", "days": {}, "createdAt": "2026-11-17T21:30:00.000Z", "site": "bellevue", "tpl": "day-wards", "icon": "🚨", "fresh": true, "jeop": true, "kinds": {}, "roles": [], "block": 17}, {"id": "r-pgy3-b20-bvnf", "tplKey": "bv-nf", "name": "Bellevue Night Admitting", "start": "2027-03-24", "end": "2027-04-06", "days": {"2027-03-24": {"k": "nf"}, "2027-03-25": {"k": "nf"}, "2027-03-26": {"k": "nf"}, "2027-03-28": {"k": "nf"}, "2027-03-29": {"k": "nf"}, "2027-03-30": {"k": "nf"}, "2027-04-01": {"k": "nf"}, "2027-04-02": {"k": "nf"}, "2027-04-05": {"k": "nf"}, "2027-04-06": {"k": "nf"}}, "createdAt": "2026-11-17T21:30:00.000Z", "site": "bellevue", "tpl": "night-adm-bellevue", "icon": "🌙", "fresh": true, "kinds": {"nf": {"label": "Night", "base": "admit", "start": "18:00", "end": "08:00"}}, "roles": [], "block": 20}, {"id": "r-pgy3-b22-va", "tplKey": "va-days", "name": "VA Wards (Days)", "start": "2027-04-21", "end": "2027-05-04", "days": {"2027-04-21": {"k": "long"}, "2027-04-24": {"k": "long"}, "2027-04-27": {"k": "long"}, "2027-04-30": {"k": "long"}, "2027-05-03": {"k": "long"}, "2027-04-22": {"k": "short"}, "2027-04-25": {"k": "short"}, "2027-04-26": {"k": "short"}, "2027-04-28": {"k": "short"}, "2027-04-29": {"k": "short"}, "2027-05-01": {"k": "short"}, "2027-05-04": {"k": "short"}}, "createdAt": "2026-11-17T21:30:00.000Z", "site": "va", "tpl": "va-wards-day", "icon": "🏥", "kinds": {"long": {"label": "Long", "base": "day", "start": "07:00", "end": "19:30"}, "short": {"label": "Short", "base": "day", "start": "07:00", "end": "16:30"}}, "roles": [], "block": 22}, {"id": "r-pgy3-b23-jeop", "tplKey": "jeopardy", "name": "Jeopardy (Block 23)", "start": "2027-05-05", "end": "2027-05-18", "days": {}, "createdAt": "2026-11-17T21:30:00.000Z", "site": "bellevue", "tpl": "day-wards", "icon": "🚨", "fresh": true, "jeop": true, "kinds": {}, "roles": [], "block": 23}, {"id": "r-pgy3-b25-bvwards", "tplKey": "bv-wards", "name": "Bellevue Wards (Team 6)", "start": "2027-06-02", "end": "2027-06-15", "days": {"2027-06-02": {"k": "day"}, "2027-06-03": {"k": "day"}, "2027-06-04": {"k": "day"}, "2027-06-05": {"k": "day"}, "2027-06-07": {"k": "day"}, "2027-06-08": {"k": "day"}, "2027-06-09": {"k": "day"}, "2027-06-10": {"k": "day"}, "2027-06-11": {"k": "day"}, "2027-06-13": {"k": "day"}, "2027-06-14": {"k": "day"}, "2027-06-15": {"k": "day"}}, "createdAt": "2026-11-17T21:30:00.000Z", "site": "bellevue", "tpl": "bv-wards-day", "icon": "🏥", "kinds": {"day": {"label": "Day", "base": "day", "start": "07:00", "end": "19:00"}}, "roles": [], "block": 25}, {"id": "r-pgy3-b26-micu", "tplKey": "bv-micu", "name": "Bellevue MICU", "start": "2027-06-16", "end": "2027-06-30", "days": {"2027-06-18": {"k": "long"}, "2027-06-22": {"k": "long"}, "2027-06-26": {"k": "long"}, "2027-06-30": {"k": "long"}, "2027-06-19": {"k": "h27"}, "2027-06-23": {"k": "h27"}, "2027-06-27": {"k": "h27"}}, "createdAt": "2026-11-17T21:30:00.000Z", "site": "bellevue", "tpl": "bv-icu-day", "icon": "🫁", "kinds": {"long": {"label": "Long", "base": "day", "start": "07:00", "end": "19:00"}, "h27": {"label": "27-hour", "base": "24h", "start": "07:00", "end": "10:00"}}, "roles": [], "block": 26}];
 if(SANDBOX){ try{ let ch = false; SANDBOX_ROTS.forEach(r => { const o = ROTS[r.id]; if(o && !o.block){ o.block = r.block; ch = true; } if(o && o.name !== r.name && /^(Jeopardy|Tisch Pulm \(days\)|VA Wards \(days\))/i.test(o.name)){ o.name = r.name; ch = true; } }); if(ch) rotSave(); }catch(e){} }
@@ -2373,7 +2404,7 @@ function rotType(r, date){
   const admitOnly = B.admitOnly || (day.base !== 'day' && day.census === false);
   return Object.assign({}, T, {k:r.id, label:r.name, short:r.name, rot:r, day, icon:r.icon || B.icon, kind:day.base === 'admit' ? 'admit' : day.base,
     night:B.night, span24:B.span24, tasks:B.tasks || !!r.tasks || Object.values(r.kinds || {}).some(x => x.base !== 'day'), admitOnly, noAdmitIntern:B.night, tab:'overview', work:admitOnly ? 'admits' : B.tasks ? 'tasks' : 'census',
-    holds:!!(T.holds && day.base === 'admit'), site:r.site || T.site});
+    holds:!!(T.holds && day.base === 'admit'), site:r.site || T.site, watch:day.role === 'captain'});   // v384: Night Captain → Hotspot watch
 }
 const typeOf = k => { const r = ROTS[k]; if(r) return rotType(r, (k === activeType && state && state.boardDate) || rotWorkDate(r));
   return SHIFT_TYPES.find(x => x.k === k) || SHIFT_TYPES[0]; };
@@ -2519,8 +2550,26 @@ const NIGHT_KEY = `${KEY_PREFIX}.nightDisplay`;
 const nightMode = () => { try{ const v = localStorage.getItem(NIGHT_KEY); return v === 'on' || v === 'off' ? v : 'auto'; }catch(e){ return 'auto'; } };
 const SHOWHC_KEY = `${KEY_PREFIX}.showHospCourse`;
 const showHC = () => { try{ return localStorage.getItem(SHOWHC_KEY) === '1'; }catch(e){ return false; } };
+// v384: Night Captain — the census becomes a Hotspot watch list (patients on the interns' lists), showing only the overnight review columns
+const WATCH_COLS = new Set(['vitals', 'fsg', 'io', 'labrev', 'img', 'avatar', 'gtt']), WATCH_LISTS = ['Gen Med 7', 'Gen Med 8', 'Gen Med 9', 'TK Pulm', 'TK ID'];
+const fcpOpts = () => [...new Set([...(state.settings.interns || []), ...(state.settings.residents || [])].filter(x => x && x !== ME))];   // v387: First Contact Provider
+const watchOn = () => { try{ return !!typeOf(activeType).watch; }catch(e){ return false; } };
+const watchLists = () => [...new Set([...WATCH_LISTS, ...(state.settings.watchLists || [])])];
 const colPickOn = () => ui.chunk === 'all' && Array.isArray(ui.colPick) && ui.colPick.some(k => COLMAP[k] && !colHidden(k));
-const colHidden = k => (k === 'hc' && !showHC()) || (COLMAP[k] && COLMAP[k].icu && !isCritCare()) || (state.settings.hiddenCols || []).includes(k);
+// v465: 🌙 Tisch Nights (current structure, until 1/25) — Pulm / ID nights are a cross-cover list: only SW (night IDT) and Handoff are tasks
+function tnRole(){ try{ const r = ROTS[activeType]; if(!r || r.tplKey !== 'tisch-nights') return ''; return (rotDay(r, state.boardDate) || {}).role || ''; }catch(e){ return ''; } }
+const tnCross = () => { const r = tnRole(); return r === 'pulm' || r === 'id'; };
+const TN_SHOW = new Set(['edd', 'dest', 'sw', 'handoff', 'scratch', 'dispo']);   // visible on a cross-cover night (EDD / Dispo for IDT context)
+const TN_KEYS = ['sw', 'handoff'];                                               // …and only these count
+const TN_TEAMS = [['pulm', 'Tisch Pulm'], ['id', 'Tisch ID']];
+const tnTeam = k => { const t = ((state.settings.tnTeams || {})[k]) || {}; return {res:t.res || '', ints:(t.ints || []).filter(Boolean)}; };
+function tnApply(){   // the night's Intern list comes from the team(s) you cover: Pulm / ID → that team (interns + resident); Captain / Float → both teams
+  const role = tnRole(); if(!role || !state.settings.tnTeams) return; const ks = role === 'pulm' || role === 'id' ? [role] : ['pulm', 'id'];
+  const T = ks.map(tnTeam); if(!T.some(t => t.res || t.ints.length)) return;
+  const ints = [...new Set(T.flatMap(t => [...t.ints, ...(t.res ? [t.res] : [])]))], res = [...new Set(T.map(t => t.res).filter(Boolean))];
+  if(JSON.stringify(ints) !== JSON.stringify(state.settings.interns || [])) state.settings.interns = ints;
+  if(JSON.stringify(res) !== JSON.stringify(state.settings.residents || [])) state.settings.residents = res; }
+const colHidden = k => (tnCross() && COLMAP[k] && !TN_SHOW.has(k)) || (watchOn() && COLMAP[k] && !WATCH_COLS.has(k)) || (k === 'hc' && !showHC()) || (COLMAP[k] && COLMAP[k].icu && !isCritCare()) || (state.settings.hiddenCols || []).includes(k);
 const visibleCols = g => orderedKeys(g).filter(k => !colHidden(k)).map(k => COLMAP[k]);
 const dcOk = t => t === 'Signed' || t === 'N/A';   // N/A counts as done
 const dcSigned = p => DC_KEYS.filter(k => dcOk(p.cells[k].t)).length;
@@ -2786,7 +2835,7 @@ function load(){
 const DEFAULT_SETTINGS = {};
 function defaultSettingsFor(k){ const d = DEFAULT_SETTINGS[k]; return d ? clone(d) : null; }
 // the Sandbox's demo data for a rotation comes from its shift type, dated to the rotation's current workday
-function practiceDemo(r){
+function practiceDemo(r){ if(r.tplKey === 'tisch-days') return practicePulm(r); if(r.tplKey === 'tisch-nights') return practiceNights(r);
   const d = rotWorkDate(r), fd = rotWorkdays(r)[0], bd = d < fd ? fd : d, y = addDays(bd, -1), Y = ['', 'Yes'];
   const mk = (bed, intern, problem, status, ago, set) => { const p = {id:uid(), bed, intern, problem, status, admitDate:addDays(bd, -ago), cells:blankCells(ALL_COLS)};
     Object.entries(set).forEach(([k, v]) => { p.cells[k] = Array.isArray(v) ? {s:v[0], t:v[1]} : (typeof v === 'object' ? Object.assign({s:'', t:''}, v) : {s:v, t:''}); }); return p; };
@@ -2800,6 +2849,43 @@ function practiceDemo(r){
     ], admits:[], archive:[], history:[],
     settings:{team:'', interns:['Intern A', 'Intern B'], internCaps:{'Intern A':5, 'Intern B':5}, tsHours:72, bmDays:2, ptotDays:2, shiftType:r.id}});
 }
+// v380: practice Tisch Pulm team (a general medicine team) — 14 fictional patients split between two interns, with tasks and one incoming transfer
+function practicePulm(r){
+  const d = rotWorkDate(r), fd = rotWorkdays(r)[0], bd = d < fd ? fd : d, y = addDays(bd, -1), Y = ['', 'Yes'];
+  const mk = (bed, intern, problem, status, ago, set) => { const p = {id:uid(), bed, intern, problem, status, admitDate:addDays(bd, -ago), cells:blankCells(ALL_COLS)};
+    Object.entries(set).forEach(([k, v]) => { p.cells[k] = Array.isArray(v) ? {s:v[0], t:v[1]} : (typeof v === 'object' ? Object.assign({s:'', t:''}, v) : {s:v, t:''}); }); return p; };
+  const piv = (n, side, site) => ({k:'PIV', d:addDays(bd, -n), side, site});
+  const P = [
+    mk('15W02', 'Intern A', 'AECOPD, CAP', 'Discharge', 3, {vitals:'C', io:{in:1400, out:1600}, avatar:{items:[piv(3, 'L', 'forearm')]}, labrev:'C', note:['', 'Discharge'], hc:Y, diet:['', 'General'], dvt:['', 'SQH'], acuity:['', 'Stable'], pt:['', 'Pending'], edd:['', bd], dest:['', 'Home'], dcsum:['', 'Pended']}),
+    mk('15W04', 'Intern A', 'ADHF (HFrEF), AKI', 'Existing', 4, {vitals:'C', io:{in:1200, out:2800, t:'goal net −1.5 L'}, avatar:{items:[piv(4, 'R', 'AC'), {k:'Foley catheter', d:addDays(bd, -3)}]}, labrev:['R', 'Cr 2.1 → 1.8, K 3.5'], note:['', 'Progress'], diet:['', 'Heart Healthy'], dvt:['', 'SQH'], acuity:['', 'Watcher'], edd:['', addDays(bd, 3)], dest:['', 'Home']}),
+    mk('15W06', 'Intern A', 'Submassive PE, RV strain', 'Existing', 2, {vitals:'C', io:{in:1800, out:1500}, avatar:{items:[piv(2, 'R', 'AC'), piv(1, 'L', 'hand')]}, labrev:['P', 'Anti-Xa 11:00'], img:['C', 'LE duplex'], note:['', 'Progress'], diet:['', 'Heart Healthy'], dvt:['', 'HEP GTT'], acuity:['', 'Watcher'], edd:['', addDays(bd, 3)], dest:['', 'Home']}),
+    mk('15W08', 'Intern A', 'LLE cellulitis, DM2', 'Existing', 3, {vitals:'C', fsg:'C', io:{in:1600, out:1400}, avatar:{items:[piv(3, 'L', 'forearm')]}, labrev:'C', img:['C', 'LLE US – no abscess'], note:['', 'Progress'], diet:['', 'Diabetic'], dvt:['', 'SQH'], acuity:['', 'Stable'], edd:['', addDays(bd, 2)], dest:['', 'Home']}),
+    mk('15W10', 'Intern A', 'DKA', 'New', 0, {vitals:'C', fsg:['R', 'q1h on insulin gtt'], io:{in:3200, out:1900}, avatar:{items:[piv(0, 'R', 'forearm'), piv(0, 'L', 'AC')]}, labrev:['O', 'BMP q4h'], note:['', 'H&P'], diet:['', 'NPO'], dvt:['', 'SQH'], acuity:['', 'Watcher'], edd:['', addDays(bd, 2)], dest:['', 'Home']}),
+    mk('15W12', 'Intern A', 'Upper GI bleed', 'Existing', 1, {vitals:'C', io:{in:1300, out:1200}, avatar:{items:[piv(1, 'L', 'AC'), piv(1, 'R', 'AC')]}, labrev:['R', 'Hgb 7.4 → 7.9 – trend'], ts:['', addDays(bd,3)], proc:['', 'EGD today'], note:['', 'Progress'], diet:['', 'NPO'], dvt:['', 'HELD'], acuity:['', 'Watcher'], edd:['', addDays(bd, 2)], dest:['', 'Home']}),
+    mk('15W14', 'Intern A', 'Pyelonephritis, sepsis', 'Existing', 2, {vitals:'C', io:{in:2200, out:1700}, avatar:{items:[piv(2, 'R', 'hand')]}, labrev:['P', 'Urine cx'], note:['', 'Progress'], diet:['', 'General'], dvt:['', 'SQH'], acuity:['', 'Stable'], edd:['', addDays(bd, 2)], dest:['', 'Home']}),
+    mk('15W16', 'Intern B', 'Decompensated cirrhosis, ascites', 'Existing', 4, {vitals:'C', io:{in:1000, out:1400}, avatar:{items:[piv(4, 'R', 'forearm')]}, labrev:['R', 'Na 128, INR 1.9'], proc:['', 'Paracentesis today'], note:['', 'Progress'], diet:['', 'General'], dvt:['', 'HELD'], acuity:['', 'Stable'], edd:['', addDays(bd, 3)], dest:['', 'Home']}),
+    mk('15W18', 'Intern B', 'Lung adenoCA, malignant effusion', 'Existing', 3, {vitals:'C', io:{in:1200, out:1100}, avatar:{items:[{k:'Pigtail drain', d:addDays(bd, -2), side:'R', site:'chest'}, piv(3, 'L', 'forearm')]}, labrev:'C', proc:['', 'IR PleurX'], note:['', 'Progress'], hc:Y, diet:['', 'General'], dvt:['', 'SQH'], acuity:['', 'Stable'], edd:['', addDays(bd, 2)], dest:['', 'Home']}),
+    mk('15W20', 'Intern B', 'Hyponatremia, SIADH', 'Existing', 2, {vitals:'C', io:{in:1000, out:1300, t:'fluid restrict 1.2 L'}, avatar:{items:[piv(2, 'R', 'AC')]}, labrev:['R', 'Na 124 → 126'], note:['', 'Progress'], diet:['', 'General'], dvt:['', 'SQH'], acuity:['', 'Stable'], edd:['', addDays(bd, 2)], dest:['', 'Home']}),
+    mk('15W22', 'Intern B', 'OHS, hypercapnic resp failure', 'Existing', 5, {vitals:['R', 'nocturnal BiPAP'], io:{in:1500, out:1900}, avatar:{items:[piv(4, 'L', 'hand')]}, labrev:['P', 'VBG 14:00'], note:['', 'Progress'], diet:['', 'Diabetic'], dvt:['', 'LMWH'], pt:['', 'Pending'], acuity:['', 'Watcher'], edd:['', addDays(bd, 3)], dest:['', 'SAR/SNF']}),
+    mk('15W24', 'Intern B', 'Aspiration PNA, dysphagia', 'Existing', 4, {vitals:'C', io:{in:1700, out:1500}, avatar:{items:[{k:'Dobhoff', d:addDays(bd, -3)}, piv(4, 'R', 'forearm')]}, labrev:'C', proc:['', 'Video swallow'], note:['', 'Progress'], diet:['', 'NPO'], dvt:['', 'SQH'], acuity:['', 'Stable'], edd:['', addDays(bd, 4)], dest:['', 'SAR/SNF']}),
+    mk('15W26', 'Intern B', 'Alcohol withdrawal', 'Existing', 2, {vitals:['R', 'CIWA q4h'], io:{in:1800, out:1500}, avatar:{items:[piv(2, 'L', 'AC')]}, labrev:['R', 'Mg 1.5 – repleting'], note:['', 'Progress'], diet:['', 'General'], dvt:['', 'SQH'], acuity:['', 'Watcher'], edd:['', addDays(bd, 3)], dest:['', 'Home']}),
+    mk('15W28', 'Intern B', 'AFib RVR, syncope', 'New', 1, {vitals:'C', io:{in:1100, out:1000}, avatar:{items:[piv(1, 'R', 'forearm')]}, labrev:['P', 'TSH, trop'], img:['O', 'TTE'], note:['', 'H&P'], diet:['', 'Heart Healthy'], dvt:['', 'DOAC'], acuity:['', 'Stable'], edd:['', addDays(bd, 2)], dest:['', 'Home']})];
+  const pid = b => (P.find(x => x.bed === b) || {}).id, T = (b, text, hm) => ({id:uid(), pid:pid(b), bed:'', text, due:`${bd}T${hm}`, done:false, doneAt:'', createdAt:new Date().toISOString()});
+  return normalize({version:1, boardDate:bd, patients:P, admits:[], archive:[], history:[],
+    todos:[T('15W28', 'Repeat ECG', '09:30'), T('15W18', 'Call IR re PleurX', '10:30'), T('15W06', 'Anti-Xa', '11:00'), T('15W02', 'D/c summary', '12:00'), T('15W10', 'BMP', '13:00'),
+      T('15W08', 'Mark cellulitis borders', '14:00'), T('15W22', 'VBG on BiPAP', '14:00'), T('15W12', 'H&H recheck', '15:00'), T('15W16', 'Para fluid studies f/u', '16:00'), T('15W14', 'Fu labs', '16:00'),
+      T('15W20', 'Recheck Na', '17:00'), T('15W10', 'BMP', '17:00'), T('15W06', 'Anti-Xa', '17:00')],
+    incoming:[{id:uid(), bed:'15W30', unk:false, problem:'Sepsis, CAP (stepping down)', origin:'Internal Transfer', fromBed:'MICU-4', method:'', chart:false, createdAt:new Date().toISOString()}],
+    settings:{team:'Tisch Pulm', interns:['Intern A', 'Intern B'], internCaps:{'Intern A':10, 'Intern B':10}, tsHours:72, bmDays:2, ptotDays:2, shiftType:r.id}});
+}
+function practiceNights(r){ const d = rotWorkDate(r), fd = rotWorkdays(r)[0], bd = d < fd ? fd : d;
+  const mk = (bed, list, problem, acu, set) => { const p = {id:uid(), bed, intern:list, problem, status:'Existing', admitDate:addDays(bd, -2), cells:blankCells(ALL_COLS)}; p.cells.acuity = {s:'', t:acu};
+    Object.entries(set).forEach(([k, v]) => { p.cells[k] = Array.isArray(v) ? {s:v[0], t:v[1]} : (typeof v === 'object' ? Object.assign({s:'', t:''}, v) : {s:v, t:''}); }); return p; };
+  const P = [mk('17E05', 'Gen Med 7', 'Sepsis, CAP — soft BPs', 'Hotspot', {vitals:['R', 'MAP 62 at 20:00'], labrev:['P', 'Lactate 22:00']}),
+    mk('17W12', 'Gen Med 8', 'GI bleed, Hgb 7.1', 'Hotspot', {labrev:['P', 'H&H 23:00'], vitals:'C'}),
+    mk('16E20', 'Gen Med 9', 'DKA on insulin gtt', 'Watcher', {fsg:['R', 'q1h'], labrev:['O', 'BMP q4h']}),
+    mk('15W22', 'TK Pulm', 'Hypercapnic RF on BiPAP', 'Hotspot', {vitals:['R', 'RR 28, on BiPAP'], img:['O', 'CXR']})];
+  return normalize({version:1, boardDate:bd, patients:P, admits:[], archive:[], history:[], todos:[], settings:{team:'Tisch Nights', interns:['Intern A', 'Intern B', 'Intern C'], residents:['PGY-2 Resident'], tsHours:72, bmDays:2, ptotDays:2, shiftType:r.id}}); }
 function demoFor(k){ const r = ROTS[k]; if(!r) return sandboxDemoFor(k); if(r.practice) return practiceDemo(r);
   const A = activeType; let b = null; try{ activeType = r.tpl; b = sandboxDemoFor(r.tpl); }finally{ activeType = A; }
   if(b){ const w = rotWorkDate(r), fd = rotWorkdays(r)[0] || w; b.boardDate = w < fd ? fd : w > r.end ? (rotWorkdays(r).pop() || w) : w; b.settings.shiftType = k; b = normalize(b); }
@@ -3402,10 +3488,11 @@ const CHUNK = Object.fromEntries(CHUNKS.map(c => [c.k, c]));
 /* v327: 🌙 Night rounds — ICU boards (Bellevue MICU / CCU, Tisch MICU, VA ICU) on a night shift, or the night half of a 24-hour shift:
    one pass over every column except the day-team ones (Note, Attest, Lab Ord, Handoff, Ord Rev). Not part of CHUNKS, so the census keeps AM / PM / Dispo. */
 const NIGHT_EXCL = new Set(['note', 'attest', 'labord', 'handoff', 'ordrev']);
-CHUNK.night = {k:'night', label:'Night', g:'daily', name:'Night rounds', keys:CHUNKS.flatMap(c => c.keys).filter(k => !NIGHT_EXCL.has(k))};
+CHUNK.night = {k:'night', label:'Night', g:'daily', name:'Night rounds'};
+{ const NIGHT_ALL = CHUNKS.flatMap(c => c.keys).filter(k => !NIGHT_EXCL.has(k)); Object.defineProperty(CHUNK.night, 'keys', {get:() => tnCross() ? TN_KEYS : NIGHT_ALL}); }   // v465
 const ICU_TYPES = new Set(['bv-icu-24', 'bv-icu-day', 'bv-ccu-day', 'bv-ccu-night', 'day-icu', 'ti-icu-night', 'va-icu-day', 'va-icu-night', 'va-icu-24']);
 function isIcuBoard(){ const r = ROTS[activeType]; if(r) return ICU_TYPES.has(r.tpl) || /\b(icu|micu|ccu)\b/i.test(`${r.tplKey || ''} ${r.name || ''} ${r.label || ''}`.replace(/-/g, ' ')); return ICU_TYPES.has(activeType); }
-function nightRoundsAvail(){ try{ if(!isIcuBoard()) return false; const h = boardHours(); return !h.off && (h.base === 'night' || h.base === '24h'); }catch(e){ return false; } }
+function nightRoundsAvail(){ try{ if(tnCross()) return true; if(!isIcuBoard()) return false; const h = boardHours(); return !h.off && (h.base === 'night' || h.base === '24h'); }catch(e){ return false; } }
 function nightRoundsNow(){ try{ if(!nightRoundsAvail()) return false; const h = boardHours(); if(h.base === 'night') return true; const H = new Date().getHours(); return H >= 19 || H < 7; }catch(e){ return false; } }
 const nightOnly = () => { try{ return nightRoundsAvail() && boardHours().base === 'night'; }catch(e){ return false; } };   // a whole night shift: no AM / PM / Dispo at all
 const workChunks = () => (nightRoundsNow() ? [CHUNK.night] : CHUNKS).filter(c => chunkReq(c.k).length);
@@ -3454,7 +3541,7 @@ function syncAdmitNotes(){
       if(m.done(ac.t)){ if(!m.on(c)){ m.set(c); c.auto = 1; } }
       else if(c.auto){ m.clear(c); delete c.auto; } }); });
 }
-const openCount = p => chunkOpen(p, 'am') + chunkOpen(p, 'pm') + chunkOpen(p, 'dispo');   // “boxes open” = AM + PM + Dispo (SW / PT / OT)
+const openCount = p => tnCross() ? chunkOpen(p, 'night') : chunkOpen(p, 'am') + chunkOpen(p, 'pm') + chunkOpen(p, 'dispo');   // v465: cross-cover nights count SW + Handoff only   // “boxes open” = AM + PM + Dispo (SW / PT / OT)
 const amComplete = p => !openKeys(p, 'am').some(k => k !== 'edd');   // v432: the morning EDD check doesn't block Pre-charted
 /* Pre-charted ticks itself when every AM box is done (and unticks if one is cleared again, unless you ticked it yourself).
    Untick it by hand and it stays unticked for that day. */
@@ -3796,12 +3883,12 @@ const consRowHTML = (n, it) => `<div class="consrow ${it && it.off ? 'off' : ''}
   <label class="consname" title="${esc(n)}"><input type="checkbox" data-cons="${esc(n)}" checked><b>${esc(consShort(n))}</b></label>
   <label class="consnote" title="Date of their last note"><span>Last note</span><input type="date" data-consd value="${esc(it && isISO(it.d) ? it.d : '')}" max="${state.boardDate}"></label>
   <button type="button" class="consoff ${it && it.off ? 'on' : ''}" data-consoff data-offd="${esc(it && it.off ? it.off : '')}" title="${it && it.off ? 'Signed off ' + fmtShort(it.off) + ' — tap to undo' : 'Tap when they sign off'}">${it && it.off ? '✓ Signed off' : 'Signed off'}</button></div>`;
-const consChipHTML = n => { const mine = !CONS_LIST.some(c => c[0] === n); return `<span class="conschipw"><button type="button" class="conschip ${mine ? 'mine' : ''}" data-conspick="${esc(n)}" data-q="${esc(consQ(n))}" title="${esc(n)}${mine ? ' (added by you)' : ''}">${esc(consShort(n))}</button>${mine ? `<button type="button" class="conschipx" data-consforget="${esc(n)}" title="Remove ${esc(n)} from your list">✕</button>` : ''}</span>`; };
+const consChipHTML = n => { const mine = !CONS_LIST.some(c => c[0] === n); return `<span class="conschipw"><button type="button" class="conschip ${mine ? 'mine' : ''}" data-conspick="${esc(n)}" data-q="${esc(consQ(n))}" title="${esc(n)}${mine ? ' (added by you)' : ''}"><span>${esc(n)}</span>${consShort(n) !== n ? `<span class="sh">${esc(consShort(n))}</span>` : mine ? '<span class="sh">yours</span>' : ''}</button>${mine ? `<button type="button" class="conschipx" data-consforget="${esc(n)}" title="Remove ${esc(n)} from your list">✕</button>` : ''}</span>`; };
 function consPopHTML(cell){
   const items = consItems(cell), has = n => items.some(i => i.k.toLowerCase() === n.toLowerCase());
-  return `<div class="gttsearch"><input type="search" data-consq placeholder="Search or add a service (cards, ID, pall…)" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><button class="btn sm" data-consadd hidden>Add</button></div>
-    <div class="consfol">${items.map(it => consRowHTML(it.k, it)).join('')}<div class="muted small consempty" ${items.length ? 'hidden' : ''}>No consults yet — tap a service below.</div></div>
-    <div class="conschips">${consAll().filter(n => !has(n)).map(consChipHTML).join('')}<span class="muted small gttnone" hidden></span></div>`;
+  return `<div class="consdd"><div class="gttsearch"><input type="search" data-consq placeholder="Search or add a service (cards, ID, pall…)" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" role="combobox" aria-expanded="false"><button type="button" class="consddbtn" data-consdd title="Show all services" aria-label="Show all services">▾</button><button class="btn sm" data-consadd hidden>Add</button></div>
+    <div class="conschips ddlist" role="listbox">${consAll().filter(n => !has(n)).map(consChipHTML).join('')}<span class="muted small gttnone" hidden></span></div></div>
+    <div class="consfol">${items.map(it => consRowHTML(it.k, it)).join('')}<div class="muted small consempty" ${items.length ? 'hidden' : ''}>No consults yet — search or tap ▾ to pick a service.</div></div>`;
 }
 function wireConsPop(el){
   const fol = el.querySelector('.consfol'), chips = el.querySelector('.conschips'), q = el.querySelector('[data-consq]'), addB = el.querySelector('[data-consadd]'), none = chips.querySelector('.gttnone'), empty = fol.querySelector('.consempty');
@@ -3815,13 +3902,24 @@ function wireConsPop(el){
   fol.addEventListener('change', e => { const cb = e.target.closest('[data-cons]'); if(cb && !cb.checked) unpick(cb.closest('.consrow')); });
   fol.addEventListener('click', e => { const b = e.target.closest('[data-consoff]'); if(!b) return; e.preventDefault(); setOff(b, b.dataset.offd ? '' : state.boardDate); });
   chips.addEventListener('click', e => { const fx = e.target.closest('[data-consforget]'); if(fx){ const n = fx.dataset.consforget; extraSet('consExtra', consExtra().filter(x => x !== n)); fx.closest('.conschipw').remove(); toast(`${n} removed from your list`); return; }
-    const c = e.target.closest('[data-conspick]'); if(!c) return; pick(c.dataset.conspick); if(q.value){ q.value = ''; filter(); } });
+    const c = e.target.closest('[data-conspick]'); if(!c) return; pick(c.dataset.conspick); if(q.value){ q.value = ''; filter(); } ddOpen(false); });
+  const dd = el.querySelector('.consdd'), ddB = el.querySelector('[data-consdd]');
+  const vis = () => [...chips.querySelectorAll('.conschip')].filter(c => !c.closest('.conschipw').hidden);
+  const hl = i => { const v = vis(); v.forEach(c => c.classList.remove('hl')); if(i >= 0 && v[i]){ v[i].classList.add('hl'); v[i].scrollIntoView({block:'nearest'}); } };
+  const ddOpen = on => { if(!dd) return; dd.classList.toggle('ddopen', on); q.setAttribute('aria-expanded', on ? 'true' : 'false'); if(!on) hl(-1); };
+  if(ddB) ddB.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); const on = !dd.classList.contains('ddopen'); ddOpen(on); if(on){ chips.scrollTop = 0; if(!isTouch()) q.focus(); } });
+  q.addEventListener('focus', () => ddOpen(true));
+  q.addEventListener('input', () => { ddOpen(true); setTimeout(() => hl(q.value.trim() ? 0 : -1), 0); });   // after the filter has run
+  el.addEventListener('pointerdown', e => { if(dd && !dd.contains(e.target)) ddOpen(false); });
+  q.addEventListener('keydown', e => { if(e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return; e.preventDefault(); e.stopPropagation(); ddOpen(true);
+    const v = vis(), cur = v.findIndex(c => c.classList.contains('hl')); hl(Math.max(0, Math.min(v.length - 1, cur + (e.key === 'ArrowDown' ? 1 : -1)))); });
   const filter = () => { const t = q.value.trim().toLowerCase(); let shown = 0;
     chips.querySelectorAll('.conschip').forEach(c => { const ok = !t || t.split(/\s+/).every(w => c.dataset.q.split(/[\s/&-]+/).some(x => x.startsWith(w))); c.closest('.conschipw').hidden = !ok; if(ok) shown++; });
     none.hidden = !t || shown > 0; none.textContent = t ? `No service called “${q.value.trim()}” — press Enter or Add to add it.` : ''; addB.hidden = !t || shown > 0; };
-  const add = () => { const n = q.value.trim(); if(!n) return; const vis = [...chips.querySelectorAll('.conschip')].filter(c => !c.closest('.conschipw').hidden);
+  const add = () => { const h = chips.querySelector('.conschip.hl'); if(h && !h.closest('.conschipw').hidden){ pick(h.dataset.conspick); q.value = ''; filter(); ddOpen(false); return; }
+    const n = q.value.trim(); if(!n) return; const vis = [...chips.querySelectorAll('.conschip')].filter(c => !c.closest('.conschipw').hidden);
     const ex = vis.find(c => c.dataset.conspick.toLowerCase() === n.toLowerCase() || consShort(c.dataset.conspick).toLowerCase() === n.toLowerCase()) || vis[0];
-    pick(ex ? ex.dataset.conspick : n.replace(/^./, ch => ch.toUpperCase())); q.value = ''; filter(); if(!isTouch()) q.focus(); };
+    pick(ex ? ex.dataset.conspick : n.replace(/^./, ch => ch.toUpperCase())); q.value = ''; filter(); ddOpen(false); };
   q.addEventListener('input', filter);
   q.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); e.stopPropagation(); add(); } else if(e.key === 'Escape' && q.value){ e.preventDefault(); e.stopPropagation(); q.value = ''; filter(); } });
   addB.addEventListener('click', e => { e.stopPropagation(); add(); });
@@ -4053,11 +4151,11 @@ function gridHTML(patients, {ro=false} = {}){
   let h = `<table class="grid ${ro?'ro':''}"><thead><tr class="g">`;
   h += `<th class="stk last" colspan="1" style="${stkStyle(0)}"></th>`;
   for(let i=1;i<STK.length;i++) h += `<th class="stk ${i===STK.length-1?'last':''}" style="${stkStyle(i)}"></th>`;
-  h += `<th colspan="3"></th>`;
+  h += `<th colspan="${watchOn() ? 2 : 3}"></th>`;
   visGroups.forEach(g => h += `<th class="g-${g.k}" colspan="${g.cols.length}">${esc(g.label)}</th>`);
   h += `</tr><tr class="c">`;
-  ['#','Bed','Intern','HD','Problem'].forEach((t,i) => h += `<th class="stk ${i===4?'last l':''}" style="${stkStyle(i)}" ${t === 'HD' ? 'title="Hospital day (admission day = HD 1)"' : ''}>${t}</th>`);
-  h += `<th class="l">Status</th><th class="l">${esc(colCfg('edd').h)}</th><th class="l">Acuity</th>`;
+  ['#','Bed',watchOn() ? 'Team' : 'Intern','HD','Problem'].forEach((t,i) => h += `<th class="stk ${i===4?'last l':''}" style="${stkStyle(i)}" ${t === 'HD' ? 'title="Hospital day (admission day = HD 1)"' : ''}>${t}</th>`);
+  h += watchOn() ? `<th class="l" title="First Contact Provider — from your interns and residents in ⚙ Settings → Team">FCP</th><th class="l">Acuity</th>` : `<th class="l">Status</th><th class="l">${esc(colCfg('edd').h)}</th><th class="l">Acuity</th>`;
   visGroups.forEach(g => g.cols.forEach(c => h += c.k === '_rv' ? `<th class="g-${g.k} rvh" data-ck="_rv" title="AM boxes marked Needs revisit or Panic — tap one to update it">↻ Revisit</th>` : `<th class="g-${g.k}" data-ck="${c.k}">${esc(colCfg(c.k).h)}</th>`));
   h += `</tr></thead><tbody>`;
   let lastIntern = null;
@@ -4072,11 +4170,12 @@ function gridHTML(patients, {ro=false} = {}){
     h += `<td class="stk" style="${stkStyle(0)}"><div class="seqc"><span>${ri+1}</span>${ro?'':`<button type="button" class="rsel ${rowSel.has(p.id) ? 'on' : ''}" data-rsel="${p.id}" aria-pressed="${rowSel.has(p.id)}" title="Select (then choose Left hospital, Remove… above the table)" aria-label="Select ${esc(p.bed || 'patient')}"></button>`}</div></td>`;
     const allDone = openCount(p) === 0;   // every AM, PM and SW / PT / OT box done (N/A and Lab holiday count; Services and Dispo notes are optional)
     h += `<td class="stk ${allDone ? 'alldone' : ''} ${acuCls(p)}" style="${stkStyle(1)}" ${allDone ? 'title="All boxes done for today"' : ''}><div class="bedpc">${bedBoxHTML('p', p, ro, ro ? 60 : 56)}${stMarks(p)}</div></td>`;
-    h += `<td class="stk" style="${stkStyle(2)}">${selHTML('intern', p.intern, state.settings.interns, {ro, kind:'p', id:p.id})}</td>`;
+    h += `<td class="stk" style="${stkStyle(2)}">${selHTML('intern', p.intern, watchOn() ? watchLists() : state.settings.interns, {ro, kind:'p', id:p.id})}</td>`;
     h += `<td class="stk hdtd" style="${stkStyle(3)}">${hdCell(p, ro)}</td>`;
     h += `<td class="stk last" style="${stkStyle(4)}"><div class="probwrap">${probBtn('p', p, ro)}${(fl.length || !ro) ? `<div class="flags">${flagsHTML(p, fl, ro)}</div>` : ''}</div></td>`;
-    h += `<td style="min-width:100px">${selHTML('status', p.status, STATUS_OPTS, {blank:false, ro, kind:'p', id:p.id})}</td>`;
-    h += `<td style="min-width:138px">${eddHTML(p, ro)}</td><td class="acutd">${acuHTML(p, ro)}</td>`;
+    if(watchOn()) h += `<td style="min-width:130px">${selHTML('fcp', p.fcp || '', fcpOpts(), {ro, kind:'p', id:p.id})}</td>`;
+    if(!watchOn()) h += `<td style="min-width:100px">${selHTML('status', p.status, STATUS_OPTS, {blank:false, ro, kind:'p', id:p.id})}</td><td style="min-width:138px">${eddHTML(p, ro)}</td>`;
+    h += `<td class="acutd">${acuHTML(p, ro)}</td>`;
     let ci = 0;
     visGroups.forEach(g => g.cols.forEach(c => {
       if(c.k === '_rv'){ h += `<td>${revisitCellHTML(p)}</td>`; ci++; return; }
@@ -4154,12 +4253,12 @@ function workloadCard(){
   const rows = workloadRows(); if(!rows.length) return '';
   const max = Math.max(...rows.map(r => r.cap || r.n), 1), anyCap = rows.some(r => r.cap);
   return `<div class="card">
-    <div class="cardhead"><h5>Interns</h5>${anyCap ? '' : `<a href="#" data-go="settings" class="lnk small">Set intern caps</a>`}</div>
+    <div class="cardhead"><h5>${watchOn() ? 'Teams' : 'Interns'}</h5>${anyCap || watchOn() ? '' : `<a href="#" data-go="settings" class="lnk small">Set intern caps</a>`}</div>
     ${rows.map(r => `<div class="wlrow ${ui.intern === r.name && r.name ? 'sel' : ''}" data-wl="${esc(r.name)}" title="${r.name ? `Show only ${esc(r.name)}'s patients (click again to show all)` : 'Patients with no intern assigned'}">
       <div class="wlname"><span>${esc(r.name || 'Unassigned')}</span>${r.next ? (r.viaDc ? `<i class="wlnext" title="Everyone is at cap — ${esc(r.name)} has ${r.dc} discharge${r.dc > 1 ? 's' : ''} expected today, so their spot opens first">NEXT UP · DC today</i>` : '<i class="wlnext" title="Fewest new admits and under cap">NEXT UP</i>') : ''}</div>
       <div class="wlnum ${r.full ? 'full' : ''}">${r.n}${r.cap ? `<span class="muted" style="font-weight:600">/${r.cap}</span>` : ''}</div>
       <div class="wlbar"><i class="${r.full ? 'full' : ''}" style="width:${Math.min(100, r.n / (r.cap || max) * 100)}%"></i></div>
-      <div class="wlstats"><span><b>${r.nw}</b> new</span><span><b>${r.dc}</b> DC today</span><span title="Census boxes not yet done — AM (pre-charting: Vitals, I/O, FSG, Lab Rev…), PM (after rounds: Note, Attest, Handoff…) and Dispo (SW, PT, OT)"><b>${r.am}</b> AM · <b>${r.pm}</b> PM${r.dx ? ` · <b>${r.dx}</b> Dispo` : ''} open</span>${r.todo ? `<span title="Unfinished items on the Tasks tab for this intern’s patients"><b>${r.todo}</b> task${r.todo===1?'':'s'}</span>` : ''}</div>
+      <div class="wlstats"><span><b>${r.nw}</b> new</span><span><b>${r.dc}</b> DC today</span><span title="Census boxes not yet done — AM (pre-charting: Vitals, I/O, FSG, Lab Rev…), PM (after rounds: Note, Attest, Handoff…) and Dispo (SW, PT, OT)">${tnCross() ? `<b>${r.open}</b> night box${r.open === 1 ? '' : 'es'} open` : `<b>${r.am}</b> AM · <b>${r.pm}</b> PM${r.dx ? ` · <b>${r.dx}</b> Dispo` : ''} open`}</span>${r.todo ? `<span title="Unfinished items on the Tasks tab for this intern’s patients"><b>${r.todo}</b> task${r.todo===1?'':'s'}</span>` : ''}</div>
     </div>`).join('')}
   </div>`;
 }
@@ -4268,10 +4367,13 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-dclr
 document.addEventListener('focusin', e => { const i = e.target; if(i && i.tagName === 'INPUT' && i.type === 'date' && i.defaultValue){ const v = i.value; i.defaultValue = ''; i.value = v; } });
 document.addEventListener('input', e => { const i = e.target; if(i && i.tagName === 'INPUT' && i.type === 'date'){ const b = i.nextElementSibling; if(b && b.matches('[data-dclr]')){ b.hidden = !i.value; const q = b.nextElementSibling; if(q && q.matches('[data-eddunk]')) q.hidden = !!i.value; } } });
 function renderCensus(){
+  try{ eddAskRender(); }catch(e){}
   { const n = $('#asOfNote'); if(n){ const t = asOfTxt(); n.hidden = !t; n.textContent = t ? '🗓 ' + t : ''; n.title = t ? asOfTip() : ''; } }
   $('#censusGrid').innerHTML = gridHTML(filteredPatients());
   addCensusCommentIcons();
   document.querySelectorAll('#filterSeg button').forEach(b => b.classList.toggle('on', b.dataset.f === ui.filter));
+  { const tc = tnCross(); if(tc ? ['am', 'pm', 'dispo'].includes(ui.chunk) : ui.chunk === 'night') ui.chunk = 'all';   // v465: cross-cover nights → one Night filter
+    document.querySelectorAll('#chunkSeg button').forEach(b => { if(['am', 'pm', 'dispo'].includes(b.dataset.ch)) b.hidden = tc; if(b.dataset.ch === 'night') b.hidden = !tc; }); }
   document.querySelectorAll('#chunkSeg button').forEach(b => { const c = b.dataset.ch; b.classList.toggle('on', c === (CHUNK[ui.chunk] ? ui.chunk : 'all'));
     const n = CHUNK[c] ? state.patients.reduce((x, p) => x + chunkOpen(p, c), 0) : 0; b.innerHTML = esc(c === 'all' ? 'All' : CHUNK[c].label) + (n ? `<i class="chn">${n}</i>` : ''); });
   if($('#groupToggles')) $('#groupToggles').classList.toggle('chunked', !!CHUNK[ui.chunk] || colPickOn());
@@ -4891,7 +4993,15 @@ function fitHeader(){ const h = document.querySelector('header.top'); if(!h) ret
   for(let i = 1; i <= 6; i++){ if(h.offsetHeight <= 70) break; h.classList.add('fit' + i); } }
 { let fr = 0; window.addEventListener('resize', () => { cancelAnimationFrame(fr); fr = requestAnimationFrame(fitHeader); }); }
 let tkLastTab = null;   // v363: Tasks always opens on Timeline
-function renderChrome(){ let tkRe = false; try{ if(ui.tab === 'tasks' && tkLastTab !== 'tasks' && typeof tkUI !== 'undefined'){ tkRe = tkUI.view !== 'timeline' || tkUI.zoom !== 0 || !tkUI.showDone; tkUI.view = 'timeline'; tkUI.zoom = 0; tkUI.showDone = true; tkUI.tlScroll = true; } tkLastTab = ui.tab; }catch(e){} renderChromeInner(); if(tkRe){ try{ renderTasks(); }catch(e){} } try{ fitHeader(); }catch(e){} }
+const WREV = [['vitals', 'Vitals'], ['fsg', 'FSG'], ['io', 'I/O'], ['labrev', 'Labs'], ['img', 'Imaging']];
+function watchPanelHTML(){ const P = state.patients.filter(p => p.bed || p.problem), done = p => WREV.filter(([k]) => !colHidden(k) && (p.cells[k] || {}).s).length, of = WREV.filter(([k]) => !colHidden(k)).length;
+  const chip = (p, k, l) => { const c = p.cells[k] || {}, st = c.s ? stOf(k, c.s) : null; return `<span class="wchip ${c.s ? 'on' : ''}" title="${esc(l)}${c.t ? ': ' + esc(c.t) : ''}" style="${st ? `--wc:${st.bg}` : ''}">${esc(l)}${c.s ? ` <b>${esc(st ? st.label : c.s)}</b>` : ''}</span>`; };
+  return `<div class="hp s12"><div class="hph"><h4>Hotspot Watch Panel</h4><span class="n">${P.length}</span><span class="muted small">patients on the interns’ lists you’re keeping an eye on tonight</span><a href="#" data-ovgo="census">Hotspots →</a></div>
+    ${P.length ? `<div class="wlist">${P.map(p => `<div class="wrow ${acuCls(p)}"><b class="wbed">${esc(p.bed || '—')}</b><span class="wlst">${esc(p.intern || '')}${p.fcp ? `<br><span class="wfcp">FCP ${esc(p.fcp)}</span>` : ''}</span><span class="wprob">${esc(p.problem || '')}</span><span class="wchips">${WREV.filter(([k]) => !colHidden(k)).map(([k, l]) => chip(p, k, l)).join('')}</span><span class="wdone">${done(p)}/${of}</span></div>`).join('')}</div>`
+      : `<p class="muted small" style="margin:6px 2px">No hotspots yet — add them on the <a href="#" data-ovgo="census">Hotspots</a> tab (+ Add hotspot): bed, whose list, problem. Then review Vitals / FSG / I/O / Labs / Imaging overnight, here or in Rounds.</p>`}</div>`; }
+function watchTabLabels(){ const w = watchOn(), t = document.querySelector('#tabs [data-tab="census"]'), b = document.querySelector('#tbar [data-tt="census"] span'), a = $('#addPt');
+  if(t) t.textContent = w ? 'Hotspots' : 'Census'; if(b) b.textContent = w ? 'Hotspots' : 'Census'; if(a) a.textContent = w ? '+ Add hotspot' : '+ Add patient'; }
+function renderChrome(){ let tkRe = false; try{ if(ui.tab === 'tasks' && tkLastTab !== 'tasks' && typeof tkUI !== 'undefined'){ tkRe = tkUI.view !== 'timeline' || tkUI.zoom !== 0 || !tkUI.showDone; tkUI.view = 'timeline'; tkUI.zoom = 0; tkUI.showDone = true; tkUI.tlScroll = true; } tkLastTab = ui.tab; }catch(e){} renderChromeInner(); try{ watchTabLabels(); }catch(e){} if(tkRe){ try{ renderTasks(); }catch(e){} } try{ fitHeader(); }catch(e){} }
 function renderChromeInner(){
   state.settings.shift = typeOf(activeType).night ? 'night' : 'day';
   const night = state.settings.shift === 'night';
@@ -4938,6 +5048,7 @@ function renderChromeInner(){
 
 let lastFocus = null;
 function renderAll(){
+  try{ tnApply(); }catch(e){}
   renderChrome(); renderOverview(); renderCensus(); renderAdmits(); renderDischarges(); renderTransfers(); renderHistory(); renderRounds(); renderTasks();
   if(lastFocus){
     const el = (rounds.open ? $('#roundsBody') : document).querySelector(`.tc[data-kind="${lastFocus.kind}"][data-id="${lastFocus.id}"][data-col="${lastFocus.col}"]`);
@@ -5040,8 +5151,8 @@ function openPop(cellEl, focusEditor=false){
     body += `<div class="opts" ${pm ? `data-sel='${esc(JSON.stringify(psel))}' data-multi="${pmulti ? 1 : 0}"` : ''}>${col.opts.map((o,i) => `<button class="optbtn ${(pm ? psel.includes(o.label) : cell.t===o.label)?'on':''}" data-o="${esc(o.label)}"><i class="oc oc-${o.color||'none'}">${i<9?i+1:''}</i>${esc(o.label)}</button>`).join('')}
       ${pm ? `<button type="button" class="btn sm ptmulti ${pmulti ? 'primary' : ''}" data-ptmulti style="margin-top:6px;width:100%">${pmulti ? '✓ Dual plan on — tap each rec, then Done' : '⇄ Dual plan — pick more than one'}</button>` : ''}
       ${cell.t && !optOf(col, cell.t) && !(pm && ptSel(cell.t).every(x => optOf(col, x))) ? `<div class="muted" style="font-size:11px;margin-top:4px">Current value “${esc(cell.t)}” isn't in the list.</div>` : ''}</div>`;
-    if(NOTE_CHOICE.has(col.k)) body += `<div class="ed cnote"><input type="text" data-cnote value="${esc(cell.n || '')}" placeholder="Comment (optional) — e.g. hold for IR in AM, SCDs on" maxlength="160" autocomplete="off" enterkeyhint="done"></div>`;
     if(col.k === 'sw' && kind === 'p') body += `<div class="idtpop"><button type="button" class="btn sm primary" data-idt="${id}">🗣 IDT talking points</button><button type="button" class="btn sm" data-idtall>Whole team →</button></div>`;
+    if(NOTE_CHOICE.has(col.k)) body += `<div class="ed cnote"><input type="text" data-cnote value="${esc(cell.n || '')}" placeholder="Comment (optional) — e.g. hold for IR in AM, SCDs on" maxlength="160" autocomplete="off" enterkeyhint="done"></div>`;
     if(PTOT.has(col.k)) body += `<div class="ed ptseen"><label>Last seen</label><input type="date" data-ptd value="${esc(isISO(cell.d) ? cell.d : '')}" max="${state.boardDate}"><button class="btn sm" data-ptdtoday>Today</button></div>
       <div class="ed ptseen ptdecl" data-x='${esc(JSON.stringify(ptDecl(cell)))}'><label>Pt declined</label><input type="date" data-ptx value="" max="${state.boardDate}"><button class="btn sm" data-ptxtoday>+ Today</button><button class="btn sm" data-ptxadd hidden>Add</button>
         <div class="ptxlist">${ptDeclHTML(ptDecl(cell))}</div></div>`;
@@ -5988,7 +6099,7 @@ function renderRoundsSplit(){
       <div class="rh-bot"><span class="rs-edd" title="Estimated discharge date — edit it here"><span class="rh-lbl">EDD</span>${eddHTML(p, false, '')}</span><span class="rh-prob"><span class="rh-lbl">Problems</span>${probBtn('p', p, false)}</span>
         ${fl.length ? `<span class="rs-flags">${fl.map(([l, t]) => l === 'xfer' ? `<button class="flag xfer" data-act="xfer" data-id="${p.id}">${esc(t)}</button>` : `<span class="flag ${l}">${esc(t)}</span>`).join('')}</span>` : ''}</div></div>
     <div class="rs-body"><div class="rs-colL">
-      <div class="rs-focus" role="group" aria-label="Focus">${nightOnly() ? `<span class="rs-nightlbl">🌙 Night rounds</span><span class="muted small">everything except ${[...NIGHT_EXCL].filter(k => COLMAP[k]).map(k => colCfg(k).h).join(', ')}</span>` : `<span class="muted small">Focus</span><span class="seg">${[['auto', `Auto${rFocusPref() === 'auto' ? ' · ' + (rFocus() === 'all' ? 'All' : CHUNK[rFocus()].name.replace(/ rounds/i, '')) : ''}`], ['am', 'AM'], ['pm', 'PM'], ['dispo', 'Dispo'], ...(nightRoundsAvail() ? [['night', '🌙 Night']] : []), ['all', 'All']].map(([k, l]) => `<button type="button" data-rfocus="${k}" class="${rFocusPref() === k ? 'on' : ''}">${esc(l)}</button>`).join('')}</span>${!nightOnly() && iptNow() ? '<span class="rs-ipt">📚 IPT until 11 — AM rounds pick up when you’re in</span>' : !nightOnly() && iptCatchup() ? '<span class="rs-ipt">📚 After IPT — AM catch-up until 1 PM, then PM</span>' : ''}`}</div>
+      <div class="rs-focus" role="group" aria-label="Focus">${nightOnly() ? `<span class="rs-nightlbl">🌙 Night rounds</span><span class="muted small">${tnCross() ? `cross-cover · ${TN_KEYS.filter(k => COLMAP[k]).map(k => colCfg(k).h).join(' + ')} (IDT + handoff for the day team)` : `everything except ${[...NIGHT_EXCL].filter(k => COLMAP[k]).map(k => colCfg(k).h).join(', ')}`}</span>` : `<span class="muted small">Focus</span><span class="seg">${[['auto', `Auto${rFocusPref() === 'auto' ? ' · ' + (rFocus() === 'all' ? 'All' : CHUNK[rFocus()].name.replace(/ rounds/i, '')) : ''}`], ['am', 'AM'], ['pm', 'PM'], ['dispo', 'Dispo'], ...(nightRoundsAvail() ? [['night', '🌙 Night']] : []), ['all', 'All']].map(([k, l]) => `<button type="button" data-rfocus="${k}" class="${rFocusPref() === k ? 'on' : ''}">${esc(l)}</button>`).join('')}</span>${!nightOnly() && iptNow() ? '<span class="rs-ipt">📚 IPT until 11 — AM rounds pick up when you’re in</span>' : !nightOnly() && iptCatchup() ? '<span class="rs-ipt">📚 After IPT — AM catch-up until 1 PM, then PM</span>' : ''}`}</div>
       ${rdLeaveCard(p)}
       ${(() => { const f = rFocus(), fc = f === 'night' ? CHUNK.night : CHUNKS.find(c => c.k === f); const gl = (rGlanceCx() ? `<div class="rs-card rs-col rs-glcard" data-rglx="1" role="button" tabindex="0" title="Tap to open"><div class="rs-cardh"><span>▸ At a glance</span></div></div>` : `<div class="rs-card rs-glcard"><div class="rs-cardh"><span class="rs-cxh" data-rglx="0" role="button" title="Collapse">▾ At a glance</span></div><div class="rs-glance">${glance}</div></div>`) + (f === 'night' ? '' : CHUNKS.filter(c => c !== fc).map(ckCard).join('')); return f === 'night' ? gl + (fc ? ckCard(fc) : '') : (fc ? ckCard(fc) : '') + gl + (f === 'night' ? '' : '')})()}
     </div>
@@ -6136,7 +6247,7 @@ document.addEventListener('click', e => { if(e.target.id === 'emptyBulk') bulkAd
 $('#tkBulk').addEventListener('click', () => bulkAdd());
 $('#addPt').addEventListener('click', () => {
   // a patient added by hand is someone you're taking over → Existing; new admissions (Admissions tab) are the ones marked New
-  mutate(() => state.patients.push({id:uid(), bed:'', intern:'', problem:'', status:'Existing', admitDate:state.boardDate, addedOn:state.boardDate, cells:blankCells(ALL_COLS)}));
+  mutate(() => { const np = {id:uid(), bed:'', intern:'', problem:'', status:'Existing', admitDate:state.boardDate, addedOn:state.boardDate, cells:blankCells(ALL_COLS)}; if(watchOn()) np.cells.acuity = {s:'', t:'Hotspot'}; state.patients.push(np); });
   ui.filter = 'all'; ui.intern = ''; renderCensus();
   const inputs = document.querySelectorAll('#censusGrid input[data-field="bed"]'); inputs[inputs.length-1]?.focus();
 });
@@ -6503,9 +6614,12 @@ function settings(){
     <label class="f">Interns <span class="muted" style="font-weight:400">— cap = max patients for that intern (e.g. lower for a sub-intern); leave blank for no cap</span></label>
     <div id="sInternList" class="ilist">${s.interns.map(n => internRowHTML(n, (s.internCaps || {})[n])).join('')}</div>
     <button class="btn sm" id="sAddIntern" type="button">+ Add intern</button>
-    ${isIcuBoard() || (s.residents || []).length ? `<label class="f" style="margin-top:14px">Other residents <span class="muted" style="font-weight:400">— ICU co-residents who split admissions with you; they can be assigned admissions but aren’t interns (no intern column, caps or sign-in)</span></label>
+    <label class="f" style="margin-top:14px">Residents <span class="muted" style="font-weight:400">— PGY-2s and PGY-3s (co-residents, night float…). They can be assigned admissions and picked as FCP on Hotspots, but aren’t interns (no intern column, caps or sign-in)</span></label>
     <div id="sResList" class="ilist">${(s.residents || []).map(n => resRowHTML(n)).join('')}</div>
-    <button class="btn sm" id="sAddRes" type="button">+ Add resident</button>` : ''}
+    <button class="btn sm" id="sAddRes" type="button">+ Add resident</button>
+    ${(ROTS[activeType] || {}).tplKey === 'tisch-nights' ? `<div class="tnroster"><h5>🌙 Tisch Nights teams <span class="muted small">— this block</span></h5>
+      <p class="muted small">Each night, the Intern list is filled from these: on a <b>Pulm</b> or <b>ID</b> night it’s that team (interns + the resident, for long call / weekend); on <b>Captain</b> or <b>Float</b> nights it’s both teams. ${tnRole() ? `Tonight: <b>${esc(({captain:'Night Captain', float:'Float', pulm:'Tisch Pulm', id:'Tisch ID'})[tnRole()] || tnRole())}</b>.` : ''}</p>
+      ${TN_TEAMS.map(([k, l]) => { const t = tnTeam(k); return `<div class="tnteam"><b>${l}</b><label class="f">Resident</label><input type="text" data-tnres="${k}" value="${esc(t.res)}" placeholder="Resident name"><label class="f">Interns <span class="muted" style="font-weight:400">— one per line</span></label><textarea data-tnints="${k}" rows="3" placeholder="Intern names">${esc(t.ints.join('\n'))}</textarea></div>`; }).join('')}</div>` : ''}
 </section><section class="setpane" data-pane="flags" hidden><h4>🚩 Flags &amp; timers</h4><p class="muted small">When cells turn orange or red and when flags appear. T&amp;S (enter its expiry date) turns orange on the day it expires and red once that date has passed; Last BM turns red after the “no BM” days.</p>
     <div style="display:flex;gap:10px">
       <div style="flex:1"><label class="f">Flag no BM after (days)</label><input type="number" id="sBm" min="1" value="${s.bmDays}"></div>
@@ -6615,6 +6729,8 @@ function settings(){
           rr.forEach(r => { if(r.orig && r.orig !== r.name) state.admits.forEach(a => { if(a.intern === r.orig) a.intern = r.name; }); state.patients.forEach(p => { if(r.orig && r.orig !== r.name && p.intern === r.orig) p.intern = r.name; }); });
           s.residents = [...new Set(rr.map(r => r.name))]; }   // v351: one row per resident
         s.internCaps = Object.fromEntries(keep.filter(r => r.cap > 0).map(r => [r.name, r.cap]));
+        if(document.querySelector('[data-tnres]')){ s.tnTeams = Object.fromEntries(TN_TEAMS.map(([k]) => [k, {res:(document.querySelector(`[data-tnres="${k}"]`).value || '').trim(), ints:[...new Set((document.querySelector(`[data-tnints="${k}"]`).value || '').split(/\n|,/).map(x => x.trim()).filter(Boolean))]}]));
+          setTimeout(() => { try{ tnApply(); renderAll(); }catch(e){} }, 0); }   // v465
         if($('#sTs')) s.tsHours = Math.max(1, +$('#sTs').value || 72);
         s.bmDays = Math.max(1, +$('#sBm').value || 2);
         s.losDays = Math.max(2, Math.round(+$('#sLos').value || 7));
@@ -9585,7 +9701,7 @@ function renderOverview(){
   if(T.admitOnly){   // admitting shift: the whole page is the admissions pipeline
     const acap = +state.settings.admitCap || 0, ph = k => lanes[k].length;
     const laneKeys = [['wait', 'Not seen'], ['p1', 'Phase 1'], ['p2', 'Phase 2'], ['p3', 'Phase 3'], ['done', 'Done']];
-    V.innerHTML = `<div class="hub">${band(
+    V.innerHTML = `<div class="hub">${(() => { try{ return eddAskBanner(); }catch(e){ return ''; } })()}${band(
       kpi('admits', 'Admissions', acap && adm.length >= acap ? 'red' : acap && adm.length >= acap - 1 ? 'amb' : '', `${adm.length}${acap ? `<small>/${acap}</small>` : ''}`, acap ? (adm.length >= acap ? '<span class="r">At cap</span>' : `<b>${acap - adm.length}</b> left before cap`) : 'No admission cap set')
       + kpi('admits', 'Not seen', lanes.wait.length ? (longest > 2*3600e3 ? 'red' : 'amb') : '', `${lanes.wait.length}`, longest ? `longest <span class="${longest > 2*3600e3 ? 'r' : longest > 3600e3 ? 'a' : ''}">${asgHM(longest)}</span>` : lanes.wait.length ? 'Just assigned' : 'Everyone has been seen')
       + kpi('admits', 'In progress', inProg ? '' : 'off', `${inProg - lanes.wait.length}`, `P1 <b>${ph('p1')}</b> · P2 <b>${ph('p2')}</b> · P3 <b>${ph('p3')}</b>`)
@@ -9594,10 +9710,11 @@ function renderOverview(){
       + kpi(T.tasks ? 'tasks' : 'admits', 'Open tasks', over.length ? 'red' : in1h.length ? 'amb' : '', `${open.length}`, `${over.length ? `<span class="r">${over.length} overdue</span>` : '<b>0</b> overdue'} · <b>${in1h.length}</b> due in 1 h`))}
       <div class="hp s12 tall"><div class="hph"><h4>Admissions pipeline</h4><span class="n">${adm.length}</span>${incLinkHTML('ovinc')}<a href="#" data-ovgo="admits">Admissions →</a></div>
         <div class="lanes${holds.length ? ' l6' : ''}">${laneKeys.map(([k, l]) => lane(k, l)).join('')}${holds.length ? `<div class="lane hold"><h6>Holds<b>${holds.length}</b></h6>${holds.map(hcard).join('')}</div>` : ''}</div></div>
+      ${watchOn() ? watchPanelHTML() : ''}
     </div>`;
     return;
   }
-  V.innerHTML = `<div class="hub">${(() => { try{ return stfBanner(); }catch(e){ return ''; } })()}
+  V.innerHTML = `<div class="hub">${(() => { try{ return eddAskBanner(); }catch(e){ return ''; } })()}${(() => { try{ return stfBanner(); }catch(e){ return ''; } })()}
     ${band5(`
         ${kpi('census', 'Census', cap && n >= cap ? 'red' : cap && n >= cap - 2 ? 'amb' : '',
           `${n}${cap ? `<small>/ ${cap}</small>` : ci.mode === 'varies' ? `<small class="capnote">/ <a href="#" data-capset style="color:#9fb0c8">set today’s cap</a></small>` : '<small class="capnote">/ no census cap</small>'}`,
@@ -9975,6 +10092,29 @@ async function backupSavePick(){
 function backupFullNow(){ if(isTouch()) filesBackup(); else if(window.showSaveFilePicker) backupSavePick(); else backupNow(); }
 // v379: any shift, day or night — prompt while you're actively using Plexus (an edit in the last 2 h), not only inside the board's shift hours
 const workingNow = () => { if(onShiftNow()) return true; try{ const t = Date.parse(localStorage.getItem(LOCAL_SAVED_KEY) || ''); return !!t && Date.now() - t < 2 * 3600e3; }catch(e){ return false; } };
+// ── v388: on the EDD, ask (never automatic) whether to set Status → Discharge ──
+const EDDASK_KEY = `${KEY_PREFIX}.eddAsked`;
+const eddAskOn = () => { try{ const T = typeOf(activeType); return !T.night && !T.admitOnly && !watchOn() && state.settings.shift !== 'night'; }catch(e){ return false; } };
+const eddDue = () => !state || !eddAskOn() ? [] : state.patients.filter(p => { const e = ((p.cells || {}).edd || {}).t; return p.bed && isISO(e) && e <= state.boardDate && p.status !== 'Discharge' && p.eddSkip !== state.boardDate; });
+function eddAskBanner(){ const L = eddDue(); if(!L.length) return '';
+  return `<div class="eddask"><span>📅 <b>${L.length}</b> patient${L.length === 1 ? '’s' : 's’'} EDD is today${L.some(p => p.cells.edd.t < state.boardDate) ? ' or has passed' : ''} — <b>${L.map(p => esc(p.bed)).join(', ')}</b>. Mark as Discharge?</span><button type="button" class="btn sm primary" data-eddask>Review</button></div>`; }
+function eddAskRender(){ const el = $('#eddAsk'); if(el) el.innerHTML = eddAskBanner(); }
+function eddAskModal(){ const L = eddDue(); if(!L.length){ toast('No EDDs due today'); return; }
+  const row = p => { const e = p.cells.edd.t, late = e < state.boardDate; return `<div class="eddrow" data-eddp="${p.id}"><b>${esc(p.bed)}</b><span class="eddprob">${esc(p.problem || '')}${p.intern ? ` <span class="muted small">· ${esc(p.intern)}</span>` : ''}</span><span class="eddwhen ${late ? 'late' : ''}">${late ? `EDD passed (${esc(fmtShort(e))})` : 'EDD today'}</span>
+    <span class="eddbtns"><button type="button" class="btn sm primary" data-eddyes="${p.id}">✓ Discharge</button><button type="button" class="btn sm" data-eddnext="${p.id}" title="Move the EDD to tomorrow">EDD +1 day</button><button type="button" class="btn sm" data-eddno="${p.id}" title="Don’t ask again today">Not today</button></span></div>`; };
+  modal(`<h3>📅 Discharge today?</h3><p class="muted small">These patients’ EDD is today${L.some(p => p.cells.edd.t < state.boardDate) ? ' (or already passed)' : ''} and their status isn’t Discharge yet. Plexus never changes it on its own.</p><div class="eddlist">${L.map(row).join('')}</div>`,
+    [['Later'], ...(L.length > 1 ? [['✓ Mark all as Discharge', '', () => { eddSet(L.map(p => p.id), 'yes'); }]] : [])],
+    md => { md.classList.add('eddm'); md.addEventListener('click', e => { const y = e.target.closest('[data-eddyes]'), n = e.target.closest('[data-eddnext]'), x = e.target.closest('[data-eddno]'); const b = y || n || x; if(!b) return; e.preventDefault();
+      const id = b.dataset.eddyes || b.dataset.eddnext || b.dataset.eddno; eddSet([id], y ? 'yes' : n ? 'next' : 'no'); const r = md.querySelector(`[data-eddp="${id}"]`); if(r) r.remove(); if(!md.querySelector('.eddrow')) closeModal(); }); }); }
+function eddSet(ids, how){ const P = ids.map(id => rowOf('p', id)).filter(Boolean); if(!P.length) return;
+  mutate(() => P.forEach(p0 => { const p = rowOf('p', p0.id); if(how === 'yes') p.status = 'Discharge'; else if(how === 'next') p.cells.edd.t = addDays(state.boardDate, 1); else p.eddSkip = state.boardDate; }),
+    {label:`${P.map(p => p.bed).join(', ')}: ${how === 'yes' ? 'Status → Discharge (EDD today)' : how === 'next' ? 'EDD moved to tomorrow' : 'EDD — not today'}`});
+  toast(how === 'yes' ? `${P.map(p => p.bed).join(', ')} → Discharge` : how === 'next' ? `${P[0].bed}: EDD → tomorrow` : `${P[0].bed}: won’t ask again today`); }
+function eddAskAuto(){ try{ if(localStorage.getItem(`${KEY_PREFIX}.noEddAsk`) === '1') return; }catch(e){}   // automated checks only
+  if(!state || modalEl || launching || tabLocked || document.hidden || !eddDue().length) return; const tag = `${activeType}|${state.boardDate}`; let seen = ''; try{ seen = localStorage.getItem(EDDASK_KEY) || ''; }catch(e){}
+  if(seen === tag || new Date().getHours() < 5) return; try{ localStorage.setItem(EDDASK_KEY, tag); }catch(e){} eddAskModal(); }
+setTimeout(() => { try{ eddAskAuto(); }catch(e){} }, 3500); setInterval(() => { try{ eddAskAuto(); }catch(e){} }, 120e3);
+document.addEventListener('click', e => { if(e.target.closest('[data-eddask]')){ e.preventDefault(); eddAskModal(); } });
 function hourlyNudge(force){
   const mins = hrbkMins(); if(!force && (!mins || !state || modalEl || launching || tabLocked || document.hidden || !workingNow() || iptNow())) return;   // v442: quiet during IPT
   if(!force && !state.patients.length && !(state.todos || []).length) return;
@@ -10482,12 +10622,15 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:466, d:'2026-12-24', items:['🔄 The real Plexus now matches the Sandbox exactly — it gains <b>Hotspots</b> on Night Captain nights, the morning <b>EDD reached → Discharge?</b> check, the <b>searchable consult dropdown</b>, and the Tisch Nights setup (Pulm / ID rosters, cross-cover census, night Rounds card).']},
+  {v:465, d:'2026-12-25', items:['🌙 <b>Tisch Nights</b> (this block): ⚙ Settings → Team has <b>Tisch Pulm</b> and <b>Tisch ID</b> rosters (resident + interns). Each night’s Intern list fills itself from the role you’re on — Pulm / ID → that team; Captain / Float → both.','🌙 On a <b>Pulm or ID</b> night the census is a <b>cross-cover list</b>: daytime and standing boxes are hidden; Bed, Intern, HD, Problems, EDD and Disposition stay for context; only <b>SW</b> (night IDT rounds) and <b>Handoff</b> (for the day team) count as tasks. Rounds shows a single 🌙 Night card with those two, plus the IDT talking points.']},
   {v:464, d:'2026-12-25', items:['⚙ Settings → <b>Appearance</b> now has the <b>Theme</b> choice (Automatic / Light / Dark) and 🌙 Night display at the top — they used to be tucked under Board &amp; columns.']},
   {v:463, d:'2026-12-25', items:['Rounds: patients in the left list are <b>numbered 1…N</b> in the current order (bed, acuity, intern or list). Each keeps its number when you filter to To discuss / Open boxes / To staff.']},
   {v:462, d:'2026-12-25', items:['New consult option: <b>Wound Care</b> (shows as “Wound” in the cell).']},
   {v:461, d:'2026-12-25', items:['<b>Validation</b>: new <b>Group by</b> switch — <b>Alert type</b> (as before) or <b>Bed</b> (each patient with all their alerts together). Plexus remembers your choice; Copy as text follows it.']},
-  {v:460, d:'2026-12-24', items:['⌨️ <b>Access keys</b> (like Epic): hold <b>Alt</b> (<b>⌥ Option</b> on a Mac) and every button you can see gets an <b>underlined letter</b> — press Alt + that letter to click it. It works in whatever’s on top: a dialog, a pop-up, Rounds, or the board. Keep holding Alt to chain through the next screen.']},
+  {v:460, d:'2026-12-24', items:['⌨️ Alt / ⌥ access keys are now on the real Plexus too — both editions match.']},
   {v:459, d:'2026-12-24', items:['Rounds: boxes greyed out as <b>New admit</b> (Vitals, I/O, FSG, Lab Rev, Imaging, Attest, HC) now count as done in the AM / PM card totals.']},
+  {v:458, d:'2026-12-24', items:['⌨️ <b>Access keys</b> (like Epic): hold <b>Alt</b> (<b>⌥ Option</b> on a Mac) and every button you can see gets an <b>underlined letter</b> — press Alt + that letter to click it. It works in whatever’s on top: a dialog, a pop-up, Rounds, or the board. Keep holding Alt to chain through the next screen.']},
   {v:457, d:'2026-12-24', items:['Staffing: once a patient has been staffed, the <b>✓ Staffed</b> label and the button disappear on the <b>next board day</b>.']},
   {v:456, d:'2026-12-24', items:['👩‍⚕️ Admissions that land on your list in the <b>afternoon or overnight</b> (12 PM – 7 AM) are <b>flagged for staffing automatically</b> — just mark them staffed.','👩‍⚕️ <b>To staff</b> now shows outside Rounds too: a card in the side panel and a banner on the Overview. Tap either to open Rounds showing just those patients.','🌙 <b>5 PM check</b>: tomorrow’s DBN patients and what each is still waiting on, once a day.','🧪 If a patient’s EDD moves off today, a <b>“Discharge — no labs”</b> Lab Ord goes back to open (with a heads-up), so labs aren’t missed.']},
   {v:455, d:'2026-12-23', items:['Rounds: the <b>← / →</b> buttons now step through the list <b>in order</b> (next bed), whether or not a patient has been discussed. The footer still tells you who’s next not yet discussed.']},
@@ -10519,7 +10662,8 @@ const CHANGELOG = [
   {v:429, d:'2026-12-19', items:['Backups: the <b>hourly prompt</b>, ⚙ Settings → <b>Save full backup</b>, More → Back up and the command bar now all save the <b>same full backup</b> (every board, every rotation, tasks, settings), the same way — and it’s named <b>“Plexus FULL backup - all boards - date time”</b> instead of after the open rotation.']},
   {v:428, d:'2026-12-18', items:['<b>SW Complete</b> now resets with every new shift (N/A stays). Your saved 🗣 IDT talking points still carry over from shift to shift — review them and ✓ Confirm to mark SW Complete again.']},
   {v:427, d:'2026-12-18', items:['<b>Visit</b> is now a choice instead of a checkbox: <b>Complete</b> (green), <b>Deferred</b> (orange), <b>Unavailable</b> (grey) or <b>N/A</b>. Complete and N/A count as done; Deferred and Unavailable stay open so you come back. Existing ticks became Complete.']},
-  {v:426, d:'2026-12-18', items:['Rounds: new <b>Focus</b> view (now the default) — a slim rail of every patient, and for the one you’re on only <b>what’s left</b> for this part of the day (AM until noon, PM after), finished items folded into one line, At a glance as one row, the discharge card only when the EDD is close, and Notes / Plan / IDT as tabs. <b>Details</b> slides out everything else. Switch with <b>Focus / Classic</b> at the top — Classic is the previous view.']},
+  {v:426, d:'2026-12-18', items:['Rounds: the switch is now <b>Focus / Classic</b>.']},
+  {v:425, d:'2026-12-18', items:['Rounds: new <b>Focus</b> view (now the default) — a slim rail of every patient, and for the one you’re on only <b>what’s left</b> for this part of the day (AM until noon, PM after), finished items folded into one line, At a glance as one row, the discharge card only when the EDD is close, and Notes / Plan / IDT as tabs. <b>Details</b> slides out everything else. Switch with <b>Focus / Full</b> at the top — Full is the previous view.']},
   {v:424, d:'2026-12-17', items:['Fix: <b>I/O</b> counted as incomplete in AM rounds unless <b>both</b> intake and output were entered. Charting either one now counts as done.']},
   {v:423, d:'2026-12-17', items:['<b>Med Ready</b> no longer counts toward “All done” — an unticked Med Ready box doesn’t hold a patient or the Dispo section open.']},
   {v:422, d:'2026-12-17', items:['DBN and DAN always appear <b>together</b> — and only when the EDD is today or tomorrow (the one you picked is highlighted; tap the other to switch).']},
@@ -10539,22 +10683,32 @@ const CHANGELOG = [
   {v:408, d:'2026-12-16', items:['Rounds: the <b>EDD</b> under the bed number is now editable — pick a date, clear it, mark it Unknown (?) or tentative (~) without leaving Rounds.']},
   {v:407, d:'2026-12-16', items:['Rounds: each patient now has a <b>🗣 IDT talking points</b> card (right column, under the Scratchpad) showing today’s confirmed text — or the live draft — with ✎ Edit, 📋 Copy and ✓ Confirm.']},
   {v:406, d:'2026-12-16', items:['<b>Tentative discharge</b>: tap the <b>~</b> next to any EDD (Census, Discharges) or the ~ chip on a patient’s Upcoming-week box. Tentative patients get a <b>dashed outline</b> on the Discharges tab (and a dashed EDD). Tap again to make it firm. Dragging to a new day keeps it tentative.']},
-  {v:405, d:'2026-12-16', items:['🗣 <b>IDT / social work rounds talking points</b> (from the Sandbox): open an <b>SW</b> cell → 🗣 IDT talking points, or 🗣 IDT rounds on the Discharges tab for the whole team. Drafted from the board on this device (no AI, nothing sent anywhere) — editable, copyable, ✓ Confirm marks SW Complete, plus an email report.', 'Rounds: each AM / PM / Dispo section now shows <b>every box its count includes</b> — I/O, drips, Avatar, Diet, DVT PPx, Consults and Disposition also appear in the section (marked ↑ because they’re in At a glance too). AM no longer says /7 with only 6 boxes.']},
+  {v:405, d:'2026-12-16', items:['Rounds: each AM / PM / Dispo section now shows <b>every box its count includes</b> — I/O, drips, Avatar, Diet, DVT PPx, Consults and Disposition also appear in the section (marked ↑ because they’re in At a glance too). AM no longer says /7 with only 6 boxes.']},
   {v:404, d:'2026-12-16', items:['DVT PPx: a <b>comment</b> box under the options (e.g. “hold for IR in AM”, “SCDs on”). The comment shows in the cell after the choice; Clear removes both.']},
   {v:403, d:'2026-12-16', items:['DVT PPx: <b>Warfarin</b> added.']},
   {v:402, d:'2026-12-16', items:['DVT PPx: <b>Mechanical PPX</b> now shows <b>orange</b> in the grid.']},
   {v:401, d:'2026-12-16', items:['Avatar: a <b>Fistula</b> is never flagged red for its age (it’s lifelong), and its placement date can be ticked <b>Unknown</b>.']},
   {v:400, d:'2026-12-15', items:['Consults: <b>Derm</b> (Dermatology) added.']},
   {v:399, d:'2026-12-15', items:['Discharges: the <b>Upcoming week</b> now sits at the top with the <b>Today / Tomorrow</b> tables (every discharge dropdown) right below it — no more switching. Tapping a box for today or tomorrow jumps to its row.', 'Consults: <b>Pulm HTN</b> (Pulmonary Hypertension) added.']},
-  {v:398, d:'2026-12-15', items:['Consults: <b>Hepatology</b>, <b>Transplant Hepatology</b>, <b>Transplant ID</b> and <b>Transplant Renal</b> added.']},
-  {v:397, d:'2026-12-15', items:['Discharges: new <b>Upcoming week</b> view — the next 7 days side by side, a box for each anticipated discharge under its EDD (bed, intern, problem, signed count, Med Ready, disposition); past-EDD and Status = Discharge patients sit under today. Switch with <b>Today &amp; tomorrow / Upcoming week</b> at the top.', '<b>Drag a box to another day</b> to change that patient’s EDD — the Census updates too (on iPad: press and hold, then drag). Undo works as usual.', 'Consults: <b>Vascular</b> (Vascular Surgery) added.']},
-  {v:396, d:'2026-12-15', items:['Avatar → Vascular access: <b>Fistula</b>, with just R / L (it’s always in the arm).', 'DVT PPx: <b>Mechanical PPX</b> added.']},
+  {v:398, d:'2026-12-15', items:['Consults: the service picker is now a <b>searchable dropdown</b> — type to filter (or tap ▾ to see the whole list), then tap a service or use ↑ ↓ and Enter. Typing a name that isn’t there still adds it.', 'Consults: <b>Hepatology</b>, <b>Transplant Hepatology</b>, <b>Transplant ID</b> and <b>Transplant Renal</b> added.']},
+  {v:397, d:'2026-12-15', items:['Consults: <b>Vascular</b> (Vascular Surgery) added.']},
+  {v:396, d:'2026-12-15', items:['Discharges → Upcoming week: <b>drag a patient’s box to another day</b> to change their EDD — the Census updates too (on iPad: press and hold, then drag). Undo works as usual.', 'Avatar → Vascular access: <b>Fistula</b>, with just R / L (it’s always in the arm).', 'DVT PPx: <b>Mechanical PPX</b> added.']},
+  {v:395, d:'2026-12-15', items:['Discharges: new <b>Upcoming week</b> view — the next 7 days side by side, with a box for each anticipated discharge under its EDD (bed, intern, problem, signed count, Med Ready, disposition). Past-EDD and Status = Discharge patients sit under today. Tap a box to jump to that patient. Switch with <b>Today &amp; tomorrow / Upcoming week</b> at the top.']},
   {v:394, d:'2026-12-15', items:['Consults: <b>Rad Onc</b> (Radiation Oncology) added.']},
   {v:393, d:'2026-12-15', items:['Consults: <b>EAT</b> added.']},
   {v:392, d:'2026-12-15', items:['<b>T&amp;S</b> now means the <b>expiry date</b> (column renamed T&amp;S exp): it turns light orange on the day it expires and red once that date has passed. The “T&amp;S valid (hours)” setting is gone.', 'Consults: <b>CATCH</b> and <b>CASAC</b> added.']},
-  {v:391, d:'2026-12-15', items:['Dispo: new <b>Med Ready</b> checkbox column (first in the Dispo group, also in the Rounds Dispo section) — tick when the patient is medically ready for discharge; it stays ticked day to day until you untick it.']},
+  {v:391, d:'2026-12-15', items:['Dispo: new <b>Med Ready</b> checkbox column (first in the Dispo group, also in the Rounds Dispo section) — tick when the patient is medically ready for discharge; it stays ticked day to day until you untick it. IDT talking points then say “Medically ready ✓”.']},
   {v:390, d:'2026-12-15', items:['Problems: <b>Chronic venous insufficiency</b> (I87.2), <b>Myalgias</b> (M79.10) and <b>Parkinsonism</b> (G20.C) added to the problem list.']},
   {v:389, d:'2026-12-14', items:['Problems: <b>PT-OT</b> added to the problem list (Other / general · Z74.09) — type “PT”, “OT” or “PT-OT” to find it.']},
+  {v:388, d:'2026-12-07', items:['📅 <b>EDD reached → ask about Discharge</b>: on day boards, Plexus asks once each morning about patients whose EDD is today (or has passed) and whose status isn’t Discharge yet — ✓ Discharge, EDD +1 day, or Not today, per patient (or Mark all). A banner on the Census and Overview stays until each one is handled. Nothing changes without your tap.']},
+  {v:387, d:'2026-12-03', items:['Hotspots (Night Captain): the List column is now <b>Team</b> — Gen Med 7, Gen Med 8, Gen Med 9, TK Pulm, TK ID — and a new <b>FCP</b> (First Contact Provider) column picks from your interns and residents.', '⚙ Settings → Team: <b>+ Add resident</b> (PGY-2s / PGY-3s) is now on every board, not just ICU.']},
+  {v:386, d:'2026-12-03', items:['Night Captain: the Overview panel is now the <b>Hotspot Watch Panel</b>, and the Hotspots list shows flags again (e.g. No DVT ppx) when they apply.']},
+  {v:385, d:'2026-12-03', items:['Night Captain: the watch tab and Overview panel are now simply called <b>Hotspots</b>.']},
+  {v:384, d:'2026-12-03', items:['<b>Night Captain → Hotspot watch</b>: on Tisch Nights days set as Night Captain, the Census becomes <b>Hotspots</b> — add the hotspot patients from the interns’ lists (+ Add hotspot; <b>List</b> = Med 7 / 8 / 9, Tisch ID, Tisch Pulm), and only the overnight review columns show: Vitals, FSG, I/O, Lab Rev, Imaging and Avatar.', 'The Overview (still your admissions pipeline) adds a <b>Hotspot watch</b> panel showing each patient’s review status at a glance. Rounds, overnight events and tasks all work on the watch list. Each night starts fresh.']},
+  {v:383, d:'2026-12-03', items:['🗣 IDT: <b>✓ Confirm</b> saves a patient’s talking points for today and marks their <b>SW</b> column <b>Complete</b>. The list shows draft / edited / ✓ confirmed and a confirmed count.', '<b>✉️ Report for email</b> (IDT rounds, or type <b>report</b>): the whole team in one plain-text report, numbered and in your chosen order — 📋 Copy it, or ✉️ Open in Mail, and send it to your NYU Langone email to read on rounds. Unconfirmed drafts can be included (marked) or left out.']},
+  {v:382, d:'2026-12-03', items:['🗣 <b>IDT / social work rounds talking points</b> — drafted for every patient from the board: why admitted (problem + hospital day), barriers, procedures, EDD and dispo. Nothing leaves the device.', 'Barriers are picked up automatically (PT/OT pending or recs, NPO, drains / Foley / PICC / Dobhoff, heparin gtt, consults following, labs being trended, Watcher / Hotspot, past EDD) — tap one to leave it out — plus a tap list (SNF bed, insurance auth, home O₂, OPAT, GOC, housing, med access, transport…) and a short Other.', 'Open it from the <b>SW</b> cell (🗣 IDT talking points), <b>🗣 IDT rounds</b> on the Discharges tab, or type <b>idt</b>. Edit the text freely (kept for today), 📋 copy one or all, and tick each patient as discussed.']},
+  {v:381, d:'2026-12-03', items:['🧪 Sandbox only: the practice Tisch Pulm census is now a <b>general-medicine mix</b> (CHF, GI bleed, DKA, cirrhosis, cellulitis, pyelo, SIADH, alcohol withdrawal, AFib…) with a few pulmonary cases — the team is general medicine in practice.']},
+  {v:380, d:'2026-12-03', items:['🧪 Sandbox only: the practice board is now a <b>Practice Tisch Pulm</b> rotation (Dec 3 – 16, same Long / Short pattern as the real block) with <b>14 fictional pulmonary patients</b> split between two interns, a day of tasks, and one incoming transfer.']},
   {v:379, d:'2026-12-03', items:['⏰ The <b>hourly backup prompt</b> now works on <b>any shift</b>, day or night — it comes up whenever you’ve been making changes in Plexus in the last 2 hours, not only inside the board’s set shift hours (which could miss day shifts, pre-charted boards and days marked off).']},
   {v:378, d:'2026-12-02', items:['Tasks always opens on <b>Timeline · Whole shift</b> with <b>Show done</b> on, so finished tasks stay visible. (Fixes v363, which hid finished tasks by mistake.) Zoom and Show done can still be changed for that visit.']},
   {v:377, d:'2026-12-02', items:['🫀 Fick graph: show <b>several measures at once</b> — opens on <b>CO + CI</b>. Tap measures to add or remove them, or use the quick sets (CO + CI, CI + SVR, filling pressures, PAPi + CVP, CPO + MAP). Each gets its own colour and a legend with its latest value; same units share a scale and a second unit type gets a right-hand scale (dashed line). Tapping the graph shows every value at that time.']},
