@@ -2226,7 +2226,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '456';
+const APP_VERSION = '457';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -5929,7 +5929,7 @@ document.addEventListener('click', e => { const g = e.target.closest && e.target
 const stfDone = p => !!(p.stf && p.stf.need && p.stf.at);
 // v450: only admissions added yesterday or today (by board date) get the button — or anyone still flagged, so a flag can always be finished
 const stfRecent = d => isISO(d) && daysBetween(d, state.boardDate) >= 0 && daysBetween(d, state.boardDate) <= 1;
-const stfEligible = p => stfNeed(p) || stfRecent(p.addedOn) || stfRecent(p.admitDate);   // v452: new to your list (addedOn) counts, even if the hospital stay is longer
+const stfEligible = p => stfNeed(p) || (!(stfDone(p) && String(p.stf.at).slice(0, 10) < state.boardDate) && (stfRecent(p.addedOn) || stfRecent(p.admitDate)));   // v457: once staffed, it all goes away the next board day   // v452: new to your list (addedOn) counts, even if the hospital stay is longer
 function stfBtn(p){ if(!stfEligible(p)) return ''; const st = stfDone(p) ? 'done' : stfNeed(p) ? 'need' : '';
   return `<button type="button" class="rseenbtn rstfbtn ${st}" data-rstaff="${p.id}" title="${st === 'done' ? 'Staffed with the attending — tap to clear' : st === 'need' ? 'Needs formal staffing with the attending — tap once staffed' : 'Tap if this patient needs to be formally staffed with the attending'}">${st === 'done' ? '✓ Staffed' : st === 'need' ? '⚑ Needs staffing' : '＋ Needs staffing?'}</button>`; }
 function roundsList(){
@@ -10528,6 +10528,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:457, d:'2026-12-24', items:['Staffing: once a patient has been staffed, the <b>✓ Staffed</b> label and the button disappear on the <b>next board day</b>.']},
   {v:456, d:'2026-12-24', items:['👩‍⚕️ Admissions that land on your list in the <b>afternoon or overnight</b> (12 PM – 7 AM) are <b>flagged for staffing automatically</b> — just mark them staffed.','👩‍⚕️ <b>To staff</b> now shows outside Rounds too: a card in the side panel and a banner on the Overview. Tap either to open Rounds showing just those patients.','🌙 <b>5 PM check</b>: tomorrow’s DBN patients and what each is still waiting on, once a day.','🧪 If a patient’s EDD moves off today, a <b>“Discharge — no labs”</b> Lab Ord goes back to open (with a heads-up), so labs aren’t missed.']},
   {v:455, d:'2026-12-23', items:['Rounds: the <b>← / →</b> buttons now step through the list <b>in order</b> (next bed), whether or not a patient has been discussed. The footer still tells you who’s next not yet discussed.']},
   {v:454, d:'2026-12-23', items:['<b>Disposition</b> pop-up now shows <b>every choice at once</b> in two columns — the same list as the dropdown. (It used to scroll inside a short box, so later choices like Inpatient Psych were hidden.)']},
