@@ -1283,6 +1283,7 @@ body.touch .rchip{padding:8px 12px;font-size:14px}
 .stfask{background:#FEEFE3;border-color:#F29900;color:#7a4300}.stfcard{border-color:#F29900}
 u.akl{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:2px;text-decoration-color:#1a73e8}
 .akb{position:fixed;z-index:100000;background:#1a73e8;color:#fff;font:800 10px/14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;border-radius:4px;padding:0 4px;pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.tnroster{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}.tnroster h5{margin:0 0 4px;font-size:14px}.tnteam{display:inline-block;vertical-align:top;width:calc(50% - 10px);margin-right:10px}.tnteam input,.tnteam textarea{width:100%;box-sizing:border-box}
 .rstfbtn.need{background:#FEEFE3;border-color:#F29900;color:#B06000}.rstfbtn.done{background:#E6F4EA;border-color:#34A853;color:#137333}
 .rs-stf{font-style:normal;font-size:10.5px;font-weight:800;color:#B06000;background:#FEEFE3;border-radius:8px;padding:0 5px;margin-left:3px}.rs-stf.ok{color:#137333;background:#E6F4EA}
 .rs-stfsum{width:100%;text-align:left;border:1px solid #F29900;background:#FEEFE3;color:#B06000;border-radius:8px;padding:5px 9px;font:600 12.5px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rs-stfsum.ok{border-color:#34A853;background:#E6F4EA;color:#137333}
@@ -2093,6 +2094,7 @@ body.touch .lrow{padding:14px 16px}
           <button data-ch="am" title="AM rounds — pre-charting: Vitals, I/O, FSG, GTT, Lab Rev, Imaging, Last BM, T&amp;S">AM</button>
           <button data-ch="pm" title="PM rounds — after rounds: Avatar, Diet, DVT PPx, Disposition, Visit, Note, Attest, Lab Ord, Handoff, Ord Rev, Proc">PM</button>
           <button data-ch="dispo" title="Dispo — SW, PT, OT, Services, Dispo notes">Dispo</button>
+          <button data-ch="night" title="Night — SW (IDT) and Handoff" hidden>Night</button>
           <button data-ch="all" title="Every column">All</button>
         </div>
         <button class="btn sm colpickbtn" id="colPickBtn" title="Show only the columns you pick">Columns ▾</button>
@@ -2235,7 +2237,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '464';
+const APP_VERSION = '465';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -2554,7 +2556,20 @@ const fcpOpts = () => [...new Set([...(state.settings.interns || []), ...(state.
 const watchOn = () => { try{ return !!typeOf(activeType).watch; }catch(e){ return false; } };
 const watchLists = () => [...new Set([...WATCH_LISTS, ...(state.settings.watchLists || [])])];
 const colPickOn = () => ui.chunk === 'all' && Array.isArray(ui.colPick) && ui.colPick.some(k => COLMAP[k] && !colHidden(k));
-const colHidden = k => (watchOn() && COLMAP[k] && !WATCH_COLS.has(k)) || (k === 'hc' && !showHC()) || (COLMAP[k] && COLMAP[k].icu && !isCritCare()) || (state.settings.hiddenCols || []).includes(k);
+// v465: 🌙 Tisch Nights (current structure, until 1/25) — Pulm / ID nights are a cross-cover list: only SW (night IDT) and Handoff are tasks
+function tnRole(){ try{ const r = ROTS[activeType]; if(!r || r.tplKey !== 'tisch-nights') return ''; return (rotDay(r, state.boardDate) || {}).role || ''; }catch(e){ return ''; } }
+const tnCross = () => { const r = tnRole(); return r === 'pulm' || r === 'id'; };
+const TN_SHOW = new Set(['edd', 'dest', 'sw', 'handoff', 'scratch', 'dispo']);   // visible on a cross-cover night (EDD / Dispo for IDT context)
+const TN_KEYS = ['sw', 'handoff'];                                               // …and only these count
+const TN_TEAMS = [['pulm', 'Tisch Pulm'], ['id', 'Tisch ID']];
+const tnTeam = k => { const t = ((state.settings.tnTeams || {})[k]) || {}; return {res:t.res || '', ints:(t.ints || []).filter(Boolean)}; };
+function tnApply(){   // the night's Intern list comes from the team(s) you cover: Pulm / ID → that team (interns + resident); Captain / Float → both teams
+  const role = tnRole(); if(!role || !state.settings.tnTeams) return; const ks = role === 'pulm' || role === 'id' ? [role] : ['pulm', 'id'];
+  const T = ks.map(tnTeam); if(!T.some(t => t.res || t.ints.length)) return;
+  const ints = [...new Set(T.flatMap(t => [...t.ints, ...(t.res ? [t.res] : [])]))], res = [...new Set(T.map(t => t.res).filter(Boolean))];
+  if(JSON.stringify(ints) !== JSON.stringify(state.settings.interns || [])) state.settings.interns = ints;
+  if(JSON.stringify(res) !== JSON.stringify(state.settings.residents || [])) state.settings.residents = res; }
+const colHidden = k => (tnCross() && COLMAP[k] && !TN_SHOW.has(k)) || (watchOn() && COLMAP[k] && !WATCH_COLS.has(k)) || (k === 'hc' && !showHC()) || (COLMAP[k] && COLMAP[k].icu && !isCritCare()) || (state.settings.hiddenCols || []).includes(k);
 const visibleCols = g => orderedKeys(g).filter(k => !colHidden(k)).map(k => COLMAP[k]);
 const dcOk = t => t === 'Signed' || t === 'N/A';   // N/A counts as done
 const dcSigned = p => DC_KEYS.filter(k => dcOk(p.cells[k].t)).length;
@@ -3473,10 +3488,11 @@ const CHUNK = Object.fromEntries(CHUNKS.map(c => [c.k, c]));
 /* v327: 🌙 Night rounds — ICU boards (Bellevue MICU / CCU, Tisch MICU, VA ICU) on a night shift, or the night half of a 24-hour shift:
    one pass over every column except the day-team ones (Note, Attest, Lab Ord, Handoff, Ord Rev). Not part of CHUNKS, so the census keeps AM / PM / Dispo. */
 const NIGHT_EXCL = new Set(['note', 'attest', 'labord', 'handoff', 'ordrev']);
-CHUNK.night = {k:'night', label:'Night', g:'daily', name:'Night rounds', keys:CHUNKS.flatMap(c => c.keys).filter(k => !NIGHT_EXCL.has(k))};
+CHUNK.night = {k:'night', label:'Night', g:'daily', name:'Night rounds'};
+{ const NIGHT_ALL = CHUNKS.flatMap(c => c.keys).filter(k => !NIGHT_EXCL.has(k)); Object.defineProperty(CHUNK.night, 'keys', {get:() => tnCross() ? TN_KEYS : NIGHT_ALL}); }   // v465
 const ICU_TYPES = new Set(['bv-icu-24', 'bv-icu-day', 'bv-ccu-day', 'bv-ccu-night', 'day-icu', 'ti-icu-night', 'va-icu-day', 'va-icu-night', 'va-icu-24']);
 function isIcuBoard(){ const r = ROTS[activeType]; if(r) return ICU_TYPES.has(r.tpl) || /\b(icu|micu|ccu)\b/i.test(`${r.tplKey || ''} ${r.name || ''} ${r.label || ''}`.replace(/-/g, ' ')); return ICU_TYPES.has(activeType); }
-function nightRoundsAvail(){ try{ if(!isIcuBoard()) return false; const h = boardHours(); return !h.off && (h.base === 'night' || h.base === '24h'); }catch(e){ return false; } }
+function nightRoundsAvail(){ try{ if(tnCross()) return true; if(!isIcuBoard()) return false; const h = boardHours(); return !h.off && (h.base === 'night' || h.base === '24h'); }catch(e){ return false; } }
 function nightRoundsNow(){ try{ if(!nightRoundsAvail()) return false; const h = boardHours(); if(h.base === 'night') return true; const H = new Date().getHours(); return H >= 19 || H < 7; }catch(e){ return false; } }
 const nightOnly = () => { try{ return nightRoundsAvail() && boardHours().base === 'night'; }catch(e){ return false; } };   // a whole night shift: no AM / PM / Dispo at all
 const workChunks = () => (nightRoundsNow() ? [CHUNK.night] : CHUNKS).filter(c => chunkReq(c.k).length);
@@ -3525,7 +3541,7 @@ function syncAdmitNotes(){
       if(m.done(ac.t)){ if(!m.on(c)){ m.set(c); c.auto = 1; } }
       else if(c.auto){ m.clear(c); delete c.auto; } }); });
 }
-const openCount = p => chunkOpen(p, 'am') + chunkOpen(p, 'pm') + chunkOpen(p, 'dispo');   // “boxes open” = AM + PM + Dispo (SW / PT / OT)
+const openCount = p => tnCross() ? chunkOpen(p, 'night') : chunkOpen(p, 'am') + chunkOpen(p, 'pm') + chunkOpen(p, 'dispo');   // v465: cross-cover nights count SW + Handoff only   // “boxes open” = AM + PM + Dispo (SW / PT / OT)
 const amComplete = p => !openKeys(p, 'am').some(k => k !== 'edd');   // v432: the morning EDD check doesn't block Pre-charted
 /* Pre-charted ticks itself when every AM box is done (and unticks if one is cleared again, unless you ticked it yourself).
    Untick it by hand and it stays unticked for that day. */
@@ -4242,7 +4258,7 @@ function workloadCard(){
       <div class="wlname"><span>${esc(r.name || 'Unassigned')}</span>${r.next ? (r.viaDc ? `<i class="wlnext" title="Everyone is at cap — ${esc(r.name)} has ${r.dc} discharge${r.dc > 1 ? 's' : ''} expected today, so their spot opens first">NEXT UP · DC today</i>` : '<i class="wlnext" title="Fewest new admits and under cap">NEXT UP</i>') : ''}</div>
       <div class="wlnum ${r.full ? 'full' : ''}">${r.n}${r.cap ? `<span class="muted" style="font-weight:600">/${r.cap}</span>` : ''}</div>
       <div class="wlbar"><i class="${r.full ? 'full' : ''}" style="width:${Math.min(100, r.n / (r.cap || max) * 100)}%"></i></div>
-      <div class="wlstats"><span><b>${r.nw}</b> new</span><span><b>${r.dc}</b> DC today</span><span title="Census boxes not yet done — AM (pre-charting: Vitals, I/O, FSG, Lab Rev…), PM (after rounds: Note, Attest, Handoff…) and Dispo (SW, PT, OT)"><b>${r.am}</b> AM · <b>${r.pm}</b> PM${r.dx ? ` · <b>${r.dx}</b> Dispo` : ''} open</span>${r.todo ? `<span title="Unfinished items on the Tasks tab for this intern’s patients"><b>${r.todo}</b> task${r.todo===1?'':'s'}</span>` : ''}</div>
+      <div class="wlstats"><span><b>${r.nw}</b> new</span><span><b>${r.dc}</b> DC today</span><span title="Census boxes not yet done — AM (pre-charting: Vitals, I/O, FSG, Lab Rev…), PM (after rounds: Note, Attest, Handoff…) and Dispo (SW, PT, OT)">${tnCross() ? `<b>${r.open}</b> night box${r.open === 1 ? '' : 'es'} open` : `<b>${r.am}</b> AM · <b>${r.pm}</b> PM${r.dx ? ` · <b>${r.dx}</b> Dispo` : ''} open`}</span>${r.todo ? `<span title="Unfinished items on the Tasks tab for this intern’s patients"><b>${r.todo}</b> task${r.todo===1?'':'s'}</span>` : ''}</div>
     </div>`).join('')}
   </div>`;
 }
@@ -4356,6 +4372,8 @@ function renderCensus(){
   $('#censusGrid').innerHTML = gridHTML(filteredPatients());
   addCensusCommentIcons();
   document.querySelectorAll('#filterSeg button').forEach(b => b.classList.toggle('on', b.dataset.f === ui.filter));
+  { const tc = tnCross(); if(tc ? ['am', 'pm', 'dispo'].includes(ui.chunk) : ui.chunk === 'night') ui.chunk = 'all';   // v465: cross-cover nights → one Night filter
+    document.querySelectorAll('#chunkSeg button').forEach(b => { if(['am', 'pm', 'dispo'].includes(b.dataset.ch)) b.hidden = tc; if(b.dataset.ch === 'night') b.hidden = !tc; }); }
   document.querySelectorAll('#chunkSeg button').forEach(b => { const c = b.dataset.ch; b.classList.toggle('on', c === (CHUNK[ui.chunk] ? ui.chunk : 'all'));
     const n = CHUNK[c] ? state.patients.reduce((x, p) => x + chunkOpen(p, c), 0) : 0; b.innerHTML = esc(c === 'all' ? 'All' : CHUNK[c].label) + (n ? `<i class="chn">${n}</i>` : ''); });
   if($('#groupToggles')) $('#groupToggles').classList.toggle('chunked', !!CHUNK[ui.chunk] || colPickOn());
@@ -5030,6 +5048,7 @@ function renderChromeInner(){
 
 let lastFocus = null;
 function renderAll(){
+  try{ tnApply(); }catch(e){}
   renderChrome(); renderOverview(); renderCensus(); renderAdmits(); renderDischarges(); renderTransfers(); renderHistory(); renderRounds(); renderTasks();
   if(lastFocus){
     const el = (rounds.open ? $('#roundsBody') : document).querySelector(`.tc[data-kind="${lastFocus.kind}"][data-id="${lastFocus.id}"][data-col="${lastFocus.col}"]`);
@@ -6080,7 +6099,7 @@ function renderRoundsSplit(){
       <div class="rh-bot"><span class="rs-edd" title="Estimated discharge date — edit it here"><span class="rh-lbl">EDD</span>${eddHTML(p, false, '')}</span><span class="rh-prob"><span class="rh-lbl">Problems</span>${probBtn('p', p, false)}</span>
         ${fl.length ? `<span class="rs-flags">${fl.map(([l, t]) => l === 'xfer' ? `<button class="flag xfer" data-act="xfer" data-id="${p.id}">${esc(t)}</button>` : `<span class="flag ${l}">${esc(t)}</span>`).join('')}</span>` : ''}</div></div>
     <div class="rs-body"><div class="rs-colL">
-      <div class="rs-focus" role="group" aria-label="Focus">${nightOnly() ? `<span class="rs-nightlbl">🌙 Night rounds</span><span class="muted small">everything except ${[...NIGHT_EXCL].filter(k => COLMAP[k]).map(k => colCfg(k).h).join(', ')}</span>` : `<span class="muted small">Focus</span><span class="seg">${[['auto', `Auto${rFocusPref() === 'auto' ? ' · ' + (rFocus() === 'all' ? 'All' : CHUNK[rFocus()].name.replace(/ rounds/i, '')) : ''}`], ['am', 'AM'], ['pm', 'PM'], ['dispo', 'Dispo'], ...(nightRoundsAvail() ? [['night', '🌙 Night']] : []), ['all', 'All']].map(([k, l]) => `<button type="button" data-rfocus="${k}" class="${rFocusPref() === k ? 'on' : ''}">${esc(l)}</button>`).join('')}</span>${!nightOnly() && iptNow() ? '<span class="rs-ipt">📚 IPT until 11 — AM rounds pick up when you’re in</span>' : !nightOnly() && iptCatchup() ? '<span class="rs-ipt">📚 After IPT — AM catch-up until 1 PM, then PM</span>' : ''}`}</div>
+      <div class="rs-focus" role="group" aria-label="Focus">${nightOnly() ? `<span class="rs-nightlbl">🌙 Night rounds</span><span class="muted small">${tnCross() ? `cross-cover · ${TN_KEYS.filter(k => COLMAP[k]).map(k => colCfg(k).h).join(' + ')} (IDT + handoff for the day team)` : `everything except ${[...NIGHT_EXCL].filter(k => COLMAP[k]).map(k => colCfg(k).h).join(', ')}`}</span>` : `<span class="muted small">Focus</span><span class="seg">${[['auto', `Auto${rFocusPref() === 'auto' ? ' · ' + (rFocus() === 'all' ? 'All' : CHUNK[rFocus()].name.replace(/ rounds/i, '')) : ''}`], ['am', 'AM'], ['pm', 'PM'], ['dispo', 'Dispo'], ...(nightRoundsAvail() ? [['night', '🌙 Night']] : []), ['all', 'All']].map(([k, l]) => `<button type="button" data-rfocus="${k}" class="${rFocusPref() === k ? 'on' : ''}">${esc(l)}</button>`).join('')}</span>${!nightOnly() && iptNow() ? '<span class="rs-ipt">📚 IPT until 11 — AM rounds pick up when you’re in</span>' : !nightOnly() && iptCatchup() ? '<span class="rs-ipt">📚 After IPT — AM catch-up until 1 PM, then PM</span>' : ''}`}</div>
       ${rdLeaveCard(p)}
       ${(() => { const f = rFocus(), fc = f === 'night' ? CHUNK.night : CHUNKS.find(c => c.k === f); const gl = (rGlanceCx() ? `<div class="rs-card rs-col rs-glcard" data-rglx="1" role="button" tabindex="0" title="Tap to open"><div class="rs-cardh"><span>▸ At a glance</span></div></div>` : `<div class="rs-card rs-glcard"><div class="rs-cardh"><span class="rs-cxh" data-rglx="0" role="button" title="Collapse">▾ At a glance</span></div><div class="rs-glance">${glance}</div></div>`) + (f === 'night' ? '' : CHUNKS.filter(c => c !== fc).map(ckCard).join('')); return f === 'night' ? gl + (fc ? ckCard(fc) : '') : (fc ? ckCard(fc) : '') + gl + (f === 'night' ? '' : '')})()}
     </div>
@@ -6598,6 +6617,9 @@ function settings(){
     <label class="f" style="margin-top:14px">Residents <span class="muted" style="font-weight:400">— PGY-2s and PGY-3s (co-residents, night float…). They can be assigned admissions and picked as FCP on Hotspots, but aren’t interns (no intern column, caps or sign-in)</span></label>
     <div id="sResList" class="ilist">${(s.residents || []).map(n => resRowHTML(n)).join('')}</div>
     <button class="btn sm" id="sAddRes" type="button">+ Add resident</button>
+    ${(ROTS[activeType] || {}).tplKey === 'tisch-nights' ? `<div class="tnroster"><h5>🌙 Tisch Nights teams <span class="muted small">— this block</span></h5>
+      <p class="muted small">Each night, the Intern list is filled from these: on a <b>Pulm</b> or <b>ID</b> night it’s that team (interns + the resident, for long call / weekend); on <b>Captain</b> or <b>Float</b> nights it’s both teams. ${tnRole() ? `Tonight: <b>${esc(({captain:'Night Captain', float:'Float', pulm:'Tisch Pulm', id:'Tisch ID'})[tnRole()] || tnRole())}</b>.` : ''}</p>
+      ${TN_TEAMS.map(([k, l]) => { const t = tnTeam(k); return `<div class="tnteam"><b>${l}</b><label class="f">Resident</label><input type="text" data-tnres="${k}" value="${esc(t.res)}" placeholder="Resident name"><label class="f">Interns <span class="muted" style="font-weight:400">— one per line</span></label><textarea data-tnints="${k}" rows="3" placeholder="Intern names">${esc(t.ints.join('\n'))}</textarea></div>`; }).join('')}</div>` : ''}
 </section><section class="setpane" data-pane="flags" hidden><h4>🚩 Flags &amp; timers</h4><p class="muted small">When cells turn orange or red and when flags appear. T&amp;S (enter its expiry date) turns orange on the day it expires and red once that date has passed; Last BM turns red after the “no BM” days.</p>
     <div style="display:flex;gap:10px">
       <div style="flex:1"><label class="f">Flag no BM after (days)</label><input type="number" id="sBm" min="1" value="${s.bmDays}"></div>
@@ -6707,6 +6729,8 @@ function settings(){
           rr.forEach(r => { if(r.orig && r.orig !== r.name) state.admits.forEach(a => { if(a.intern === r.orig) a.intern = r.name; }); state.patients.forEach(p => { if(r.orig && r.orig !== r.name && p.intern === r.orig) p.intern = r.name; }); });
           s.residents = [...new Set(rr.map(r => r.name))]; }   // v351: one row per resident
         s.internCaps = Object.fromEntries(keep.filter(r => r.cap > 0).map(r => [r.name, r.cap]));
+        if(document.querySelector('[data-tnres]')){ s.tnTeams = Object.fromEntries(TN_TEAMS.map(([k]) => [k, {res:(document.querySelector(`[data-tnres="${k}"]`).value || '').trim(), ints:[...new Set((document.querySelector(`[data-tnints="${k}"]`).value || '').split(/\n|,/).map(x => x.trim()).filter(Boolean))]}]));
+          setTimeout(() => { try{ tnApply(); renderAll(); }catch(e){} }, 0); }   // v465
         if($('#sTs')) s.tsHours = Math.max(1, +$('#sTs').value || 72);
         s.bmDays = Math.max(1, +$('#sBm').value || 2);
         s.losDays = Math.max(2, Math.round(+$('#sLos').value || 7));
@@ -10598,6 +10622,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:465, d:'2026-12-25', items:['🌙 <b>Tisch Nights</b> (this block): ⚙ Settings → Team has <b>Tisch Pulm</b> and <b>Tisch ID</b> rosters (resident + interns). Each night’s Intern list fills itself from the role you’re on — Pulm / ID → that team; Captain / Float → both.','🌙 On a <b>Pulm or ID</b> night the census is a <b>cross-cover list</b>: daytime and standing boxes are hidden; Bed, Intern, HD, Problems, EDD and Disposition stay for context; only <b>SW</b> (night IDT rounds) and <b>Handoff</b> (for the day team) count as tasks. Rounds shows a single 🌙 Night card with those two, plus the IDT talking points.']},
   {v:464, d:'2026-12-25', items:['⚙ Settings → <b>Appearance</b> now has the <b>Theme</b> choice (Automatic / Light / Dark) and 🌙 Night display at the top — they used to be tucked under Board &amp; columns.']},
   {v:463, d:'2026-12-25', items:['Rounds: patients in the left list are <b>numbered 1…N</b> in the current order (bed, acuity, intern or list). Each keeps its number when you filter to To discuss / Open boxes / To staff.']},
   {v:462, d:'2026-12-25', items:['New consult option: <b>Wound Care</b> (shows as “Wound” in the cell).']},
