@@ -1591,6 +1591,7 @@ tr:hover .bedpen,.bedpen:focus-visible{opacity:1}.bedpen:hover{color:var(--ink);
 #dcGrid td.oc select.cell{font-weight:600}
 .tc.t-check .box,.tc.t-checkNote .box{width:18px;height:18px;border:1.5px solid var(--line2);border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;background:var(--panel)}
 .tc.t-check .box.on,.tc.t-checkNote .box.on{background:#34A853;border-color:#34A853;color:#fff}
+.vgrp{display:flex;align-items:center;gap:8px;margin:-2px 0 8px;font-size:13px}.vitem .vdot{margin-right:7px;vertical-align:-1px}
 .btn.validate{border-color:var(--accent);color:var(--accent)}
 .vsec{border:1px solid var(--line);border-radius:8px;margin-top:10px;overflow:hidden}
 .vhead{display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--head);font-weight:700}
@@ -2228,7 +2229,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '460';
+const APP_VERSION = '461';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -6820,8 +6821,18 @@ function validation(){
   ];
   const total = sections.reduce((n,[k]) => n + F[k].length, 0);
   const who = p => `<b>${esc(p.bed||'—')}</b>${p.intern ? ` <span class="muted">· ${esc(p.intern)}</span>` : ''}${p.problem ? ` <span class="muted">· ${esc(p.problem)}</span>` : ''}`;
+  // v461: group by alert type (default) or by bed — remembered
+  let grp = 'type'; try{ grp = localStorage.getItem(KEY_PREFIX + '.valGroup') === 'bed' ? 'bed' : 'type'; }catch(e){}
+  const line = (k, f) => (k==='R'||k==='X'||k==='todo'||k==='ldt') ? `<span class="vwhat">${esc(f.what)}</span>${f.note ? `: ${esc(f.note)}` : ''}` : k==='proc' ? `<span class="vwhat">Procedure</span>: ${esc(f.note)}` : `<span class="vwhat">${esc(f.what)}</span>${f.note && f.note !== f.what ? `: ${esc(f.note)}` : ''}`;
   let h = `<h3>Validation — ${esc(shiftLabel(state.boardDate, state.settings.shift))}</h3>
+    <div class="vgrp"><span class="muted">Group by</span><span class="seg"><button type="button" data-vgrp="type" class="${grp === 'type' ? 'on' : ''}">Alert type</button><button type="button" data-vgrp="bed" class="${grp === 'bed' ? 'on' : ''}">Bed</button></span></div>
     <p class="muted" style="margin:0 0 6px">${total ? `${total} item${total===1?'':'s'} across ${state.patients.length} patients. Click an item to jump to that cell.` : `Nothing flagged across ${state.patients.length} patients.`}</p>`;
+  if(grp === 'bed'){ const by = new Map();
+    sections.forEach(([k, title]) => F[k].forEach(f => { if(!f.p) return; if(!by.has(f.p.id)) by.set(f.p.id, {p:f.p, items:[]}); by.get(f.p.id).items.push({k, f, dot:(title.match(/<i [^>]*><\/i>/) || [''])[0]}); }));
+    const rows = [...by.values()].sort((a, b) => bedCmp(a.p, b.p));
+    if(!rows.length) h += `<div class="vnone">None ✓</div>`;
+    rows.forEach(({p, items}) => { h += `<div class="vsec"><div class="vhead">${who(p)} <span class="vcount">${items.length}</span></div>${items.map(({k, f, dot}) => `<button class="vitem" data-jump="${f.p.id}" data-col="${f.col}">${dot}${line(k, f)}</button>`).join('')}</div>`; });
+  } else
   sections.forEach(([k,title]) => {
     const list = F[k];
     h += `<div class="vsec"><div class="vhead">${title} <span class="vcount ${list.length?'':'zero'}">${list.length}</span></div>`;
@@ -6829,7 +6840,9 @@ function validation(){
     else h += list.map(f => { const cm = (f.p.comments || {})[f.col]; return `<button class="vitem" data-jump="${f.p.id}" data-col="${f.col}">${who(f.p)}${(k==='R'||k==='X'||k==='todo'||k==='ldt') ? ` — <span class="vwhat">${esc(f.what)}</span>${f.note ? `: ${esc(f.note)}` : ''}` : k==='proc' ? ` — <span class="vwhat">${esc(f.note)}</span>` : ''}${cm ? ` <span class="avcmt">💬 ${esc(cm)}</span>` : ''}</button>`; }).join('');
     h += `</div>`;
   });
-  const text = () => sections.map(([k,title]) => {
+  const textBed = () => { const by = new Map(); sections.forEach(([k, title]) => F[k].forEach(f => { if(!f.p) return; if(!by.has(f.p.id)) by.set(f.p.id, {p:f.p, L:[]}); by.get(f.p.id).L.push(line(k, f).replace(/<[^>]+>/g, '')); }));
+    const rows = [...by.values()].sort((a, b) => bedCmp(a.p, b.p)); return rows.length ? rows.map(({p, L}) => `${p.bed || '—'}${p.intern ? ' (' + p.intern + ')' : ''}\n` + L.map(x => '  • ' + x).join('\n')).join('\n\n') : 'Nothing flagged.'; };
+  const text = () => grp === 'bed' ? textBed() : sections.map(([k,title]) => {
     const t = title.replace(/<[^>]+>/g,'');
     const list = F[k];
     return `${t} (${list.length})\n` + (list.length ? list.map(f => `  • ${f.p.bed||'—'}${f.p.intern?' ('+f.p.intern+')':''}${(k==='R'||k==='X'||k==='todo'||k==='ldt') ? ` — ${f.what}${f.note?': '+f.note:''}` : k==='proc' ? ` — ${f.note}` : ''}`).join('\n') : '  None');
@@ -6837,6 +6850,7 @@ function validation(){
   modal(h, [['Copy as text','',() => { copyText(`Validation — ${shiftLabel(state.boardDate, state.settings.shift)}\n\n` + text()); }], ['Close','primary']], m => {
     m.classList.add('wide');
     m.addEventListener('click', e => {
+      const g = e.target.closest('[data-vgrp]'); if(g){ try{ localStorage.setItem(KEY_PREFIX + '.valGroup', g.dataset.vgrp); }catch(err){} closeModal(); validation(); return; }
       const b = e.target.closest('.vitem'); if(!b) return;
       closeModal(); b.dataset.col ? jumpTo(b.dataset.jump, b.dataset.col) : jumpToPatient(b.dataset.jump);
     });
@@ -10578,6 +10592,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:461, d:'2026-12-25', items:['<b>Validation</b>: new <b>Group by</b> switch — <b>Alert type</b> (as before) or <b>Bed</b> (each patient with all their alerts together). Plexus remembers your choice; Copy as text follows it.']},
   {v:460, d:'2026-12-24', items:['⌨️ Alt / ⌥ access keys are now on the real Plexus too — both editions match.']},
   {v:459, d:'2026-12-24', items:['Rounds: boxes greyed out as <b>New admit</b> (Vitals, I/O, FSG, Lab Rev, Imaging, Attest, HC) now count as done in the AM / PM card totals.']},
   {v:458, d:'2026-12-24', items:['⌨️ <b>Access keys</b> (like Epic): hold <b>Alt</b> (<b>⌥ Option</b> on a Mac) and every button you can see gets an <b>underlined letter</b> — press Alt + that letter to click it. It works in whatever’s on top: a dialog, a pop-up, Rounds, or the board. Keep holding Alt to chain through the next screen.']},
