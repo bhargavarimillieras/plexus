@@ -1283,6 +1283,7 @@ body.touch .rchip{padding:8px 12px;font-size:14px}
 .stfask{background:#FEEFE3;border-color:#F29900;color:#7a4300}.stfcard{border-color:#F29900}
 u.akl{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:2px;text-decoration-color:#1a73e8}
 .akb{position:fixed;z-index:100000;background:#1a73e8;color:#fff;font:800 10px/14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;border-radius:4px;padding:0 4px;pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.t25ms{display:flex;gap:10px;flex-wrap:wrap}.t25m{flex:1;min-width:150px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}.t25m span{font-size:12px;color:var(--muted);font-weight:600}.t25m b{font-size:22px}.t25m b small{font-size:13px;color:var(--muted)}.t25m i{font-style:normal;font-size:11.5px;color:var(--muted)}.t25m i b{font-size:inherit;color:var(--ink)}.t25m.at{border-color:#F29900}.t25m.over{border-color:#ea4335;background:rgba(234,67,53,.08)}
 .tnroster{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}.tnroster h5{margin:0 0 4px;font-size:14px}.tnteam{display:inline-block;vertical-align:top;width:calc(50% - 10px);margin-right:10px}.tnteam input,.tnteam textarea{width:100%;box-sizing:border-box}
 .rstfbtn.need{background:#FEEFE3;border-color:#F29900;color:#B06000}.rstfbtn.done{background:#E6F4EA;border-color:#34A853;color:#137333}
 .rs-stf{font-style:normal;font-size:10.5px;font-weight:800;color:#B06000;background:#FEEFE3;border-radius:8px;padding:0 5px;margin-left:3px}.rs-stf.ok{color:#137333;background:#E6F4EA}
@@ -2237,7 +2238,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '466';
+const APP_VERSION = '467';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -2258,6 +2259,11 @@ const SHIFT_TYPES = [
   ['night-med-tisch',    'tisch',    'Tisch Wards (Night)',       'night'],
   ['day-icu',            'tisch',    'Tisch ICU (Day)',           'day', {nocap:true}],
   ['ti-icu-night',       'tisch',    'Tisch ICU (Night)',         'night', {nocap:true}],
+  // v467: Tisch from Mon 1/25 (swing shift + new night structure) — resident roles, mainly for Jeopardy coverage
+  ['ti-swing25',         'tisch',    'Tisch Swing Resident (from 1/25)',   'admit', {t25:'swing', hours:['13:00', '22:00'], nocap:true}],
+  ['ti-captain25',       'tisch',    'Tisch Night Captain (from 1/25)',    'admit', {t25:'captain', watch:true, hours:['19:30', '09:30']}],
+  ['ti-float25',         'tisch',    'Tisch Float Resident (from 1/25)',   'night', {t25:'float', xcover:true, hours:['19:30', '09:30']}],
+  ['ti-sun25',           'tisch',    'Tisch Sunday Resident Admitter (from 1/25)', 'admit', {t25:'sunday', hours:['19:30', '09:30']}],
   ['kp-cards-day',       'tisch',    'KP Cardiology (Day)',       'day', {capVaries:true}],
   ['kp-cards-night',     'tisch',    'KP Cardiology (Night)',     'night', {capVaries:true}],
   ['kp-heme-day',        'tisch',    'KP Hematology (Day)',       'day'],
@@ -2404,7 +2410,7 @@ function rotType(r, date){
   const admitOnly = B.admitOnly || (day.base !== 'day' && day.census === false);
   return Object.assign({}, T, {k:r.id, label:r.name, short:r.name, rot:r, day, icon:r.icon || B.icon, kind:day.base === 'admit' ? 'admit' : day.base,
     night:B.night, span24:B.span24, tasks:B.tasks || !!r.tasks || Object.values(r.kinds || {}).some(x => x.base !== 'day'), admitOnly, noAdmitIntern:B.night, tab:'overview', work:admitOnly ? 'admits' : B.tasks ? 'tasks' : 'census',
-    holds:!!(T.holds && day.base === 'admit'), site:r.site || T.site, watch:day.role === 'captain'});   // v384: Night Captain → Hotspot watch
+    holds:!!(T.holds && day.base === 'admit'), site:r.site || T.site, watch:day.role === 'captain' || !!T.watch});   // v384: Night Captain → Hotspot watch
 }
 const typeOf = k => { const r = ROTS[k]; if(r) return rotType(r, (k === activeType && state && state.boardDate) || rotWorkDate(r));
   return SHIFT_TYPES.find(x => x.k === k) || SHIFT_TYPES[0]; };
@@ -2558,18 +2564,22 @@ const watchLists = () => [...new Set([...WATCH_LISTS, ...(state.settings.watchLi
 const colPickOn = () => ui.chunk === 'all' && Array.isArray(ui.colPick) && ui.colPick.some(k => COLMAP[k] && !colHidden(k));
 // v465: 🌙 Tisch Nights (current structure, until 1/25) — Pulm / ID nights are a cross-cover list: only SW (night IDT) and Handoff are tasks
 function tnRole(){ try{ const r = ROTS[activeType]; if(!r || r.tplKey !== 'tisch-nights') return ''; return (rotDay(r, state.boardDate) || {}).role || ''; }catch(e){ return ''; } }
-const tnCross = () => { const r = tnRole(); return r === 'pulm' || r === 'id'; };
+const tnCross = () => { const r = tnRole(); if(r === 'pulm' || r === 'id') return true; try{ return !!typeOf(activeType).xcover; }catch(e){ return false; } };
+const t25 = () => { try{ return typeOf(activeType).t25 || ''; }catch(e){ return ''; } };
 const TN_SHOW = new Set(['edd', 'dest', 'sw', 'handoff', 'scratch', 'dispo']);   // visible on a cross-cover night (EDD / Dispo for IDT context)
-const TN_KEYS = ['sw', 'handoff'];                                               // …and only these count
+const TN_KEYS_ALL = ['sw', 'handoff'];   // …and only these count (Float from 1/25 covering HCC12: Handoff only)
+const tnKeysNow = () => t25() === 'float' ? ['handoff'] : TN_KEYS_ALL;
+const TN_SHOW_NOW = k => TN_SHOW.has(k) && !(k === 'sw' && t25() === 'float');
 const TN_TEAMS = [['pulm', 'Tisch Pulm'], ['id', 'Tisch ID']];
 const tnTeam = k => { const t = ((state.settings.tnTeams || {})[k]) || {}; return {res:t.res || '', ints:(t.ints || []).filter(Boolean)}; };
 function tnApply(){   // the night's Intern list comes from the team(s) you cover: Pulm / ID → that team (interns + resident); Captain / Float → both teams
+  if(t25() === 'float' && !state.settings.team) state.settings.team = 'HCC12';   // v467: the Float resident's cross-cover list
   const role = tnRole(); if(!role || !state.settings.tnTeams) return; const ks = role === 'pulm' || role === 'id' ? [role] : ['pulm', 'id'];
   const T = ks.map(tnTeam); if(!T.some(t => t.res || t.ints.length)) return;
   const ints = [...new Set(T.flatMap(t => [...t.ints, ...(t.res ? [t.res] : [])]))], res = [...new Set(T.map(t => t.res).filter(Boolean))];
   if(JSON.stringify(ints) !== JSON.stringify(state.settings.interns || [])) state.settings.interns = ints;
   if(JSON.stringify(res) !== JSON.stringify(state.settings.residents || [])) state.settings.residents = res; }
-const colHidden = k => (tnCross() && COLMAP[k] && !TN_SHOW.has(k)) || (watchOn() && COLMAP[k] && !WATCH_COLS.has(k)) || (k === 'hc' && !showHC()) || (COLMAP[k] && COLMAP[k].icu && !isCritCare()) || (state.settings.hiddenCols || []).includes(k);
+const colHidden = k => (tnCross() && COLMAP[k] && !TN_SHOW_NOW(k)) || (watchOn() && COLMAP[k] && !WATCH_COLS.has(k)) || (k === 'hc' && !showHC()) || (COLMAP[k] && COLMAP[k].icu && !isCritCare()) || (state.settings.hiddenCols || []).includes(k);
 const visibleCols = g => orderedKeys(g).filter(k => !colHidden(k)).map(k => COLMAP[k]);
 const dcOk = t => t === 'Signed' || t === 'N/A';   // N/A counts as done
 const dcSigned = p => DC_KEYS.filter(k => dcOk(p.cells[k].t)).length;
@@ -3489,7 +3499,7 @@ const CHUNK = Object.fromEntries(CHUNKS.map(c => [c.k, c]));
    one pass over every column except the day-team ones (Note, Attest, Lab Ord, Handoff, Ord Rev). Not part of CHUNKS, so the census keeps AM / PM / Dispo. */
 const NIGHT_EXCL = new Set(['note', 'attest', 'labord', 'handoff', 'ordrev']);
 CHUNK.night = {k:'night', label:'Night', g:'daily', name:'Night rounds'};
-{ const NIGHT_ALL = CHUNKS.flatMap(c => c.keys).filter(k => !NIGHT_EXCL.has(k)); Object.defineProperty(CHUNK.night, 'keys', {get:() => tnCross() ? TN_KEYS : NIGHT_ALL}); }   // v465
+{ const NIGHT_ALL = CHUNKS.flatMap(c => c.keys).filter(k => !NIGHT_EXCL.has(k)); Object.defineProperty(CHUNK.night, 'keys', {get:() => tnCross() ? tnKeysNow() : NIGHT_ALL}); }   // v465
 const ICU_TYPES = new Set(['bv-icu-24', 'bv-icu-day', 'bv-ccu-day', 'bv-ccu-night', 'day-icu', 'ti-icu-night', 'va-icu-day', 'va-icu-night', 'va-icu-24']);
 function isIcuBoard(){ const r = ROTS[activeType]; if(r) return ICU_TYPES.has(r.tpl) || /\b(icu|micu|ccu)\b/i.test(`${r.tplKey || ''} ${r.name || ''} ${r.label || ''}`.replace(/-/g, ' ')); return ICU_TYPES.has(activeType); }
 function nightRoundsAvail(){ try{ if(tnCross()) return true; if(!isIcuBoard()) return false; const h = boardHours(); return !h.off && (h.base === 'night' || h.base === '24h'); }catch(e){ return false; } }
@@ -4994,6 +5004,23 @@ function fitHeader(){ const h = document.querySelector('header.top'); if(!h) ret
 { let fr = 0; window.addEventListener('resize', () => { cancelAnimationFrame(fr); fr = requestAnimationFrame(fitHeader); }); }
 let tkLastTab = null;   // v363: Tasks always opens on Timeline
 const WREV = [['vitals', 'Vitals'], ['fsg', 'FSG'], ['io', 'I/O'], ['labrev', 'Labs'], ['img', 'Imaging']];
+// v467: Tisch from 1/25 — swing caps / sign-out, Night Captain's admission hand-out, Sunday admitter
+const t25In = a => a.timeIn || (a.createdAt ? `${pad(new Date(a.createdAt).getHours())}:${pad(new Date(a.createdAt).getMinutes())}` : '');
+function t25PanelHTML(adm){ const role = t25(), ints = (state.settings.interns || []).filter(x => x && x !== ME);
+  const meter = (lab, n, cap, sub, sn, scap) => { const lv = x => x == null ? 0 : x; const st = (n > cap || lv(sn) > (scap || 1e9)) ? 'over' : (n === cap || (scap && sn === scap)) ? 'at' : '';
+    return `<div class="t25m ${cap == null ? '' : st}"><span>${lab}</span><b>${n}${cap == null ? '' : `<small>/${cap}</small>`}</b>${sub ? `<i>${sub}</i>` : ''}</div>`; };
+  if(role === 'swing'){ const own = adm.filter(a => !a.intern || a.intern === ME), stf = adm.filter(a => a.intern && a.intern !== ME), by5 = L => L.filter(a => (t25In(a) || '99') < '17:00').length;
+    const so = adm.filter(a => a.cells.signout && a.cells.signout.c).length;
+    return `<div class="hp s12"><div class="hph"><h4>🌆 Swing caps</h4><span class="muted small">1–10 PM · day team takes 2 as a team before swing gets any</span></div>
+      <div class="t25ms">${meter('Your own', own.length, 5)}${meter('Swing intern (you staff)', stf.length, 5, `by 5 PM <b>${by5(stf)}</b>/3`, by5(stf), 3)}${meter('Total you staff', own.length + stf.length, 10, `by 5 PM <b>${by5(own) + by5(stf)}</b>/5`, by5(own) + by5(stf), 5)}${meter('Signed out', so, adm.length || 0, '10 PM → the intern covering each team')}</div>
+      <p class="muted small" style="margin:6px 0 0">Assign an admission to <b>${esc(ME)}</b> for your own, or to the swing intern for one you staff. Past your cap → saved for the night admitters. Two on swing: intern → <b>11 East</b>, you → <b>14 East</b>. No swing resident: the intern staffs with the day attending / resident (day) or the Night Captain (night).</p></div>`; }
+  if(role === 'captain'){ const cnt = n => adm.filter(a => a.intern === n).length, minN = Math.min(...ints.map(cnt));
+    const next = ints.find(n => cnt(n) === minN && cnt(n) < 1);
+    return `<div class="hp s12"><div class="hph"><h4>🧭 Hand-out tonight</h4><span class="muted small">each floor intern does up to 1 a night, as able · you admit to <b>14 East</b></span></div>
+      ${ints.length ? `<div class="t25ms">${ints.map(n => meter(n, cnt(n), 1, n === next ? '<b>next up</b>' : '')).join('')}${meter('You (14 East)', adm.filter(a => !a.intern || a.intern === ME).length, null, 'your own admits')}</div>` : '<p class="muted small">Add tonight’s interns (11 East, 14 East, Float) in ⚙ Settings → Team to see who’s had one.</p>'}
+      <p class="muted small" style="margin:6px 0 0">The Float intern can admit too (staffs with you). Float resident admits to <b>11 East</b> and covers HCC12; they’re captain when you’re off. Both floor residents are the interns’ escalation.</p></div>`; }
+  if(role === 'sunday') return `<div class="hp s12"><div class="hph"><h4>🗓 Sunday night</h4></div><p class="muted small" style="margin:0">Two admitters tonight: one intern (<b>11 East</b>) and you (<b>14 East</b>).</p></div>`;
+  return ''; }
 function watchPanelHTML(){ const P = state.patients.filter(p => p.bed || p.problem), done = p => WREV.filter(([k]) => !colHidden(k) && (p.cells[k] || {}).s).length, of = WREV.filter(([k]) => !colHidden(k)).length;
   const chip = (p, k, l) => { const c = p.cells[k] || {}, st = c.s ? stOf(k, c.s) : null; return `<span class="wchip ${c.s ? 'on' : ''}" title="${esc(l)}${c.t ? ': ' + esc(c.t) : ''}" style="${st ? `--wc:${st.bg}` : ''}">${esc(l)}${c.s ? ` <b>${esc(st ? st.label : c.s)}</b>` : ''}</span>`; };
   return `<div class="hp s12"><div class="hph"><h4>Hotspot Watch Panel</h4><span class="n">${P.length}</span><span class="muted small">patients on the interns’ lists you’re keeping an eye on tonight</span><a href="#" data-ovgo="census">Hotspots →</a></div>
@@ -6099,7 +6126,7 @@ function renderRoundsSplit(){
       <div class="rh-bot"><span class="rs-edd" title="Estimated discharge date — edit it here"><span class="rh-lbl">EDD</span>${eddHTML(p, false, '')}</span><span class="rh-prob"><span class="rh-lbl">Problems</span>${probBtn('p', p, false)}</span>
         ${fl.length ? `<span class="rs-flags">${fl.map(([l, t]) => l === 'xfer' ? `<button class="flag xfer" data-act="xfer" data-id="${p.id}">${esc(t)}</button>` : `<span class="flag ${l}">${esc(t)}</span>`).join('')}</span>` : ''}</div></div>
     <div class="rs-body"><div class="rs-colL">
-      <div class="rs-focus" role="group" aria-label="Focus">${nightOnly() ? `<span class="rs-nightlbl">🌙 Night rounds</span><span class="muted small">${tnCross() ? `cross-cover · ${TN_KEYS.filter(k => COLMAP[k]).map(k => colCfg(k).h).join(' + ')} (IDT + handoff for the day team)` : `everything except ${[...NIGHT_EXCL].filter(k => COLMAP[k]).map(k => colCfg(k).h).join(', ')}`}</span>` : `<span class="muted small">Focus</span><span class="seg">${[['auto', `Auto${rFocusPref() === 'auto' ? ' · ' + (rFocus() === 'all' ? 'All' : CHUNK[rFocus()].name.replace(/ rounds/i, '')) : ''}`], ['am', 'AM'], ['pm', 'PM'], ['dispo', 'Dispo'], ...(nightRoundsAvail() ? [['night', '🌙 Night']] : []), ['all', 'All']].map(([k, l]) => `<button type="button" data-rfocus="${k}" class="${rFocusPref() === k ? 'on' : ''}">${esc(l)}</button>`).join('')}</span>${!nightOnly() && iptNow() ? '<span class="rs-ipt">📚 IPT until 11 — AM rounds pick up when you’re in</span>' : !nightOnly() && iptCatchup() ? '<span class="rs-ipt">📚 After IPT — AM catch-up until 1 PM, then PM</span>' : ''}`}</div>
+      <div class="rs-focus" role="group" aria-label="Focus">${nightOnly() ? `<span class="rs-nightlbl">🌙 Night rounds</span><span class="muted small">${tnCross() ? `cross-cover${t25() === 'float' ? ' · HCC12' : ''} · ${tnKeysNow().filter(k => COLMAP[k]).map(k => colCfg(k).h).join(' + ')} (${t25() === 'float' ? 'handoff' : 'IDT + handoff'} for the day team)` : `everything except ${[...NIGHT_EXCL].filter(k => COLMAP[k]).map(k => colCfg(k).h).join(', ')}`}</span>` : `<span class="muted small">Focus</span><span class="seg">${[['auto', `Auto${rFocusPref() === 'auto' ? ' · ' + (rFocus() === 'all' ? 'All' : CHUNK[rFocus()].name.replace(/ rounds/i, '')) : ''}`], ['am', 'AM'], ['pm', 'PM'], ['dispo', 'Dispo'], ...(nightRoundsAvail() ? [['night', '🌙 Night']] : []), ['all', 'All']].map(([k, l]) => `<button type="button" data-rfocus="${k}" class="${rFocusPref() === k ? 'on' : ''}">${esc(l)}</button>`).join('')}</span>${!nightOnly() && iptNow() ? '<span class="rs-ipt">📚 IPT until 11 — AM rounds pick up when you’re in</span>' : !nightOnly() && iptCatchup() ? '<span class="rs-ipt">📚 After IPT — AM catch-up until 1 PM, then PM</span>' : ''}`}</div>
       ${rdLeaveCard(p)}
       ${(() => { const f = rFocus(), fc = f === 'night' ? CHUNK.night : CHUNKS.find(c => c.k === f); const gl = (rGlanceCx() ? `<div class="rs-card rs-col rs-glcard" data-rglx="1" role="button" tabindex="0" title="Tap to open"><div class="rs-cardh"><span>▸ At a glance</span></div></div>` : `<div class="rs-card rs-glcard"><div class="rs-cardh"><span class="rs-cxh" data-rglx="0" role="button" title="Collapse">▾ At a glance</span></div><div class="rs-glance">${glance}</div></div>`) + (f === 'night' ? '' : CHUNKS.filter(c => c !== fc).map(ckCard).join('')); return f === 'night' ? gl + (fc ? ckCard(fc) : '') : (fc ? ckCard(fc) : '') + gl + (f === 'night' ? '' : '')})()}
     </div>
@@ -9711,6 +9738,7 @@ function renderOverview(){
       <div class="hp s12 tall"><div class="hph"><h4>Admissions pipeline</h4><span class="n">${adm.length}</span>${incLinkHTML('ovinc')}<a href="#" data-ovgo="admits">Admissions →</a></div>
         <div class="lanes${holds.length ? ' l6' : ''}">${laneKeys.map(([k, l]) => lane(k, l)).join('')}${holds.length ? `<div class="lane hold"><h6>Holds<b>${holds.length}</b></h6>${holds.map(hcard).join('')}</div>` : ''}</div></div>
       ${watchOn() ? watchPanelHTML() : ''}
+      ${t25() ? (() => { try{ return t25PanelHTML(adm); }catch(e){ return ''; } })() : ''}
     </div>`;
     return;
   }
@@ -10072,6 +10100,12 @@ function dbnEveNudge(force){
     [['Later'], ['Open Discharges', 'primary', () => { ui.tab = 'discharges'; saveUI(); renderChrome(); }]]);
 }
 setInterval(() => dbnEveNudge(), 60e3); document.addEventListener('visibilitychange', () => { if(!document.hidden) setTimeout(() => dbnEveNudge(), 4000); });
+function swingNudge(){ if(!state || t25() !== 'swing' || modalEl || launching || tabLocked || document.hidden) return; const n = new Date(); if(n.getHours() !== 21 || n.getMinutes() < 40) return;
+  const k = `${KEY_PREFIX}.swingNudge`; try{ if(localStorage.getItem(k) === activeType + '|' + todayISO()) return; localStorage.setItem(k, activeType + '|' + todayISO()); }catch(e){}
+  const L = state.admits.filter(a => a.date === state.boardDate && !(a.cells.signout && a.cells.signout.c)); if(!L.length) return;
+  modal(`<h3>🌆 Swing sign-out at 10 PM</h3><p>${L.length} admission${L.length === 1 ? '' : 's'} not signed out yet — sign each to the intern covering that team:</p><div class="dbnlist">${L.map(a => `<div class="dbnrow"><b>${esc(a.bed || '—')}</b><span class="muted">${esc(a.team || '')}</span><span>${esc(a.problem || '')}</span></div>`).join('')}</div>`,
+    [['Later'], ['Open Admissions', 'primary', () => { ui.tab = 'admits'; saveUI(); renderChrome(); }]]); }
+setInterval(() => swingNudge(), 60e3);
 setInterval(() => dbnNudge(), 60e3); document.addEventListener('visibilitychange', () => { if(!document.hidden) setTimeout(() => dbnNudge(), 3000); });
 /* v326: 🌙 night display — on automatically while you're on a night shift (or always / never, ⚙ Settings → Look) */
 function nightShiftNow(){ try{ const h = boardHours(); if(h.off) return false; const night = !!typeOf(activeType).night || /night|nf/i.test(h.label || '') || +String(h.start).split(':')[0] >= 15 || +String(h.start).split(':')[0] < 4; return night && onShiftNow(); }catch(e){ return false; } }
@@ -10574,7 +10608,7 @@ function showRotSetup(opts = {}){
     el.querySelectorAll('[data-ke]').forEach(i => { if(/^\d\d:\d\d$/.test(i.value)) R.kinds[i.dataset.ke].end = i.value; }); };
   const jeopPick = d => { const cur = R.days[d];
     modal(`<h3>${esc(fmtNoYear(d))} — covering</h3><select id="jpT" style="width:100%">${'<option value="">— Off —</option>' + SHIFT_TYPES.map(t => `<option value="${t.k}" ${cur && cur.assign === t.k ? 'selected' : ''}>${esc(t.label)}</option>`).join('')}</select>`,
-      [['Cancel'], ['OK', 'primary', () => { const v = $('#jpT').value; if(!v) delete R.days[d]; else { const t = typeOf(v), b = t.kind === 'admit' ? 'admit' : t.kind === '24h' ? '24h' : t.kind === 'day' ? 'day' : 'night', h = LEGACY_HOURS[b];
+      [['Cancel'], ['OK', 'primary', () => { const v = $('#jpT').value; if(!v) delete R.days[d]; else { const t = typeOf(v), b = t.kind === 'admit' ? 'admit' : t.kind === '24h' ? '24h' : t.kind === 'day' ? 'day' : 'night', h = t.hours || LEGACY_HOURS[b];
         R.days[d] = {k:'custom', assign:v, label:t.label, base:b, start:h[0], end:h[1]}; } setTimeout(draw, 0); }]]); };
   el.onchange = e => { if(e.target.id === 'rsTpl'){ const t = rotTpl(e.target.value); Object.assign(R, {tplKey:t.k, name:t.label, site:t.site, tpl:t.tpl, icon:t.icon, fresh:!!t.fresh, jeop:!!t.jeop, roles:t.roles ? JSON.parse(JSON.stringify(t.roles)) : [], kinds:JSON.parse(JSON.stringify(t.kinds)), days:{}}); draw(); return; }
     if(e.target.dataset.cdrole){ const d = e.target.dataset.cdrole; if(R.days[d]){ if(e.target.value) R.days[d].role = e.target.value; else delete R.days[d].role; } return; }
@@ -10622,6 +10656,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:467, d:'2026-12-25', items:['🌆 <b>Tisch from 1/25</b> (for Jeopardy): four new boards to pick when you’re called in (Jeopardy → tap the date → Covering a shift…): <b>Swing Resident</b> (1–10 PM), <b>Night Captain</b>, <b>Float Resident</b> and <b>Sunday Resident Admitter</b>.','Swing: the Overview tracks your caps — own (5), the swing intern you staff (5, 3 by 5 PM) and total (10, 5 by 5 PM) — plus how many are signed out, with a reminder at 9:40 PM to sign each one out to the covering intern.','Night Captain: admissions + Hotspots, and a <b>hand-out</b> panel showing which floor interns have had their 1 tonight and who’s next up. Float Resident: admissions plus an <b>HCC12</b> cross-cover list where only Handoff counts. Sunday Admitter: admissions only.']},
   {v:466, d:'2026-12-24', items:['🔄 The real Plexus now matches the Sandbox exactly — it gains <b>Hotspots</b> on Night Captain nights, the morning <b>EDD reached → Discharge?</b> check, the <b>searchable consult dropdown</b>, and the Tisch Nights setup (Pulm / ID rosters, cross-cover census, night Rounds card).']},
   {v:465, d:'2026-12-25', items:['🌙 <b>Tisch Nights</b> (this block): ⚙ Settings → Team has <b>Tisch Pulm</b> and <b>Tisch ID</b> rosters (resident + interns). Each night’s Intern list fills itself from the role you’re on — Pulm / ID → that team; Captain / Float → both.','🌙 On a <b>Pulm or ID</b> night the census is a <b>cross-cover list</b>: daytime and standing boxes are hidden; Bed, Intern, HD, Problems, EDD and Disposition stay for context; only <b>SW</b> (night IDT rounds) and <b>Handoff</b> (for the day team) count as tasks. Rounds shows a single 🌙 Night card with those two, plus the IDT talking points.']},
   {v:464, d:'2026-12-25', items:['⚙ Settings → <b>Appearance</b> now has the <b>Theme</b> choice (Automatic / Light / Dark) and 🌙 Night display at the top — they used to be tucked under Board &amp; columns.']},
