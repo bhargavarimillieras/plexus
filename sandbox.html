@@ -2228,7 +2228,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '458';
+const APP_VERSION = '459';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -6056,7 +6056,7 @@ function renderRoundsSplit(){
   const glance = RS_GLANCE.filter(k => COLMAP[k] && !colHidden(k)).map(k => `<span class="rs-gl">${esc(colCfg(k).h)}</span><div class="rs-gv ${k === 'io' ? 'rs-io' : ''} ${k === 'gtt' || k === 'cons' ? 'rs-gtt' : ''}">${k === 'cons' && consItems(p.cells.cons).length ? `<div class="tc t-cons rs-gttdet" tabindex="0" data-kind="p" data-id="${p.id}" data-col="cons" data-ri="0" data-ci="0" title="Edit consults">${consPills(p.cells.cons)}</div>` : k === 'gtt' && gttShown(p.cells.gtt, p).length ? `<div class="tc t-gtt rs-gttdet" tabindex="0" data-kind="p" data-id="${p.id}" data-col="gtt" data-ri="0" data-ci="0" title="Edit drips">${gttPills(p.cells.gtt, p)}</div>${cm.gtt ? `<div class="rcmt">${esc(cm.gtt)}</div>` : ''}` : tile(k)}${k === 'io' ? ioDet(p.cells.io) + fickIoHTML(p) : ''}</div>`).join('');
   // v405: every box the count includes is in the card (items also shown in At a glance get a small ↑) — AM said /7 but showed 6 when I/O lived only up top
   const ckCard = c => { const all = chunkKeys(c.k), show = all; if(!show.length) return '';
-    const fk = c.k === 'pm' ? followKeys(p) : [], doneK = k => isDone(colCfg(k), p.cells[k] || {}) || (c.k === 'am' && isFollow(p, k)) || (c.k === 'night' && newCovers(p, k));
+    const fk = c.k === 'pm' ? followKeys(p) : [], doneK = k => isDone(colCfg(k), p.cells[k] || {}) || (c.k === 'am' && isFollow(p, k)) || newCovers(p, k);   // v459: greyed “New admit” boxes count as done in every card
     const req = all.filter(k => !OPTIONAL_KEYS.has(k)), done = req.filter(doneK).length, inGl = all.filter(k => RS_GLANCE.includes(k)).map(k => colCfg(k).h);
     const tot = req.length + fk.length, left = tot - done, cntCls = !left ? 'ok' : left <= 2 ? 'near' : '';
     const cnt = `<span class="rs-cnt ${cntCls}" title="${esc(inGl.length ? 'Includes ' + inGl.join(', ') + ' (in At a glance)' : c.k === 'dispo' ? 'Services and Dispo notes are optional' : '')}">${done} / ${req.length + fk.length} done</span>`;
@@ -10578,6 +10578,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:459, d:'2026-12-24', items:['Rounds: boxes greyed out as <b>New admit</b> (Vitals, I/O, FSG, Lab Rev, Imaging, Attest, HC) now count as done in the AM / PM card totals.']},
   {v:458, d:'2026-12-24', items:['⌨️ <b>Access keys</b> (like Epic): hold <b>Alt</b> (<b>⌥ Option</b> on a Mac) and every button you can see gets an <b>underlined letter</b> — press Alt + that letter to click it. It works in whatever’s on top: a dialog, a pop-up, Rounds, or the board. Keep holding Alt to chain through the next screen.']},
   {v:457, d:'2026-12-24', items:['Staffing: once a patient has been staffed, the <b>✓ Staffed</b> label and the button disappear on the <b>next board day</b>.']},
   {v:456, d:'2026-12-24', items:['👩‍⚕️ Admissions that land on your list in the <b>afternoon or overnight</b> (12 PM – 7 AM) are <b>flagged for staffing automatically</b> — just mark them staffed.','👩‍⚕️ <b>To staff</b> now shows outside Rounds too: a card in the side panel and a banner on the Overview. Tap either to open Rounds showing just those patients.','🌙 <b>5 PM check</b>: tomorrow’s DBN patients and what each is still waiting on, once a day.','🧪 If a patient’s EDD moves off today, a <b>“Discharge — no labs”</b> Lab Ord goes back to open (with a heads-up), so labs aren’t missed.']},
