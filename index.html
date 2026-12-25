@@ -1267,6 +1267,8 @@ body.touch .rchip{padding:8px 12px;font-size:14px}
 .rs-dots{display:flex;gap:3px}.rs-d{width:9px;height:9px;border-radius:50%;display:inline-block}
 .rs-d.pc{background:#34A853}.rs-d.fl{background:#ea4335}
 .stfask{background:#FEEFE3;border-color:#F29900;color:#7a4300}.stfcard{border-color:#F29900}
+u.akl{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:2px;text-decoration-color:#1a73e8}
+.akb{position:fixed;z-index:100000;background:#1a73e8;color:#fff;font:800 10px/14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;border-radius:4px;padding:0 4px;pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .rstfbtn.need{background:#FEEFE3;border-color:#F29900;color:#B06000}.rstfbtn.done{background:#E6F4EA;border-color:#34A853;color:#137333}
 .rs-stf{font-style:normal;font-size:10.5px;font-weight:800;color:#B06000;background:#FEEFE3;border-radius:8px;padding:0 5px;margin-left:3px}.rs-stf.ok{color:#137333;background:#E6F4EA}
 .rs-stfsum{width:100%;text-align:left;border:1px solid #F29900;background:#FEEFE3;color:#B06000;border-radius:8px;padding:5px 9px;font:600 12.5px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rs-stfsum.ok{border-color:#34A853;background:#E6F4EA;color:#137333}
@@ -2207,7 +2209,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '459';
+const APP_VERSION = '460';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -7046,7 +7048,7 @@ const SC_ACTIONS = [
 const SC_FIXED = [
   ['Arrow keys', 'Move between boxes (in Rounds: ← → change patient)'], ['1 – 8', 'Set a task status'], ['1 – 9', 'Pick a dropdown option'],
   ['Shift + click', 'Mark a task Complete'], ['Enter', 'Edit the focused box'], ['Space', 'Tick a checkbox / open a box'],
-  ['Del / Backspace', 'Clear the focused box'], [IS_MAC ? '⌘ P' : 'Ctrl P', 'Print the sign-out sheet'], [IS_MAC ? '⌘ Z' : 'Ctrl Z', 'Undo'], ['Esc', 'Close a pop-up / Rounds'],
+  [IS_MAC ? '⌥ + underlined letter' : 'Alt + underlined letter', 'Press that button — hold ' + (IS_MAC ? '⌥ Option' : 'Alt') + ' to see the letters'], ['Del / Backspace', 'Clear the focused box'], [IS_MAC ? '⌘ P' : 'Ctrl P', 'Print the sign-out sheet'], [IS_MAC ? '⌘ Z' : 'Ctrl Z', 'Undo'], ['Esc', 'Close a pop-up / Rounds'],
 ];
 const SC_RESERVED = ['ctrl+t','ctrl+w','ctrl+n','ctrl+l','ctrl+p','ctrl+r','ctrl+q','ctrl+f','ctrl+shift+t','ctrl+shift+n','ctrl+shift+w','ctrl+z','f5','ctrl+tab','ctrl+shift+tab','alt+f4'];
 const SC_GRIDKEYS = ['arrowup','arrowdown','arrowleft','arrowright','escape','delete','backspace','enter','space','0','1','2','3','4','5','6','7','8','9','shift+arrowup','shift+arrowdown'];
@@ -7073,6 +7075,54 @@ const scBindHTML = b => b ? b.split(' ').map(scComboHTML).join(' <span class="sc
 const scLabel = id => { const a = scAct(id), k = a && scKeys(a)[0]; return k ? scBindHTML(k) : ''; };
 // which contexts can be live at the same time (used for conflict checks)
 const SC_FAMILY = {board:'B', rounds:'R', roundsFree:'R'};
+// v458: Epic-style access keys — hold Alt (⌥ on a Mac) to underline a letter on each button you can see; Alt + that letter presses it.
+// Works in the top layer only (an open dialog, else a pop-up, else Rounds, else the board). A shortcut you've assigned to Alt+letter yourself still wins.
+const AK = {held:false, shown:false, map:new Map(), marks:[]};
+function akScope(){ if(modalEl && modalEl.isConnected) return modalEl; const pp = [...document.querySelectorAll('.pop, .apop')].find(x => x.getClientRects().length); if(pp) return pp;
+  if(rounds.open){ const r = document.getElementById('rounds'); if(r) return r; } return document.body; }
+function akLabel(el){ return (el.innerText || el.getAttribute('aria-label') || el.title || '').replace(/\s+/g, ' ').trim(); }
+function akItems(){ const root = akScope(), vw = innerWidth, vh = innerHeight;
+  return [...root.querySelectorAll('button, [data-tab], a[href], [role="button"], summary')].filter(el => {
+    if(el.disabled || el.closest('[hidden]') || !el.getClientRects().length || (!/[a-z]/i.test(akLabel(el)) && !AK_FIX.some(f => el.matches(f[0])))) return false;
+    const r = el.getBoundingClientRect(); if(r.width < 6 || r.height < 6 || r.bottom < 0 || r.top > vh || r.right < 0 || r.left > vw) return false;
+    const x = Math.min(vw - 1, Math.max(0, r.left + Math.min(r.width / 2, 12))), y = Math.min(vh - 1, Math.max(0, r.top + r.height / 2)), top = document.elementFromPoint(x, y);
+    return !!top && (el === top || el.contains(top) || top.contains(el)); }); }
+const AK_FIX = [['[data-r="next"]', 'n'], ['[data-r="prev"]', 'p'], ['[data-done]', 'd'], ['[data-rseen]', 'm'], ['[data-rstaff]', 's'], ['[data-r="close"]', 'x']];   // fixed letters for the everyday actions
+const AK_SKIP = '.sd, .rs-pi, #censusGrid .tc, #admitGrid .tc, #dayStrip *';   // long lists: use the arrow keys / click instead
+const AK_LOW = '[data-rgo], .seg button, .rs-seg button, .chip, .lnk';
+function akBuild(){ const used = new Map(), out = []; let items = akItems().filter(el => !el.matches(AK_SKIP));
+  for(const [sel, ch] of AK_FIX){ const el = items.find(x => x.matches(sel)); if(el && !used.has(ch)){ used.set(ch, el); out.push({el, ch, wordStart:false, fixed:true}); items = items.filter(x => x !== el); } }
+  const tier = el => /primary/.test(el.className) ? 0 : el.matches(AK_LOW) ? 2 : 1;
+  items = items.map((el, i) => ({el, i, t:tier(el)})).sort((a, b) => a.t - b.t || a.i - b.i).map(x => x.el);
+  for(const el of items){ const lab = akLabel(el), low = lab.toLowerCase(); let pick = -1;
+    const starts = [...low.matchAll(/(^|[^a-z])([a-z])/g)].map(m => m.index + m[1].length);   // first letter of each word first…
+    for(const i of starts){ if(!used.has(low[i])){ pick = i; break; } }
+    if(pick < 0) for(let i = 0; i < low.length; i++){ if(/[a-z]/.test(low[i]) && !used.has(low[i])){ pick = i; break; } }   // …then any letter
+    if(pick < 0) continue; used.set(low[pick], el); out.push({el, ch:low[pick], wordStart:starts.includes(pick)}); if(used.size >= 26) break; }
+  AK.map = used; return out; }
+function akMark(el, ch, wordStart){   // underline the letter inside the button's own text; if it isn't there (icon / tooltip label), show a small badge
+  const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n;
+  while((n = tw.nextNode())){ const t = n.nodeValue, low = t.toLowerCase(); let i = -1;
+    if(wordStart){ const m = [...low.matchAll(/(^|[^a-z])([a-z])/g)].find(m => m[2] === ch); if(m) i = m.index + m[1].length; }
+    if(i < 0 && wordStart !== true) i = low.indexOf(ch);
+    if(i < 0) continue;
+    const w = document.createElement('span'); w.className = 'akw'; w.dataset.t = t; const u = document.createElement('u'); u.className = 'akl'; u.textContent = t[i];   // one wrapper, so flex/gap layouts don't split the word
+    w.append(t.slice(0, i), u, t.slice(i + 1)); n.parentNode.replaceChild(w, n); AK.marks.push(w); return; }
+  const r = el.getBoundingClientRect(), b = document.createElement('span'); b.className = 'akb'; b.textContent = ch.toUpperCase(); b.style.left = Math.max(0, r.left - 4) + 'px'; b.style.top = Math.max(0, r.top - 6) + 'px'; document.body.appendChild(b); AK.marks.push(b); }
+function akShow(){ akHide(); AK.shown = true; akBuild().forEach(x => akMark(x.el, x.ch, x.fixed ? 'any' : x.wordStart)); document.body.classList.add('ak-on'); }
+function akHide(){ AK.marks.forEach(m => { if(m.classList.contains('akb')){ m.remove(); return; } const par = m.parentNode; if(!par) return; par.replaceChild(document.createTextNode(m.dataset.t), m); par.normalize(); });
+  AK.marks = []; AK.shown = false; document.body.classList.remove('ak-on'); }
+window.addEventListener('keydown', e => {
+  if(e.key === 'Alt'){ if(!e.repeat && !e.ctrlKey && !e.metaKey){ AK.held = true; akShow(); } return; }
+  if(!e.altKey || e.ctrlKey || e.metaKey || !/^Key[A-Z]$/.test(e.code || '') || launching) return;
+  const combo = comboOf(e); if(combo && SC_ACTIONS.some(a => scKeys(a).includes(combo))) return;   // your own Alt shortcut wins
+  if(!AK.shown) akBuild(); const el = AK.map.get(e.code.slice(3).toLowerCase()); if(!el || !el.isConnected) return;
+  e.preventDefault(); e.stopPropagation(); akHide(); el.focus({preventScroll:true}); el.click();
+  setTimeout(() => { if(AK.held) akShow(); }, 60);   // still holding Alt: show the letters for whatever opened
+}, true);
+window.addEventListener('keyup', e => { if(e.key === 'Alt'){ e.preventDefault(); AK.held = false; akHide(); } }, true);   // (preventDefault: stops Windows Chrome jumping to its menu)
+window.addEventListener('blur', () => { AK.held = false; akHide(); });
+document.addEventListener('visibilitychange', () => { if(document.hidden){ AK.held = false; akHide(); } });
 const scOverlap = (w1, w2) => { const a = SC_FAMILY[w1], b = SC_FAMILY[w2]; return !(a && b && a !== b); };
 
 function scCtx(e){
@@ -10412,6 +10462,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:460, d:'2026-12-24', items:['⌨️ <b>Access keys</b> (like Epic): hold <b>Alt</b> (<b>⌥ Option</b> on a Mac) and every button you can see gets an <b>underlined letter</b> — press Alt + that letter to click it. It works in whatever’s on top: a dialog, a pop-up, Rounds, or the board. Keep holding Alt to chain through the next screen.']},
   {v:459, d:'2026-12-24', items:['Rounds: boxes greyed out as <b>New admit</b> (Vitals, I/O, FSG, Lab Rev, Imaging, Attest, HC) now count as done in the AM / PM card totals.']},
   {v:457, d:'2026-12-24', items:['Staffing: once a patient has been staffed, the <b>✓ Staffed</b> label and the button disappear on the <b>next board day</b>.']},
   {v:456, d:'2026-12-24', items:['👩‍⚕️ Admissions that land on your list in the <b>afternoon or overnight</b> (12 PM – 7 AM) are <b>flagged for staffing automatically</b> — just mark them staffed.','👩‍⚕️ <b>To staff</b> now shows outside Rounds too: a card in the side panel and a banner on the Overview. Tap either to open Rounds showing just those patients.','🌙 <b>5 PM check</b>: tomorrow’s DBN patients and what each is still waiting on, once a day.','🧪 If a patient’s EDD moves off today, a <b>“Discharge — no labs”</b> Lab Ord goes back to open (with a heads-up), so labs aren’t missed.']},
