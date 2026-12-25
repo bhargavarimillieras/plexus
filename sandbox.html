@@ -2228,7 +2228,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '459';
+const APP_VERSION = '460';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -10578,6 +10578,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:460, d:'2026-12-24', items:['⌨️ Alt / ⌥ access keys are now on the real Plexus too — both editions match.']},
   {v:459, d:'2026-12-24', items:['Rounds: boxes greyed out as <b>New admit</b> (Vitals, I/O, FSG, Lab Rev, Imaging, Attest, HC) now count as done in the AM / PM card totals.']},
   {v:458, d:'2026-12-24', items:['⌨️ <b>Access keys</b> (like Epic): hold <b>Alt</b> (<b>⌥ Option</b> on a Mac) and every button you can see gets an <b>underlined letter</b> — press Alt + that letter to click it. It works in whatever’s on top: a dialog, a pop-up, Rounds, or the board. Keep holding Alt to chain through the next screen.']},
   {v:457, d:'2026-12-24', items:['Staffing: once a patient has been staffed, the <b>✓ Staffed</b> label and the button disappear on the <b>next board day</b>.']},
