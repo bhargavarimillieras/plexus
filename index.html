@@ -2020,6 +2020,11 @@ body.touch .shiftlbl{font-size:17px}
 .lver{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}
 @media (max-width:720px){.lrow{grid-template-columns:32px 24px minmax(0,1fr) 12px;row-gap:6px}.lrst{grid-column:3;justify-self:start}.lrc{display:none}.lhname{font-size:22px}.lhr{width:100%}.lhero .btn.lgo{flex:1}}
 body.touch .lrow{padding:14px 16px}
+
+@media (prefers-color-scheme: dark){ .stfask,.rs-stfsum{background:#3a2a10 !important;border-color:#8a5a1c !important;color:#ffcf8a !important} .rs-stfsum.ok{background:#173d24 !important;border-color:#2f7a48 !important;color:#9be3b0 !important}
+ .rstfbtn.need{background:#3a2a10;border-color:#8a5a1c;color:#ffcf8a} .rstfbtn.done{background:#173d24;border-color:#2f7a48;color:#9be3b0} .rs-stf{background:#3a2a10;color:#ffcf8a} .rs-stf.ok{background:#173d24;color:#9be3b0}
+ .rs-ipt{background:#29213a;color:#c9b8f5} .sdipt{color:#c9b8f5} .ptxchip{background:#3a2a10;color:#ffcf8a}
+ .incho.ok{background:#173d24;color:#9be3b0} .incho.nr{background:#3a2a10;color:#ffcf8a} .incho.pend{background:#3a3310;color:#f5d76a} .incho.na{background:#2a2d33;color:#aab1bb} .increm{color:#ffcf8a} }
 </style>
 </head>
 <body>
@@ -2211,7 +2216,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '463';
+const APP_VERSION = '464';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -6520,9 +6525,9 @@ function settings(){
     <div style="margin-top:8px"><button class="btn" id="bCols">Columns &amp; options…</button> <span class="muted">Set each column's type and edit dropdown lists (Diet, DVT PPx, Med Rec, Destination, Note).</span></div>
     <label style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="sShowHC" ${showHC() ? 'checked' : ''}> Show the <b>Hosp Course</b> column <span class="muted small">— on every board and rotation; hidden by default</span></label>
 <h5>Older shifts</h5>
-    <div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label>Appearance <select id="sTheme"><option value="auto" ${themeGet() === 'auto' ? 'selected' : ''}>Automatic (follow this device)</option><option value="light" ${themeGet() === 'light' ? 'selected' : ''}>Light</option><option value="dark" ${themeGet() === 'dark' ? 'selected' : ''}>Dark</option></select></label><span class="muted small">— saved on this device</span></div>
-    <div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label>🌙 Night display <select id="sNight"><option value="auto" ${nightMode() === 'auto' ? 'selected' : ''}>Automatic — while I’m on a night shift</option><option value="on" ${nightMode() === 'on' ? 'selected' : ''}>Always on</option><option value="off" ${nightMode() === 'off' ? 'selected' : ''}>Off</option></select></label><span class="muted small">— dimmer, low-glare dark screen with softer colors and bigger buttons</span></div>
 </section><section class="setpane" data-pane="look" hidden><h4>🎨 Appearance</h4>
+    <div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label>Theme <select id="sTheme"><option value="auto" ${themeGet() === 'auto' ? 'selected' : ''}>Automatic (follow this device)</option><option value="light" ${themeGet() === 'light' ? 'selected' : ''}>Light</option><option value="dark" ${themeGet() === 'dark' ? 'selected' : ''}>Dark</option></select></label><span class="muted small">— saved on this device</span></div>
+    <div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label>🌙 Night display <select id="sNight"><option value="auto" ${nightMode() === 'auto' ? 'selected' : ''}>Automatic — while I’m on a night shift</option><option value="on" ${nightMode() === 'on' ? 'selected' : ''}>Always on</option><option value="off" ${nightMode() === 'off' ? 'selected' : ''}>Off</option></select></label><span class="muted small">— dimmer, low-glare dark screen with softer colors and bigger buttons</span></div>
     <div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label>Older shifts: move out anything older than <select id="sTidyDays">${TIDY_DAYS.map(d => `<option value="${d}" ${TIDY.days === d ? 'selected' : ''}>${d} days</option>`).join('')}</select></label><button class="btn sm" id="bTidy">🗄 Move older shifts out…</button><span class="muted">Keeps the data file small. Plexus also offers this when you start a new shift.</span></div>
     <div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label>Layout <select id="sLayout"><option value="auto" ${LAYOUT === 'auto' ? 'selected' : ''}>Automatic (${touchMQ.matches ? 'touch on this device' : 'desktop on this device'})</option><option value="touch" ${LAYOUT === 'touch' ? 'selected' : ''}>Touch — iPad style</option><option value="desktop" ${LAYOUT === 'desktop' ? 'selected' : ''}>Desktop</option></select></label><span class="muted">Touch: tab bar at the bottom, swipe tasks, long-press a bed to change it.</span></div>
     <div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label>Command bar <select id="sCmdDock"><option value="bottom" ${CMDDOCK.side === 'bottom' ? 'selected' : ''}>Strip along the bottom</option><option value="right" ${CMDDOCK.side === 'right' ? 'selected' : ''}>Panel on the right</option></select></label><span class="muted" id="cmdDockNote">Switch any time with ⇆ in the bar. The side panel can be resized by dragging its left edge, and it moves to the bottom when the window is too narrow. Saved on this computer.</span></div>
@@ -10477,6 +10482,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:464, d:'2026-12-25', items:['⚙ Settings → <b>Appearance</b> now has the <b>Theme</b> choice (Automatic / Light / Dark) and 🌙 Night display at the top — they used to be tucked under Board &amp; columns.']},
   {v:463, d:'2026-12-25', items:['Rounds: patients in the left list are <b>numbered 1…N</b> in the current order (bed, acuity, intern or list). Each keeps its number when you filter to To discuss / Open boxes / To staff.']},
   {v:462, d:'2026-12-25', items:['New consult option: <b>Wound Care</b> (shows as “Wound” in the cell).']},
   {v:461, d:'2026-12-25', items:['<b>Validation</b>: new <b>Group by</b> switch — <b>Alert type</b> (as before) or <b>Bed</b> (each patient with all their alerts together). Plexus remembers your choice; Copy as text follows it.']},
