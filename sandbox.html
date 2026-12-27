@@ -1436,6 +1436,15 @@ kbd{font:600 11px ui-monospace,Menlo,monospace;border:1px solid var(--line2);bor
 .wbed{font-weight:800}.wfcp{font-size:11px;color:var(--ink)}.wlst{color:var(--muted);font-size:12px}.wprob{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wchips{display:flex;gap:4px;flex-wrap:wrap}.wdone{text-align:right;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
 .wchip{font-size:11.5px;border:1px solid var(--line2);border-radius:999px;padding:1px 7px;color:var(--muted)}.wchip.on{border-color:var(--wc,#188038);color:var(--ink)}.wchip b{color:var(--wc,#188038)}
 .ihlist{display:flex;flex-direction:column;gap:6px}.ihrow{display:grid;grid-template-columns:minmax(90px,1fr) auto 18px minmax(140px,1.2fr);align-items:center;gap:8px}.ihrow input{width:100%;min-width:0}.ihold{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.iharr{color:var(--muted);text-align:center}.ihwarn{color:#B06000}.ihbtns{display:inline-flex;gap:6px}.ihlnk{font-weight:700}
+.modal.sowide{max-width:1080px}.sobar{display:flex;align-items:center;gap:10px;margin:4px 0 8px}.bhprog{font-size:12.5px;font-weight:700;color:#B06000;white-space:nowrap}.bhprog.ok{color:#1E7B34}
+.so{display:grid;grid-template-columns:230px minmax(0,1fr);gap:12px;height:min(62vh,640px)}.solist{overflow:auto;border:1px solid var(--line);border-radius:10px;padding:4px;display:flex;flex-direction:column;gap:2px}
+.sopt{display:grid;grid-template-columns:10px auto;column-gap:7px;align-items:center;text-align:left;font:inherit;background:transparent;border:0;border-radius:7px;padding:5px 7px;cursor:pointer;color:var(--ink)}.sopt:hover{background:var(--bg)}.sopt.on{background:rgba(26,115,232,.12)}
+.sopt b{font:700 12.5px ui-monospace,Menlo,Consolas,monospace}.sopt span{grid-column:2;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sodot{width:9px;height:9px;border-radius:50%;border:1.5px solid #9aa0a6;box-sizing:border-box}.sodot.part{background:#F9AB00;border-color:#F9AB00}.sodot.done{background:#1E8E3E;border-color:#1E8E3E}
+.soform{overflow:auto;padding-right:4px}.sohead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;position:sticky;top:0;background:var(--panel);padding-bottom:6px;z-index:1}.sobed{font:700 15px ui-monospace,Menlo,Consolas,monospace}.sonav{display:inline-flex;gap:6px;flex:none}
+.sosec{display:grid;grid-template-columns:132px minmax(0,1fr);gap:2px 10px;align-items:start;margin:0 0 8px}.sosec>label{font-size:12.5px;font-weight:700;padding-top:6px;grid-row:1 / span 2}.sosec textarea,.sosec input{grid-column:2;width:100%;box-sizing:border-box;font-family:inherit;font-size:13.5px;line-height:1.4;resize:vertical}
+.soauto{grid-column:2;font-size:12px;color:var(--muted);border-left:3px solid var(--line2);padding:1px 0 1px 8px;margin:4px 0 2px}
+@media (max-width:760px){.so{grid-template-columns:1fr;height:auto}.solist{flex-direction:row;overflow:auto}.sosec{grid-template-columns:1fr}.sosec>label{grid-row:auto}.sosec textarea,.sosec input,.soauto{grid-column:1}}
 .bhbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:6px 0}.bhbar .bhsp{flex:1}.bhleft{font-size:12.5px;font-weight:700;color:#B06000}.bhleft.ok{color:#1E7B34}
 .eddask{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;background:rgba(26,115,232,.08);border:1px solid #8AB4F8;border-radius:10px;padding:8px 12px;margin:0 0 10px;font-size:13.5px}
 .eddrow{display:grid;grid-template-columns:70px 1fr auto;grid-template-areas:"bed prob when" "btn btn btn";gap:4px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.eddrow>b{grid-area:bed}.eddprob{grid-area:prob}.eddwhen{grid-area:when;font-size:12px;font-weight:700;color:#1A73E8}.eddwhen.late{color:#D93025}.eddbtns{grid-area:btn;display:flex;gap:6px;flex-wrap:wrap}
@@ -2263,7 +2272,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '476';
+const APP_VERSION = '477';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -10720,40 +10729,48 @@ function internHandover(){ const L = ihList(); if(!L.length){ toast('No interns 
 document.addEventListener('click', e => { if(!state || !e.target.closest) return; const g = e.target.closest('[data-ihgo]'), l = e.target.closest('[data-ihlater]'); if(!g && !l) return; e.preventDefault();
   if(g) internHandover(); else { internSwapMark('done'); try{ renderAll(); }catch(err){} toast('Hidden — it’s still under ⚙ Settings → Team, or type “interns” in the command bar'); } });
 /* v469: 📄 Block handoff sheet — one summary per patient for the senior taking over the list. Built from the board; nothing leaves the device until you copy or print it. */
-// v476: the sheet follows the senior's sign-out e-mail — PP / LOS / Intern / Summary / Notes / Abx-Meds / Lines / Consults / Dispo / Questions / Tasks as a bulleted outline.
-//   What the board knows is filled in; what it can't know is a placeholder written <<FILL IN: …>> so it is easy to spot (and to jump to).
+/* v477: 📄 Senior sign-out — a draft you build over the last two days of the block (from the last Monday), in the shape of a sign-out e-mail:
+   PP / LOS / Intern-Student / Summary / Notes / Abx-Meds / Lines / Consults / Dispo / Questions / Tasks.
+   The board-derived lines are rebuilt every time (so LOS, antibiotic days, new admissions and discharges are always current); what the senior types is
+   stored per patient in p.so — part of the board, so it is in every backup, the data file and History, and it leaves with the patient. */
 const BH_PH = /<<[^<>]*>>/g, bhFill = t => `<<FILL IN: ${t}>>`;
-function bhPatient(p, opt){ const c = p.cells, has = k => COLMAP[k] && !colHidden(k), T = k => has(k) && c[k] ? String(c[k].t || '').trim() : '', L = [], sec = (lab, items) => { L.push(`* ${lab}:`); items.filter(Boolean).forEach(x => L.push(`   * ${x}`)); };
-  const hd = hospDay(p), acu = acuOf(p), ev = c.edd && c.edd.t, d2 = iso => isISO(iso) ? fmtShort(iso) : '?';
-  L.push(`* PP: ${p.problem || bhFill('principal problem')}`);
-  L.push(`* LOS: ${hd ? hd + 'D' : bhFill('length of stay')}`);
-  L.push(`* Intern/Student: ${p.intern || bhFill('intern')}`);
-  L.push(`* Summary: ${bhFill('age/sex, PMH, presentation and why admitted')}`);
-  { const N = []; if(acu && acu !== 'Stable') N.push(`${acu}${p.status === 'New' ? ' · new today' : ''}`); else if(p.status === 'New') N.push('New today');
-    if(T('diet')) N.push(`Diet: ${T('diet')}`);
-    if(has('proc')){ try{ procSorted(c.proc).filter(it => procWhen(it.d) !== 'past').forEach(it => N.push(`Procedure: ${String(it.t || '').trim() || 'procedure'}${isISO(it.d) ? ' ' + procWhenTxt(it.d) : ''}`)); }catch(e){} }
-    if(has('fam') && c.fam && isISO(c.fam.t)) N.push(`Family last updated ${fmtShort(c.fam.t)}`);
-    if(opt.scratch && p.scratch) String(p.scratch).split(/\n+/).map(x => x.trim()).filter(Boolean).forEach(x => N.push(x));
-    N.push(bhFill('key events, results, what to watch for')); sec('Notes', N); }
-  { const M = []; if(has('abx')){ const rows = []; abxSorted(c.abx).forEach(it => { const pr = abxPr(it).length ? ` - for ${abxFor(it)}` : '';
-        abxHist(it).forEach(h => rows.push([h.s || '', `${h.k} (${d2(h.s)}-${d2(h.xd)})`]));
-        if(abxEnded(it)) rows.push([it.s || '', `${it.k} (${d2(it.s)}-${d2(it.xd)}; ${it.x === 'done' ? 'completed' : 'stopped'})${pr}`]);
-        else { const d = abxDay(it), t = abxTot(it), cnt = d !== null && d >= 1 ? `day ${d}${t ? ' of ' + t : ''}` : ''; rows.push([it.s || '', `${it.k} (${d2(it.s)}-present; ${[cnt, isISO(it.e) ? 'stop ' + fmtShort(it.e) : 'no stop date set'].filter(Boolean).join(', ')})${pr}`]); } });
-      rows.sort((x, y) => String(x[0]).localeCompare(String(y[0]))).forEach(r => M.push(r[1])); }
-    if(has('gtt')){ try{ gttShown(c.gtt, p).forEach(i => M.push(/gtt|drip|infusion/i.test(i.k) ? i.k : `${i.k} gtt`)); }catch(e){} }
-    if(T('dvt')) M.push(`DVT ppx: ${T('dvt')}${c.dvt && c.dvt.n ? ` (${c.dvt.n})` : ''}`);
-    M.push(bhFill('other key meds with doses and dates — steroids, anticoagulation, diuretics…')); sec('Abx/Meds', M); }
-  { let ld = []; if(has('avatar')){ try{ ld = ldtActive(c.avatar || {}).map(it => `${ldtLabel(it)}${isISO(it.d) ? ' (d' + ldtAge(it) + ')' : ''}`); }catch(e){} } sec('Lines/Drains/Tubes', ld.length ? ld : ['None on the board']); }
-  { let cs = []; if(has('cons')){ const its = consSorted(c.cons); cs = its.map(i => `${i.k}${i.off ? ' (signed off)' : i.st ? ' (' + (i.st === 'called' ? 'called ' + consCtTxt(i.ct) + ', not seen yet' : i.st === 'seen' ? 'seen, recs pending' : 'recs in') + ')' : ''}${!i.off && isISO(i.d) ? ' - last note ' + fmtShort(i.d) : ''}`); } sec('Consults', cs.length ? cs : ['None on the board']); }
-  { const D = [], dbn = (() => { try{ return isDbn(p) ? ' · DBN' : isDan(p) ? ' · DAN' : ''; }catch(e){ return ''; } })();
-    D.push([T('dest') || bhFill('anticipated disposition'), T('services') && `services: ${T('services')}`, T('dispo')].filter(Boolean).join(' · '));
+const SO_F = ['st', 'sum', 'notes', 'meds', 'ldt', 'cons', 'dispo', 'q', 'tasks'];
+const soOf = p => (p && p.so && typeof p.so === 'object') ? p.so : {};
+const soVal = (p, f) => String(soOf(p)[f] || '');
+const soState = p => soVal(p, 'sum').trim() ? 'done' : SO_F.some(f => soVal(p, f).trim()) ? 'part' : 'none';
+// what the user typed, one bullet per line; a line that starts with a space, tab or ">" becomes a sub-bullet; box → "[] " checkboxes
+const soBul = (v, box) => String(v || '').split('\n').map(x => x.replace(/\s+$/, '')).filter(x => x.trim()).map(l => { const sub = /^(\s+|>)/.test(l); let t = l.replace(/^[\s>]+/, '').replace(/^([*•·]|[-–—](?=\s))\s*/, '');
+  if(box && !/^\[/.test(t)) t = '[] ' + t; return `${sub ? '      ' : '   '}* ${t}`; });
+function bhAuto(p, opt){ opt = opt || {}; const c = p.cells, has = k => COLMAP[k] && !colHidden(k), T = k => has(k) && c[k] ? String(c[k].t || '').trim() : '', hd = hospDay(p), acu = acuOf(p), ev = c.edd && c.edd.t, d2 = iso => isISO(iso) ? fmtShort(iso) : '?';
+  const A = {pp:p.problem || '', los:hd ? hd + 'D' : '', intern:p.intern || '', notes:[], meds:[], ldt:[], cons:[], dispo:[], tasks:[]};
+  if(acu && acu !== 'Stable') A.notes.push(`${acu}${p.status === 'New' ? ' · new today' : ''}`); else if(p.status === 'New') A.notes.push('New today');
+  if(T('diet')) A.notes.push(`Diet: ${T('diet')}`);
+  if(has('proc')){ try{ procSorted(c.proc).filter(it => procWhen(it.d) !== 'past').forEach(it => A.notes.push(`Procedure: ${String(it.t || '').trim() || 'procedure'}${isISO(it.d) ? ' ' + procWhenTxt(it.d) : ''}`)); }catch(e){} }
+  if(has('fam') && c.fam && isISO(c.fam.t)) A.notes.push(`Family last updated ${fmtShort(c.fam.t)}`);
+  if(opt.scratch && p.scratch) String(p.scratch).split(/\n+/).map(x => x.trim()).filter(Boolean).forEach(x => A.notes.push(x));
+  if(has('abx')){ const rows = []; abxSorted(c.abx).forEach(it => { const pr = abxPr(it).length ? ` - for ${abxFor(it)}` : '';
+      abxHist(it).forEach(h => rows.push([h.s || '', `${h.k} (${d2(h.s)}-${d2(h.xd)})`]));
+      if(abxEnded(it)) rows.push([it.s || '', `${it.k} (${d2(it.s)}-${d2(it.xd)}; ${it.x === 'done' ? 'completed' : 'stopped'})${pr}`]);
+      else { const d = abxDay(it), t = abxTot(it), cnt = d !== null && d >= 1 ? `day ${d}${t ? ' of ' + t : ''}` : ''; rows.push([it.s || '', `${it.k} (${d2(it.s)}-present; ${[cnt, isISO(it.e) ? 'stop ' + fmtShort(it.e) : 'no stop date set'].filter(Boolean).join(', ')})${pr}`]); } });
+    rows.sort((x, y) => String(x[0]).localeCompare(String(y[0]))).forEach(r => A.meds.push(r[1])); }
+  if(has('gtt')){ try{ gttShown(c.gtt, p).forEach(i => A.meds.push(/gtt|drip|infusion/i.test(i.k) ? i.k : `${i.k} gtt`)); }catch(e){} }
+  if(T('dvt')) A.meds.push(`DVT ppx: ${T('dvt')}${c.dvt && c.dvt.n ? ` (${c.dvt.n})` : ''}`);
+  if(has('avatar')){ try{ A.ldt = ldtActive(c.avatar || {}).map(it => `${ldtLabel(it)}${isISO(it.d) ? ' (d' + ldtAge(it) + ')' : ''}`); }catch(e){} }
+  if(has('cons')) A.cons = consSorted(c.cons).map(i => `${i.k}${i.off ? ' (signed off)' : i.st ? ' (' + (i.st === 'called' ? 'called ' + consCtTxt(i.ct) + ', not seen yet' : i.st === 'seen' ? 'seen, recs pending' : 'recs in') + ')' : ''}${!i.off && isISO(i.d) ? ' - last note ' + fmtShort(i.d) : ''}`);
+  { const D = A.dispo, dbn = (() => { try{ return isDbn(p) ? ' · DBN' : isDan(p) ? ' · DAN' : ''; }catch(e){ return ''; } })();
+    { const x = [T('dest'), T('services') && `services: ${T('services')}`, T('dispo')].filter(Boolean).join(' · '); if(x) D.push(x); }
     D.push(`EDD: ${isISO(ev) ? `${idtEddTxt(p)}${c.edd.tent ? ' - tentative' : ''}${dbn}` : ev === 'Unknown' ? 'unknown' : 'not set'}${has('medready') && c.medready && c.medready.t && c.medready.t !== 'N/A' ? ' · medically ready' : ''}`);
     { const x = [T('pt') && `PT: ${T('pt')}`, T('ot') && `OT: ${T('ot')}`, T('sw') && `SW: ${T('sw')}`].filter(Boolean).join(' · '); if(x) D.push(x); }
     { let bar = []; try{ const I = idtOf(p), skip = I.skip || []; bar = [...idtAuto(p).filter(x => !skip.includes(x)), ...(I.b || []), ...(I.other ? [I.other] : [])]; }catch(e){} if(bar.length) D.push(`Barriers: ${bar.join('; ')}`); }
-    if(isISO(ev) && daysBetween(state.boardDate, ev) <= 2 && daysBetween(state.boardDate, ev) >= 0){ try{ const m = dcReady(p).miss; D.push(`Discharge prep: ${m.length ? 'waiting on ' + m.join(', ') : 'ready'}`); }catch(e){} }
-    sec('Dispo', D); }
-  sec('Questions', [`[] ${bhFill('open questions for the team')}`]);
-  { const td = opt.todos ? patientTodos(p.id).map(t => `[] ${t.text}${t.due ? ' (' + (String(t.due).slice(0, 10) === state.boardDate ? '' : fmtShort(String(t.due).slice(0, 10)) + ' ') + hhmmOf(t.due) + ')' : ''}`) : []; sec('Tasks', [...td, `[] ${bhFill('tasks to hand over')}`]); }
+    if(isISO(ev) && daysBetween(state.boardDate, ev) <= 2 && daysBetween(state.boardDate, ev) >= 0){ try{ const m = dcReady(p).miss; D.push(`Discharge prep: ${m.length ? 'waiting on ' + m.join(', ') : 'ready'}`); }catch(e){} } }
+  if(opt.todos !== false){ try{ A.tasks = patientTodos(p.id).map(t => `[] ${t.text}${t.due ? ' (' + (String(t.due).slice(0, 10) === state.boardDate ? '' : fmtShort(String(t.due).slice(0, 10)) + ' ') + hhmmOf(t.due) + ')' : ''}`); }catch(e){} }
+  return A; }
+function bhPatient(p, opt){ const A = bhAuto(p, opt), L = [], u = f => soVal(p, f), sec = (lab, auto, f, box, none) => { const rows = [...auto.map(x => `   * ${x}`), ...soBul(u(f), box)]; L.push(`* ${lab}:`); (rows.length ? rows : none ? [`   * ${none}`] : []).forEach(x => L.push(x)); };
+  L.push(`* PP: ${A.pp || bhFill('principal problem')}`); L.push(`* LOS: ${A.los || bhFill('length of stay')}`);
+  L.push(`* Intern/Student: ${[A.intern, u('st').trim()].filter(Boolean).join('/') || bhFill('intern')}`);
+  L.push(`* Summary: ${u('sum').trim().replace(/\s*\n\s*/g, ' ') || bhFill('age/sex, PMH, presentation and why admitted')}`);
+  sec('Notes', A.notes, 'notes'); sec('Abx/Meds', A.meds, 'meds'); sec('Lines/Drains/Tubes', A.ldt, 'ldt', false, 'None on the board'); sec('Consults', A.cons, 'cons', false, 'None on the board');
+  sec('Dispo', A.dispo, 'dispo'); sec('Questions', [], 'q', true); sec('Tasks', A.tasks, 'tasks', true);
   return [`${p.bed || 'Bed —'}`, ...L].join('\n'); }
 function bhText(opt){ const T = typeOf(activeType), ps = state.patients.slice().sort(bedCmp);
   return `Senior sign-out — ${T.label}${state.settings.team ? ' · ' + state.settings.team : ''} · ${fmtNoYear(state.boardDate)} · ${ps.length} patient${ps.length === 1 ? '' : 's'}\n\n` + ps.map(p => bhPatient(p, opt)).join('\n\n'); }
@@ -10766,44 +10783,69 @@ function bhHTML(text){ const out = [], st = []; const close = n => { while(st.le
   close(0); return `<div style="font-family:Calibri,Arial,sans-serif;font-size:11pt">${out.join('')}</div>`; }
 async function bhCopy(text){ try{ if(navigator.clipboard && window.ClipboardItem){ await navigator.clipboard.write([new ClipboardItem({'text/plain':new Blob([text], {type:'text/plain'}), 'text/html':new Blob([bhHTML(text)], {type:'text/html'})})]); return true; } }catch(e){}
   copyText(text); return false; }
-const BH_DRAFT_KEY = `${KEY_PREFIX}.bhDraft`, bhTag = () => `${activeType}|${state.boardDate}`;
-function bhDraft(){ try{ const o = JSON.parse(localStorage.getItem(BH_DRAFT_KEY) || 'null'); if(o && o.tag === bhTag() && typeof o.text === 'string' && o.text.trim()) return o.text; if(o) localStorage.removeItem(BH_DRAFT_KEY); }catch(e){} return ''; }
-// v475: offered only on the last day of the block (the Tuesday before the next block starts), as a button at the top of Overview
-function blockHandoffBanner(){ try{ if(!state.patients.length || typeOf(activeType).admitOnly || !lastBlockDay()) return ''; }catch(e){ return ''; }
-  return `<div class="eddask bhask"><span>📄 <b>Last day of this block</b> — sign out to the senior taking over tomorrow.</span><button type="button" class="btn sm primary" data-bhgo>📄 Senior sign-out sheet</button></div>`; }
+try{ localStorage.removeItem(`${KEY_PREFIX}.bhDraft`); }catch(e){}   // (v476's device-only draft — replaced by p.so)
+// offered from the last Monday of the block through its last day
+function signoutFrom(){ try{ const r = ROTS[activeType]; if(!r || r.jeop || r.fresh || !r.days) return null; const ds = Object.keys(r.days).filter(d => r.days[d] && r.days[d].k !== 'off').sort(); if(!ds.length) return null;
+  const last = ds[ds.length - 1]; let d = last; for(let i = 0; i < 6 && new Date(d + 'T12:00:00').getDay() !== 1; i++) d = addDays(d, -1); if(new Date(d + 'T12:00:00').getDay() !== 1 || d < ds[0]) d = last; return {from:d, last}; }catch(e){ return null; } }
+function signoutOn(){ const w = signoutFrom(); return !!w && !!state && state.boardDate >= w.from && state.boardDate <= w.last && state.patients.length > 0 && !typeOf(activeType).admitOnly; }
+function blockHandoffBanner(){ try{ if(!signoutOn()) return ''; }catch(e){ return ''; }
+  const ps = state.patients, done = ps.filter(p => soState(p) === 'done').length, any = ps.some(p => soState(p) !== 'none'), last = lastBlockDay();
+  return `<div class="eddask bhask"><span>📄 <b>Senior sign-out</b> — ${last ? 'last day of this block: finish it and send it to the senior taking over.' : 'the block ends soon. Start the sign-out now and come back to it; it saves as you go.'} <span class="bhprog ${done === ps.length ? 'ok' : ''}">${done} of ${ps.length} summaries written</span></span><button type="button" class="btn sm primary" data-bhgo>📄 ${any ? 'Continue sign-out' : 'Start sign-out'}</button></div>`; }
 document.addEventListener('click', e => { const g = e.target.closest && e.target.closest('[data-bhgo]'); if(!g || !state) return; e.preventDefault(); blockHandoff(); });
-function blockHandoff(){ if(!state.patients.length){ toast('No patients on the census'); return; }
-  const opt = () => ({todos:!!($('#bhTd') || {checked:true}).checked, scratch:!!($('#bhScr') || {}).checked}), draft = bhDraft();
-  modal(`<h3>📄 Senior sign-out sheet</h3><p class="muted" style="margin-top:-4px">One outline per patient for the senior taking over, built from the board. Anything the board can’t know is a placeholder like <b>&lt;&lt;FILL IN: …&gt;&gt;</b> — type over it, or delete it. Bed numbers only; keep it free of names.</p>
-    <div class="bhbar"><label><input type="checkbox" id="bhTd" checked> Open to-dos</label><label><input type="checkbox" id="bhScr"> My scratchpad notes</label>
-      <span class="bhsp"></span><span id="bhLeft" class="bhleft"></span><button type="button" class="btn sm" id="bhNext" title="Select the next placeholder (Alt/⌥ + ↓)">Next placeholder ▸</button><button type="button" class="btn sm" id="bhRe" title="Throw away your edits and build the sheet again from the board">↻ Rebuild from board</button></div>
-    <textarea id="bhText" rows="26" spellcheck="false" style="width:100%;box-sizing:border-box;font:12.5px/1.45 ui-monospace,'SF Mono',Menlo,Consolas,monospace;white-space:pre-wrap">${esc(draft || bhText({todos:true, scratch:false}))}</textarea>
-    <p class="muted small" id="bhSaved" style="margin:6px 0 0">${draft ? 'Picked up where you left off — your edits are kept on this device for today’s board.' : 'Your edits are kept on this device while you work, so you can close this and come back.'}</p>`,
-    [['Close'], ['🖨 Print', '', () => { const blocks = $('#bhText').value.split(/\n\s*\n/).map(x => x.trim()).filter(Boolean), now = new Date();
+// typed text is queued and saved (as one undo step per pause) even if the window is closed mid-word
+let soT = null; const soPend = {};
+function soFlush(){ clearTimeout(soT); soT = null; const ids = Object.keys(soPend); if(!ids.length) return; const ch = {}; ids.forEach(id => { ch[id] = soPend[id]; delete soPend[id]; });
+  const first = rowOf('p', ids[0]);
+  mutate(() => { Object.keys(ch).forEach(id => { const q = rowOf('p', id); if(!q) return; const o = Object.assign({}, soOf(q), ch[id]); SO_F.forEach(f => { if(!String(o[f] || '').trim()) delete o[f]; }); if(Object.keys(o).length){ o.at = localISO(); q.so = o; } else delete q.so; }); }, {render:false, label:`Senior sign-out — ${(first && first.bed) || 'patient'}`, cat:'rounds'});
+  const el = document.getElementById('soSaved'); if(el){ const t = new Date(); el.textContent = `Saved ${pad(t.getHours())}:${pad(t.getMinutes())} ✓`; }
+  setTimeout(() => { if(!document.getElementById('soForm')){ try{ renderAll(); }catch(e){} } }, 80); }   // the window was closed mid-save → refresh the banner behind it
+function soQueue(id, f, v){ (soPend[id] = soPend[id] || {})[f] = v; clearTimeout(soT); soT = setTimeout(soFlush, 700); const el = document.getElementById('soSaved'); if(el) el.textContent = 'Saving…'; }
+let soCur = '';
+const SO_SEC = [['notes', 'Notes', 'Key events, results, what to watch for — one per line', 'notes'], ['meds', 'Abx/Meds', 'Other key meds with doses and dates — one per line', 'meds'], ['ldt', 'Lines/Drains/Tubes', 'Anything to add', 'ldt'], ['cons', 'Consults', 'Recs or details to add — start a line with a space for a sub-bullet', 'cons'], ['dispo', 'Dispo', 'Anything to add', 'dispo'], ['q', 'Questions', 'Open questions for the team — one per line, each becomes a [] box', null], ['tasks', 'Tasks', 'Tasks to hand over — one per line, each becomes a [] box', 'tasks']];
+function soFormHTML(p){ const A = bhAuto(p, {todos:true}), ps = state.patients.slice().sort(bedCmp), i = ps.findIndex(x => x.id === p.id);
+  return `<div class="sohead"><div><b class="sobed">${esc(p.bed || 'Bed —')}</b> <span class="muted">${esc(A.pp || 'problem not set')}</span><div class="muted small">LOS ${esc(A.los || '—')} · ${esc(A.intern || 'no intern')} · ${i + 1} of ${ps.length}</div></div>
+      <span class="sonav"><button type="button" class="btn sm" data-sonav="-1" ${i <= 0 ? 'disabled' : ''} title="Previous patient (Alt/⌥ + ↑)">◂ Prev</button><button type="button" class="btn sm" data-sonav="1" ${i >= ps.length - 1 ? 'disabled' : ''} title="Next patient (Alt/⌥ + ↓)">Next ▸</button></span></div>
+    <div class="sosec"><label for="soSum">Summary</label><textarea id="soSum" data-sof="sum" rows="3" placeholder="Age/sex, PMH, presentation and why admitted">${esc(soVal(p, 'sum'))}</textarea></div>
+    ${SO_SEC.map(([f, lab, ph, ak]) => { const au = ak ? A[ak] : []; return `<div class="sosec"><label>${lab}</label>${au.length ? `<div class="soauto" title="From the board — updates by itself">${au.map(x => `<div>${esc(x)}</div>`).join('')}</div>` : ''}<textarea data-sof="${f}" rows="${soVal(p, f) ? Math.min(8, soVal(p, f).split('\n').length + 1) : 1}" placeholder="${esc(ph)}">${esc(soVal(p, f))}</textarea></div>`; }).join('')}
+    <div class="sosec"><label for="soSt">Student</label><input type="text" id="soSt" data-sof="st" value="${esc(soVal(p, 'st'))}" placeholder="Optional — shown as Intern/Student" autocomplete="off"></div>`; }
+function soListHTML(){ return state.patients.slice().sort(bedCmp).map(p => { const st = { ...soOf(p), ...(soPend[p.id] || {}) }, k = String(st.sum || '').trim() ? 'done' : SO_F.some(f => String(st[f] || '').trim()) ? 'part' : 'none';
+  return `<button type="button" class="sopt ${p.id === soCur ? 'on' : ''}" data-sop="${p.id}" title="${k === 'done' ? 'Summary written' : k === 'part' ? 'Started — no summary yet' : 'Not started'}"><i class="sodot ${k}"></i><b>${esc(p.bed || '—')}</b><span>${esc(p.problem || '')}</span></button>`; }).join(''); }
+function blockHandoff(pid){ if(!state.patients.length){ toast('No patients on the census'); return; }
+  const ps = () => state.patients.slice().sort(bedCmp); if(pid && rowOf('p', pid)) soCur = pid; if(!rowOf('p', soCur)) soCur = (ps().find(p => soState(p) !== 'done') || ps()[0]).id;
+  modal(`<h3>📄 Senior sign-out</h3><p class="muted" style="margin-top:-4px">Write it patient by patient. The grey lines come from the board and stay current; what you type is saved as you go — in the board, its backups and the data file — so you can close this and come back until you send it. Bed numbers only; keep it free of names.</p>
+    <div class="sobar"><span id="soProg" class="bhprog"></span><span class="bhsp"></span><span id="soSaved" class="muted small"></span></div>
+    <div class="so"><div class="solist" id="soList"></div><div class="soform" id="soForm"></div></div>`,
+    [['Close', '', () => { soFlush(); try{ renderAll(); }catch(e){} }], ['Preview · copy · print ▸', 'primary', () => { soFlush(); setTimeout(blockHandoffPreview, 0); }]],
+    m => { m.classList.add('wide', 'sowide'); const list = m.querySelector('#soList'), form = m.querySelector('#soForm');
+      const grow = t => { if(t.tagName !== 'TEXTAREA') return; t.style.height = 'auto'; t.style.height = Math.min(320, t.scrollHeight + 2) + 'px'; };
+      const prog = () => { const all = ps(), n = all.filter(p => String(({ ...soOf(p), ...(soPend[p.id] || {}) }).sum || '').trim()).length, el = m.querySelector('#soProg'); el.textContent = `${n} of ${all.length} summaries written`; el.classList.toggle('ok', n === all.length); };
+      const show = (id, keepList) => { soFlush(); soCur = id; const p = rowOf('p', id); form.innerHTML = soFormHTML(p); form.scrollTop = 0; form.querySelectorAll('textarea').forEach(grow); list.innerHTML = soListHTML(); prog();
+        const on = list.querySelector('.sopt.on'); if(on && !keepList) on.scrollIntoView({block:'nearest'}); const f = form.querySelector('#soSum'); if(f && !isTouch()) setTimeout(() => { f.focus(); f.setSelectionRange(f.value.length, f.value.length); }, 20); };
+      const step = d => { const all = ps(), i = all.findIndex(p => p.id === soCur), n = all[i + d]; if(n) show(n.id); };
+      list.addEventListener('click', e => { const b = e.target.closest('[data-sop]'); if(b) show(b.dataset.sop, true); });
+      form.addEventListener('click', e => { const b = e.target.closest('[data-sonav]'); if(b) step(+b.dataset.sonav); });
+      form.addEventListener('input', e => { const t = e.target.closest('[data-sof]'); if(!t) return; grow(t); soQueue(soCur, t.dataset.sof, t.value.replace(/\s+$/, '')); if(t.dataset.sof === 'sum'){ prog(); const d = list.querySelector('.sopt.on .sodot'); if(d) d.className = 'sodot ' + (t.value.trim() ? 'done' : 'part'); } });
+      form.addEventListener('focusout', e => { if(e.target.closest && e.target.closest('[data-sof]') && soT) soFlush(); });
+      m.addEventListener('keydown', e => { if(e.altKey && (e.key === 'ArrowDown' || e.key === 'ArrowUp')){ e.preventDefault(); step(e.key === 'ArrowDown' ? 1 : -1); } });
+      show(soCur); }); }
+function blockHandoffPreview(){ const opt = () => ({todos:!!($('#bhTd') || {checked:true}).checked, scratch:!!($('#bhScr') || {}).checked});
+  modal(`<h3>📄 Senior sign-out — preview</h3><p class="muted" style="margin-top:-4px">This is what gets copied or printed. To change anything, go back to editing — this view isn’t editable, so nothing you’ve written can be lost here.</p>
+    <div class="bhbar"><label><input type="checkbox" id="bhTd" checked> Open to-dos from the board</label><label><input type="checkbox" id="bhScr"> My scratchpad notes</label><span class="bhsp"></span><span id="bhLeft" class="bhleft"></span></div>
+    <textarea id="bhText" rows="26" readonly spellcheck="false" style="width:100%;box-sizing:border-box;font:12.5px/1.45 ui-monospace,'SF Mono',Menlo,Consolas,monospace;white-space:pre-wrap">${esc(bhText({todos:true, scratch:false}))}</textarea>`,
+    [['◂ Back to editing', '', () => { setTimeout(() => blockHandoff(), 0); }], ['🖨 Print', '', () => { const blocks = $('#bhText').value.split(/\n\s*\n/).map(x => x.trim()).filter(Boolean), now = new Date();
         $('#printSheet').innerHTML = `<div class="phead"><div><b>Plexus</b> · ${esc(blocks[0] || 'Senior sign-out')}</div><div>Printed ${now.toLocaleDateString(undefined, {month:'short', day:'numeric'})} ${pad(now.getHours())}:${pad(now.getMinutes())} · v${APP_VERSION}</div></div>
           <div class="pconf">Contains patient information — hand it to the receiving senior and shred it afterwards.</div>` + blocks.slice(1).map(b => { const [h, ...rest] = b.split('\n'); return `<div class="pbh"><b>${esc(h)}</b>${rest.length ? '\n' + esc(rest.join('\n')) : ''}</div>`; }).join('');
         logAdd([{cat:'system', msg:'Printed the senior sign-out sheet'}]); setTimeout(() => window.print(), 30); return false; }],
-     ['📋 Copy', 'primary', () => { const t = $('#bhText').value, n = (t.match(BH_PH) || []).length; bhCopy(t).then(rich => toast(`Sign-out copied${rich ? ' with bullets' : ''}${n ? ` — ${n} placeholder${n === 1 ? '' : 's'} still to fill` : ''}`)); logAdd([{cat:'system', msg:'Copied the senior sign-out sheet'}]); return false; }]],
-    m => { m.classList.add('wide'); const ta = m.querySelector('#bhText'); let edited = !!draft;
-      const left = () => { const n = (ta.value.match(BH_PH) || []).length, el = m.querySelector('#bhLeft'); el.textContent = n ? `${n} placeholder${n === 1 ? '' : 's'} left` : 'No placeholders left ✓'; el.classList.toggle('ok', !n); m.querySelector('#bhNext').disabled = !n; };
-      const save = () => { try{ localStorage.setItem(BH_DRAFT_KEY, JSON.stringify({tag:bhTag(), text:ta.value})); }catch(e){} };
-      const next = () => { const v = ta.value, from = ta.selectionEnd || 0; BH_PH.lastIndex = 0; let hit = null, mm; while((mm = BH_PH.exec(v))){ if(mm.index >= from){ hit = mm; break; } } if(!hit){ BH_PH.lastIndex = 0; hit = BH_PH.exec(v); } BH_PH.lastIndex = 0; if(!hit) return;
-        ta.focus(); ta.setSelectionRange(hit.index, hit.index + hit[0].length); const lh = parseFloat(getComputedStyle(ta).lineHeight) || 18, row = v.slice(0, hit.index).split('\n').length; ta.scrollTop = Math.max(0, (row - 6) * lh); };
-      const rebuild = () => { ta.value = bhText(opt()); edited = false; try{ localStorage.removeItem(BH_DRAFT_KEY); }catch(e){} left(); };
-      ta.addEventListener('input', () => { edited = true; save(); left(); });
-      ta.addEventListener('keydown', e => { if(e.altKey && e.key === 'ArrowDown'){ e.preventDefault(); next(); } });
-      m.querySelector('#bhNext').addEventListener('click', next);
-      const reB = m.querySelector('#bhRe'); let armed = 0;
-      reB.addEventListener('click', () => { if(!edited || Date.now() - armed < 4000){ rebuild(); reB.textContent = '↻ Rebuild from board'; armed = 0; toast('Rebuilt from the board'); return; } armed = Date.now(); reB.textContent = 'Discard my edits? Click again'; setTimeout(() => { if(armed && Date.now() - armed >= 3900){ reB.textContent = '↻ Rebuild from board'; armed = 0; } }, 4000); });
-      const chk = () => { if(edited){ toast('Your edits are kept — use ↻ Rebuild from board to apply this'); return; } ta.value = bhText(opt()); left(); };
-      m.querySelector('#bhTd').addEventListener('change', chk); m.querySelector('#bhScr').addEventListener('change', chk); left(); }); }
+     ['📋 Copy', 'primary', () => { const t = $('#bhText').value, n = (t.match(BH_PH) || []).length; bhCopy(t).then(rich => toast(`Sign-out copied${rich ? ' with bullets' : ''}${n ? ` — ${n} summar${n === 1 ? 'y' : 'ies'} still to write` : ''}`)); logAdd([{cat:'system', msg:'Copied the senior sign-out sheet'}]); return false; }]],
+    m => { m.classList.add('wide', 'sowide'); const ta = m.querySelector('#bhText'), left = () => { const n = (ta.value.match(BH_PH) || []).length, el = m.querySelector('#bhLeft'); el.textContent = n ? `${n} still to fill in` : 'Nothing left to fill in ✓'; el.classList.toggle('ok', !n); };
+      const re = () => { ta.value = bhText(opt()); left(); }; m.querySelector('#bhTd').addEventListener('change', re); m.querySelector('#bhScr').addEventListener('change', re); left(); }); }
 function wrapUp(){
   const T = typeOf(activeType), h = boardHours();
   modal(`<h3>✓ Wrap up</h3><p><b>${esc(T.label)}</b> · ${esc(fmtNoYear(state.boardDate))} · ${esc(h.label)}${h.role ? ' · ' + esc(h.role) : ''}</p>
     <p class="muted">Nothing is ended or locked — you can keep charting here, at home, or tomorrow morning. The board moves on when you start the next day.</p>
     ${(() => { try{ return wrapListHTML(); }catch(e){ return ''; } })()}
     <div class="wubtns">
-      ${state.patients.length && !T.admitOnly && lastBlockDay() ? `<button class="btn primary" data-wu="bh">📄 Senior sign-out sheet <span class="small">· last day of this block</span></button>` : ''}
+      ${(() => { try{ return signoutOn(); }catch(e){ return false; } })() ? `<button class="btn ${lastBlockDay() ? 'primary' : ''}" data-wu="bh">📄 Senior sign-out <span class="small">· ${state.patients.filter(p => soState(p) === 'done').length} of ${state.patients.length} summaries written</span></button>` : ''}
       ${T.tasks ? '<button class="btn" data-wu="sb">📋 Copy the night-task sign-back</button>' : ''}
       ${evOn() ? `<button class="btn" data-wu="ev">🌙 Overnight events${state.patients.some(p => evList(p).length) ? ` <span class="muted small">· ${state.patients.reduce((n, p) => n + evList(p).length, 0)} logged</span>` : ''}</button>` : ''}
       ${state.admits.some(a => a.date === state.boardDate) ? '<button class="btn" data-wu="so">📋 Copy the admissions sign-out</button>' : ''}
@@ -11016,6 +11058,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:477, d:'2026-12-27', items:['📄 <b>Senior sign-out is now a draft you build over two days.</b> The banner sits on Overview (under the new-interns one) from the <b>last Monday of the block</b> through the last day, and shows how many summaries you’ve written.','You write it <b>patient by patient</b>: a list on the left (green dot = summary written), and for each patient a Summary box plus a box under Notes, Abx/Meds, Lines, Consults, Dispo, Questions and Tasks. The grey lines above each box come from the board and stay current — LOS, antibiotic days, consults, EDD and to-dos update by themselves, and new admissions appear with empty boxes.','<b>Everything you type is saved in the board itself</b> — so it is in every backup, the data file and History, and it survives closing the window, reloading and starting the next day. It saves as you type.','<b>Preview · copy · print</b> shows the finished e-mail outline. Only an unwritten Summary leaves a &lt;&lt;FILL IN&gt;&gt; marker; empty optional sections are simply left blank. In a box, each line becomes a bullet; start a line with a space for a sub-bullet. Alt/⌥ + ↑ ↓ moves between patients.']},
   {v:476, d:'2026-12-27', items:['📄 <b>Senior sign-out sheet, rebuilt to match a sign-out e-mail</b>: each patient is a bulleted outline — PP, LOS, Intern/Student, Summary, Notes, Abx/Meds, Lines/Drains/Tubes, Consults, Dispo, Questions, Tasks.','What the board knows is filled in (problems, hospital day, intern, antibiotics with their dates and what they treat, drips, lines, consults and status, disposition, EDD, PT/OT/SW, barriers, open to-dos). What it can’t know is a <b>&lt;&lt;FILL IN: …&gt;&gt;</b> placeholder — the one-line summary, key events, other meds, questions and extra tasks.','A counter shows how many placeholders are left, and <b>Next placeholder ▸</b> (or Alt/⌥ + ↓) selects the next one so you can type straight over it.','<b>Your edits are kept</b> on this device for that day’s board, so you can close the sheet and come back. ↻ Rebuild from board starts again.','📋 Copy now pastes into an e-mail as real nested bullets (and as plain text anywhere else).']},
   {v:475, d:'2026-12-27', items:['📄 The <b>senior sign-out sheet</b> (block handoff sheet) now appears <b>only on the last day of the block</b> — the Tuesday before the next block starts — as a button at the top of <b>Overview</b>. It is also in ✓ Wrap up that day.','It is no longer shown in Wrap up on other days or in ⚙ Settings → Data. If you ever need it on another day, type <b>handoffsheet</b> in the command bar (Ctrl/⌘+K).']},
   {v:474, d:'2026-12-27', items:['🔁 Intern handover: <b>no pop-up prompt any more</b>. From the last Monday of the block there is a <b>Hand over lists</b> button at the top of Overview and on the Interns card beside the Census, and it stays there until you use it.','You can hand over <b>one list now and another later</b> — the button stays, and the banner names who is still to hand over, until every intern on the list is a new one (or you tap Hide).']},
