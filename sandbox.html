@@ -1435,6 +1435,7 @@ kbd{font:600 11px ui-monospace,Menlo,monospace;border:1px solid var(--line2);bor
 .wlist{display:flex;flex-direction:column;gap:4px}.wrow{display:grid;grid-template-columns:70px 90px minmax(120px,1fr) auto 44px;gap:8px;align-items:center;padding:5px 8px;border:1px solid var(--line);border-radius:8px;font-size:13px}
 .wbed{font-weight:800}.wfcp{font-size:11px;color:var(--ink)}.wlst{color:var(--muted);font-size:12px}.wprob{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wchips{display:flex;gap:4px;flex-wrap:wrap}.wdone{text-align:right;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
 .wchip{font-size:11.5px;border:1px solid var(--line2);border-radius:999px;padding:1px 7px;color:var(--muted)}.wchip.on{border-color:var(--wc,#188038);color:var(--ink)}.wchip b{color:var(--wc,#188038)}
+.ihlist{display:flex;flex-direction:column;gap:6px}.ihrow{display:grid;grid-template-columns:minmax(90px,1fr) auto 18px minmax(140px,1.2fr);align-items:center;gap:8px}.ihrow input{width:100%;min-width:0}.ihold{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.iharr{color:var(--muted);text-align:center}.ihwarn{color:#B06000}.ihbtns{display:inline-flex;gap:6px}.ihlnk{font-weight:700}
 .eddask{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;background:rgba(26,115,232,.08);border:1px solid #8AB4F8;border-radius:10px;padding:8px 12px;margin:0 0 10px;font-size:13.5px}
 .eddrow{display:grid;grid-template-columns:70px 1fr auto;grid-template-areas:"bed prob when" "btn btn btn";gap:4px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.eddrow>b{grid-area:bed}.eddprob{grid-area:prob}.eddwhen{grid-area:when;font-size:12px;font-weight:700;color:#1A73E8}.eddwhen.late{color:#D93025}.eddbtns{grid-area:btn;display:flex;gap:6px;flex-wrap:wrap}
 .pop{position:fixed;z-index:50;background:var(--panel);border:1px solid var(--line2);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:10px;width:280px;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain}
@@ -2261,7 +2262,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '472';
+const APP_VERSION = '473';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -4428,7 +4429,7 @@ function workloadCard(){
   const rows = workloadRows(); if(!rows.length) return '';
   const max = Math.max(...rows.map(r => r.cap || r.n), 1), anyCap = rows.some(r => r.cap);
   return `<div class="card">
-    <div class="cardhead"><h5>${watchOn() ? 'Teams' : 'Interns'}</h5>${anyCap || watchOn() ? '' : `<a href="#" data-go="settings" class="lnk small">Set intern caps</a>`}</div>
+    <div class="cardhead"><h5>${watchOn() ? 'Teams' : 'Interns'}</h5>${(() => { try{ return internSwapOn() ? `<a href="#" data-ihgo class="lnk small ihlnk" title="New interns this week — move each list to the intern taking it over">🔁 Hand over lists</a>` : ''; }catch(e){ return ''; } })()}${anyCap || watchOn() ? '' : `<a href="#" data-go="settings" class="lnk small">Set intern caps</a>`}</div>
     ${rows.map(r => `<div class="wlrow ${ui.intern === r.name && r.name ? 'sel' : ''}" data-wl="${esc(r.name)}" title="${r.name ? `Show only ${esc(r.name)}'s patients (click again to show all)` : 'Patients with no intern assigned'}">
       <div class="wlname"><span>${esc(r.name || 'Unassigned')}</span>${r.next ? (r.viaDc ? `<i class="wlnext" title="Everyone is at cap — ${esc(r.name)} has ${r.dc} discharge${r.dc > 1 ? 's' : ''} expected today, so their spot opens first">NEXT UP · DC today</i>` : '<i class="wlnext" title="Fewest new admits and under cap">NEXT UP</i>') : ''}</div>
       <div class="wlnum ${r.full ? 'full' : ''}">${r.n}${r.cap ? `<span class="muted" style="font-weight:600">/${r.cap}</span>` : ''}</div>
@@ -6816,7 +6817,7 @@ function settings(){
     </div>
     <label class="f">Interns <span class="muted" style="font-weight:400">— cap = max patients for that intern (e.g. lower for a sub-intern); leave blank for no cap</span></label>
     <div id="sInternList" class="ilist">${s.interns.map(n => internRowHTML(n, (s.internCaps || {})[n])).join('')}</div>
-    <button class="btn sm" id="sAddIntern" type="button">+ Add intern</button>
+    <button class="btn sm" id="sAddIntern" type="button">+ Add intern</button> <button class="btn sm" type="button" data-ihgo title="New interns taking over? Rename each outgoing intern to the incoming one — patients, admissions and caps move across">🔁 Hand over to new interns…</button>
     <label class="f" style="margin-top:14px">Residents <span class="muted" style="font-weight:400">— PGY-2s and PGY-3s (co-residents, night float…). They can be assigned admissions and picked as FCP on Hotspots, but aren’t interns (no intern column, caps or sign-in)</span></label>
     <div id="sResList" class="ilist">${(s.residents || []).map(n => resRowHTML(n)).join('')}</div>
     <button class="btn sm" id="sAddRes" type="button">+ Add resident</button>
@@ -9301,6 +9302,7 @@ function cmdParse(input){
     print:['Print the sign-out sheet', () => { printSheet(); return ''; }], night:['🌙 Night display on / off for now', () => { try{ localStorage.setItem(NIGHT_KEY, nightOn ? 'off' : 'on'); }catch(e){} nightApply(); return nightOn ? 'Night display on (⚙ Settings → Look to set it back to automatic)' : 'Night display off'; }], events:['🌙 Overnight events — all patients, ready to copy', () => { if(!evOn()) return 'Overnight events are for night boards'; evShowAll(); return ''; }], take:['🧳 Take with me — save a copy to carry to the next computer', () => { takeWithMe(); return ''; }], leaving:['🧳 Take with me — save a copy to carry to the next computer', () => { takeWithMe(); return ''; }], hide:['Hide the screen (privacy)', () => { privacyOn('cmd'); return ''; }], lock:['Hide the screen (privacy)', () => { privacyOn('cmd'); return ''; }],
     whatsnew:['What’s new in this version', () => { whatsNew(null); return ''; }], changes:['What’s new in this version', () => { whatsNew(null); return ''; }],
     newshift:['Start the next day (or pre-charting)…', () => { newDay(); return ''; }], start:['Start the next day (or pre-charting)…', () => { newDay(); return ''; }], precharting:['Start pre-charting for the next day…', () => { newDay(); return ''; }],
+    interns:['🔁 Intern handover — move each intern’s list to the new intern', () => { internHandover(); return ''; }], internhandover:['🔁 Intern handover — move each intern’s list to the new intern', () => { internHandover(); return ''; }], newinterns:['🔁 Intern handover — move each intern’s list to the new intern', () => { internHandover(); return ''; }],
     handoffsheet:['📄 Block handoff sheet — a summary per patient for the next senior', () => { blockHandoff(); return ''; }], blockhandoff:['📄 Block handoff sheet — a summary per patient for the next senior', () => { blockHandoff(); return ''; }],
     noipt:['📚 IPT on / off for today', () => { const d = todayISO(), off = !iptOff(d); iptSet(d, off); try{ renderDayStrip(); if(rounds.open) renderRounds(); }catch(e){} return off ? 'IPT switched off for today' : 'IPT back on for today'; }],
     endshift:['Wrap up — sign-out, print, backup', () => { wrapUp(); return ''; }], wrapup:['Wrap up — sign-out, print, backup', () => { wrapUp(); return ''; }], schedule:['Edit this rotation’s schedule', () => { if(!isRot(activeType)) return 'This board has no schedule'; showRotSetup({edit:activeType}); return ''; }]};
@@ -9933,7 +9935,7 @@ function renderOverview(){
     </div>`;
     return;
   }
-  V.innerHTML = `<div class="hub">${(() => { try{ return eddAskBanner(); }catch(e){ return ''; } })()}${(() => { try{ return stfBanner(); }catch(e){ return ''; } })()}
+  V.innerHTML = `<div class="hub">${(() => { try{ return eddAskBanner(); }catch(e){ return ''; } })()}${(() => { try{ return stfBanner(); }catch(e){ return ''; } })()}${(() => { try{ return internSwapBanner(); }catch(e){ return ''; } })()}
     ${band5(`
         ${kpi('census', 'Census', cap && n >= cap ? 'red' : cap && n >= cap - 2 ? 'amb' : '',
           `${n}${cap ? `<small>/ ${cap}</small>` : ci.mode === 'varies' ? `<small class="capnote">/ <a href="#" data-capset style="color:#9fb0c8">set today’s cap</a></small>` : '<small class="capnote">/ no census cap</small>'}`,
@@ -10674,6 +10676,51 @@ setInterval(() => { try{ wrapNudge(); }catch(e){} }, 60e3);
 document.addEventListener('visibilitychange', () => { if(!document.hidden) setTimeout(() => { try{ wrapNudge(); }catch(e){} }, 6000); });
 // the last working day of this rotation (for offering the block handoff sheet)
 function lastBlockDay(){ const r = ROTS[activeType]; if(!r || r.jeop || !r.days) return false; const ds = Object.keys(r.days).filter(d => r.days[d] && r.days[d].k !== 'off').sort(); return !!ds.length && ds[ds.length - 1] === state.boardDate; }
+/* v473: 🔁 Intern handover — new interns start on the last Monday of the block (the senior stays two more days). One screen renames each outgoing intern to the
+   incoming one: patients, incoming admissions, FCP, the Intern list (same position) and the cap all move across in a single undoable step. */
+const INTSWAP_KEY = `${KEY_PREFIX}.internSwap`;
+const ihList = () => { const S = state.settings, skip = new Set([ME, ...(S.residents || [])]); return [...new Set([...(S.interns || []), ...state.patients.map(p => p.intern)])].filter(n => n && !skip.has(n)); };
+function internSwapDay(){ try{ const r = ROTS[activeType]; if(!r || r.jeop || !r.days || tnCross() || t25()) return ''; const ds = Object.keys(r.days).filter(d => r.days[d] && r.days[d].k !== 'off').sort(); if(ds.length < 3) return '';
+  let d = ds[ds.length - 1]; for(let i = 0; i < 7 && new Date(d + 'T12:00:00').getDay() !== 1; i++) d = addDays(d, -1);
+  return new Date(d + 'T12:00:00').getDay() === 1 && d > ds[0] ? d : ''; }catch(e){ return ''; } }
+const internSwapLast = () => { try{ const r = ROTS[activeType], ds = Object.keys(r.days).filter(d => r.days[d] && r.days[d].k !== 'off').sort(); return ds[ds.length - 1] || ''; }catch(e){ return ''; } };
+function internSwapOn(){ const d = internSwapDay(); if(!d || !state || state.boardDate < d || state.boardDate > internSwapLast() || !ihList().length) return false;
+  try{ const v = localStorage.getItem(INTSWAP_KEY) || ''; return v !== `${activeType}|${d}|done`; }catch(e){ return true; } }
+const internSwapMark = v => { try{ localStorage.setItem(INTSWAP_KEY, `${activeType}|${internSwapDay() || state.boardDate}|${v}`); }catch(e){} };
+function internSwapBanner(){ if(!internSwapOn()) return ''; const today = state.boardDate === internSwapDay();
+  return `<div class="eddask ihask"><span>👋 <b>New interns ${today ? 'start today' : 'started Monday'}</b> — move each list to the intern taking it over.</span><span class="ihbtns"><button type="button" class="btn sm primary" data-ihgo>🔁 Hand over lists</button><button type="button" class="btn sm" data-ihlater title="Hide this reminder for the rest of the block">Not needed</button></span></div>`; }
+function internRename(map){ const S = state.settings, to = n => (n && Object.prototype.hasOwnProperty.call(map, n)) ? map[n] : n;
+  [...state.patients, ...state.admits].forEach(x => { if(x.intern) x.intern = to(x.intern); if(x.fcp) x.fcp = to(x.fcp); });
+  const skip = new Set([ME, ...(S.residents || [])]);
+  S.interns = [...new Set((S.interns || []).map(to))].filter(n => n && !skip.has(n) || (S.interns || []).includes(n));
+  Object.values(map).forEach(n => { if(n && !skip.has(n) && !S.interns.includes(n)) S.interns.push(n); });
+  const caps = S.internCaps || {}, nc = {}; Object.keys(caps).forEach(n => { const t = to(n); if(caps[n] > 0 && !(nc[t] > 0)) nc[t] = caps[n]; }); S.internCaps = nc;
+  if(ui.intern && to(ui.intern) !== ui.intern){ ui.intern = to(ui.intern); saveUI(); } }
+function internHandover(){ const L = ihList(); if(!L.length){ toast('No interns on this board yet — add them in ⚙ Settings → Team'); return; }
+  const cnt = n => state.patients.filter(p => p.intern === n).length, inc = n => state.admits.filter(a => a.intern === n).length;
+  const read = () => { const map = {}; document.querySelectorAll('.modal [data-ihn]').forEach(i => { const o = i.dataset.ihn, n = i.value.trim().replace(/\s+/g, ' '); if(n && n !== o) map[o] = n; }); return map; };
+  const note = () => { const map = read(), ks = Object.keys(map), el = document.getElementById('ihNote'); if(!el) return;
+    const merge = ks.filter(o => (L.includes(map[o]) && !map[map[o]]) || ks.some(x => x !== o && map[x] === map[o]));
+    el.innerHTML = !ks.length ? 'Type at least one new name to hand a list over.' : ks.map(o => `<b>${esc(o)}</b> → <b>${esc(map[o])}</b> <span class="muted">(${cnt(o)} patient${cnt(o) === 1 ? '' : 's'})</span>`).join(' · ') + (merge.length ? `<br><span class="ihwarn">⚠ ${merge.map(o => esc(map[o])).filter((x, i, a) => a.indexOf(x) === i).join(', ')} will hold more than one list combined.</span>` : ''); };
+  modal(`<h3>🔁 Intern handover</h3>
+    <p class="muted small" style="margin:0 0 10px">Type each new intern’s name next to the list they’re taking over. Their patients, incoming admissions and cap move across in one step, and the new name replaces the old one in the Intern list. Leave a row blank to keep that intern.</p>
+    <div class="ihlist">${L.map(n => `<div class="ihrow"><b class="ihold">${esc(n)}</b><span class="muted small ihcnt">${cnt(n)} patient${cnt(n) === 1 ? '' : 's'}${inc(n) ? ` · ${inc(n)} admission${inc(n) === 1 ? '' : 's'}` : ''}</span><span class="iharr">→</span><input type="text" data-ihn="${esc(n)}" placeholder="New intern’s name" autocomplete="off" autocapitalize="words" spellcheck="false"></div>`).join('')}</div>
+    <p class="small" id="ihNote" style="margin:10px 0 0"></p>`,
+    [['Cancel'], ['Hand over', 'primary', () => { const map = read(), ks = Object.keys(map); if(!ks.length){ const f = document.querySelector('.modal [data-ihn]'); if(f) f.focus(); return false; }
+      const sum = ks.map(o => `${o} → ${map[o]} (${cnt(o)})`).join(', ');
+      mutate(() => internRename(map), {label:'Intern handover', cat:'settings'}); internSwapMark('done'); try{ renderAll(); }catch(e){}
+      setTimeout(() => toast(`🔁 Handed over: ${sum} · Ctrl/⌘+Z to undo`), 60); }]],
+    m => { m.querySelectorAll('[data-ihn]').forEach(i => { i.addEventListener('input', note); i.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); const all = [...m.querySelectorAll('[data-ihn]')], nx = all[all.indexOf(i) + 1]; if(nx) nx.focus(); else m.querySelector('.actions .primary').focus(); } }); });
+      note(); const f = m.querySelector('[data-ihn]'); if(f && !isTouch()) setTimeout(() => f.focus(), 30); }); }
+document.addEventListener('click', e => { if(!state || !e.target.closest) return; const g = e.target.closest('[data-ihgo]'), l = e.target.closest('[data-ihlater]'); if(!g && !l) return; e.preventDefault();
+  if(g) internHandover(); else { internSwapMark('done'); try{ renderAll(); }catch(err){} toast('Hidden — it’s still under ⚙ Settings → Team, or type “interns” in the command bar'); } });
+// asks once, the first time the board is on that Monday (including pre-charting the night before)
+function internSwapNudge(){ if(!state || modalEl || launching || tabLocked || document.hidden || pop) return; if(state.boardDate !== internSwapDay() || !internSwapOn()) return;
+  try{ const v = localStorage.getItem(INTSWAP_KEY) || '', tag = `${activeType}|${state.boardDate}|asked`; if(v === tag) return; localStorage.setItem(INTSWAP_KEY, tag); }catch(e){}
+  modal(`<h3>👋 New interns start ${state.boardDate === todayISO() ? 'today' : fmtShort(state.boardDate)}</h3><p style="margin:0">It’s the last Monday of this block. Hand each intern’s list over to the intern who’s taking it?</p><p class="muted small" style="margin:8px 0 0">You can also do it later from the banner on Overview, the Interns card, or ⚙ Settings → Team.</p>`,
+    [['Later'], ['🔁 Hand over lists', 'primary', () => { setTimeout(internHandover, 0); }]]); }
+setInterval(() => { try{ internSwapNudge(); }catch(e){} }, 60e3); setTimeout(() => { try{ internSwapNudge(); }catch(e){} }, 6000);
+document.addEventListener('visibilitychange', () => { if(!document.hidden) setTimeout(() => { try{ internSwapNudge(); }catch(e){} }, 4000); });
 /* v469: 📄 Block handoff sheet — one summary per patient for the senior taking over the list. Built from the board; nothing leaves the device until you copy or print it. */
 function bhPatient(p, opt){ const c = p.cells, has = k => COLMAP[k] && !colHidden(k), T = k => has(k) && c[k] ? String(c[k].t || '').trim() : '', L = [], add = (lab, v) => { if(v) L.push(`  ${lab}: ${v}`); };
   const hd = hospDay(p), acu = acuOf(p);
@@ -10927,6 +10974,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:473, d:'2026-12-27', items:['🔁 <b>Intern handover</b>: one screen to move each intern’s list to the new intern taking it over. Type the new name next to each outgoing intern and press Hand over — their patients, incoming admissions and cap move across, the new name takes the old one’s place in the Intern list, and it’s a single Undo.','It’s offered on the <b>last Monday of the block</b> (when the new interns start): a one-time prompt when the board is on that day, a banner on Overview and a link on the Interns card through the end of the block.','Any other time: ⚙ Settings → Team → “Hand over to new interns…”, or type <b>interns</b> in the command bar (Ctrl/⌘+K).']},
   {v:472, d:'2026-12-27', items:['Fix: in the Rounds patient list, a long bed label or intern name could push “HD · intern” up against (or over) the problems on the second line. There is now always a gap, and the problems shorten with “…” instead.']},
   {v:471, d:'2026-12-27', items:['💊 <b>Link an antibiotic to problems</b>: each antibiotic in the Abx pop-up now has a <b>Treating</b> line with the patient’s problems — tap one or several (e.g. ceftriaxone for both cellulitis and UTI). Tap again to unlink.','The link shows in <b>Rounds → At a glance</b> (one pill per antibiotic with what it’s treating), in the hover text on the board, and in the block handoff sheet and CSV — e.g. “Ceftriaxone for LLE cellulitis + UTI — day 3 of 5”.','Links follow the drug through ↑ Escalate / ↓ De-escalate / → Switch, and stay on completed or stopped antibiotics. If a linked problem is later removed from the problem list it stays on the antibiotic, struck through, until you unlink it.']},
   {v:470, d:'2026-12-27', items:['💊 <b>Antibiotic chain</b>: in the Abx pop-up each antibiotic now has <b>↑ Escalate</b>, <b>↓ De-escalate</b> and <b>→ Switch</b>. Pick the new drug and the date, and the old one stays linked to it — the board shows e.g. <b>Zosyn ↑ Mero d2/7</b>, and the pop-up shows the whole chain with dates.','When you change a drug you choose whether the <b>day count restarts at day 1</b> (the default when escalating) or <b>continues</b> from the original start (the default when de-escalating or switching). You can flip it afterwards with the “Counting from…” button, and ↩ Undo change puts the old drug back.','<b>✓ Completed</b> and <b>⏹ Stopped</b>: mark an antibiotic as finished. It stays on the list in grey (e.g. ✓ Azithro) with its last day, drops out of the last-day / past-stop / no-stop reminders, and can be reopened. A past-stop-date reminder now clears by marking the course completed.','The chain and finished antibiotics also appear in the hover text, Rounds, the block handoff sheet and the CSV export.']},
