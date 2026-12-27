@@ -2262,7 +2262,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '474';
+const APP_VERSION = '475';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -6912,7 +6912,7 @@ function settings(){
 </section><section class="setpane" data-pane="tools" hidden><h4>🛠 Tools</h4>
     <div style="margin-top:12px;display:flex;gap:8px;align-items:center"><button class="btn" id="bKeys">⌨ Keyboard shortcuts…</button><span class="muted">See and change every shortcut (press <kbd>?</kbd> on the board to view them).</span></div>
     <div style="margin-top:8px;display:flex;gap:8px;align-items:center"><button class="btn" id="bDiag">🩺 Run self-check</button><span class="muted">Checks storage, saved boards, data integrity, backups and shortcuts.</span></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" data-df="print">🖨 Print sign-out sheet</button><button class="btn" data-df="bh">📄 Block handoff sheet</button><button class="btn" data-df="whatsnew">✨ What's new</button></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" data-df="print">🖨 Print sign-out sheet</button><button class="btn" data-df="whatsnew">✨ What's new</button></div>
 </section><section class="setpane" data-pane="reset" hidden><h4>⚠️ Reset</h4><p class="muted small"><b>Start empty</b> clears the patients, admissions and history on <b>this board</b> (settings stay). To wipe Plexus from a computer completely, use 🧳 Take with me in Backup &amp; data → Live data file, then “Clear Plexus from this computer”.</p>
     <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
       <button class="btn danger" id="bEmpty">Start empty (clear everything)</button>
@@ -9303,7 +9303,7 @@ function cmdParse(input){
     whatsnew:['What’s new in this version', () => { whatsNew(null); return ''; }], changes:['What’s new in this version', () => { whatsNew(null); return ''; }],
     newshift:['Start the next day (or pre-charting)…', () => { newDay(); return ''; }], start:['Start the next day (or pre-charting)…', () => { newDay(); return ''; }], precharting:['Start pre-charting for the next day…', () => { newDay(); return ''; }],
     interns:['🔁 Intern handover — move each intern’s list to the new intern', () => { internHandover(); return ''; }], internhandover:['🔁 Intern handover — move each intern’s list to the new intern', () => { internHandover(); return ''; }], newinterns:['🔁 Intern handover — move each intern’s list to the new intern', () => { internHandover(); return ''; }],
-    handoffsheet:['📄 Block handoff sheet — a summary per patient for the next senior', () => { blockHandoff(); return ''; }], blockhandoff:['📄 Block handoff sheet — a summary per patient for the next senior', () => { blockHandoff(); return ''; }],
+    handoffsheet:['📄 Senior sign-out sheet — a summary per patient for the next senior', () => { blockHandoff(); return ''; }], blockhandoff:['📄 Senior sign-out sheet — a summary per patient for the next senior', () => { blockHandoff(); return ''; }],
     noipt:['📚 IPT on / off for today', () => { const d = todayISO(), off = !iptOff(d); iptSet(d, off); try{ renderDayStrip(); if(rounds.open) renderRounds(); }catch(e){} return off ? 'IPT switched off for today' : 'IPT back on for today'; }],
     endshift:['Wrap up — sign-out, print, backup', () => { wrapUp(); return ''; }], wrapup:['Wrap up — sign-out, print, backup', () => { wrapUp(); return ''; }], schedule:['Edit this rotation’s schedule', () => { if(!isRot(activeType)) return 'This board has no schedule'; showRotSetup({edit:activeType}); return ''; }]};
   if(simple[v] && !rest.length) return {html:simple[v][0], run:simple[v][1], nav:['events','validate','full','rounds','newshift','endshift','start','precharting','wrapup','schedule','print','hide','lock','whatsnew','changes','take','leaving','tidy'].includes(v)};
@@ -9935,7 +9935,7 @@ function renderOverview(){
     </div>`;
     return;
   }
-  V.innerHTML = `<div class="hub">${(() => { try{ return eddAskBanner(); }catch(e){ return ''; } })()}${(() => { try{ return stfBanner(); }catch(e){ return ''; } })()}${(() => { try{ return internSwapBanner(); }catch(e){ return ''; } })()}
+  V.innerHTML = `<div class="hub">${(() => { try{ return eddAskBanner(); }catch(e){ return ''; } })()}${(() => { try{ return stfBanner(); }catch(e){ return ''; } })()}${(() => { try{ return internSwapBanner(); }catch(e){ return ''; } })()}${(() => { try{ return blockHandoffBanner(); }catch(e){ return ''; } })()}
     ${band5(`
         ${kpi('census', 'Census', cap && n >= cap ? 'red' : cap && n >= cap - 2 ? 'amb' : '',
           `${n}${cap ? `<small>/ ${cap}</small>` : ci.mode === 'varies' ? `<small class="capnote">/ <a href="#" data-capset style="color:#9fb0c8">set today’s cap</a></small>` : '<small class="capnote">/ no census cap</small>'}`,
@@ -10741,9 +10741,13 @@ function bhPatient(p, opt){ const c = p.cells, has = k => COLMAP[k] && !colHidde
   return [head, ...L].join('\n'); }
 function bhText(opt){ const T = typeOf(activeType), ps = state.patients.slice().sort(bedCmp);
   return `Block handoff — ${T.label}${state.settings.team ? ' · ' + state.settings.team : ''} · ${fmtNoYear(state.boardDate)} · ${ps.length} patient${ps.length === 1 ? '' : 's'}\n\n` + ps.map(p => bhPatient(p, opt)).join('\n\n'); }
+// v475: offered only on the last day of the block (the Tuesday before the next block starts), as a button at the top of Overview
+function blockHandoffBanner(){ try{ if(!state.patients.length || typeOf(activeType).admitOnly || !lastBlockDay()) return ''; }catch(e){ return ''; }
+  return `<div class="eddask bhask"><span>📄 <b>Last day of this block</b> — sign out to the senior taking over tomorrow.</span><button type="button" class="btn sm primary" data-bhgo>📄 Senior sign-out sheet</button></div>`; }
+document.addEventListener('click', e => { const g = e.target.closest && e.target.closest('[data-bhgo]'); if(!g || !state) return; e.preventDefault(); blockHandoff(); });
 function blockHandoff(){ if(!state.patients.length){ toast('No patients on the census'); return; }
   const opt = () => ({todos:!!($('#bhTd') || {checked:true}).checked, scratch:!!($('#bhScr') || {}).checked});
-  modal(`<h3>📄 Block handoff sheet</h3><p class="muted" style="margin-top:-4px">One summary per patient for the senior taking over your list — built from the board. Edit anything below before you copy or print. Bed numbers only; keep it free of names.</p>
+  modal(`<h3>📄 Senior sign-out sheet</h3><p class="muted" style="margin-top:-4px">One summary per patient for the senior taking over your list — built from the board. Edit anything below before you copy or print. Bed numbers only; keep it free of names.</p>
     <div style="display:flex;gap:16px;flex-wrap:wrap;margin:6px 0"><label><input type="checkbox" id="bhTd" checked> Open to-dos</label><label><input type="checkbox" id="bhScr"> My scratchpad notes</label></div>
     <textarea id="bhText" rows="20" spellcheck="false" style="width:100%;box-sizing:border-box;font:12.5px/1.45 ui-monospace,'SF Mono',Menlo,Consolas,monospace;white-space:pre-wrap">${esc(bhText({todos:true, scratch:false}))}</textarea>`,
     [['Close'], ['🖨 Print', '', () => { const blocks = $('#bhText').value.split(/\n\s*\n/).map(x => x.trim()).filter(Boolean), now = new Date();
@@ -10758,7 +10762,7 @@ function wrapUp(){
     <p class="muted">Nothing is ended or locked — you can keep charting here, at home, or tomorrow morning. The board moves on when you start the next day.</p>
     ${(() => { try{ return wrapListHTML(); }catch(e){ return ''; } })()}
     <div class="wubtns">
-      ${state.patients.length && !T.admitOnly ? `<button class="btn ${lastBlockDay() ? 'primary' : ''}" data-wu="bh">📄 Block handoff sheet${lastBlockDay() ? ' <span class="small">· last day of this block</span>' : ' <span class="muted small">· for the senior taking over</span>'}</button>` : ''}
+      ${state.patients.length && !T.admitOnly && lastBlockDay() ? `<button class="btn primary" data-wu="bh">📄 Senior sign-out sheet <span class="small">· last day of this block</span></button>` : ''}
       ${T.tasks ? '<button class="btn" data-wu="sb">📋 Copy the night-task sign-back</button>' : ''}
       ${evOn() ? `<button class="btn" data-wu="ev">🌙 Overnight events${state.patients.some(p => evList(p).length) ? ` <span class="muted small">· ${state.patients.reduce((n, p) => n + evList(p).length, 0)} logged</span>` : ''}</button>` : ''}
       ${state.admits.some(a => a.date === state.boardDate) ? '<button class="btn" data-wu="so">📋 Copy the admissions sign-out</button>' : ''}
@@ -10971,6 +10975,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:475, d:'2026-12-27', items:['📄 The <b>senior sign-out sheet</b> (block handoff sheet) now appears <b>only on the last day of the block</b> — the Tuesday before the next block starts — as a button at the top of <b>Overview</b>. It is also in ✓ Wrap up that day.','It is no longer shown in Wrap up on other days or in ⚙ Settings → Data. If you ever need it on another day, type <b>handoffsheet</b> in the command bar (Ctrl/⌘+K).']},
   {v:474, d:'2026-12-27', items:['🔁 Intern handover: <b>no pop-up prompt any more</b>. From the last Monday of the block there is a <b>Hand over lists</b> button at the top of Overview and on the Interns card beside the Census, and it stays there until you use it.','You can hand over <b>one list now and another later</b> — the button stays, and the banner names who is still to hand over, until every intern on the list is a new one (or you tap Hide).']},
   {v:473, d:'2026-12-27', items:['🔁 <b>Intern handover</b>: one screen to move each intern’s list to the new intern taking it over. Type the new name next to each outgoing intern and press Hand over — their patients, incoming admissions and cap move across, the new name takes the old one’s place in the Intern list, and it’s a single Undo.','It’s offered on the <b>last Monday of the block</b> (when the new interns start): a banner on Overview and a button on the Interns card through the end of the block.','Any other time: ⚙ Settings → Team → “Hand over to new interns…”, or type <b>interns</b> in the command bar (Ctrl/⌘+K).']},
   {v:472, d:'2026-12-27', items:['Fix: in the Rounds patient list, a long bed label or intern name could push “HD · intern” up against (or over) the problems on the second line. There is now always a gap, and the problems shorten with “…” instead.']},
