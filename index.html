@@ -1118,8 +1118,11 @@ body.touch .ldtunk{font-size:13px}
 body.touch .consst{padding:6px 10px;font-size:12.5px}
 .cons-wait{background:#FEEFE3;color:#B06000;border-radius:4px;padding:0 3px}.conspill.wait{background:#FEEFE3;color:#8a4b00}.conspill .cst{font-weight:700}
 .tc.t-abx{justify-content:flex-start;font-weight:600}.tc.abxc-on,.tc.abxc-last,.tc.abxc-over{background:var(--panel);color:var(--ink);box-shadow:inset 3px 0 0 #7B1FA2}
-.abx-last{background:#FFE8C7;color:#8a4b00;border-radius:4px;padding:0 3px}.abx-over{background:#FCE8E6;color:#B3261E;border-radius:4px;padding:0 3px}.abx-nostop{border-bottom:1.5px dashed #B06000}.abx-future{opacity:.7}
-.pop.abxpop{width:auto;min-width:520px;max-width:96vw}.abxrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--line)}.abxrow:first-child{border-top:0}
+.abx-last{background:#FFE8C7;color:#8a4b00;border-radius:4px;padding:0 3px}.abx-over{background:#FCE8E6;color:#B3261E;border-radius:4px;padding:0 3px}.abx-nostop{border-bottom:1.5px dashed #B06000}.abx-future{opacity:.7}.abx-done,.abx-stop{color:var(--muted);font-weight:500}.tc.abxc-fin{background:var(--panel);box-shadow:inset 3px 0 0 #9aa0a6}
+.abxsub{flex-basis:100%;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px}.abxsub .btn{padding:2px 7px;font-size:11px}.abxacts{display:inline-flex;gap:4px;flex-wrap:wrap;margin-left:auto}.abxchain{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:2px 7px}
+.abxar.esc{color:#B3261E}.abxar.de{color:#1E7B34}.abxar.sw{color:#1A56DB}.abxchg{flex-basis:100%;display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:12px}.abxchg select{font-size:12px;padding:3px 4px}
+.abxrow.ended{opacity:.92}.abxrow.ended .abxendk{font-weight:600;min-width:120px}.abxend{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;border:1px solid}.abxend.done{background:#E6F4EA;color:#1E7B34;border-color:#A8D5B5}.abxend.stop{background:var(--bg);color:var(--muted);border-color:var(--line)}
+.pop.abxpop{width:auto;min-width:560px;max-width:min(860px,96vw)}.abxrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--line)}.abxrow:first-child{border-top:0}
 .abxrow .abxk{width:150px;font-weight:600}.abxrow label{display:flex;align-items:center;gap:4px;font-size:11.5px;color:var(--muted)}.abxrow input[type=date]{width:128px}.abxq{display:inline-flex;gap:3px}.abxq .btn{padding:2px 6px;font-size:11px}.abxinfo{min-width:86px}
 .tc.fam-old{background:#FFE8C7;color:#8a4b00;font-weight:600}
 .wulist{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0 2px}.wuh{font-weight:800;margin-bottom:6px;display:flex;align-items:center;gap:8px}
@@ -1127,7 +1130,7 @@ body.touch .consst{padding:6px 10px;font-size:12.5px}
 .wurow{display:grid;grid-template-columns:22px 1fr;column-gap:6px;row-gap:4px;padding:5px 0;border-top:1px solid var(--line);align-items:center}.wurow.wok{color:var(--muted)}.wurow.wok .wuic{color:#34A853;font-weight:800}
 .wul{font-weight:600}.wurow.wok .wul{font-weight:500}.wul b{background:#FEEFE3;color:#B06000;border-radius:9px;padding:0 7px;font-size:12px;margin-left:4px}.wuchips{grid-column:2;display:flex;flex-wrap:wrap;gap:5px}
 .sdipt.off{color:var(--muted);text-decoration:line-through;font-weight:600}.rs-ipt .linkbtn{margin-left:8px;font-size:11.5px}
-@media (prefers-color-scheme: dark){ .consst.called,.cons-wait,.conspill.wait,.abx-last,.tc.fam-old,.wucnt,.wul b{background:#3a2a10;color:#ffcf8a;border-color:#8a5a1c} .consst.seen{background:#17284a;color:#9cc0ff;border-color:#2f5aa8} .consst.recs,.wucnt.ok{background:#173d24;color:#9be3b0;border-color:#2f7a48} .abx-over{background:#4a1c18;color:#ffb4ab} .abx-nostop{border-bottom-color:#ffcf8a} }
+@media (prefers-color-scheme: dark){ .consst.called,.cons-wait,.conspill.wait,.abx-last,.tc.fam-old,.wucnt,.wul b{background:#3a2a10;color:#ffcf8a;border-color:#8a5a1c} .consst.seen{background:#17284a;color:#9cc0ff;border-color:#2f5aa8} .consst.recs,.wucnt.ok{background:#173d24;color:#9be3b0;border-color:#2f7a48} .abx-over{background:#4a1c18;color:#ffb4ab} .abx-nostop{border-bottom-color:#ffcf8a} .abxend.done{background:#173d24;color:#9be3b0;border-color:#2f7a48} .abxar.esc{color:#ffb4ab} .abxar.de{color:#9be3b0} .abxar.sw{color:#9cc0ff} }
 .conschips{display:flex;flex-wrap:wrap;gap:5px;max-height:170px;overflow:auto}
 /* v398: the service picker is a searchable dropdown list (was a grid of chips) */
 .consdd{position:relative;margin-bottom:8px}.consdd .gttsearch{margin-bottom:0}
@@ -2254,7 +2257,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '469';
+const APP_VERSION = '470';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -2761,36 +2764,92 @@ const ABX_LIST = [['Ceftriaxone','CTX'],['Vancomycin','Vanc'],['Piperacillin-taz
 const abxItems = cell => (cell && Array.isArray(cell.items)) ? cell.items.filter(i => i && i.k) : [];
 const abxCanon = v => { const t = String(v || '').trim().replace(/\s+/g, ' '), f = ABX_LIST.find(([n, sh]) => n.toLowerCase() === t.toLowerCase() || sh.toLowerCase() === t.toLowerCase()); return f ? f[0] : t; };
 const abxShort = k => (ABX_LIST.find(a => a[0] === k) || [])[1] || k;
-const abxDay = it => isISO(it.s) ? daysBetween(it.s, state.boardDate) + 1 : null;
-const abxTot = it => isISO(it.s) && isISO(it.e) ? daysBetween(it.s, it.e) + 1 : null;
-const abxSt = it => isISO(it.e) && it.e < state.boardDate ? 'over' : it.e === state.boardDate ? 'last' : !isISO(it.e) ? 'nostop' : (abxDay(it) !== null && abxDay(it) < 1) ? 'future' : 'on';
-const abxTxt = it => { const d = abxDay(it), t = abxTot(it); return abxShort(it.k) + (d === null ? (isISO(it.e) ? ` until ${fmtShort(it.e)}` : '') : d < 1 ? ` from ${fmtShort(it.s)}` : ` d${d}/${t || '?'}`); };
+// v470: the chain — an item may carry h:[{k,s,xd,w,e,c}] (the drugs it replaced; w = esc | de | sw, xd = the day it changed), c (day 1 of the count when it keeps counting
+//   from an earlier drug) and x:'done' | 'stop' with xd (completed therapy / stopped early). Finished items stay listed but are never flagged.
+const ABX_ARROW = {esc:'↑', de:'↓', sw:'→'}, ABX_VERB = {esc:'escalated', de:'de-escalated', sw:'switched'}, ABX_CH = {esc:'↑ Escalate', de:'↓ De-escalate', sw:'→ Switch'};
+const abxHist = it => Array.isArray(it && it.h) ? it.h.filter(h => h && h.k) : [];
+const abxEnded = it => !!it && (it.x === 'done' || it.x === 'stop');
+const abxC = it => isISO(it.c) ? it.c : it.s;   // day 1 of the count
+const abxAct = cell => abxItems(cell).filter(i => !abxEnded(i));
+const abxSorted = cell => { const its = abxItems(cell); return [...its.filter(i => !abxEnded(i)), ...its.filter(abxEnded)]; };
+const abxDay = it => isISO(abxC(it)) ? daysBetween(abxC(it), state.boardDate) + 1 : null;
+const abxTot = it => isISO(abxC(it)) && isISO(it.e) ? daysBetween(abxC(it), it.e) + 1 : null;
+const abxLen = it => isISO(abxC(it)) && isISO(it.xd) ? Math.max(1, daysBetween(abxC(it), it.xd) + 1) : null;   // days given, for a finished one
+const abxSt = it => abxEnded(it) ? it.x : isISO(it.e) && it.e < state.boardDate ? 'over' : it.e === state.boardDate ? 'last' : !isISO(it.e) ? 'nostop' : (abxDay(it) !== null && abxDay(it) < 1) ? 'future' : 'on';
+const abxPrev = it => { const h = abxHist(it); if(!h.length) return ''; const l = h[h.length - 1]; return `${h.length > 1 ? '…' : ''}${abxShort(l.k)} ${ABX_ARROW[l.w] || '→'} `; };
+const abxTxt = (it, alone) => { if(abxEnded(it)) return `${it.x === 'done' ? '✓' : '⏹'} ${abxShort(it.k)}${alone && isISO(it.xd) ? ' ' + fmtShort(it.xd) : ''}`;
+  const d = abxDay(it), t = abxTot(it); return abxPrev(it) + abxShort(it.k) + (d === null ? (isISO(it.e) ? ` until ${fmtShort(it.e)}` : '') : d < 1 ? ` from ${fmtShort(abxC(it))}` : ` d${d}/${t || '?'}`); };
 const abxWhy = it => ({over:`past its stop date (${isISO(it.e) ? fmtShort(it.e) : ''})`, last:'last day today', nostop:'no stop date'})[abxSt(it)] || '';
-const abxLine = it => { const d = abxDay(it), t = abxTot(it); return `${it.k}${d === null ? '' : d < 1 ? ` — starts ${fmtShort(it.s)}` : ` — day ${d}${t ? ' of ' + t : ''}`}${isISO(it.e) ? ` (stop ${fmtShort(it.e)})` : ' (no stop date)'}`; };
-const abxSummary = cell => abxItems(cell).map(abxLine).join('; ');
+const abxChainTxt = it => abxHist(it).map((h, i, a) => `${ABX_VERB[h.w] || 'changed'} from ${h.k}${isISO(h.s) || isISO(h.xd) ? ` (${isISO(h.s) ? fmtShort(h.s) : '?'}–${isISO(h.xd) ? fmtShort(h.xd) : '?'})` : ''}`).reverse().join(', which was ');
+const abxLine = it => { const d = abxDay(it), t = abxTot(it), ch = abxChainTxt(it), cs = isISO(it.c) && it.c !== it.s ? `; course from ${fmtShort(it.c)}` : '';
+  if(abxEnded(it)){ const n = abxLen(it); return `${it.k} — ${it.x === 'done' ? 'completed' : 'stopped'}${isISO(it.xd) ? ' ' + fmtShort(it.xd) : ''}${n ? ` (${n} day${n === 1 ? '' : 's'}${isISO(abxC(it)) ? ', from ' + fmtShort(abxC(it)) : ''})` : ''}${ch ? ' · ' + ch : ''}`; }
+  return `${it.k}${d === null ? '' : d < 1 ? ` — starts ${fmtShort(abxC(it))}` : ` — day ${d}${t ? ' of ' + t : ''}`}${isISO(it.e) ? ` (stop ${fmtShort(it.e)}${cs})` : ` (no stop date${cs})`}${ch ? ' · ' + ch : ''}`; };
+const abxSummary = cell => abxSorted(cell).map(abxLine).join('; ');
 const abxFlagged = p => abxItems(p.cells && p.cells.abx).filter(i => abxWhy(i));
-const abxRowHTML = it => { it = it || {k:'', s:state.boardDate, e:''};
-  return `<div class="abxrow"><input type="text" class="abxk" data-abxk list="abxDL" value="${esc(it.k || '')}" placeholder="Antibiotic (e.g. CTX)" autocomplete="off" autocapitalize="off" spellcheck="false">
+const abxChainHTML = it => { const h = abxHist(it); if(!h.length) return '';
+  return `<span class="abxchain" title="${esc(abxChainTxt(it))}">${h.map(x => `<span class="abxhk">${esc(abxShort(x.k))}</span> <span class="muted">${isISO(x.s) ? fmtShort(x.s) : '?'}–${isISO(x.xd) ? fmtShort(x.xd) : '?'}</span> <b class="abxar ${x.w || 'sw'}">${ABX_ARROW[x.w] || '→'}</b>`).join(' ')} <b>${esc(abxShort(it.k) || 'this')}</b></span>`; };
+const abxRowHTML = it => { it = it || {k:'', s:state.boardDate, e:''}; const h = abxHist(it), dat = `data-h="${esc(JSON.stringify(h))}" data-c="${isISO(it.c) ? it.c : ''}"`;
+  if(abxEnded(it)) return `<div class="abxrow ended" data-x="${it.x}" ${dat}><input type="hidden" data-abxk value="${esc(it.k)}"><input type="hidden" data-abxs value="${isISO(it.s) ? it.s : ''}"><input type="hidden" data-abxe value="${isISO(it.e) ? it.e : ''}">
+    <span class="abxend ${it.x}">${it.x === 'done' ? '✓ Completed' : '⏹ Stopped'}</span><b class="abxendk">${esc(it.k)}</b><span class="muted small">${isISO(abxC(it)) ? 'from ' + fmtShort(abxC(it)) : ''}</span>
+    <label><span>${it.x === 'done' ? 'last day' : 'stopped'}</span><input type="date" data-abxxd value="${isISO(it.xd) ? it.xd : ''}"></label><span class="abxinfo muted small"></span>
+    <button type="button" class="btn sm" data-abxre title="Back to the active list">↩ Reopen</button><button type="button" class="ib" data-abxdel title="Remove this antibiotic from the list">✕</button>${h.length ? `<div class="abxsub">${abxChainHTML(it)}</div>` : ''}</div>`;
+  return `<div class="abxrow" ${dat}><input type="text" class="abxk" data-abxk list="abxDL" value="${esc(it.k || '')}" placeholder="Antibiotic (e.g. CTX)" autocomplete="off" autocapitalize="off" spellcheck="false">
     <label><span>Start</span><input type="date" data-abxs value="${isISO(it.s) ? it.s : ''}"></label><label><span>Stop</span><input type="date" data-abxe value="${isISO(it.e) ? it.e : ''}"></label>
-    <span class="abxq">${[3, 5, 7, 10, 14].map(n => `<button type="button" class="btn sm" data-abxn="${n}" title="${n}-day course counted from the start date">${n}d</button>`).join('')}</span>
-    <span class="abxinfo muted small"></span><button type="button" class="ib" data-abxdel title="Remove this antibiotic">✕</button></div>`; };
-const abxPopHTML = cell => { const its = abxItems(cell);
+    <span class="abxq">${[3, 5, 7, 10, 14].map(n => `<button type="button" class="btn sm" data-abxn="${n}" title="${n}-day course counted from day 1">${n}d</button>`).join('')}</span>
+    <span class="abxinfo muted small"></span><button type="button" class="ib" data-abxdel title="Remove this antibiotic (and its chain) from the list">✕</button>
+    <div class="abxsub">${h.length ? `${abxChainHTML(it)}<button type="button" class="btn sm" data-abxcnt title="Switch between counting days from the start of the whole course and from this drug’s start"></button><button type="button" class="btn sm" data-abxundo title="Undo the last change — back to ${esc(h[h.length - 1].k)}">↩ Undo change</button>` : ''}
+      <span class="abxacts">${Object.keys(ABX_CH).map(w => `<button type="button" class="btn sm" data-abxch="${w}" title="${w === 'esc' ? 'Broaden — e.g. Zosyn → meropenem' : w === 'de' ? 'Narrow — e.g. Zosyn → ceftriaxone' : 'Change to another drug — e.g. IV → PO, or for a reaction'}. Keeps the old drug in the chain.">${ABX_CH[w]}</button>`).join('')}<button type="button" class="btn sm" data-abxfin="done" title="Therapy completed — keeps it on the list, stops the reminders">✓ Completed</button><button type="button" class="btn sm" data-abxfin="stop" title="Stopped early (e.g. cultures negative) — keeps it on the list, stops the reminders">⏹ Stopped</button></span></div></div>`; };
+const abxPopHTML = cell => { const its = abxSorted(cell);
   return `<datalist id="abxDL">${ABX_LIST.map(([n, sh]) => `<option value="${esc(n)}">${sh !== n ? esc(sh) : ''}</option>`).join('')}</datalist>
     <div class="abxlist">${(its.length ? its : [null]).map(abxRowHTML).join('')}</div>
     <div class="ed"><button class="btn sm" data-abxadd>+ Add antibiotic</button><span class="muted small">Day 1 is the start date. Pick a stop date, or tap a course length.</span></div>`; };
+// reads one pop-up row back into an item (always in the same key order, so an untouched box compares equal)
+const abxRowItem = row => { const v = q => (row.querySelector(q) || {}).value || '', it = {k:abxCanon(v('[data-abxk]'))}, sv = v('[data-abxs]'), ev = v('[data-abxe]');
+  if(isISO(sv)) it.s = sv; if(isISO(ev) && !(isISO(sv) && ev < sv && !isISO(row.dataset.c))) it.e = ev;
+  let h = []; try{ h = JSON.parse(row.dataset.h || '[]'); }catch(e){} h = abxHist({h});
+  if(h.length && isISO(row.dataset.c) && row.dataset.c !== it.s) it.c = row.dataset.c; if(h.length) it.h = h;
+  if(row.dataset.x === 'done' || row.dataset.x === 'stop'){ it.x = row.dataset.x; const xd = v('[data-abxxd]'); if(isISO(xd)) it.xd = xd; }
+  return it; };
 function wireAbxPop(el){ const list = el.querySelector('.abxlist');
-  const info = row => { const sv = row.querySelector('[data-abxs]').value, ev = row.querySelector('[data-abxe]').value, sp = row.querySelector('.abxinfo'), it = {k:'x', s:sv, e:ev}, d = abxDay(it), t = abxTot(it);
-    sp.textContent = isISO(sv) && isISO(ev) && ev < sv ? '⚠ stop is before start' : d === null ? '' : d < 1 ? `starts ${fmtShort(sv)}` : `day ${d}${t ? ' of ' + t : ' · no stop date'}`; };
+  const info = row => { const it = abxRowItem(row), sp = row.querySelector('.abxinfo'), sv = it.s, ev = (row.querySelector('[data-abxe]') || {}).value || '';
+    if(row.classList.contains('ended')){ const n = abxLen(it); sp.textContent = n ? `${n} day${n === 1 ? '' : 's'}` : ''; return; }
+    const d = abxDay({...it, k:'x'}), t = abxTot({...it, k:'x'});
+    sp.textContent = isISO(abxC(it)) && isISO(ev) && ev < abxC(it) ? '⚠ stop is before start' : d === null ? '' : d < 1 ? `starts ${fmtShort(abxC(it))}` : `day ${d}${t ? ' of ' + t : ' · no stop date'}`;
+    const cb = row.querySelector('[data-abxcnt]'); if(cb){ const h = abxHist(it), c0 = h.length ? (isISO(h[0].c) ? h[0].c : h[0].s) : ''; cb.hidden = !isISO(c0); cb.textContent = it.c ? `Counting from ${fmtShort(it.c)} (whole course) ⇄` : 'Counting from this drug ⇄'; } };
+  const swap = (row, it, where) => { const tmp = document.createElement('div'); tmp.innerHTML = abxRowHTML(it); const nr = tmp.firstElementChild;
+    if(where === 'end'){ row.remove(); list.appendChild(nr); } else if(where === 'active'){ row.remove(); const fe = list.querySelector('.abxrow.ended'); list.insertBefore(nr, fe); } else row.replaceWith(nr);
+    info(nr); return nr; };
+  const apply = row => { const f = row.querySelector('.abxchg'); if(!f) return; const it = abxRowItem(row), nk = abxCanon(f.querySelector('[data-abxnk]').value), w = f.dataset.w;
+    if(!nk){ f.querySelector('[data-abxnk]').focus(); return; } if(nk === it.k){ toast('That’s the same antibiotic'); return; }
+    const nd = isISO(f.querySelector('[data-abxnd]').value) ? f.querySelector('[data-abxnd]').value : state.boardDate, keep = f.querySelector('[data-abxcc]').value === 'co';
+    const prev = {k:it.k, s:it.s || '', xd:nd, w}; if(it.e) prev.e = it.e; if(it.c) prev.c = it.c;
+    const n = {k:nk, s:nd}; if(keep){ if(it.e && it.e >= nd) n.e = it.e; const c = abxC(it); if(isISO(c) && c !== nd) n.c = c; } n.h = [...abxHist(it), prev];
+    const nr = swap(row, n); const foc = nr.querySelector(n.e ? '[data-abxk]' : '[data-abxe]'); if(foc && !isTouch()) foc.focus(); };
   list.querySelectorAll('.abxrow').forEach(info);
-  ['input', 'change'].forEach(ev => list.addEventListener(ev, e => { const r = e.target.closest('.abxrow'); if(r) info(r); }));
-  list.addEventListener('click', e => { const r = e.target.closest('.abxrow'); if(!r) return; const n = e.target.closest('[data-abxn]'), x = e.target.closest('[data-abxdel]');
-    if(n){ e.stopPropagation(); const sI = r.querySelector('[data-abxs]'); if(!isISO(sI.value)) sI.value = state.boardDate; r.querySelector('[data-abxe]').value = addDays(sI.value, +n.dataset.abxn - 1); info(r); }
-    else if(x){ e.stopPropagation(); if(list.querySelectorAll('.abxrow').length > 1) r.remove(); else { r.querySelector('[data-abxk]').value = ''; r.querySelector('[data-abxe]').value = ''; r.querySelector('[data-abxs]').value = state.boardDate; info(r); } } });
-  el.querySelector('[data-abxadd]').addEventListener('click', e => { e.stopPropagation(); const tmp = document.createElement('div'); tmp.innerHTML = abxRowHTML(); const row = tmp.firstElementChild; list.appendChild(row); info(row); row.querySelector('[data-abxk]').focus(); });
-  setTimeout(() => { const f = [...list.querySelectorAll('[data-abxk]')].find(i => !i.value) || list.querySelector('[data-abxk]'); if(f && !isTouch()) f.focus(); }, 30); }
+  ['input', 'change'].forEach(ev => list.addEventListener(ev, e => { const r = e.target.closest('.abxrow'); if(r && !e.target.closest('.abxchg')) info(r); }));
+  list.addEventListener('keydown', e => { if(e.key === 'Enter' && e.target.closest('.abxchg') && e.target.tagName !== 'BUTTON'){ e.preventDefault(); e.stopPropagation(); apply(e.target.closest('.abxrow')); } });
+  list.addEventListener('click', e => { const r = e.target.closest('.abxrow'); if(!r) return; const hit = q => e.target.closest(q), n = hit('[data-abxn]'), x = hit('[data-abxdel]'), ch = hit('[data-abxch]'), fin = hit('[data-abxfin]');
+    if(n){ e.stopPropagation(); const sI = r.querySelector('[data-abxs]'); if(!isISO(sI.value)) sI.value = state.boardDate; r.querySelector('[data-abxe]').value = addDays(abxC(abxRowItem(r)) || sI.value, +n.dataset.abxn - 1); info(r); }
+    else if(x){ e.stopPropagation(); if(list.querySelectorAll('.abxrow').length > 1) r.remove(); else swap(r, null); }
+    else if(ch){ e.stopPropagation(); const it = abxRowItem(r); if(!it.k){ toast('Enter the current antibiotic first'); r.querySelector('[data-abxk]').focus(); return; }
+      const w = ch.dataset.abxch, old = r.querySelector('.abxchg'); if(old) old.remove(); if(old && old.dataset.w === w) return;
+      const d = abxDay(it), f = document.createElement('div'); f.className = 'abxchg'; f.dataset.w = w;
+      f.innerHTML = `<b class="abxar ${w}">${ABX_CH[w]}</b><span class="muted small">${esc(abxShort(it.k))} to</span><input type="text" class="abxk" data-abxnk list="abxDL" placeholder="New antibiotic" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <label><span>on</span><input type="date" data-abxnd value="${state.boardDate}"></label>
+        <select data-abxcc title="Does the day count carry on from the old drug, or start again?"><option value="re"${w === 'esc' ? ' selected' : ''}>Day count restarts at day 1</option><option value="co"${w === 'esc' ? '' : ' selected'}>Day count continues${d !== null && d >= 1 ? ` (day ${d} today)` : ''}</option></select>
+        <button type="button" class="btn sm primary" data-abxapply>Apply</button><button type="button" class="btn sm" data-abxcancel>Cancel</button>`;
+      r.appendChild(f); f.querySelector('[data-abxnk]').focus(); }
+    else if(hit('[data-abxapply]')){ e.stopPropagation(); apply(r); }
+    else if(hit('[data-abxcancel]')){ e.stopPropagation(); r.querySelector('.abxchg').remove(); }
+    else if(hit('[data-abxundo]')){ e.stopPropagation(); const it = abxRowItem(r), h = abxHist(it), l = h.pop(); if(!l) return; const b = {k:l.k}; if(isISO(l.s)) b.s = l.s; if(isISO(l.e)) b.e = l.e; else if(it.c && it.e) b.e = it.e; if(h.length && isISO(l.c) && l.c !== l.s) b.c = l.c; if(h.length) b.h = h; swap(r, b); }
+    else if(hit('[data-abxcnt]')){ e.stopPropagation(); const it = abxRowItem(r), h = abxHist(it), c0 = h.length ? (isISO(h[0].c) ? h[0].c : h[0].s) : ''; r.dataset.c = it.c ? '' : (isISO(c0) ? c0 : ''); info(r); }
+    else if(fin){ e.stopPropagation(); const it = abxRowItem(r); if(!it.k){ toast('Enter the antibiotic first'); r.querySelector('[data-abxk]').focus(); return; }
+      it.x = fin.dataset.abxfin; it.xd = it.x === 'done' && isISO(it.e) && it.e <= state.boardDate ? it.e : state.boardDate; if(isISO(abxC(it)) && it.xd < abxC(it)) it.xd = abxC(it); swap(r, it, 'end'); }
+    else if(hit('[data-abxre]')){ e.stopPropagation(); const it = abxRowItem(r); delete it.x; delete it.xd; swap(r, it, 'active'); } });
+  el.querySelector('[data-abxadd]').addEventListener('click', e => { e.stopPropagation(); const tmp = document.createElement('div'); tmp.innerHTML = abxRowHTML(); const row = tmp.firstElementChild; list.insertBefore(row, list.querySelector('.abxrow.ended')); info(row); row.querySelector('[data-abxk]').focus(); });
+  setTimeout(() => { const f = [...list.querySelectorAll('input[type=text][data-abxk]')].find(i => !i.value) || list.querySelector('input[type=text][data-abxk]'); if(f && !isTouch()) f.focus(); }, 30); }
 function commitAbx(p, r, el){
-  const items = [...el.querySelectorAll('.abxrow')].map(row => { const k = abxCanon(row.querySelector('[data-abxk]').value), sv = row.querySelector('[data-abxs]').value, ev = row.querySelector('[data-abxe]').value;
-    const it = {k}; if(isISO(sv)) it.s = sv; if(isISO(ev) && !(isISO(sv) && ev < sv)) it.e = ev; return it; }).filter(it => it.k);
+  const all = [...el.querySelectorAll('.abxrow')].map(abxRowItem).filter(it => it.k), items = [...all.filter(i => !abxEnded(i)), ...all.filter(abxEnded)];
   if(JSON.stringify(items) !== JSON.stringify(abxItems(r.cells[p.k]))) setCell(p.kind, p.id, p.k, {items, s:'', t:''}); }
 // v469: 👪 Family — the date the family was last updated; nudges after N days (⚙ Settings → Thresholds)
 const famDays = () => Math.max(1, Math.round(+((state.settings || {}).famDays)) || 3);
@@ -4084,8 +4143,8 @@ function cellHTML0(cell, col, kind, id, ri, ci, ro){
     return `<div class="tc t-gtt gtt-${st} ${col.size||''}" ${ro ? '' : 'tabindex="0"'} data-kind="${kind}" data-id="${id}" data-col="${col.k}" data-ri="${ri}" data-ci="${ci}" title="${esc(col.h + ': ' + (its.length ? its.map(i => i.k + (i.dvt ? ' (HEP GTT, from DVT PPx)' : '')).join('; ') : 'no drips'))}"><span class="txt">${esc(txt)}</span></div>`;
   }
   if(col.type === 'abx'){
-    const its = abxItems(cell), na = !its.length && cell.t === 'N/A', sts = its.map(abxSt), st = na ? 'na' : !its.length ? 'none' : sts.includes('over') ? 'over' : sts.includes('last') ? 'last' : 'on';
-    return `<div class="tc t-abx abxc-${st} ${col.size||''}" ${ro ? '' : 'tabindex="0"'} data-kind="${kind}" data-id="${id}" data-col="${col.k}" data-ri="${ri}" data-ci="${ci}" title="${esc(col.h + ': ' + (its.length ? abxSummary(cell) : na ? 'N/A — no antibiotics' : 'none'))}"><span class="txt">${na ? 'N/A' : its.map(i => `<span class="abx-${abxSt(i)}">${esc(abxTxt(i))}</span>`).join(' · ')}</span></div>`;
+    const its = abxSorted(cell), act = its.filter(i => !abxEnded(i)), na = !its.length && cell.t === 'N/A', sts = act.map(abxSt), st = na ? 'na' : !its.length ? 'none' : !act.length ? 'fin' : sts.includes('over') ? 'over' : sts.includes('last') ? 'last' : 'on';
+    return `<div class="tc t-abx abxc-${st} ${col.size||''}" ${ro ? '' : 'tabindex="0"'} data-kind="${kind}" data-id="${id}" data-col="${col.k}" data-ri="${ri}" data-ci="${ci}" title="${esc(col.h + ': ' + (its.length ? abxSummary(cell) : na ? 'N/A — no antibiotics' : 'none'))}"><span class="txt">${na ? 'N/A' : its.map(i => `<span class="abx-${abxSt(i)}">${esc(abxTxt(i, !act.length))}</span>`).join(' · ')}</span></div>`;
   }
   if(col.type === 'cons'){
     const its = consSorted(cell), act = its.filter(i => !i.off), off = its.filter(i => i.off), na = !its.length && cell.t === 'N/A', st = na ? 'na' : !its.length ? 'none' : 'on';
@@ -6957,7 +7016,7 @@ function validationFindings(){
   const out = {R:[], X:[], npo:[], proc:[], held:[], todo:[], ldt:[], consw:[], abx:[], fam:[]};
   state.patients.forEach(p => {   // v469
     if(COLMAP.cons && !colHidden('cons')) consWaiting(p).forEach(it => out.consw.push({p, col:'cons', what:consShort(it.k), note:consWaitTxt(it)}));
-    if(COLMAP.abx && !colHidden('abx')) abxFlagged(p).forEach(it => out.abx.push({p, col:'abx', what:abxTxt(it), note:abxWhy(it)}));
+    if(COLMAP.abx && !colHidden('abx')) abxFlagged(p).forEach(it => out.abx.push({p, col:'abx', what:abxTxt(it), note:abxWhy(it) + (abxSt(it) === 'over' ? ' — mark ✓ Completed or extend' : '')}));
     const fd = famDue(p); if(fd) out.fam.push({p, col:'fam', what:'Family', note:fd}); });
   state.patients.forEach(p => ldtActive(p.cells.avatar).filter(ldtOld).forEach(it => out.ldt.push({p, col:'avatar', what:ldtLabel(it), note:`day ${ldtAge(it)} (placed ${fmtShort(it.d)})`})));
   liveTodos().filter(t => t.pid && !t.done && todoState(t) === 'over').sort(byDue).forEach(t => out.todo.push({p:todoPatient(t), col:'', what:t.text, note:`due ${hhmmOf(t.due)}`}));
@@ -10852,6 +10911,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:470, d:'2026-12-27', items:['💊 <b>Antibiotic chain</b>: in the Abx pop-up each antibiotic now has <b>↑ Escalate</b>, <b>↓ De-escalate</b> and <b>→ Switch</b>. Pick the new drug and the date, and the old one stays linked to it — the board shows e.g. <b>Zosyn ↑ Mero d2/7</b>, and the pop-up shows the whole chain with dates.','When you change a drug you choose whether the <b>day count restarts at day 1</b> (the default when escalating) or <b>continues</b> from the original start (the default when de-escalating or switching). You can flip it afterwards with the “Counting from…” button, and ↩ Undo change puts the old drug back.','<b>✓ Completed</b> and <b>⏹ Stopped</b>: mark an antibiotic as finished. It stays on the list in grey (e.g. ✓ Azithro) with its last day, drops out of the last-day / past-stop / no-stop reminders, and can be reopened. A past-stop-date reminder now clears by marking the course completed.','The chain and finished antibiotics also appear in the hover text, Rounds, the block handoff sheet and the CSV export.']},
   {v:469, d:'2026-12-26', items:['📞 <b>Consult status</b>: each consult has a status button — tap through <b>Called</b> (stamps the time) → <b>Seen</b> → <b>Recs in</b>. A consult that’s been called but not seen shows 📞 in orange on the board, and is listed in Validation with how long it’s been. Entering a last-note date on or after the call marks it Seen.','💊 New <b>Abx</b> column (Standing, after DVT PPx): pick the antibiotic, start date and stop date (or tap 3d / 5d / 7d / 10d / 14d) and the board shows the day count — e.g. <b>CTX d3/5</b>. Orange on the last day, red past the stop date, and “d2/?” with a dashed line when there’s no stop date. All three are listed in Validation.','👪 New <b>Family</b> column (Standing, after OT): the date the family was last updated. Turns orange — and shows in Validation — after <b>3 days</b> (change it in ⚙ Settings → Thresholds), or says “Due” if nothing’s recorded by then. N/A if there’s no one to update.','🌇 <b>Before you leave</b>: ✓ Wrap up now opens with a checklist — lab orders for tomorrow, handoffs not updated, admissions still to staff, consults not seen, antibiotics to review, to-dos still open and to-dos due after you leave. Tap a bed to jump to it. It pops up on its own <b>30 minutes before your shift ends</b> (4:00 PM on short call, 7:00 PM on long call), once a day, only if something is open. It carries the backup button, so it replaces the separate end-of-shift backup reminder on day boards.','📄 <b>Block handoff sheet</b> (in ✓ Wrap up, ⚙ Settings → Data, or Ctrl+K “handoff sheet”): one summary per patient for the senior taking over — problems, EDD, dispo and barriers, consults, antibiotics, lines, procedures, PT/OT/SW, family, open to-dos. Edit it, then copy or print. It’s highlighted on the last day of a block.','📚 <b>No IPT</b> switch: tap a Tuesday on the shift strip and tick “No IPT this Tuesday”, or tap “No IPT today” in the Rounds banner. That day goes back to the normal schedule (PM at noon, usual pop-ups).','Abx and Family also appear in Rounds → At a glance. Neither counts toward a patient’s open boxes.','Fix: in the Consults pop-up, the first click on Done, a date or Signed off could be lost while the service list was open. It now registers the first time.']},
   {v:468, d:'2026-12-25', items:['🔒 Safeguard: the four <b>Tisch “(from 1/25)”</b> boards only appear for dates <b>on or after Mon Jan 25, 2027</b>. Before then they aren’t offered when you set a Jeopardy / covering day or a singular shift, and any earlier date set to one falls back to the current Tisch Wards (Night).']},
   {v:467, d:'2026-12-25', items:['🌆 <b>Tisch from 1/25</b> (for Jeopardy): four new boards to pick when you’re called in (Jeopardy → tap the date → Covering a shift…): <b>Swing Resident</b> (1–10 PM), <b>Night Captain</b>, <b>Float Resident</b> and <b>Sunday Resident Admitter</b>.','Swing: the Overview tracks your caps — own (5), the swing intern you staff (5, 3 by 5 PM) and total (10, 5 by 5 PM) — plus how many are signed out, with a reminder at 9:40 PM to sign each one out to the covering intern.','Night Captain: admissions + Hotspots, and a <b>hand-out</b> panel showing which floor interns have had their 1 tonight and who’s next up. Float Resident: admissions plus an <b>HCC12</b> cross-cover list where only Handoff counts. Sunday Admitter: admissions only.']},
