@@ -926,7 +926,7 @@ body.touch:not(.kbd) .tc:focus{outline:none}
   #rounds .rs-list{display:flex;flex-direction:row;overflow-x:auto;overflow-y:hidden;gap:6px;padding:6px 8px;flex:none;scrollbar-width:none}
   #rounds .rs-pi{display:flex;width:auto;flex:none;gap:5px;padding:8px 12px;border:1px solid var(--line);margin:0}
   #rounds .rs-pi.on{box-shadow:inset 0 -3px 0 var(--accent)}
-  #rounds .rs-pi .rs-one,#rounds .rs-pi .rs-int,#rounds .rs-grp,#rounds .rs-key{display:none}
+  #rounds .rs-pi .rs-l2,#rounds .rs-pi .rs-one,#rounds .rs-pi .rs-int,#rounds .rs-grp,#rounds .rs-key{display:none}
   #rounds .rs-hd2{height:auto;flex-wrap:wrap;padding:10px 12px;gap:8px 12px}
   #rounds .rs-bigbed{font-size:26px}
   #rounds .rs-body{padding:10px !important}
@@ -1299,6 +1299,7 @@ body.touch .rchip{padding:8px 12px;font-size:14px}
 .rseenbtn.rpcbtn.on{background:#34A853;border-color:#34A853;color:#fff}
 .rs-one{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rs-pi.dsc .rs-one{opacity:.7}
+.rs-l2{grid-column:1/-1;display:flex;align-items:baseline;gap:8px;min-width:0}.rs-l2 .rs-one{flex:1 1 auto;min-width:0}.rs-l2 .rs-int{flex:none;max-width:118px}
 .rs-dots{display:flex;gap:3px}.rs-d{width:9px;height:9px;border-radius:50%;display:inline-block}
 .rs-d.pc{background:#34A853}.rs-d.fl{background:#ea4335}
 .stfask{background:#FEEFE3;border-color:#F29900;color:#7a4300}.stfcard{border-color:#F29900}
@@ -2260,7 +2261,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '471';
+const APP_VERSION = '472';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -6270,7 +6271,7 @@ function renderRoundsSplit(){
     <div class="rs-list">${(() => { rounds.num = new Map(roundsList(true).map((q, n) => [q.id, n + 1])); return ''; })()}${list.map((q, j) => `${ord === 'intern' && (j === 0 || list[j-1].intern !== q.intern) ? `<div class="rs-grp">${esc(q.intern || 'Unassigned')} · ${list.filter(x => x.intern === q.intern).length}</div>` : ''}${ord === 'acuity' && (j === 0 || acuOf(list[j-1]) !== acuOf(q)) ? `<div class="rs-grp">${acuOf(q) ? ACU[acuOf(q)].ic + ' ' + acuOf(q) : 'Not tagged'} · ${list.filter(x => acuOf(x) === acuOf(q)).length}</div>` : ''}
       <button type="button" class="rs-pi ${q.id === rounds.id ? 'on' : ''} ${rdSeen(q) ? 'dsc' : ''} ${acuCls(q)}" data-rgo="${q.id}" ${acuOf(q) ? `title="${acuOf(q)}"` : ''}><i class="rs-num">${rounds.num.get(q.id) || ''}</i><span class="rs-bed">${esc(q.bed || '—')}${rdSeen(q) ? ' <i class="rs-ck" title="Discussed">💬</i>' : ''}${stfNeed(q) ? ' <i class="rs-stf" title="Needs formal staffing with the attending">⚑ staff</i>' : stfDone(q) && stfEligible(q) ? ' <i class="rs-stf ok" title="Staffed">✓ staffed</i>' : ''}</span>
         <span class="rs-dots">${isPc(q) ? '<i class="rs-d pc" title="Pre-charted"></i>' : ''}${rsFlagged(q) ? '<i class="rs-d fl" title="Flagged"></i>' : ''}</span><span class="rs-hd">${rLeftBadge(q)}</span>
-        <span class="rs-one">${esc(q.problem || '')}</span><span class="rs-int">${hospDay(q) !== null ? 'HD' + hospDay(q) + ' · ' : ''}${esc(q.intern || '')}</span></button>`).join('')}</div>
+        <span class="rs-l2"><span class="rs-one">${esc(q.problem || '')}</span><span class="rs-int">${hospDay(q) !== null ? 'HD' + hospDay(q) + ' · ' : ''}${esc(q.intern || '')}</span></span></button>`).join('')}</div>
     <div class="rs-key"><i class="rs-d pc"></i> pre-charted &nbsp;<i class="rs-d fl"></i> flag &nbsp;💬 discussed</div></aside>`;
   if(!list.length){ body.innerHTML = `<div class="rs">${rail}<section class="rs-main"><div class="rempty">No patients in this view.</div><div class="rs-foot"><span style="flex:1"></span><button class="btn" data-r="close">✕ Close</button></div></section></div>`; return; }
   const p = list[i], fl = flagsFor(p), n = hospDay(p), cm = p.comments || {};
@@ -10926,6 +10927,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:472, d:'2026-12-27', items:['Fix: in the Rounds patient list, a long bed label or intern name could push “HD · intern” up against (or over) the problems on the second line. There is now always a gap, and the problems shorten with “…” instead.']},
   {v:471, d:'2026-12-27', items:['💊 <b>Link an antibiotic to problems</b>: each antibiotic in the Abx pop-up now has a <b>Treating</b> line with the patient’s problems — tap one or several (e.g. ceftriaxone for both cellulitis and UTI). Tap again to unlink.','The link shows in <b>Rounds → At a glance</b> (one pill per antibiotic with what it’s treating), in the hover text on the board, and in the block handoff sheet and CSV — e.g. “Ceftriaxone for LLE cellulitis + UTI — day 3 of 5”.','Links follow the drug through ↑ Escalate / ↓ De-escalate / → Switch, and stay on completed or stopped antibiotics. If a linked problem is later removed from the problem list it stays on the antibiotic, struck through, until you unlink it.']},
   {v:470, d:'2026-12-27', items:['💊 <b>Antibiotic chain</b>: in the Abx pop-up each antibiotic now has <b>↑ Escalate</b>, <b>↓ De-escalate</b> and <b>→ Switch</b>. Pick the new drug and the date, and the old one stays linked to it — the board shows e.g. <b>Zosyn ↑ Mero d2/7</b>, and the pop-up shows the whole chain with dates.','When you change a drug you choose whether the <b>day count restarts at day 1</b> (the default when escalating) or <b>continues</b> from the original start (the default when de-escalating or switching). You can flip it afterwards with the “Counting from…” button, and ↩ Undo change puts the old drug back.','<b>✓ Completed</b> and <b>⏹ Stopped</b>: mark an antibiotic as finished. It stays on the list in grey (e.g. ✓ Azithro) with its last day, drops out of the last-day / past-stop / no-stop reminders, and can be reopened. A past-stop-date reminder now clears by marking the course completed.','The chain and finished antibiotics also appear in the hover text, Rounds, the block handoff sheet and the CSV export.']},
   {v:469, d:'2026-12-26', items:['📞 <b>Consult status</b>: each consult has a status button — tap through <b>Called</b> (stamps the time) → <b>Seen</b> → <b>Recs in</b>. A consult that’s been called but not seen shows 📞 in orange on the board, and is listed in Validation with how long it’s been. Entering a last-note date on or after the call marks it Seen.','💊 New <b>Abx</b> column (Standing, after DVT PPx): pick the antibiotic, start date and stop date (or tap 3d / 5d / 7d / 10d / 14d) and the board shows the day count — e.g. <b>CTX d3/5</b>. Orange on the last day, red past the stop date, and “d2/?” with a dashed line when there’s no stop date. All three are listed in Validation.','👪 New <b>Family</b> column (Standing, after OT): the date the family was last updated. Turns orange — and shows in Validation — after <b>3 days</b> (change it in ⚙ Settings → Thresholds), or says “Due” if nothing’s recorded by then. N/A if there’s no one to update.','🌇 <b>Before you leave</b>: ✓ Wrap up now opens with a checklist — lab orders for tomorrow, handoffs not updated, admissions still to staff, consults not seen, antibiotics to review, to-dos still open and to-dos due after you leave. Tap a bed to jump to it. It pops up on its own <b>30 minutes before your shift ends</b> (4:00 PM on short call, 7:00 PM on long call), once a day, only if something is open. It carries the backup button, so it replaces the separate end-of-shift backup reminder on day boards.','📄 <b>Block handoff sheet</b> (in ✓ Wrap up, ⚙ Settings → Data, or Ctrl+K “handoff sheet”): one summary per patient for the senior taking over — problems, EDD, dispo and barriers, consults, antibiotics, lines, procedures, PT/OT/SW, family, open to-dos. Edit it, then copy or print. It’s highlighted on the last day of a block.','📚 <b>No IPT</b> switch: tap a Tuesday on the shift strip and tick “No IPT this Tuesday”, or tap “No IPT today” in the Rounds banner. That day goes back to the normal schedule (PM at noon, usual pop-ups).','Abx and Family also appear in Rounds → At a glance. Neither counts toward a patient’s open boxes.','Fix: in the Consults pop-up, the first click on Done, a date or Signed off could be lost while the service list was open. It now registers the first time.']},
