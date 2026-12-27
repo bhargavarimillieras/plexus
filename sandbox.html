@@ -2262,7 +2262,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '473';
+const APP_VERSION = '474';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -4429,7 +4429,7 @@ function workloadCard(){
   const rows = workloadRows(); if(!rows.length) return '';
   const max = Math.max(...rows.map(r => r.cap || r.n), 1), anyCap = rows.some(r => r.cap);
   return `<div class="card">
-    <div class="cardhead"><h5>${watchOn() ? 'Teams' : 'Interns'}</h5>${(() => { try{ return internSwapOn() ? `<a href="#" data-ihgo class="lnk small ihlnk" title="New interns this week — move each list to the intern taking it over">🔁 Hand over lists</a>` : ''; }catch(e){ return ''; } })()}${anyCap || watchOn() ? '' : `<a href="#" data-go="settings" class="lnk small">Set intern caps</a>`}</div>
+    <div class="cardhead"><h5>${watchOn() ? 'Teams' : 'Interns'}</h5>${(() => { try{ return internSwapOn() ? `<button type="button" data-ihgo class="btn sm ihlnk" title="New interns this week — move each list to the intern taking it over">🔁 Hand over lists</button>` : ''; }catch(e){ return ''; } })()}${anyCap || watchOn() ? '' : `<a href="#" data-go="settings" class="lnk small">Set intern caps</a>`}</div>
     ${rows.map(r => `<div class="wlrow ${ui.intern === r.name && r.name ? 'sel' : ''}" data-wl="${esc(r.name)}" title="${r.name ? `Show only ${esc(r.name)}'s patients (click again to show all)` : 'Patients with no intern assigned'}">
       <div class="wlname"><span>${esc(r.name || 'Unassigned')}</span>${r.next ? (r.viaDc ? `<i class="wlnext" title="Everyone is at cap — ${esc(r.name)} has ${r.dc} discharge${r.dc > 1 ? 's' : ''} expected today, so their spot opens first">NEXT UP · DC today</i>` : '<i class="wlnext" title="Fewest new admits and under cap">NEXT UP</i>') : ''}</div>
       <div class="wlnum ${r.full ? 'full' : ''}">${r.n}${r.cap ? `<span class="muted" style="font-weight:600">/${r.cap}</span>` : ''}</div>
@@ -10685,10 +10685,14 @@ function internSwapDay(){ try{ const r = ROTS[activeType]; if(!r || r.jeop || !r
   return new Date(d + 'T12:00:00').getDay() === 1 && d > ds[0] ? d : ''; }catch(e){ return ''; } }
 const internSwapLast = () => { try{ const r = ROTS[activeType], ds = Object.keys(r.days).filter(d => r.days[d] && r.days[d].k !== 'off').sort(); return ds[ds.length - 1] || ''; }catch(e){ return ''; } };
 function internSwapOn(){ const d = internSwapDay(); if(!d || !state || state.boardDate < d || state.boardDate > internSwapLast() || !ihList().length) return false;
-  try{ const v = localStorage.getItem(INTSWAP_KEY) || ''; return v !== `${activeType}|${d}|done`; }catch(e){ return true; } }
+  try{ const v = localStorage.getItem(INTSWAP_KEY) || ''; if(v === `${activeType}|${d}|done`) return false; const nw = internSwapNew(); return !ihList().every(n => nw.includes(n)); }catch(e){ return true; } }
+// v474: names that came in through a handover this block — the button goes away once everyone on the Intern list is one of them
+const INTSWAP_NEW_KEY = `${KEY_PREFIX}.internSwapNew`;
+function internSwapNew(){ try{ const o = JSON.parse(localStorage.getItem(INTSWAP_NEW_KEY) || 'null'); return o && o.tag === `${activeType}|${internSwapDay()}` && Array.isArray(o.names) ? o.names : []; }catch(e){ return []; } }
+function internSwapAdd(names){ try{ localStorage.setItem(INTSWAP_NEW_KEY, JSON.stringify({tag:`${activeType}|${internSwapDay()}`, names:[...new Set([...internSwapNew(), ...names])]})); }catch(e){} }
 const internSwapMark = v => { try{ localStorage.setItem(INTSWAP_KEY, `${activeType}|${internSwapDay() || state.boardDate}|${v}`); }catch(e){} };
-function internSwapBanner(){ if(!internSwapOn()) return ''; const today = state.boardDate === internSwapDay();
-  return `<div class="eddask ihask"><span>👋 <b>New interns ${today ? 'start today' : 'started Monday'}</b> — move each list to the intern taking it over.</span><span class="ihbtns"><button type="button" class="btn sm primary" data-ihgo>🔁 Hand over lists</button><button type="button" class="btn sm" data-ihlater title="Hide this reminder for the rest of the block">Not needed</button></span></div>`; }
+function internSwapBanner(){ if(!internSwapOn()) return ''; const today = state.boardDate === internSwapDay(), nw = internSwapNew(), left = ihList().filter(n => !nw.includes(n));
+  return `<div class="eddask ihask"><span>👋 <b>New interns ${today ? 'start today' : 'started Monday'}</b> — ${nw.length && left.length ? `still to hand over: <b>${left.map(esc).join(', ')}</b>.` : 'when you know who’s taking which list, move each one to the new intern.'}</span><span class="ihbtns"><button type="button" class="btn sm primary" data-ihgo>🔁 Hand over lists</button><button type="button" class="btn sm" data-ihlater title="Hide this button for the rest of the block (it stays in ⚙ Settings → Team)">Hide</button></span></div>`; }
 function internRename(map){ const S = state.settings, to = n => (n && Object.prototype.hasOwnProperty.call(map, n)) ? map[n] : n;
   [...state.patients, ...state.admits].forEach(x => { if(x.intern) x.intern = to(x.intern); if(x.fcp) x.fcp = to(x.fcp); });
   const skip = new Set([ME, ...(S.residents || [])]);
@@ -10708,19 +10712,12 @@ function internHandover(){ const L = ihList(); if(!L.length){ toast('No interns 
     <p class="small" id="ihNote" style="margin:10px 0 0"></p>`,
     [['Cancel'], ['Hand over', 'primary', () => { const map = read(), ks = Object.keys(map); if(!ks.length){ const f = document.querySelector('.modal [data-ihn]'); if(f) f.focus(); return false; }
       const sum = ks.map(o => `${o} → ${map[o]} (${cnt(o)})`).join(', ');
-      mutate(() => internRename(map), {label:'Intern handover', cat:'settings'}); internSwapMark('done'); try{ renderAll(); }catch(e){}
+      mutate(() => internRename(map), {label:'Intern handover', cat:'settings'}); internSwapAdd(Object.values(map)); try{ renderAll(); }catch(e){}
       setTimeout(() => toast(`🔁 Handed over: ${sum} · Ctrl/⌘+Z to undo`), 60); }]],
     m => { m.querySelectorAll('[data-ihn]').forEach(i => { i.addEventListener('input', note); i.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); const all = [...m.querySelectorAll('[data-ihn]')], nx = all[all.indexOf(i) + 1]; if(nx) nx.focus(); else m.querySelector('.actions .primary').focus(); } }); });
       note(); const f = m.querySelector('[data-ihn]'); if(f && !isTouch()) setTimeout(() => f.focus(), 30); }); }
 document.addEventListener('click', e => { if(!state || !e.target.closest) return; const g = e.target.closest('[data-ihgo]'), l = e.target.closest('[data-ihlater]'); if(!g && !l) return; e.preventDefault();
   if(g) internHandover(); else { internSwapMark('done'); try{ renderAll(); }catch(err){} toast('Hidden — it’s still under ⚙ Settings → Team, or type “interns” in the command bar'); } });
-// asks once, the first time the board is on that Monday (including pre-charting the night before)
-function internSwapNudge(){ if(!state || modalEl || launching || tabLocked || document.hidden || pop) return; if(state.boardDate !== internSwapDay() || !internSwapOn()) return;
-  try{ const v = localStorage.getItem(INTSWAP_KEY) || '', tag = `${activeType}|${state.boardDate}|asked`; if(v === tag) return; localStorage.setItem(INTSWAP_KEY, tag); }catch(e){}
-  modal(`<h3>👋 New interns start ${state.boardDate === todayISO() ? 'today' : fmtShort(state.boardDate)}</h3><p style="margin:0">It’s the last Monday of this block. Hand each intern’s list over to the intern who’s taking it?</p><p class="muted small" style="margin:8px 0 0">You can also do it later from the banner on Overview, the Interns card, or ⚙ Settings → Team.</p>`,
-    [['Later'], ['🔁 Hand over lists', 'primary', () => { setTimeout(internHandover, 0); }]]); }
-setInterval(() => { try{ internSwapNudge(); }catch(e){} }, 60e3); setTimeout(() => { try{ internSwapNudge(); }catch(e){} }, 6000);
-document.addEventListener('visibilitychange', () => { if(!document.hidden) setTimeout(() => { try{ internSwapNudge(); }catch(e){} }, 4000); });
 /* v469: 📄 Block handoff sheet — one summary per patient for the senior taking over the list. Built from the board; nothing leaves the device until you copy or print it. */
 function bhPatient(p, opt){ const c = p.cells, has = k => COLMAP[k] && !colHidden(k), T = k => has(k) && c[k] ? String(c[k].t || '').trim() : '', L = [], add = (lab, v) => { if(v) L.push(`  ${lab}: ${v}`); };
   const hd = hospDay(p), acu = acuOf(p);
@@ -10974,7 +10971,8 @@ function rotExport(){
 }
 
 const CHANGELOG = [
-  {v:473, d:'2026-12-27', items:['🔁 <b>Intern handover</b>: one screen to move each intern’s list to the new intern taking it over. Type the new name next to each outgoing intern and press Hand over — their patients, incoming admissions and cap move across, the new name takes the old one’s place in the Intern list, and it’s a single Undo.','It’s offered on the <b>last Monday of the block</b> (when the new interns start): a one-time prompt when the board is on that day, a banner on Overview and a link on the Interns card through the end of the block.','Any other time: ⚙ Settings → Team → “Hand over to new interns…”, or type <b>interns</b> in the command bar (Ctrl/⌘+K).']},
+  {v:474, d:'2026-12-27', items:['🔁 Intern handover: <b>no pop-up prompt any more</b>. From the last Monday of the block there is a <b>Hand over lists</b> button at the top of Overview and on the Interns card beside the Census, and it stays there until you use it.','You can hand over <b>one list now and another later</b> — the button stays, and the banner names who is still to hand over, until every intern on the list is a new one (or you tap Hide).']},
+  {v:473, d:'2026-12-27', items:['🔁 <b>Intern handover</b>: one screen to move each intern’s list to the new intern taking it over. Type the new name next to each outgoing intern and press Hand over — their patients, incoming admissions and cap move across, the new name takes the old one’s place in the Intern list, and it’s a single Undo.','It’s offered on the <b>last Monday of the block</b> (when the new interns start): a banner on Overview and a button on the Interns card through the end of the block.','Any other time: ⚙ Settings → Team → “Hand over to new interns…”, or type <b>interns</b> in the command bar (Ctrl/⌘+K).']},
   {v:472, d:'2026-12-27', items:['Fix: in the Rounds patient list, a long bed label or intern name could push “HD · intern” up against (or over) the problems on the second line. There is now always a gap, and the problems shorten with “…” instead.']},
   {v:471, d:'2026-12-27', items:['💊 <b>Link an antibiotic to problems</b>: each antibiotic in the Abx pop-up now has a <b>Treating</b> line with the patient’s problems — tap one or several (e.g. ceftriaxone for both cellulitis and UTI). Tap again to unlink.','The link shows in <b>Rounds → At a glance</b> (one pill per antibiotic with what it’s treating), in the hover text on the board, and in the block handoff sheet and CSV — e.g. “Ceftriaxone for LLE cellulitis + UTI — day 3 of 5”.','Links follow the drug through ↑ Escalate / ↓ De-escalate / → Switch, and stay on completed or stopped antibiotics. If a linked problem is later removed from the problem list it stays on the antibiotic, struck through, until you unlink it.']},
   {v:470, d:'2026-12-27', items:['💊 <b>Antibiotic chain</b>: in the Abx pop-up each antibiotic now has <b>↑ Escalate</b>, <b>↓ De-escalate</b> and <b>→ Switch</b>. Pick the new drug and the date, and the old one stays linked to it — the board shows e.g. <b>Zosyn ↑ Mero d2/7</b>, and the pop-up shows the whole chain with dates.','When you change a drug you choose whether the <b>day count restarts at day 1</b> (the default when escalating) or <b>continues</b> from the original start (the default when de-escalating or switching). You can flip it afterwards with the “Counting from…” button, and ↩ Undo change puts the old drug back.','<b>✓ Completed</b> and <b>⏹ Stopped</b>: mark an antibiotic as finished. It stays on the list in grey (e.g. ✓ Azithro) with its last day, drops out of the last-day / past-stop / no-stop reminders, and can be reopened. A past-stop-date reminder now clears by marking the course completed.','The chain and finished antibiotics also appear in the hover text, Rounds, the block handoff sheet and the CSV export.']},
