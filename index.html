@@ -1104,15 +1104,30 @@ body.touch .gttsearch input{font-size:16px;padding:9px 11px}
 .ppi{display:flex;align-items:center;gap:8px;padding:3px 0;font-size:13px}.ppi .ppt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ppi .btn{padding:1px 7px}
 body.touch .ldtunk{font-size:13px}
 .gttrow[hidden],.ldtgrp[hidden],.ldtrow[hidden],.consrow[hidden]{display:none}
-.pop:has(.consfol){width:min(440px,94vw)!important;max-width:94vw}
+.pop:has(.consfol){width:min(540px,94vw)!important;max-width:94vw}
 .consfol{border:1px solid var(--line);border-radius:8px;margin-bottom:8px;overflow:hidden}
-.consrow{display:grid;grid-template-columns:minmax(92px,1fr) auto auto;align-items:center;gap:6px;padding:4px 8px;border-top:1px solid var(--line);font-size:12.5px;background:var(--info-bg)}
+.consrow{display:grid;grid-template-columns:minmax(64px,1fr) auto auto auto;align-items:center;gap:6px;padding:4px 8px;border-top:1px solid var(--line);font-size:12.5px;background:var(--info-bg)}
 .consrow:first-child{border-top:0}.consempty{padding:8px 10px}
 .consrow.off{background:color-mix(in srgb,var(--line) 35%,transparent)}.consrow.off .consname b{text-decoration:line-through;opacity:.65}
 .consname{display:flex;align-items:center;gap:6px;cursor:pointer;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .consnote{display:flex;align-items:center;gap:4px;font-size:10.5px;color:var(--muted);white-space:nowrap}.consnote input{font-size:12px;padding:1px 3px;width:118px}
 .consoff{border:1px solid var(--line2);background:var(--panel);border-radius:12px;padding:2px 8px;font-size:11px;font-weight:600;cursor:pointer;color:var(--muted);white-space:nowrap}
 .consoff.on{background:#E6F4EA;border-color:#34A853;color:#137333}
+.consst{border:1px dashed var(--line2);background:var(--panel);border-radius:12px;padding:2px 8px;font-size:11px;font-weight:600;cursor:pointer;color:var(--muted);white-space:nowrap}
+.consst.called{border:1px solid #F29900;background:#FEEFE3;color:#B06000}.consst.seen{border:1px solid #4285F4;background:#E8F0FE;color:#1967D2}.consst.recs{border:1px solid #34A853;background:#E6F4EA;color:#137333}
+body.touch .consst{padding:6px 10px;font-size:12.5px}
+.cons-wait{background:#FEEFE3;color:#B06000;border-radius:4px;padding:0 3px}.conspill.wait{background:#FEEFE3;color:#8a4b00}.conspill .cst{font-weight:700}
+.tc.t-abx{justify-content:flex-start;font-weight:600}.tc.abxc-on,.tc.abxc-last,.tc.abxc-over{background:var(--panel);color:var(--ink);box-shadow:inset 3px 0 0 #7B1FA2}
+.abx-last{background:#FFE8C7;color:#8a4b00;border-radius:4px;padding:0 3px}.abx-over{background:#FCE8E6;color:#B3261E;border-radius:4px;padding:0 3px}.abx-nostop{border-bottom:1.5px dashed #B06000}.abx-future{opacity:.7}
+.pop.abxpop{width:auto;min-width:520px;max-width:96vw}.abxrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--line)}.abxrow:first-child{border-top:0}
+.abxrow .abxk{width:150px;font-weight:600}.abxrow label{display:flex;align-items:center;gap:4px;font-size:11.5px;color:var(--muted)}.abxrow input[type=date]{width:128px}.abxq{display:inline-flex;gap:3px}.abxq .btn{padding:2px 6px;font-size:11px}.abxinfo{min-width:86px}
+.tc.fam-old{background:#FFE8C7;color:#8a4b00;font-weight:600}
+.wulist{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0 2px}.wuh{font-weight:800;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.wucnt{background:#FEEFE3;color:#B06000;border-radius:10px;padding:0 8px;font-size:12px;font-weight:800}.wucnt.ok{background:#E6F4EA;color:#137333}
+.wurow{display:grid;grid-template-columns:22px 1fr;column-gap:6px;row-gap:4px;padding:5px 0;border-top:1px solid var(--line);align-items:center}.wurow.wok{color:var(--muted)}.wurow.wok .wuic{color:#34A853;font-weight:800}
+.wul{font-weight:600}.wurow.wok .wul{font-weight:500}.wul b{background:#FEEFE3;color:#B06000;border-radius:9px;padding:0 7px;font-size:12px;margin-left:4px}.wuchips{grid-column:2;display:flex;flex-wrap:wrap;gap:5px}
+.sdipt.off{color:var(--muted);text-decoration:line-through;font-weight:600}.rs-ipt .linkbtn{margin-left:8px;font-size:11.5px}
+@media (prefers-color-scheme: dark){ .consst.called,.cons-wait,.conspill.wait,.abx-last,.tc.fam-old,.wucnt,.wul b{background:#3a2a10;color:#ffcf8a;border-color:#8a5a1c} .consst.seen{background:#17284a;color:#9cc0ff;border-color:#2f5aa8} .consst.recs,.wucnt.ok{background:#173d24;color:#9be3b0;border-color:#2f7a48} .abx-over{background:#4a1c18;color:#ffb4ab} .abx-nostop{border-bottom-color:#ffcf8a} }
 .conschips{display:flex;flex-wrap:wrap;gap:5px;max-height:170px;overflow:auto}
 /* v398: the service picker is a searchable dropdown list (was a grid of chips) */
 .consdd{position:relative;margin-bottom:8px}.consdd .gttsearch{margin-bottom:0}
@@ -1283,6 +1298,7 @@ body.touch .rchip{padding:8px 12px;font-size:14px}
 .stfask{background:#FEEFE3;border-color:#F29900;color:#7a4300}.stfcard{border-color:#F29900}
 u.akl{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:2px;text-decoration-color:#1a73e8}
 .akb{position:fixed;z-index:100000;background:#1a73e8;color:#fff;font:800 10px/14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;border-radius:4px;padding:0 4px;pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.t25ms{display:flex;gap:10px;flex-wrap:wrap}.t25m{flex:1;min-width:150px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}.t25m span{font-size:12px;color:var(--muted);font-weight:600}.t25m b{font-size:22px}.t25m b small{font-size:13px;color:var(--muted)}.t25m i{font-style:normal;font-size:11.5px;color:var(--muted)}.t25m i b{font-size:inherit;color:var(--ink)}.t25m.at{border-color:#F29900}.t25m.over{border-color:#ea4335;background:rgba(234,67,53,.08)}
 .tnroster{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}.tnroster h5{margin:0 0 4px;font-size:14px}.tnteam{display:inline-block;vertical-align:top;width:calc(50% - 10px);margin-right:10px}.tnteam input,.tnteam textarea{width:100%;box-sizing:border-box}
 .rstfbtn.need{background:#FEEFE3;border-color:#F29900;color:#B06000}.rstfbtn.done{background:#E6F4EA;border-color:#34A853;color:#137333}
 .rs-stf{font-style:normal;font-size:10.5px;font-weight:800;color:#B06000;background:#FEEFE3;border-radius:8px;padding:0 5px;margin-left:3px}.rs-stf.ok{color:#137333;background:#E6F4EA}
@@ -1549,6 +1565,7 @@ body.privon .app,body.privon #cmdbar,body.privon .toast{visibility:hidden}
   #printSheet .pwarn{color:#000;text-decoration:underline}
   #printSheet .ppri{font-weight:900;margin-right:2pt}
   #printSheet .pmut{font-weight:400;font-size:9pt}
+  #printSheet .pbh{white-space:pre-wrap;border:.75pt solid #888;border-radius:3pt;padding:4pt 7pt;margin:0 0 5pt;break-inside:avoid;font-size:9pt;line-height:1.35}
 }
 .bedbox{position:relative;display:flex;align-items:center;height:100%;padding:0 4px 0 8px;font-weight:600}
 .bedtxt{flex:1;overflow:hidden;text-overflow:clip;white-space:nowrap}
@@ -2237,7 +2254,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '466';
+const APP_VERSION = '469';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -2258,6 +2275,11 @@ const SHIFT_TYPES = [
   ['night-med-tisch',    'tisch',    'Tisch Wards (Night)',       'night'],
   ['day-icu',            'tisch',    'Tisch ICU (Day)',           'day', {nocap:true}],
   ['ti-icu-night',       'tisch',    'Tisch ICU (Night)',         'night', {nocap:true}],
+  // v467: Tisch from Mon 1/25 (swing shift + new night structure) — resident roles, mainly for Jeopardy coverage
+  ['ti-swing25',         'tisch',    'Tisch Swing Resident (from 1/25)',   'admit', {t25:'swing', hours:['13:00', '22:00'], nocap:true}],
+  ['ti-captain25',       'tisch',    'Tisch Night Captain (from 1/25)',    'admit', {t25:'captain', watch:true, hours:['19:30', '09:30']}],
+  ['ti-float25',         'tisch',    'Tisch Float Resident (from 1/25)',   'night', {t25:'float', xcover:true, hours:['19:30', '09:30']}],
+  ['ti-sun25',           'tisch',    'Tisch Sunday Resident Admitter (from 1/25)', 'admit', {t25:'sunday', hours:['19:30', '09:30']}],
   ['kp-cards-day',       'tisch',    'KP Cardiology (Day)',       'day', {capVaries:true}],
   ['kp-cards-night',     'tisch',    'KP Cardiology (Night)',     'night', {capVaries:true}],
   ['kp-heme-day',        'tisch',    'KP Hematology (Day)',       'day'],
@@ -2273,6 +2295,9 @@ const SHIFT_TYPES = [
     tab:'overview', work:kind === 'admit' ? 'admits' : kind === 'night' ? 'tasks' : 'census',
     tasks:kind !== 'day', admitOnly:kind === 'admit', noAdmitIntern:kind === 'admit' || kind === 'night'}, extra || {})),
 ];
+// v468: safeguard — the “(from 1/25)” Tisch boards can only be used for dates on/after Mon Jan 25, 2027
+const T25_FROM = '2027-01-25';
+const t25ok = (k, d) => !(SHIFT_TYPES.find(x => x.k === k) || {}).t25 || (d || todayISO()) >= T25_FROM;
 const SITES = [{k:'bellevue', label:'Bellevue'}, {k:'tisch', label:'Tisch / KP'}, {k:'va', label:'VA'}];
 // the hospital's logo in the top bar, by site (Tisch / KP → NYU Langone)
 const SITE_LOGO = {bellevue:{alt:'NYC Health + Hospitals / Bellevue', src:'data:image/webp;base64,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'}, tisch:{alt:'NYU Langone Health', src:'data:image/webp;base64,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'}, va:{alt:'VA', src:'data:image/webp;base64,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'}};
@@ -2400,11 +2425,11 @@ function rotHomeDay(r){
   return {key:k || '', label:src.label, base:src.base || 'day', start:src.start, end:src.end, role:'', roleLabel:'', census:true, assign:custom ? custom.assign : '', off:true};
 }
 function rotType(r, date){
-  const day = rotDay(r, date) || rotHomeDay(r), tplK = day.assign || r.tpl, T = SHIFT_TYPES.find(x => x.k === tplK) || SHIFT_TYPES[0], B = BASE[day.base] || BASE.day;
+  const day = rotDay(r, date) || rotHomeDay(r), tplK0 = day.assign || r.tpl, tplK = t25ok(tplK0, date) ? tplK0 : 'night-med-tisch', T = SHIFT_TYPES.find(x => x.k === tplK) || SHIFT_TYPES[0], B = BASE[day.base] || BASE.day;   // v468: a 1/25 board on an earlier date → today’s Tisch Nights
   const admitOnly = B.admitOnly || (day.base !== 'day' && day.census === false);
   return Object.assign({}, T, {k:r.id, label:r.name, short:r.name, rot:r, day, icon:r.icon || B.icon, kind:day.base === 'admit' ? 'admit' : day.base,
     night:B.night, span24:B.span24, tasks:B.tasks || !!r.tasks || Object.values(r.kinds || {}).some(x => x.base !== 'day'), admitOnly, noAdmitIntern:B.night, tab:'overview', work:admitOnly ? 'admits' : B.tasks ? 'tasks' : 'census',
-    holds:!!(T.holds && day.base === 'admit'), site:r.site || T.site, watch:day.role === 'captain'});   // v384: Night Captain → Hotspot watch
+    holds:!!(T.holds && day.base === 'admit'), site:r.site || T.site, watch:day.role === 'captain' || !!T.watch});   // v384: Night Captain → Hotspot watch
 }
 const typeOf = k => { const r = ROTS[k]; if(r) return rotType(r, (k === activeType && state && state.boardDate) || rotWorkDate(r));
   return SHIFT_TYPES.find(x => x.k === k) || SHIFT_TYPES[0]; };
@@ -2480,7 +2505,7 @@ const TYPES = {
   ldt:          {label:'Lines / drains / tubes', help:'Tick each line, drain or tube with the date it went in. Grey when there are none; red once any has been in longer than the limit set in Settings.'},
 };
 // v310: built-in types that aren't offered for other columns (fixed to their own column)
-const FIXED_TYPES = {scratch:{label:'Scratchpad (sticky note)'}, io:{label:'Intake / output'}, gtt:{label:'Drips (GTT)'}, cons:{label:'Consult services'}};
+const FIXED_TYPES = {abx:{label:'Antibiotic courses'}, scratch:{label:'Scratchpad (sticky note)'}, io:{label:'Intake / output'}, gtt:{label:'Drips (GTT)'}, cons:{label:'Consult services'}};
 const typeInfo = t => TYPES[t] || FIXED_TYPES[t] || {label:t || '—', help:''};
 const isStatusType = t => t === 'status' || t === 'statusChoice';
 const hasOpts = t => t === 'choice' || t === 'statusChoice' || t === 'ldt';
@@ -2505,10 +2530,12 @@ const GROUPS = [
     {k:'bm',h:'Last BM',type:'date'},{k:'ts',h:'T&S exp',type:'date'},
     {k:'diet',h:'Diet',type:'choice',size:'mid',opts:[O('General'),O('Diabetic'),O('Heart Healthy'),O('Renal'),O('Full Liquid'),O('Clear Liquid'),O('TF'),O('NPO','red')]},
     {k:'dvt',h:'DVT PPx',type:'choice',size:'mid',opts:[O('SQH'),O('HEP GTT'),O('LMWH'),O('DOAC'),O('Warfarin'),O('Mechanical PPX','orange'),O('HELD','red')]},
+    {k:'abx',h:'Abx',type:'abx',fixedType:true,size:'mid'},   // v469: antibiotic day count
     {k:'gtt',h:'GTT',type:'gtt',fixedType:true,size:'mid',icu:true},
     {k:'proc',h:'Proc',type:'proc',fixedType:true,size:'mid'},{k:'cons',h:'Consults',type:'cons',fixedType:true,size:'mid'},{k:'sw',h:'SW',type:'choice',fixedType:true,opts:[O('Complete','green'),O('N/A')]},
     {k:'pt',h:'PT',type:'choice',fixedType:true,size:'mid',opts:[O('Pending','orange'),O('Home','green'),O('Home w/ services','green'),O('Acute Rehab','blue'),O('SAR','blue'),O('LTACH','blue'),O('Signed off','green'),O('N/A')]},
-    {k:'ot',h:'OT',type:'choice',fixedType:true,size:'mid',opts:[O('Pending','orange'),O('Home','green'),O('Home w/ services','green'),O('Acute Rehab','blue'),O('SAR','blue'),O('LTACH','blue'),O('Signed off','green'),O('N/A')]}]},
+    {k:'ot',h:'OT',type:'choice',fixedType:true,size:'mid',opts:[O('Pending','orange'),O('Home','green'),O('Home w/ services','green'),O('Acute Rehab','blue'),O('SAR','blue'),O('LTACH','blue'),O('Signed off','green'),O('N/A')]},
+    {k:'fam',h:'Family',type:'date',fixedType:true}]},
   {k:'edd', label:'EDD', tab:'fixed', cols:[{k:'edd',h:'EDD',type:'date',fixedType:true},{k:'acuity',h:'Acuity',type:'choice',fixedType:true,opts:[O('Stable','green'),O('Watcher','orange'),O('Hotspot','red'),O('Critically Ill')]}]},   // v337: acuity tag
   {k:'dc', label:'Discharge — on the Discharges tab', tab:'dc', cols:[
     {k:'dcint',h:'DC Instructions',type:'choice',size:'mid',opts:DC_OPTS()},
@@ -2558,18 +2585,22 @@ const watchLists = () => [...new Set([...WATCH_LISTS, ...(state.settings.watchLi
 const colPickOn = () => ui.chunk === 'all' && Array.isArray(ui.colPick) && ui.colPick.some(k => COLMAP[k] && !colHidden(k));
 // v465: 🌙 Tisch Nights (current structure, until 1/25) — Pulm / ID nights are a cross-cover list: only SW (night IDT) and Handoff are tasks
 function tnRole(){ try{ const r = ROTS[activeType]; if(!r || r.tplKey !== 'tisch-nights') return ''; return (rotDay(r, state.boardDate) || {}).role || ''; }catch(e){ return ''; } }
-const tnCross = () => { const r = tnRole(); return r === 'pulm' || r === 'id'; };
+const tnCross = () => { const r = tnRole(); if(r === 'pulm' || r === 'id') return true; try{ return !!typeOf(activeType).xcover; }catch(e){ return false; } };
+const t25 = () => { try{ return typeOf(activeType).t25 || ''; }catch(e){ return ''; } };
 const TN_SHOW = new Set(['edd', 'dest', 'sw', 'handoff', 'scratch', 'dispo']);   // visible on a cross-cover night (EDD / Dispo for IDT context)
-const TN_KEYS = ['sw', 'handoff'];                                               // …and only these count
+const TN_KEYS_ALL = ['sw', 'handoff'];   // …and only these count (Float from 1/25 covering HCC12: Handoff only)
+const tnKeysNow = () => t25() === 'float' ? ['handoff'] : TN_KEYS_ALL;
+const TN_SHOW_NOW = k => TN_SHOW.has(k) && !(k === 'sw' && t25() === 'float');
 const TN_TEAMS = [['pulm', 'Tisch Pulm'], ['id', 'Tisch ID']];
 const tnTeam = k => { const t = ((state.settings.tnTeams || {})[k]) || {}; return {res:t.res || '', ints:(t.ints || []).filter(Boolean)}; };
 function tnApply(){   // the night's Intern list comes from the team(s) you cover: Pulm / ID → that team (interns + resident); Captain / Float → both teams
+  if(t25() === 'float' && !state.settings.team) state.settings.team = 'HCC12';   // v467: the Float resident's cross-cover list
   const role = tnRole(); if(!role || !state.settings.tnTeams) return; const ks = role === 'pulm' || role === 'id' ? [role] : ['pulm', 'id'];
   const T = ks.map(tnTeam); if(!T.some(t => t.res || t.ints.length)) return;
   const ints = [...new Set(T.flatMap(t => [...t.ints, ...(t.res ? [t.res] : [])]))], res = [...new Set(T.map(t => t.res).filter(Boolean))];
   if(JSON.stringify(ints) !== JSON.stringify(state.settings.interns || [])) state.settings.interns = ints;
   if(JSON.stringify(res) !== JSON.stringify(state.settings.residents || [])) state.settings.residents = res; }
-const colHidden = k => (tnCross() && COLMAP[k] && !TN_SHOW.has(k)) || (watchOn() && COLMAP[k] && !WATCH_COLS.has(k)) || (k === 'hc' && !showHC()) || (COLMAP[k] && COLMAP[k].icu && !isCritCare()) || (state.settings.hiddenCols || []).includes(k);
+const colHidden = k => (tnCross() && COLMAP[k] && !TN_SHOW_NOW(k)) || (watchOn() && COLMAP[k] && !WATCH_COLS.has(k)) || (k === 'hc' && !showHC()) || (COLMAP[k] && COLMAP[k].icu && !isCritCare()) || (state.settings.hiddenCols || []).includes(k);
 const visibleCols = g => orderedKeys(g).filter(k => !colHidden(k)).map(k => COLMAP[k]);
 const dcOk = t => t === 'Signed' || t === 'N/A';   // N/A counts as done
 const dcSigned = p => DC_KEYS.filter(k => dcOk(p.cells[k].t)).length;
@@ -2723,7 +2754,50 @@ const ptDeclHTML = L => L.length ? L.slice().reverse().map(d => `<span class="pt
 const tsExpired = t => isISO(t) && t < state.boardDate;
 const tsSoon = t => isISO(t) && t === state.boardDate;   // expires today → redraw with the next labs
 const bmCurrent = c => !isISO(c.t) || daysBetween(c.t, state.boardDate) <= 1 || c.ck === state.boardDate;   // BM today / yesterday, or re-checked today
-function isDone(cfg, cell){ if(cfg.type === 'ldt' || cfg.type === 'proc' || cfg.type === 'gtt' || cfg.type === 'cons') return true;
+// v469: 💊 antibiotic courses — cell.items = [{k:'Ceftriaxone', s:'<start>', e:'<planned stop>'}]; day 1 = the start date
+const ABX_LIST = [['Ceftriaxone','CTX'],['Vancomycin','Vanc'],['Piperacillin-tazobactam','Zosyn'],['Cefepime','Cefepime'],['Meropenem','Mero'],['Ertapenem','Erta'],['Azithromycin','Azithro'],['Doxycycline','Doxy'],['Levofloxacin','Levo'],['Ciprofloxacin','Cipro'],['Metronidazole','Flagyl'],
+  ['Ampicillin-sulbactam','Unasyn'],['Amoxicillin-clavulanate','Augmentin'],['Amoxicillin','Amox'],['Ampicillin','Amp'],['Cefazolin','Ancef'],['Cephalexin','Keflex'],['Cefpodoxime','Cefpod'],['Ceftazidime','Ceftaz'],['Nafcillin','Naf'],['Penicillin G','PCN G'],['Daptomycin','Dapto'],['Linezolid','Linezolid'],
+  ['TMP-SMX','Bactrim'],['Clindamycin','Clinda'],['Nitrofurantoin','Macrobid'],['Aztreonam','Aztreonam'],['Gentamicin','Gent'],['Vancomycin PO','PO Vanc'],['Fidaxomicin','Fidax'],['Fluconazole','Fluc'],['Micafungin','Mica'],['Acyclovir','Acyclovir'],['Oseltamivir','Tamiflu'],['Rifampin','Rifampin']];
+const abxItems = cell => (cell && Array.isArray(cell.items)) ? cell.items.filter(i => i && i.k) : [];
+const abxCanon = v => { const t = String(v || '').trim().replace(/\s+/g, ' '), f = ABX_LIST.find(([n, sh]) => n.toLowerCase() === t.toLowerCase() || sh.toLowerCase() === t.toLowerCase()); return f ? f[0] : t; };
+const abxShort = k => (ABX_LIST.find(a => a[0] === k) || [])[1] || k;
+const abxDay = it => isISO(it.s) ? daysBetween(it.s, state.boardDate) + 1 : null;
+const abxTot = it => isISO(it.s) && isISO(it.e) ? daysBetween(it.s, it.e) + 1 : null;
+const abxSt = it => isISO(it.e) && it.e < state.boardDate ? 'over' : it.e === state.boardDate ? 'last' : !isISO(it.e) ? 'nostop' : (abxDay(it) !== null && abxDay(it) < 1) ? 'future' : 'on';
+const abxTxt = it => { const d = abxDay(it), t = abxTot(it); return abxShort(it.k) + (d === null ? (isISO(it.e) ? ` until ${fmtShort(it.e)}` : '') : d < 1 ? ` from ${fmtShort(it.s)}` : ` d${d}/${t || '?'}`); };
+const abxWhy = it => ({over:`past its stop date (${isISO(it.e) ? fmtShort(it.e) : ''})`, last:'last day today', nostop:'no stop date'})[abxSt(it)] || '';
+const abxLine = it => { const d = abxDay(it), t = abxTot(it); return `${it.k}${d === null ? '' : d < 1 ? ` — starts ${fmtShort(it.s)}` : ` — day ${d}${t ? ' of ' + t : ''}`}${isISO(it.e) ? ` (stop ${fmtShort(it.e)})` : ' (no stop date)'}`; };
+const abxSummary = cell => abxItems(cell).map(abxLine).join('; ');
+const abxFlagged = p => abxItems(p.cells && p.cells.abx).filter(i => abxWhy(i));
+const abxRowHTML = it => { it = it || {k:'', s:state.boardDate, e:''};
+  return `<div class="abxrow"><input type="text" class="abxk" data-abxk list="abxDL" value="${esc(it.k || '')}" placeholder="Antibiotic (e.g. CTX)" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <label><span>Start</span><input type="date" data-abxs value="${isISO(it.s) ? it.s : ''}"></label><label><span>Stop</span><input type="date" data-abxe value="${isISO(it.e) ? it.e : ''}"></label>
+    <span class="abxq">${[3, 5, 7, 10, 14].map(n => `<button type="button" class="btn sm" data-abxn="${n}" title="${n}-day course counted from the start date">${n}d</button>`).join('')}</span>
+    <span class="abxinfo muted small"></span><button type="button" class="ib" data-abxdel title="Remove this antibiotic">✕</button></div>`; };
+const abxPopHTML = cell => { const its = abxItems(cell);
+  return `<datalist id="abxDL">${ABX_LIST.map(([n, sh]) => `<option value="${esc(n)}">${sh !== n ? esc(sh) : ''}</option>`).join('')}</datalist>
+    <div class="abxlist">${(its.length ? its : [null]).map(abxRowHTML).join('')}</div>
+    <div class="ed"><button class="btn sm" data-abxadd>+ Add antibiotic</button><span class="muted small">Day 1 is the start date. Pick a stop date, or tap a course length.</span></div>`; };
+function wireAbxPop(el){ const list = el.querySelector('.abxlist');
+  const info = row => { const sv = row.querySelector('[data-abxs]').value, ev = row.querySelector('[data-abxe]').value, sp = row.querySelector('.abxinfo'), it = {k:'x', s:sv, e:ev}, d = abxDay(it), t = abxTot(it);
+    sp.textContent = isISO(sv) && isISO(ev) && ev < sv ? '⚠ stop is before start' : d === null ? '' : d < 1 ? `starts ${fmtShort(sv)}` : `day ${d}${t ? ' of ' + t : ' · no stop date'}`; };
+  list.querySelectorAll('.abxrow').forEach(info);
+  ['input', 'change'].forEach(ev => list.addEventListener(ev, e => { const r = e.target.closest('.abxrow'); if(r) info(r); }));
+  list.addEventListener('click', e => { const r = e.target.closest('.abxrow'); if(!r) return; const n = e.target.closest('[data-abxn]'), x = e.target.closest('[data-abxdel]');
+    if(n){ e.stopPropagation(); const sI = r.querySelector('[data-abxs]'); if(!isISO(sI.value)) sI.value = state.boardDate; r.querySelector('[data-abxe]').value = addDays(sI.value, +n.dataset.abxn - 1); info(r); }
+    else if(x){ e.stopPropagation(); if(list.querySelectorAll('.abxrow').length > 1) r.remove(); else { r.querySelector('[data-abxk]').value = ''; r.querySelector('[data-abxe]').value = ''; r.querySelector('[data-abxs]').value = state.boardDate; info(r); } } });
+  el.querySelector('[data-abxadd]').addEventListener('click', e => { e.stopPropagation(); const tmp = document.createElement('div'); tmp.innerHTML = abxRowHTML(); const row = tmp.firstElementChild; list.appendChild(row); info(row); row.querySelector('[data-abxk]').focus(); });
+  setTimeout(() => { const f = [...list.querySelectorAll('[data-abxk]')].find(i => !i.value) || list.querySelector('[data-abxk]'); if(f && !isTouch()) f.focus(); }, 30); }
+function commitAbx(p, r, el){
+  const items = [...el.querySelectorAll('.abxrow')].map(row => { const k = abxCanon(row.querySelector('[data-abxk]').value), sv = row.querySelector('[data-abxs]').value, ev = row.querySelector('[data-abxe]').value;
+    const it = {k}; if(isISO(sv)) it.s = sv; if(isISO(ev) && !(isISO(sv) && ev < sv)) it.e = ev; return it; }).filter(it => it.k);
+  if(JSON.stringify(items) !== JSON.stringify(abxItems(r.cells[p.k]))) setCell(p.kind, p.id, p.k, {items, s:'', t:''}); }
+// v469: 👪 Family — the date the family was last updated; nudges after N days (⚙ Settings → Thresholds)
+const famDays = () => Math.max(1, Math.round(+((state.settings || {}).famDays)) || 3);
+function famDue(p){ const c = p.cells && p.cells.fam; if(!c || !COLMAP.fam || colHidden('fam') || c.t === 'N/A') return '';
+  if(isISO(c.t)){ const n = daysBetween(c.t, state.boardDate); return n >= famDays() ? `last updated ${fmtShort(c.t)} (${n} days ago)` : ''; }
+  const hd = isISO(p.admitDate) ? daysBetween(p.admitDate, state.boardDate) + 1 : 0; return hd >= famDays() ? `no update recorded (hospital day ${hd})` : ''; }
+function isDone(cfg, cell){ if(cfg.type === 'ldt' || cfg.type === 'proc' || cfg.type === 'gtt' || cfg.type === 'cons' || cfg.type === 'abx') return true;
   if(cfg.type === 'date' && cfg.k === 'ts' && tsExpired(cell.t)) return false;    // an expired T&S needs a new one (or N/A)
   if(cfg.type === 'date' && cfg.k === 'bm' && !bmCurrent(cell)) return false;     // an old Last BM needs re-checking each day
   if(PTOT.has(cfg.k)){ const xl = ptDecl(cell), xd = xl[xl.length - 1]; if(xd && !(isISO(cell.d) && cell.d > xd)) return true; }   // v441: patient declined PT / OT → counts as done
@@ -3022,6 +3096,8 @@ function normalize(s){
   if(!s.settings.fistulaMechOpts){ const C = s.settings.columns || {};   // v396: Fistula (Avatar) + Mechanical PPX (DVT PPx) reach customised option lists too
     const ins = (k, lab, before) => { const c = C[k]; if(!c || !Array.isArray(c.opts) || c.opts.some(o => o && String(o.label).toLowerCase() === lab.toLowerCase())) return; const i = c.opts.findIndex(o => o && o.label === before); c.opts.splice(i < 0 ? c.opts.length : i, 0, O(lab)); };
     ins('avatar', 'Fistula', 'Port'); ins('dvt', 'Mechanical PPX', 'HELD'); { const m = ((C.dvt || {}).opts || []).find(o => o && o.label === 'Mechanical PPX'); if(m && !m.color) m.color = 'orange'; } s.settings.fistulaMechOpts = 1; }
+  if(!s.settings.abxFamCol){ const co = s.settings.colOrder; if(co && typeof co === 'object') Object.keys(co).forEach(g => { const o = co[g]; if(!Array.isArray(o)) return;   // v469: Abx after DVT PPx, Family after OT
+      if(o.includes('dvt') && !o.includes('abx')) o.splice(o.indexOf('dvt') + 1, 0, 'abx'); if(o.includes('ot') && !o.includes('fam')) o.splice(o.indexOf('ot') + 1, 0, 'fam'); }); s.settings.abxFamCol = 1; }
   if(!s.settings.scratchCol){ const o = s.settings.colOrder && s.settings.colOrder.standing; if(Array.isArray(o) && o.length && !o.includes('scratch')) o.unshift('scratch'); s.settings.scratchCol = 1; }   // v415: 📝 Scratchpad column leads Standing
   if(!s.settings.medReadyCol){ const o = s.settings.colOrder.dispo; if(Array.isArray(o) && !o.includes('medready')) o.unshift('medready'); s.settings.medReadyCol = 1; }   // v391: Med Ready leads the Dispo group
   if(!(s.settings.cap >= 0)) s.settings.cap = 0;   // 0 = no cap set
@@ -3363,6 +3439,7 @@ function cellDesc(cfg, c){
     case 'proc': return procItems(c).length ? procSummary(c) : 'cleared';
     case 'ldt': return ldtItems(c).length ? ldtItems(c).map(i => ldtLabel(i) + (i.rm ? ' removed ' + fmtShort(i.rm) : isISO(i.d) ? ' ' + fmtShort(i.d) : '')).join(', ') : 'none';
     case 'gtt': return gttItems(c).length ? gttSummary(c) : 'none';
+    case 'abx': return abxItems(c).length ? abxSummary(c) : (c.t === 'N/A' ? 'N/A' : 'none');
     case 'io': return ioText(c) || (c.t ? q(c.t) : 'cleared');
     case 'checkNote': return (c.c ? 'checked' : 'unchecked') + (c.t ? ' · ' + c.t : '');
     case 'date': return c.t ? (isISO(c.t) ? fmtShort(c.t) : c.t) : 'cleared';
@@ -3461,6 +3538,7 @@ function flagsFor(p){
   if(isISO(c.edd.t)){ const n = daysBetween(c.edd.t, d); if(n > 0) f.push(['bad',`EDD passed ${fmtShort(c.edd.t)}`]); else if(n === 0) f.push(['info','EDD today']); else if(n === -1) f.push(['info','EDD tomorrow']); }
   if(isISO(c.ts.t) && c.ts.t < d) f.push(['warn','T&S expired']);
   if(!c.dvt.t) f.push(['warn','No DVT ppx']);
+  if(c.abx && COLMAP.abx && !colHidden('abx')){ const sts = abxItems(c.abx).map(abxSt); if(sts.includes('over')) f.push(['warn','Abx past stop date']); else if(sts.includes('last')) f.push(['info','Abx last day']); }   // v469
   if(c.diet && COLMAP.diet && !colHidden('diet') && /^\s*npo\b/i.test(String(c.diet.t || ''))) f.push(['warn','NPO']);   // v324
   if(isISO(c.bm.t)){ const n = daysBetween(c.bm.t, d); if(n >= s.bmDays) f.push(['warn',`No BM ${n}d`]); }
   const dcDay = p.status === 'Discharge' || c.edd.t === d;
@@ -3489,7 +3567,7 @@ const CHUNK = Object.fromEntries(CHUNKS.map(c => [c.k, c]));
    one pass over every column except the day-team ones (Note, Attest, Lab Ord, Handoff, Ord Rev). Not part of CHUNKS, so the census keeps AM / PM / Dispo. */
 const NIGHT_EXCL = new Set(['note', 'attest', 'labord', 'handoff', 'ordrev']);
 CHUNK.night = {k:'night', label:'Night', g:'daily', name:'Night rounds'};
-{ const NIGHT_ALL = CHUNKS.flatMap(c => c.keys).filter(k => !NIGHT_EXCL.has(k)); Object.defineProperty(CHUNK.night, 'keys', {get:() => tnCross() ? TN_KEYS : NIGHT_ALL}); }   // v465
+{ const NIGHT_ALL = CHUNKS.flatMap(c => c.keys).filter(k => !NIGHT_EXCL.has(k)); Object.defineProperty(CHUNK.night, 'keys', {get:() => tnCross() ? tnKeysNow() : NIGHT_ALL}); }   // v465
 const ICU_TYPES = new Set(['bv-icu-24', 'bv-icu-day', 'bv-ccu-day', 'bv-ccu-night', 'day-icu', 'ti-icu-night', 'va-icu-day', 'va-icu-night', 'va-icu-24']);
 function isIcuBoard(){ const r = ROTS[activeType]; if(r) return ICU_TYPES.has(r.tpl) || /\b(icu|micu|ccu)\b/i.test(`${r.tplKey || ''} ${r.name || ''} ${r.label || ''}`.replace(/-/g, ' ')); return ICU_TYPES.has(activeType); }
 function nightRoundsAvail(){ try{ if(tnCross()) return true; if(!isIcuBoard()) return false; const h = boardHours(); return !h.off && (h.base === 'night' || h.base === '24h'); }catch(e){ return false; } }
@@ -3877,10 +3955,19 @@ const consShort = k => CONS_SHORT[k] || k;
 const OPTADD_HTML = `<div class="optadd"><button type="button" class="linkbtn" data-optaddshow>＋ Add a choice to this list</button><div class="optaddrow" hidden><input type="text" data-optnew placeholder="New choice" enterkeyhint="done" autocomplete="off"><button type="button" class="btn sm primary" data-optadd>Add &amp; pick</button></div></div>`;
 const consNoteAge = it => isISO(it.d) ? daysBetween(it.d, state.boardDate) : null;
 const consStale = it => !it.off && isISO(it.d) && daysBetween(it.d, state.boardDate) >= 2;   // v316: no note for 2+ days
-const consSummary = cell => consSorted(cell).map(i => `${i.k}${isISO(i.d) ? ' (note ' + fmtShort(i.d) + ')' : ''}${i.off ? ' — signed off' + (isISO(i.off) ? ' ' + fmtShort(i.off) : '') : ''}`).join('; ');
+// v469: where each consult stands — it.st = 'called' | 'seen' | 'recs' (blank = not tracked), it.ct = when it was called
+const consCtTxt = ct => { if(!ct) return ''; const d = String(ct).slice(0, 10); return (d === todayISO() ? '' : fmtShort(d) + ' ') + hhmmOf(ct); };
+const consStLabel = (st, ct) => st === 'called' ? `📞 Called${ct ? ' ' + consCtTxt(ct) : ''}` : st === 'seen' ? '👁 Seen' : st === 'recs' ? '✓ Recs in' : 'Status…';
+const consStTitle = st => st === 'called' ? 'Called — not seen yet. Tap when they’ve seen the patient.' : st === 'seen' ? 'Seen — waiting on recs. Tap when the recs are in.' : st === 'recs' ? 'Recs in. Tap to clear the status.' : 'Tap when you call this consult';
+const consWait = it => !!it && !it.off && it.st === 'called';
+const consWaitTxt = it => { const ms = it.ct ? Date.now() - Date.parse(it.ct) : NaN; if(!(ms >= 0)) return 'called — not seen yet'; const h = Math.floor(ms / 3600e3), m = Math.round((ms % 3600e3) / 60e3);
+  return `called ${consCtTxt(it.ct)} (${h >= 24 ? Math.floor(h / 24) + 'd ' + (h % 24) + 'h' : h ? h + 'h ' + m + 'm' : m + 'm'} ago) — not seen yet`; };
+const consWaiting = p => consActive(p.cells && p.cells.cons).filter(consWait);
+const consSummary = cell => consSorted(cell).map(i => `${i.k}${!i.off && i.st ? ' [' + (i.st === 'called' ? 'called ' + consCtTxt(i.ct) + ', not seen' : i.st === 'seen' ? 'seen, recs pending' : 'recs in') + ']' : ''}${isISO(i.d) ? ' (note ' + fmtShort(i.d) + ')' : ''}${i.off ? ' — signed off' + (isISO(i.off) ? ' ' + fmtShort(i.off) : '') : ''}`).join('; ');
 const consQ = n => (n + ' ' + consShort(n) + ' ' + ((CONS_LIST.find(c => c[0] === n) || [])[2] || '')).toLowerCase();
 const consRowHTML = (n, it) => `<div class="consrow ${it && it.off ? 'off' : ''}" data-q="${esc(consQ(n))}">
   <label class="consname" title="${esc(n)}"><input type="checkbox" data-cons="${esc(n)}" checked><b>${esc(consShort(n))}</b></label>
+  <button type="button" class="consst ${it && it.st ? it.st : ''}" data-consst="${esc(it && it.st || '')}" data-ct="${esc(it && it.ct || '')}" title="${esc(consStTitle(it && it.st))}">${esc(consStLabel(it && it.st, it && it.ct))}</button>
   <label class="consnote" title="Date of their last note"><span>Last note</span><input type="date" data-consd value="${esc(it && isISO(it.d) ? it.d : '')}" max="${state.boardDate}"></label>
   <button type="button" class="consoff ${it && it.off ? 'on' : ''}" data-consoff data-offd="${esc(it && it.off ? it.off : '')}" title="${it && it.off ? 'Signed off ' + fmtShort(it.off) + ' — tap to undo' : 'Tap when they sign off'}">${it && it.off ? '✓ Signed off' : 'Signed off'}</button></div>`;
 const consChipHTML = n => { const mine = !CONS_LIST.some(c => c[0] === n); return `<span class="conschipw"><button type="button" class="conschip ${mine ? 'mine' : ''}" data-conspick="${esc(n)}" data-q="${esc(consQ(n))}" title="${esc(n)}${mine ? ' (added by you)' : ''}"><span>${esc(n)}</span>${consShort(n) !== n ? `<span class="sh">${esc(consShort(n))}</span>` : mine ? '<span class="sh">yours</span>' : ''}</button>${mine ? `<button type="button" class="conschipx" data-consforget="${esc(n)}" title="Remove ${esc(n)} from your list">✕</button>` : ''}</span>`; };
@@ -3900,7 +3987,10 @@ function wireConsPop(el){
   const unpick = row => { const n = row.querySelector('[data-cons]').dataset.cons; row.remove(); empty.hidden = !!fol.querySelector('.consrow');
     if(consAll().includes(n)){ const tmp = document.createElement('div'); tmp.innerHTML = consChipHTML(n); const all = [...chips.querySelectorAll('.conschipw')], nx = all.find(c => c.querySelector('.conschip').dataset.conspick.localeCompare(n) > 0); chips.insertBefore(tmp.firstElementChild, nx || none); } };
   fol.addEventListener('change', e => { const cb = e.target.closest('[data-cons]'); if(cb && !cb.checked) unpick(cb.closest('.consrow')); });
-  fol.addEventListener('click', e => { const b = e.target.closest('[data-consoff]'); if(!b) return; e.preventDefault(); setOff(b, b.dataset.offd ? '' : state.boardDate); });
+  fol.addEventListener('click', e => { const sb = e.target.closest('[data-consst]');
+    if(sb){ e.preventDefault(); const nx = ({'':'called', called:'seen', seen:'recs', recs:''})[sb.dataset.consst || ''] || ''; if(nx === 'called') sb.dataset.ct = localISO(); if(!nx) sb.dataset.ct = '';
+      sb.dataset.consst = nx; sb.className = 'consst ' + nx; sb.textContent = consStLabel(nx, sb.dataset.ct); sb.title = consStTitle(nx); return; }
+    const b = e.target.closest('[data-consoff]'); if(!b) return; e.preventDefault(); setOff(b, b.dataset.offd ? '' : state.boardDate); });
   chips.addEventListener('click', e => { const fx = e.target.closest('[data-consforget]'); if(fx){ const n = fx.dataset.consforget; extraSet('consExtra', consExtra().filter(x => x !== n)); fx.closest('.conschipw').remove(); toast(`${n} removed from your list`); return; }
     const c = e.target.closest('[data-conspick]'); if(!c) return; pick(c.dataset.conspick); if(q.value){ q.value = ''; filter(); } ddOpen(false); });
   const dd = el.querySelector('.consdd'), ddB = el.querySelector('[data-consdd]');
@@ -3910,7 +4000,7 @@ function wireConsPop(el){
   if(ddB) ddB.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); const on = !dd.classList.contains('ddopen'); ddOpen(on); if(on){ chips.scrollTop = 0; if(!isTouch()) q.focus(); } });
   q.addEventListener('focus', () => ddOpen(true));
   q.addEventListener('input', () => { ddOpen(true); setTimeout(() => hl(q.value.trim() ? 0 : -1), 0); });   // after the filter has run
-  el.addEventListener('pointerdown', e => { if(dd && !dd.contains(e.target)) ddOpen(false); });
+  el.addEventListener('click', e => { if(dd && !dd.contains(e.target)) ddOpen(false); });   // v469: on click (not pointer-down), so the button you pressed doesn't move away first
   q.addEventListener('keydown', e => { if(e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return; e.preventDefault(); e.stopPropagation(); ddOpen(true);
     const v = vis(), cur = v.findIndex(c => c.classList.contains('hl')); hl(Math.max(0, Math.min(v.length - 1, cur + (e.key === 'ArrowDown' ? 1 : -1)))); });
   const filter = () => { const t = q.value.trim().toLowerCase(); let shown = 0;
@@ -3928,12 +4018,15 @@ function wireConsPop(el){
 function commitCons(p, r, el){
   const seen = new Set(), items = [];
   el.querySelectorAll('.consrow').forEach(row => { const cb = row.querySelector('[data-cons]'), k = cb.dataset.cons; if(!cb.checked || seen.has(k.toLowerCase())) return; seen.add(k.toLowerCase());
-    const d = row.querySelector('[data-consd]').value, off = row.querySelector('[data-consoff]').dataset.offd; const it = {k}; if(isISO(d)) it.d = d; if(isISO(off)) it.off = off; items.push(it); });
+    const d = row.querySelector('[data-consd]').value, off = row.querySelector('[data-consoff]').dataset.offd; const it = {k}; if(isISO(d)) it.d = d; if(isISO(off)) it.off = off;
+    const sb = row.querySelector('[data-consst]'); if(sb && sb.dataset.consst && !it.off){ it.st = sb.dataset.consst; if(sb.dataset.ct) it.ct = sb.dataset.ct;
+      if(it.st === 'called' && it.ct && isISO(d) && d >= String(it.ct).slice(0, 10)) it.st = 'seen'; }   // a note dated on / after the call → they've seen the patient
+    items.push(it); });
   if(JSON.stringify(items) !== JSON.stringify(consItems(r.cells[p.k]))) setCell(p.kind, p.id, p.k, {items, s:'', t:''});
 }
 // Rounds · At a glance: one pill per service — last note date, ✓ when signed off
 const consPills = cell => consSorted(cell).map(it => { const a = consNoteAge(it);
-  return `<span class="conspill ${it.off ? 'off' : ''} ${consStale(it) ? 'stale' : ''}" title="${esc(it.k)}${isISO(it.d) ? ' — last note ' + fmtShort(it.d) : ''}${it.off ? ' — signed off' : ''}"><b>${esc(consShort(it.k))}</b>${it.off ? ' <small>signed off</small>' : isISO(it.d) ? ` <small>${a === 0 ? 'today' : fmtShort(it.d)}</small>` : ''}</span>`; }).join('');
+  return `<span class="conspill ${it.off ? 'off' : ''} ${consStale(it) ? 'stale' : ''} ${consWait(it) ? 'wait' : ''}" title="${esc(it.k)}${isISO(it.d) ? ' — last note ' + fmtShort(it.d) : ''}${it.off ? ' — signed off' : ''}"><b>${esc(consShort(it.k))}</b>${it.off ? ' <small>signed off</small>' : isISO(it.d) ? ` <small>${a === 0 ? 'today' : fmtShort(it.d)}</small>` : ''}${!it.off && it.st ? ` <small class="cst">${it.st === 'called' ? '📞 called ' + esc(consCtTxt(it.ct)) : it.st === 'seen' ? '👁 seen' : '✓ recs in'}</small>` : ''}</span>`; }).join('');
 // Rounds · At a glance: one pill per drip, full name
 const gttPills = (cell, p) => gttShown(cell, p).map(it => `<span class="gttpill g-${gttCat(it.k)}" ${it.dvt ? 'title="HEP GTT — from DVT PPx"' : ''}><b>${esc(it.k)}</b>${it.dvt ? ' <small>(DVT PPx)</small>' : ''}</span>`).join('');
 
@@ -3990,10 +4083,14 @@ function cellHTML0(cell, col, kind, id, ri, ci, ro){
     const its = gttShown(cell, pr), txt = its.map(it => GTT_SHORT[it.k] || it.k).join(' · '), st = !its.length ? 'none' : its.some(i => gttCat(i.k) === 'press') ? 'press' : 'on';
     return `<div class="tc t-gtt gtt-${st} ${col.size||''}" ${ro ? '' : 'tabindex="0"'} data-kind="${kind}" data-id="${id}" data-col="${col.k}" data-ri="${ri}" data-ci="${ci}" title="${esc(col.h + ': ' + (its.length ? its.map(i => i.k + (i.dvt ? ' (HEP GTT, from DVT PPx)' : '')).join('; ') : 'no drips'))}"><span class="txt">${esc(txt)}</span></div>`;
   }
+  if(col.type === 'abx'){
+    const its = abxItems(cell), na = !its.length && cell.t === 'N/A', sts = its.map(abxSt), st = na ? 'na' : !its.length ? 'none' : sts.includes('over') ? 'over' : sts.includes('last') ? 'last' : 'on';
+    return `<div class="tc t-abx abxc-${st} ${col.size||''}" ${ro ? '' : 'tabindex="0"'} data-kind="${kind}" data-id="${id}" data-col="${col.k}" data-ri="${ri}" data-ci="${ci}" title="${esc(col.h + ': ' + (its.length ? abxSummary(cell) : na ? 'N/A — no antibiotics' : 'none'))}"><span class="txt">${na ? 'N/A' : its.map(i => `<span class="abx-${abxSt(i)}">${esc(abxTxt(i))}</span>`).join(' · ')}</span></div>`;
+  }
   if(col.type === 'cons'){
     const its = consSorted(cell), act = its.filter(i => !i.off), off = its.filter(i => i.off), na = !its.length && cell.t === 'N/A', st = na ? 'na' : !its.length ? 'none' : 'on';
     if(na) return `<div class="tc t-cons cons-na ${col.size||''}" ${ro ? '' : 'tabindex="0"'} data-kind="${kind}" data-id="${id}" data-col="${col.k}" data-ri="${ri}" data-ci="${ci}" title="${esc(col.h)}: N/A — no consults needed"><span class="txt">N/A</span></div>`;   // v345
-    const h = act.map(i => consStale(i) ? `<span class="cons-stale" title="No ${esc(consShort(i.k))} note since ${esc(fmtShort(i.d))}">${esc(consShort(i.k))}</span>` : esc(consShort(i.k))).join(' · ') + (act.length && off.length ? ' · ' : '') + off.map(i => `<s class="ldtgone">${esc(consShort(i.k))}</s>`).join(' ');
+    const h = act.map(i => consWait(i) ? `<span class="cons-wait" title="${esc(consShort(i.k) + ' ' + consWaitTxt(i))}">📞${esc(consShort(i.k))}</span>` : consStale(i) ? `<span class="cons-stale" title="No ${esc(consShort(i.k))} note since ${esc(fmtShort(i.d))}">${esc(consShort(i.k))}</span>` : esc(consShort(i.k))).join(' · ') + (act.length && off.length ? ' · ' : '') + off.map(i => `<s class="ldtgone">${esc(consShort(i.k))}</s>`).join(' ');
     return `<div class="tc t-cons cons-${st} ${col.size||''}" ${ro ? '' : 'tabindex="0"'} data-kind="${kind}" data-id="${id}" data-col="${col.k}" data-ri="${ri}" data-ci="${ci}" title="${esc(col.h + ': ' + (its.length ? consSummary(cell) : 'no consults'))}"><span class="txt">${h}</span></div>`;
   }
   if(col.type === 'ldt'){
@@ -4007,6 +4104,9 @@ function cellHTML0(cell, col, kind, id, ri, ci, ro){
   const style = st ? `background:${st.bg};color:${st.fg}` : '';
   let txt = cell.t, ocls = '';
   if(col.type === 'date' && isISO(txt)) txt = fmtShort(txt);
+  if(col.k === 'fam' && col.type === 'date'){ const n = isISO(cell.t) ? daysBetween(cell.t, state.boardDate) : null, lim = famDays();   // v469
+    if(n !== null){ txt = n <= 0 ? 'Today' : n === 1 ? 'Yesterday' : `${fmtShort(cell.t)} · ${n}d`; ocls = n >= lim ? 'fam-old' : n <= 0 ? 'oc oc-green' : ''; }
+    else if(!cell.t && kind === 'p'){ const pr = rowOf('p', id); if(pr && famDue(pr)){ txt = 'Due'; ocls = 'fam-old'; } } }
   if(col.k === 'ts' && cell.t === 'Ordered'){ txt = 'Ordered'; ocls = 'ts-ord'; }
   if(PTOT.has(col.k) && isISO(cell.d)) txt = (txt ? txt + ' · ' : 'Seen ') + fmtShort(cell.d);
   if(PTOT.has(col.k)){ const xl = ptDecl(cell), xd = xl[xl.length - 1]; if(xd && !(isISO(cell.d) && cell.d >= xd)) txt = (txt ? txt + ' · ' : '') + 'Declined ' + fmtShort(xd); }
@@ -4994,6 +5094,23 @@ function fitHeader(){ const h = document.querySelector('header.top'); if(!h) ret
 { let fr = 0; window.addEventListener('resize', () => { cancelAnimationFrame(fr); fr = requestAnimationFrame(fitHeader); }); }
 let tkLastTab = null;   // v363: Tasks always opens on Timeline
 const WREV = [['vitals', 'Vitals'], ['fsg', 'FSG'], ['io', 'I/O'], ['labrev', 'Labs'], ['img', 'Imaging']];
+// v467: Tisch from 1/25 — swing caps / sign-out, Night Captain's admission hand-out, Sunday admitter
+const t25In = a => a.timeIn || (a.createdAt ? `${pad(new Date(a.createdAt).getHours())}:${pad(new Date(a.createdAt).getMinutes())}` : '');
+function t25PanelHTML(adm){ const role = t25(), ints = (state.settings.interns || []).filter(x => x && x !== ME);
+  const meter = (lab, n, cap, sub, sn, scap) => { const lv = x => x == null ? 0 : x; const st = (n > cap || lv(sn) > (scap || 1e9)) ? 'over' : (n === cap || (scap && sn === scap)) ? 'at' : '';
+    return `<div class="t25m ${cap == null ? '' : st}"><span>${lab}</span><b>${n}${cap == null ? '' : `<small>/${cap}</small>`}</b>${sub ? `<i>${sub}</i>` : ''}</div>`; };
+  if(role === 'swing'){ const own = adm.filter(a => !a.intern || a.intern === ME), stf = adm.filter(a => a.intern && a.intern !== ME), by5 = L => L.filter(a => (t25In(a) || '99') < '17:00').length;
+    const so = adm.filter(a => a.cells.signout && a.cells.signout.c).length;
+    return `<div class="hp s12"><div class="hph"><h4>🌆 Swing caps</h4><span class="muted small">1–10 PM · day team takes 2 as a team before swing gets any</span></div>
+      <div class="t25ms">${meter('Your own', own.length, 5)}${meter('Swing intern (you staff)', stf.length, 5, `by 5 PM <b>${by5(stf)}</b>/3`, by5(stf), 3)}${meter('Total you staff', own.length + stf.length, 10, `by 5 PM <b>${by5(own) + by5(stf)}</b>/5`, by5(own) + by5(stf), 5)}${meter('Signed out', so, adm.length || 0, '10 PM → the intern covering each team')}</div>
+      <p class="muted small" style="margin:6px 0 0">Assign an admission to <b>${esc(ME)}</b> for your own, or to the swing intern for one you staff. Past your cap → saved for the night admitters. Two on swing: intern → <b>11 East</b>, you → <b>14 East</b>. No swing resident: the intern staffs with the day attending / resident (day) or the Night Captain (night).</p></div>`; }
+  if(role === 'captain'){ const cnt = n => adm.filter(a => a.intern === n).length, minN = Math.min(...ints.map(cnt));
+    const next = ints.find(n => cnt(n) === minN && cnt(n) < 1);
+    return `<div class="hp s12"><div class="hph"><h4>🧭 Hand-out tonight</h4><span class="muted small">each floor intern does up to 1 a night, as able · you admit to <b>14 East</b></span></div>
+      ${ints.length ? `<div class="t25ms">${ints.map(n => meter(n, cnt(n), 1, n === next ? '<b>next up</b>' : '')).join('')}${meter('You (14 East)', adm.filter(a => !a.intern || a.intern === ME).length, null, 'your own admits')}</div>` : '<p class="muted small">Add tonight’s interns (11 East, 14 East, Float) in ⚙ Settings → Team to see who’s had one.</p>'}
+      <p class="muted small" style="margin:6px 0 0">The Float intern can admit too (staffs with you). Float resident admits to <b>11 East</b> and covers HCC12; they’re captain when you’re off. Both floor residents are the interns’ escalation.</p></div>`; }
+  if(role === 'sunday') return `<div class="hp s12"><div class="hph"><h4>🗓 Sunday night</h4></div><p class="muted small" style="margin:0">Two admitters tonight: one intern (<b>11 East</b>) and you (<b>14 East</b>).</p></div>`;
+  return ''; }
 function watchPanelHTML(){ const P = state.patients.filter(p => p.bed || p.problem), done = p => WREV.filter(([k]) => !colHidden(k) && (p.cells[k] || {}).s).length, of = WREV.filter(([k]) => !colHidden(k)).length;
   const chip = (p, k, l) => { const c = p.cells[k] || {}, st = c.s ? stOf(k, c.s) : null; return `<span class="wchip ${c.s ? 'on' : ''}" title="${esc(l)}${c.t ? ': ' + esc(c.t) : ''}" style="${st ? `--wc:${st.bg}` : ''}">${esc(l)}${c.s ? ` <b>${esc(st ? st.label : c.s)}</b>` : ''}</span>`; };
   return `<div class="hp s12"><div class="hph"><h4>Hotspot Watch Panel</h4><span class="n">${P.length}</span><span class="muted small">patients on the interns’ lists you’re keeping an eye on tonight</span><a href="#" data-ovgo="census">Hotspots →</a></div>
@@ -5100,6 +5217,7 @@ function closePop(commit=true){
         setCell(p.kind, p.id, p.k, patch);
         const tkc = p.el.querySelector('[data-iotkdone]');
         if(logged && tkc && tkc.checked){ const tid = tkc.dataset.iotkdone; mutate(() => { const t = state.todos.find(x => x.id === tid); if(t){ t.done = true; t.doneAt = localISO(); t.partial = false; } }, {label:`${r.bed || ''}: I/O logged · task done`, cat:'rounds'}); toast('I/O logged — task done'); } } }
+    else if(p.el.querySelector('.abxlist') && r) commitAbx(p, r, p.el);
     else if(gl && r) commitGtt(p, r, p.el);
     else if(cl && r) commitCons(p, r, p.el);
     else if(lw && r) commitLdt(p, r, p.el);
@@ -5171,6 +5289,8 @@ function openPop(cellEl, focusEditor=false){
     if(kind === 'p') body += fickIoHTML(rowOf('p', id));
   } else if(col.type === 'gtt'){
     body += gttPopHTML(cell, kind === 'p' ? rowOf('p', id) : null);
+  } else if(col.type === 'abx'){
+    body += abxPopHTML(cell);
   } else if(col.type === 'cons'){
     body += consPopHTML(cell);
   } else if(col.type === 'ldt'){
@@ -5193,6 +5313,7 @@ function openPop(cellEl, focusEditor=false){
       ${col.k === 'labord' ? labChipsHTML(cell.t) : ''}<div class="muted" style="font-size:11px;margin-top:5px">Separate rounds with commas. Typing a time ticks the box.${col.k === 'labord' ? ' Tap a time to add or remove it.' : ''}</div>${col.k === 'labord' ? `${kind === 'p' && (() => { const pr = rowOf('p', id); return pr && (pr.cells.edd && pr.cells.edd.t === state.boardDate || dcBucket(pr) === 'today'); })() || (cell.c && cell.t === 'Discharge') ? `<button class="btn sm ${cell.c && cell.t === 'Discharge' ? 'primary' : ''}" data-labdc style="margin-top:8px;width:100%">🏠 Discharge — no labs${cell.c && cell.t === 'Discharge' ? ' ✓' : ''}</button>` : ''}<button class="btn sm ${cell.c && cell.t === 'Lab holiday' ? 'primary' : ''}" data-labhol style="margin-top:8px;width:100%">🏖 Lab holiday${cell.c && cell.t === 'Lab holiday' ? ' ✓' : ''}</button>` : ''}`;
   } else if(col.type === 'date'){
     body += `<div class="ed"><input type="date" data-ed value="${esc(isISO(cell.t)?cell.t:'')}" ${cell.t==='N/A'?'disabled':''}><button class="btn sm" data-today>Today</button><button class="btn sm ${cell.t==='N/A'?'primary':''}" data-na>N/A</button>${col.k === 'ts' ? `<button class="btn sm ${cell.t==='Ordered'?'primary':''}" data-tsord title="T&amp;S ordered — expiry date not known yet. Pick the date once it’s back.">Ordered</button>` : ''}</div>${col.k === 'ts' && cell.t === 'Ordered' ? '<div class="muted small" style="margin-top:6px">Ordered — pick the expiry date once it’s back.</div>' : ''}`;
+    if(col.k === 'fam') body += `<div class="ed" style="margin-top:6px"><button class="btn sm" data-famd="1">Yesterday</button><button class="btn sm" data-famd="2">2 days ago</button><span class="muted small">Date the family was last updated. Turns orange after ${famDays()} days (⚙ Settings → Thresholds).</span></div>`;
     if(col.k === 'bm' && isISO(cell.t) && daysBetween(cell.t, state.boardDate) > 1) body += `<button class="btn sm ${cell.ck === state.boardDate ? 'primary' : ''}" data-bmck style="margin-top:8px;width:100%">${cell.ck === state.boardDate ? '✓ Checked today — still no BM since ' : 'Still no BM since '}${esc(fmtShort(cell.t))} — mark checked</button>`;
     if(col.k === 'ts' && tsExpired(cell.t)) body += `<div class="muted" style="font-size:11.5px;margin-top:6px">This T&amp;S has expired — enter the new one’s expiry date, or N/A if none is needed.</div>`;
   } else {
@@ -5201,7 +5322,7 @@ function openPop(cellEl, focusEditor=false){
     if(col.k === 'services' && !statusy){ const on = new Set(String(cell.t || '').split(/\s*,\s*/).map(x => x.toLowerCase()));   // v432: one-tap services
       body += `<div class="svcchips">${SVC_OPTS.map(x => `<button type="button" class="btn sm ${on.has(x.toLowerCase()) ? 'primary' : ''}" data-svc="${x}">${x}</button>`).join('')}<span class="muted small">tap to add / remove · or type anything</span></div>`; }
   }
-  const left = statusy ? `<button class="btn sm" data-clear>Clear status</button>` : col.type === 'io' ? `<span style="display:flex;gap:6px"><button class="btn sm" data-clearval>Clear</button><button class="btn sm ${cell.t === 'N/A' ? 'primary' : ''}" data-iona title="I/O not being tracked for this patient">N/A</button></span>` : col.type === 'cons' ? `<span style="display:flex;gap:6px"><button class="btn sm" data-clearval>Clear</button><button class="btn sm ${cell.t === 'N/A' && !consItems(cell).length ? 'primary' : ''}" data-consna title="No consults needed for this patient">N/A</button></span>` : `<button class="btn sm" data-clearval>Clear</button>`;
+  const left = statusy ? `<button class="btn sm" data-clear>Clear status</button>` : col.type === 'io' ? `<span style="display:flex;gap:6px"><button class="btn sm" data-clearval>Clear</button><button class="btn sm ${cell.t === 'N/A' ? 'primary' : ''}" data-iona title="I/O not being tracked for this patient">N/A</button></span>` : col.type === 'cons' ? `<span style="display:flex;gap:6px"><button class="btn sm" data-clearval>Clear</button><button class="btn sm ${cell.t === 'N/A' && !consItems(cell).length ? 'primary' : ''}" data-consna title="No consults needed for this patient">N/A</button></span>` : col.type === 'abx' ? `<span style="display:flex;gap:6px"><button class="btn sm" data-clearval>Clear</button><button class="btn sm ${cell.t === 'N/A' && !abxItems(cell).length ? 'primary' : ''}" data-abxna title="Not on antibiotics">N/A</button></span>` : `<button class="btn sm" data-clearval>Clear</button>`;
   const editLink = (hasOpts(col.type) && optKey) ? `<button class="linkbtn" data-editopts="${optKey}">Edit options…</button>` : '';
   el.innerHTML = `<h4><b>${esc(col.h)}</b> · ${esc(who)}</h4>${body}
     <div class="row2">${left}<span style="display:flex;gap:8px;align-items:center">${editLink}<button class="btn sm primary" data-done>Done</button></span></div>`;
@@ -5210,6 +5331,7 @@ function openPop(cellEl, focusEditor=false){
   document.body.appendChild(el);
   if(col.type === 'ldt') wireLdtPop(el);
   if(col.type === 'gtt') wireGttPop(el);
+  if(col.type === 'abx'){ el.classList.add('abxpop'); wireAbxPop(el); }
   if(col.type === 'cons') wireConsPop(el);
   if(col.type === 'scratch'){ const ta = el.querySelector('[data-scr]'); el.classList.add('scrpop');
     setTimeout(() => { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }, 30); }
@@ -5269,7 +5391,9 @@ function openPop(cellEl, focusEditor=false){
     if(b.hasAttribute('data-clear')){ finish(edEl ? {s:'', t:edEl.value} : {s:''}); return; }
     if(b.dataset.pday !== undefined) return;
     if(b.hasAttribute('data-clearval') && col.type === 'scratch'){ const sc = el.querySelector('[data-scr]'); if(sc) sc.value = ''; closePop(true); return; }   // Clear empties the scratchpad
-    if(b.hasAttribute('data-clearval')){ finish(col.type === 'ldt' || col.type === 'gtt' || col.type === 'cons' ? {t:'', s:'', items:[]} : col.type === 'proc' ? {t:'', s:'', d:'', items:[]} : col.type === 'io' ? {t:'', s:'', in:undefined, out:undefined} : NOTE_CHOICE.has(col.k) ? {t:'', s:'', n:''} : {t:'', s:''}); return; }
+    if(b.hasAttribute('data-abxna')){ finish({t:'N/A', s:'', items:[]}); return; }
+    if(b.dataset.famd){ finish({t:addDays(state.boardDate, -(+b.dataset.famd))}); return; }
+    if(b.hasAttribute('data-clearval')){ finish(col.type === 'ldt' || col.type === 'gtt' || col.type === 'cons' || col.type === 'abx' ? {t:'', s:'', items:[]} : col.type === 'proc' ? {t:'', s:'', d:'', items:[]} : col.type === 'io' ? {t:'', s:'', in:undefined, out:undefined} : NOTE_CHOICE.has(col.k) ? {t:'', s:'', n:''} : {t:'', s:''}); return; }
     if(b.hasAttribute('data-today')){ finish({t:state.boardDate}); return; }
     if(b.dataset.iodel){ const rr = rowOf(kind, id), c = rr ? rr.cells[k] : null; if(c){ const L = ioLog(c).filter(e => e.id !== b.dataset.iodel), top = L[L.length - 1] || {}; finish({log:L, in:ioNum(top.in) ? top.in : undefined, out:ioNum(top.out) ? top.out : undefined}); toast('I/O check removed'); } return; }
     if(b.hasAttribute('data-consna')){ finish({t:'N/A', s:'', items:[]}); return; }
@@ -5368,7 +5492,7 @@ function onCellKey(e){
     else if(cfg.type === 'choice'){ if(cfg.opts[n]){ e.preventDefault(); setCell(kind,id,col,{t:col === 'diet' ? dietJoin(cfg.opts[n].label, dietParse(rowOf(kind,id).cells.diet.t).mods) : cfg.opts[n].label}); } }
   }
   else if(e.key === '0' || e.key === 'Delete' || e.key === 'Backspace'){
-    e.preventDefault(); const ty = colOf(kind,col).type; setCell(kind,id,col, isStatusType(ty) ? {s:''} : ty === 'checkNote' ? {t:'', c:false} : ty === 'ldt' || ty === 'gtt' ? {t:'', items:[]} : ty === 'proc' ? {t:'', d:'', items:[]} : ty === 'io' ? {t:'', s:'', in:undefined, out:undefined} : {t:''});
+    e.preventDefault(); const ty = colOf(kind,col).type; setCell(kind,id,col, isStatusType(ty) ? {s:''} : ty === 'checkNote' ? {t:'', c:false} : ty === 'ldt' || ty === 'gtt' || ty === 'abx' ? {t:'', items:[]} : ty === 'proc' ? {t:'', d:'', items:[]} : ty === 'io' ? {t:'', s:'', in:undefined, out:undefined} : {t:''});
   }
   else if(e.key === 'Enter' || e.key === ' '){
     e.preventDefault();
@@ -5456,7 +5580,11 @@ const rFocusPref = () => { try{ return localStorage.getItem(RFOCUS_KEY) || 'auto
 const rFilter = () => { try{ return localStorage.getItem(RFILT_KEY) || 'all'; }catch(e){ return 'all'; } };
 // v442: Tuesday IPT (inpatient protected teaching, 8–11 AM) for residents on day ward boards (Tisch / Bellevue / VA; not ICU / CCU, not nights)
 function iptBoard(){ return !typeOf(activeType).night && !isCritCare(); }
-function iptDay(d){ d = d || todayISO(); return new Date(toUTC(d)).getUTCDay() === 2 && iptBoard(); }
+function iptOff(d){ try{ return !!((state.settings.noIpt || {})[d]); }catch(e){ return false; } }   // v469: “No IPT” for that Tuesday (holiday / cancelled)
+function iptSet(d, off){ mutate(() => { const m = {...(state.settings.noIpt || {})}; if(off) m[d] = 1; else delete m[d]; state.settings.noIpt = m; }, {label:`IPT ${off ? 'off' : 'back on'} for ${fmtNoYear(d)}`, cat:'shift'}); }
+function iptDay(d){ d = d || todayISO(); return new Date(toUTC(d)).getUTCDay() === 2 && iptBoard() && !iptOff(d); }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-noipt]'); if(!b || !state) return; e.preventDefault(); iptSet(todayISO(), true);
+  try{ renderDayStrip(); if(rounds.open) renderRounds(); }catch(err){} toast('IPT switched off for today — undo with Ctrl/⌘+Z, or tap today on the shift strip'); });
 function iptNow(){ return iptDay() && new Date().getHours() < 11; }                                   // quiet morning: no pop-ups
 function iptCatchup(){ const h = new Date().getHours(); return iptDay() && h >= 11 && h < 13; }       // AM catch-up window
 function amOrPm(){ return new Date().getHours() < (iptDay() ? 13 : 12) ? 'am' : 'pm'; }              // AM → PM at noon, 1 PM on IPT Tuesdays
@@ -6052,7 +6180,7 @@ function rdLeaveCard(p){
   return h;
 }
 /* ---------- Rounds · Split view: everyone on the left, one patient on the right ---------- */
-const RS_GLANCE = ['avatar', 'io', 'diet', 'gtt', 'cons', 'dvt', 'dest'];
+const RS_GLANCE = ['avatar', 'io', 'diet', 'gtt', 'cons', 'abx', 'dvt', 'dest', 'fam'];
 const RS_QUICK = ['Labs: ', 'Imaging: ', 'Consult: ', 'Call family: ', 'Med change: '];
 function rsFlagged(p){ return flagsFor(p).some(f => f[0] === 'warn' || f[0] === 'bad'); }
 const rModeSeg = () => '';   // v434: the Focus view was retired (v432) and its code removed
@@ -6099,7 +6227,7 @@ function renderRoundsSplit(){
       <div class="rh-bot"><span class="rs-edd" title="Estimated discharge date — edit it here"><span class="rh-lbl">EDD</span>${eddHTML(p, false, '')}</span><span class="rh-prob"><span class="rh-lbl">Problems</span>${probBtn('p', p, false)}</span>
         ${fl.length ? `<span class="rs-flags">${fl.map(([l, t]) => l === 'xfer' ? `<button class="flag xfer" data-act="xfer" data-id="${p.id}">${esc(t)}</button>` : `<span class="flag ${l}">${esc(t)}</span>`).join('')}</span>` : ''}</div></div>
     <div class="rs-body"><div class="rs-colL">
-      <div class="rs-focus" role="group" aria-label="Focus">${nightOnly() ? `<span class="rs-nightlbl">🌙 Night rounds</span><span class="muted small">${tnCross() ? `cross-cover · ${TN_KEYS.filter(k => COLMAP[k]).map(k => colCfg(k).h).join(' + ')} (IDT + handoff for the day team)` : `everything except ${[...NIGHT_EXCL].filter(k => COLMAP[k]).map(k => colCfg(k).h).join(', ')}`}</span>` : `<span class="muted small">Focus</span><span class="seg">${[['auto', `Auto${rFocusPref() === 'auto' ? ' · ' + (rFocus() === 'all' ? 'All' : CHUNK[rFocus()].name.replace(/ rounds/i, '')) : ''}`], ['am', 'AM'], ['pm', 'PM'], ['dispo', 'Dispo'], ...(nightRoundsAvail() ? [['night', '🌙 Night']] : []), ['all', 'All']].map(([k, l]) => `<button type="button" data-rfocus="${k}" class="${rFocusPref() === k ? 'on' : ''}">${esc(l)}</button>`).join('')}</span>${!nightOnly() && iptNow() ? '<span class="rs-ipt">📚 IPT until 11 — AM rounds pick up when you’re in</span>' : !nightOnly() && iptCatchup() ? '<span class="rs-ipt">📚 After IPT — AM catch-up until 1 PM, then PM</span>' : ''}`}</div>
+      <div class="rs-focus" role="group" aria-label="Focus">${nightOnly() ? `<span class="rs-nightlbl">🌙 Night rounds</span><span class="muted small">${tnCross() ? `cross-cover${t25() === 'float' ? ' · HCC12' : ''} · ${tnKeysNow().filter(k => COLMAP[k]).map(k => colCfg(k).h).join(' + ')} (${t25() === 'float' ? 'handoff' : 'IDT + handoff'} for the day team)` : `everything except ${[...NIGHT_EXCL].filter(k => COLMAP[k]).map(k => colCfg(k).h).join(', ')}`}</span>` : `<span class="muted small">Focus</span><span class="seg">${[['auto', `Auto${rFocusPref() === 'auto' ? ' · ' + (rFocus() === 'all' ? 'All' : CHUNK[rFocus()].name.replace(/ rounds/i, '')) : ''}`], ['am', 'AM'], ['pm', 'PM'], ['dispo', 'Dispo'], ...(nightRoundsAvail() ? [['night', '🌙 Night']] : []), ['all', 'All']].map(([k, l]) => `<button type="button" data-rfocus="${k}" class="${rFocusPref() === k ? 'on' : ''}">${esc(l)}</button>`).join('')}</span>${!nightOnly() && iptNow() ? '<span class="rs-ipt">📚 IPT until 11 — AM rounds pick up when you’re in <button type="button" class="linkbtn" data-noipt title="Teaching cancelled today? Switch the IPT schedule off for today">No IPT today</button></span>' : !nightOnly() && iptCatchup() ? '<span class="rs-ipt">📚 After IPT — AM catch-up until 1 PM, then PM <button type="button" class="linkbtn" data-noipt title="Teaching cancelled today? Switch the IPT schedule off for today">No IPT today</button></span>' : ''}`}</div>
       ${rdLeaveCard(p)}
       ${(() => { const f = rFocus(), fc = f === 'night' ? CHUNK.night : CHUNKS.find(c => c.k === f); const gl = (rGlanceCx() ? `<div class="rs-card rs-col rs-glcard" data-rglx="1" role="button" tabindex="0" title="Tap to open"><div class="rs-cardh"><span>▸ At a glance</span></div></div>` : `<div class="rs-card rs-glcard"><div class="rs-cardh"><span class="rs-cxh" data-rglx="0" role="button" title="Collapse">▾ At a glance</span></div><div class="rs-glance">${glance}</div></div>`) + (f === 'night' ? '' : CHUNKS.filter(c => c !== fc).map(ckCard).join('')); return f === 'night' ? gl + (fc ? ckCard(fc) : '') : (fc ? ckCard(fc) : '') + gl + (f === 'night' ? '' : '')})()}
     </div>
@@ -6628,12 +6756,13 @@ function settings(){
     <div style="display:flex;gap:10px">
       <div style="flex:1"><label class="f">Flag long stay from hospital day</label><input type="number" id="sLos" min="2" value="${s.losDays}"></div>
       <div style="flex:1"><label class="f">Line/drain/tube red after (days)</label><input type="number" id="sLdt" min="1" value="${s.ldtDays}"></div>
+      <div style="flex:1"><label class="f">Family update due after (days)</label><input type="number" id="sFam" min="1" value="${famDays()}"></div>
     </div>
 </section><section class="setpane" data-pane="board" hidden><h4>📋 Board &amp; columns</h4>
     <div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span>Board: ${typeOf(activeType).icon} <b>${esc(typeOf(activeType).label)}</b> <span class="muted">· ${esc(siteOf(activeType).label)}</span></span><button class="btn sm" id="bSwitchBoard">⇆ Switch board…</button>${isRot(activeType) ? '<button class="btn sm" id="bSched">🗓 Edit schedule…</button>' : ''}<button class="btn sm" id="bRotExp" ${Object.keys(ROTS).length ? '' : 'hidden'}>Save rotation schedules…</button><span class="muted">Opens the launch screen. Plexus also shows it every time it opens.</span></div>
 <h5>This board</h5>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 12px"><span>This board is <b>${esc(typeOf(activeType).label)}</b>.</span>
-      <label class="muted">Move it to <select id="mvTo">${SITES.map(x => `<optgroup label="${esc(x.label)}">${SHIFT_TYPES.filter(t => t.site === x.k && t.k !== activeType).map(t => `<option value="${t.k}">${esc(t.label)}${boardCount(t.k) ? ' (has a board)' : ''}</option>`).join('')}</optgroup>`).join('')}</select></label>
+      <label class="muted">Move it to <select id="mvTo">${SITES.map(x => `<optgroup label="${esc(x.label)}">${SHIFT_TYPES.filter(t => t.site === x.k && t.k !== activeType && t25ok(t.k)).map(t => `<option value="${t.k}">${esc(t.label)}${boardCount(t.k) ? ' (has a board)' : ''}</option>`).join('')}</optgroup>`).join('')}</select></label>
       <button class="btn sm" id="mvGo">Move board</button><span class="muted small">For when a board was filed under the wrong shift type — patients, tasks, history and log all move.</span></div>
 <h5>Columns</h5>
     <div style="margin-top:8px"><button class="btn" id="bCols">Columns &amp; options…</button> <span class="muted">Set each column's type and edit dropdown lists (Diet, DVT PPx, Med Rec, Destination, Note).</span></div>
@@ -6707,7 +6836,7 @@ function settings(){
 </section><section class="setpane" data-pane="tools" hidden><h4>🛠 Tools</h4>
     <div style="margin-top:12px;display:flex;gap:8px;align-items:center"><button class="btn" id="bKeys">⌨ Keyboard shortcuts…</button><span class="muted">See and change every shortcut (press <kbd>?</kbd> on the board to view them).</span></div>
     <div style="margin-top:8px;display:flex;gap:8px;align-items:center"><button class="btn" id="bDiag">🩺 Run self-check</button><span class="muted">Checks storage, saved boards, data integrity, backups and shortcuts.</span></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" data-df="print">🖨 Print sign-out sheet</button><button class="btn" data-df="whatsnew">✨ What's new</button></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" data-df="print">🖨 Print sign-out sheet</button><button class="btn" data-df="bh">📄 Block handoff sheet</button><button class="btn" data-df="whatsnew">✨ What's new</button></div>
 </section><section class="setpane" data-pane="reset" hidden><h4>⚠️ Reset</h4><p class="muted small"><b>Start empty</b> clears the patients, admissions and history on <b>this board</b> (settings stay). To wipe Plexus from a computer completely, use 🧳 Take with me in Backup &amp; data → Live data file, then “Clear Plexus from this computer”.</p>
     <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
       <button class="btn danger" id="bEmpty">Start empty (clear everything)</button>
@@ -6735,6 +6864,7 @@ function settings(){
         s.bmDays = Math.max(1, +$('#sBm').value || 2);
         s.losDays = Math.max(2, Math.round(+$('#sLos').value || 7));
         s.ldtDays = Math.max(1, Math.round(+$('#sLdt').value || 7));
+        if($('#sFam')) s.famDays = Math.max(1, Math.round(+$('#sFam').value || 3));
         s.autoBackup = $('#sAutoBk').checked;
         ABK.on = $('#sAbkOn').checked; ABK.mins = +$('#sAbkMins').value || 15; ABK.keep = Math.min(500, Math.max(3, Math.round(+$('#sAbkKeep').value || 24))); abkSave();
         s.backupWarnHours = Math.max(1, +$('#sBkHrs').value || 12);
@@ -6811,7 +6941,7 @@ function toCSV(){
   const head = ['#','Bed','Intern','Problem','Status','Admitted','Flags', ...ALL_COLS.map(c => colCfg(c.k).h)];
   const q = v => `"${String(v??'').replace(/"/g,'""')}"`;
   const rows = state.patients.map((p,i) => [i+1, p.bed, p.intern, p.problem, p.status, p.admitDate, flagsFor(p).map(f=>f[1]).join('; '),
-    ...ALL_COLS.map(c => { const x = p.cells[c.k]; const ty = colCfg(c.k).type; if(ty === 'ldt') return ldtSummary(x); if(ty === 'gtt') return gttSummary(x); if(ty === 'proc') return procSorted(x).map(it => [it.t, isISO(it.d) ? it.d : ''].filter(Boolean).join(' · ')).join('; '); if(ty === 'checkNote') return [x.c ? '✓' : '', x.t].filter(Boolean).join(' '); return [isStatusType(ty) ? stOf(c.k, x.s)?.label : '', x.t].filter(Boolean).join(' | '); })]);
+    ...ALL_COLS.map(c => { const x = p.cells[c.k]; const ty = colCfg(c.k).type; if(ty === 'ldt') return ldtSummary(x); if(ty === 'gtt') return gttSummary(x); if(ty === 'abx') return abxSummary(x) || x.t || ''; if(ty === 'proc') return procSorted(x).map(it => [it.t, isISO(it.d) ? it.d : ''].filter(Boolean).join(' · ')).join('; '); if(ty === 'checkNote') return [x.c ? '✓' : '', x.t].filter(Boolean).join(' '); return [isStatusType(ty) ? stOf(c.k, x.s)?.label : '', x.t].filter(Boolean).join(' | '); })]);
   return [head, ...rows].map(r => r.map(q).join(',')).join('\r\n');
 }
 function download(name, text, type){
@@ -6821,9 +6951,14 @@ function download(name, text, type){
 
 
 /* ---------- validation summary ---------- */
+const VAL_WN = new Set(['R', 'X', 'todo', 'ldt', 'consw', 'abx', 'fam']);   // sections listed as “what: note”
 function validationFindings(){
   const statusCols = ALL_COLS.filter(c => isStatusType(colCfg(c.k).type));
-  const out = {R:[], X:[], npo:[], proc:[], held:[], todo:[], ldt:[]};
+  const out = {R:[], X:[], npo:[], proc:[], held:[], todo:[], ldt:[], consw:[], abx:[], fam:[]};
+  state.patients.forEach(p => {   // v469
+    if(COLMAP.cons && !colHidden('cons')) consWaiting(p).forEach(it => out.consw.push({p, col:'cons', what:consShort(it.k), note:consWaitTxt(it)}));
+    if(COLMAP.abx && !colHidden('abx')) abxFlagged(p).forEach(it => out.abx.push({p, col:'abx', what:abxTxt(it), note:abxWhy(it)}));
+    const fd = famDue(p); if(fd) out.fam.push({p, col:'fam', what:'Family', note:fd}); });
   state.patients.forEach(p => ldtActive(p.cells.avatar).filter(ldtOld).forEach(it => out.ldt.push({p, col:'avatar', what:ldtLabel(it), note:`day ${ldtAge(it)} (placed ${fmtShort(it.d)})`})));
   liveTodos().filter(t => t.pid && !t.done && todoState(t) === 'over').sort(byDue).forEach(t => out.todo.push({p:todoPatient(t), col:'', what:t.text, note:`due ${hhmmOf(t.due)}`}));
   const lc = v => String(v||'').trim().toLowerCase();
@@ -6846,6 +6981,9 @@ function validation(){
     ['npo', `<i class="vdot oc-red"></i>NPO`],
     ['proc', `<i class="vdot oc-blue"></i>Upcoming procedures`],
     ['held', `<i class="vdot oc-red"></i>DVT prophylaxis HELD`],
+    ['consw', `<i class="vdot oc-orange"></i>Consults called — not seen yet`],
+    ['abx', `<i class="vdot oc-orange"></i>Antibiotics to review (last day · past stop · no stop date)`],
+    ['fam', `<i class="vdot oc-yellow"></i>Family update due (${famDays()}+ days)`],
     ['todo', `<i class="vdot" style="background:#EA4335"></i>Overdue to-dos`],
     ['ldt', `<i class="vdot" style="background:#EA4335"></i>Lines / drains / tubes in more than ${state.settings.ldtDays} days`],
   ];
@@ -6853,7 +6991,7 @@ function validation(){
   const who = p => `<b>${esc(p.bed||'—')}</b>${p.intern ? ` <span class="muted">· ${esc(p.intern)}</span>` : ''}${p.problem ? ` <span class="muted">· ${esc(p.problem)}</span>` : ''}`;
   // v461: group by alert type (default) or by bed — remembered
   let grp = 'type'; try{ grp = localStorage.getItem(KEY_PREFIX + '.valGroup') === 'bed' ? 'bed' : 'type'; }catch(e){}
-  const line = (k, f) => (k==='R'||k==='X'||k==='todo'||k==='ldt') ? `<span class="vwhat">${esc(f.what)}</span>${f.note ? `: ${esc(f.note)}` : ''}` : k==='proc' ? `<span class="vwhat">Procedure</span>: ${esc(f.note)}` : `<span class="vwhat">${esc(f.what)}</span>${f.note && f.note !== f.what ? `: ${esc(f.note)}` : ''}`;
+  const line = (k, f) => VAL_WN.has(k) ? `<span class="vwhat">${esc(f.what)}</span>${f.note ? `: ${esc(f.note)}` : ''}` : k==='proc' ? `<span class="vwhat">Procedure</span>: ${esc(f.note)}` : `<span class="vwhat">${esc(f.what)}</span>${f.note && f.note !== f.what ? `: ${esc(f.note)}` : ''}`;
   let h = `<h3>Validation — ${esc(shiftLabel(state.boardDate, state.settings.shift))}</h3>
     <div class="vgrp"><span class="muted">Group by</span><span class="seg"><button type="button" data-vgrp="type" class="${grp === 'type' ? 'on' : ''}">Alert type</button><button type="button" data-vgrp="bed" class="${grp === 'bed' ? 'on' : ''}">Bed</button></span></div>
     <p class="muted" style="margin:0 0 6px">${total ? `${total} item${total===1?'':'s'} across ${state.patients.length} patients. Click an item to jump to that cell.` : `Nothing flagged across ${state.patients.length} patients.`}</p>`;
@@ -6867,7 +7005,7 @@ function validation(){
     const list = F[k];
     h += `<div class="vsec"><div class="vhead">${title} <span class="vcount ${list.length?'':'zero'}">${list.length}</span></div>`;
     if(!list.length) h += `<div class="vnone">None ✓</div>`;
-    else h += list.map(f => { const cm = (f.p.comments || {})[f.col]; return `<button class="vitem" data-jump="${f.p.id}" data-col="${f.col}">${who(f.p)}${(k==='R'||k==='X'||k==='todo'||k==='ldt') ? ` — <span class="vwhat">${esc(f.what)}</span>${f.note ? `: ${esc(f.note)}` : ''}` : k==='proc' ? ` — <span class="vwhat">${esc(f.note)}</span>` : ''}${cm ? ` <span class="avcmt">💬 ${esc(cm)}</span>` : ''}</button>`; }).join('');
+    else h += list.map(f => { const cm = (f.p.comments || {})[f.col]; return `<button class="vitem" data-jump="${f.p.id}" data-col="${f.col}">${who(f.p)}${VAL_WN.has(k) ? ` — <span class="vwhat">${esc(f.what)}</span>${f.note ? `: ${esc(f.note)}` : ''}` : k==='proc' ? ` — <span class="vwhat">${esc(f.note)}</span>` : ''}${cm ? ` <span class="avcmt">💬 ${esc(cm)}</span>` : ''}</button>`; }).join('');
     h += `</div>`;
   });
   const textBed = () => { const by = new Map(); sections.forEach(([k, title]) => F[k].forEach(f => { if(!f.p) return; if(!by.has(f.p.id)) by.set(f.p.id, {p:f.p, L:[]}); by.get(f.p.id).L.push(line(k, f).replace(/<[^>]+>/g, '')); }));
@@ -6875,7 +7013,7 @@ function validation(){
   const text = () => grp === 'bed' ? textBed() : sections.map(([k,title]) => {
     const t = title.replace(/<[^>]+>/g,'');
     const list = F[k];
-    return `${t} (${list.length})\n` + (list.length ? list.map(f => `  • ${f.p.bed||'—'}${f.p.intern?' ('+f.p.intern+')':''}${(k==='R'||k==='X'||k==='todo'||k==='ldt') ? ` — ${f.what}${f.note?': '+f.note:''}` : k==='proc' ? ` — ${f.note}` : ''}`).join('\n') : '  None');
+    return `${t} (${list.length})\n` + (list.length ? list.map(f => `  • ${f.p.bed||'—'}${f.p.intern?' ('+f.p.intern+')':''}${VAL_WN.has(k) ? ` — ${f.what}${f.note?': '+f.note:''}` : k==='proc' ? ` — ${f.note}` : ''}`).join('\n') : '  None');
   }).join('\n\n');
   modal(h, [['Copy as text','',() => { copyText(`Validation — ${shiftLabel(state.boardDate, state.settings.shift)}\n\n` + text()); }], ['Close','primary']], m => {
     m.classList.add('wide');
@@ -7349,7 +7487,7 @@ function scRun(a, ctx){
       const cfg = colOf(kind, col), cell = rowOf(kind, id).cells[col];
       scClip = {type:cfg.type, cell:clone(cell), h:cfg.h};
       const st = isStatusType(cfg.type) && stOf(col, cell.s);
-      const txt = cfg.type === 'ldt' ? ldtSummary(cell) : cfg.type === 'gtt' ? gttSummary(cell) : cfg.type === 'cons' ? consSummary(cell) : cfg.type === 'proc' ? procSummary(cell) : [st && st.label, cfg.type === 'checkNote' ? (cell.c ? '✓' : '') : '', cfg.type === 'check' ? (cell.t ? '✓' : '') : cell.t].filter(Boolean).join(' · ');
+      const txt = cfg.type === 'ldt' ? ldtSummary(cell) : cfg.type === 'gtt' ? gttSummary(cell) : cfg.type === 'abx' ? abxSummary(cell) : cfg.type === 'cons' ? consSummary(cell) : cfg.type === 'proc' ? procSummary(cell) : [st && st.label, cfg.type === 'checkNote' ? (cell.c ? '✓' : '') : '', cfg.type === 'check' ? (cell.t ? '✓' : '') : cell.t].filter(Boolean).join(' · ');
       try{ navigator.clipboard && navigator.clipboard.writeText(txt).catch(() => {}); }catch(e){}
       toast(`Copied ${cfg.h}${txt ? ': ' + txt : ' (empty)'}`); return; }
     case 'paste': {
@@ -7357,6 +7495,7 @@ function scRun(a, ctx){
       const cfg = colOf(kind, col), src = scClip.cell, st = scClip.type, statusy = isStatusType(cfg.type), srcStatusy = isStatusType(st);
       let patch;
       if(cfg.type === 'proc' || st === 'proc'){ patch = st === 'proc' ? {items:clone(procItems(src)), t:'', d:''} : {items:String(src.t || '').trim() ? [{t:String(src.t).trim(), d:''}] : [], t:'', d:''}; if(cfg.type !== 'proc'){ patch = {t:procSummary(src)}; } }
+      else if(cfg.type === 'abx' || st === 'abx'){ if(cfg.type !== st){ toast('Antibiotics can only be pasted into another Abx box'); return; } patch = {items:clone(abxItems(src)), s:'', t:''}; }
       else if(cfg.type === 'gtt' || st === 'gtt'){ if(cfg.type !== st){ toast('Drips can only be pasted into another GTT box'); return; } patch = {items:clone(gttItems(src)), s:'', t:''}; }
       else if(cfg.type === 'ldt' || st === 'ldt'){ if(cfg.type !== st){ toast('Lines / drains / tubes can only be pasted into another Avatar box'); return; } patch = {items:clone(ldtItems(src)), s:'', t:''}; }
       else if(statusy) patch = srcStatusy ? {s:src.s || '', t:src.t || ''} : {t:src.t || ''};
@@ -8777,6 +8916,7 @@ document.addEventListener('click', e => {
   else if(a === 'new'){ closeModal(); newFileModal(); }
   else if(a === 'stop') dfStop(); else if(a === 'dismiss'){ $('#dfBanner').hidden = true; }
   else if(a === 'cfload') dfConflictLoad(); else if(a === 'cfkeep') dfConflictKeep();
+  else if(a === 'bh'){ closeModal(); blockHandoff(); }
   else if(a === 'print'){ closeModal(); printSheet(); } else if(a === 'take'){ closeModal(); takeWithMe(); } else if(a === 'whatsnew'){ closeModal(); whatsNew(null); } else if(a === 'hide'){ closeModal(); privacyOn('button'); }
   else if(a === 'bkchoose'){ closeModal(); bkfChoose(); } else if(a === 'bkreconnect'){ closeModal(); bkfReconnect(); } else if(a === 'bkstop'){ closeModal(); bkfStop(); }
   else if(a === 'bklist'){ closeModal(); backupsModal(); } else if(a === 'bkdismiss'){ BKF.dismissed = true; renderDfBanner(); }
@@ -9022,6 +9162,7 @@ function cmdSetPlan(ent, f, vals){
     if(!name && !d) return {err:'Proc: name and optional date — e.g. “proc EGD tomorrow”'}; return done(d ? {t:name || cell.t, d} : {t:name}, `${esc(name || cell.t)}${d ? ' · ' + fmtShort(d) : ''}`); }
   if(cfg.type === 'ldt') return {err:'Lines / drains / tubes: edit the Avatar box on the board'};
   if(cfg.type === 'gtt') return {err:'Drips: edit the GTT box on the board'};
+  if(cfg.type === 'abx') return {err:'Antibiotics: edit the Abx box on the board'};
   if(cfg.type === 'cons') return {err:'Consults: edit the Consults box on the board'};
   if(CMD_NO.has(w0) && vals.length === 1) return done({t:''}, 'cleared');
   if(!raw) return {err:`Type the text for ${esc(h)}`};
@@ -9085,6 +9226,8 @@ function cmdParse(input){
     print:['Print the sign-out sheet', () => { printSheet(); return ''; }], night:['🌙 Night display on / off for now', () => { try{ localStorage.setItem(NIGHT_KEY, nightOn ? 'off' : 'on'); }catch(e){} nightApply(); return nightOn ? 'Night display on (⚙ Settings → Look to set it back to automatic)' : 'Night display off'; }], events:['🌙 Overnight events — all patients, ready to copy', () => { if(!evOn()) return 'Overnight events are for night boards'; evShowAll(); return ''; }], take:['🧳 Take with me — save a copy to carry to the next computer', () => { takeWithMe(); return ''; }], leaving:['🧳 Take with me — save a copy to carry to the next computer', () => { takeWithMe(); return ''; }], hide:['Hide the screen (privacy)', () => { privacyOn('cmd'); return ''; }], lock:['Hide the screen (privacy)', () => { privacyOn('cmd'); return ''; }],
     whatsnew:['What’s new in this version', () => { whatsNew(null); return ''; }], changes:['What’s new in this version', () => { whatsNew(null); return ''; }],
     newshift:['Start the next day (or pre-charting)…', () => { newDay(); return ''; }], start:['Start the next day (or pre-charting)…', () => { newDay(); return ''; }], precharting:['Start pre-charting for the next day…', () => { newDay(); return ''; }],
+    handoffsheet:['📄 Block handoff sheet — a summary per patient for the next senior', () => { blockHandoff(); return ''; }], blockhandoff:['📄 Block handoff sheet — a summary per patient for the next senior', () => { blockHandoff(); return ''; }],
+    noipt:['📚 IPT on / off for today', () => { const d = todayISO(), off = !iptOff(d); iptSet(d, off); try{ renderDayStrip(); if(rounds.open) renderRounds(); }catch(e){} return off ? 'IPT switched off for today' : 'IPT back on for today'; }],
     endshift:['Wrap up — sign-out, print, backup', () => { wrapUp(); return ''; }], wrapup:['Wrap up — sign-out, print, backup', () => { wrapUp(); return ''; }], schedule:['Edit this rotation’s schedule', () => { if(!isRot(activeType)) return 'This board has no schedule'; showRotSetup({edit:activeType}); return ''; }]};
   if(simple[v] && !rest.length) return {html:simple[v][0], run:simple[v][1], nav:['events','validate','full','rounds','newshift','endshift','start','precharting','wrapup','schedule','print','hide','lock','whatsnew','changes','take','leaving','tidy'].includes(v)};
   if(v === 'admit' || v === 'hold'){
@@ -9711,6 +9854,7 @@ function renderOverview(){
       <div class="hp s12 tall"><div class="hph"><h4>Admissions pipeline</h4><span class="n">${adm.length}</span>${incLinkHTML('ovinc')}<a href="#" data-ovgo="admits">Admissions →</a></div>
         <div class="lanes${holds.length ? ' l6' : ''}">${laneKeys.map(([k, l]) => lane(k, l)).join('')}${holds.length ? `<div class="lane hold"><h6>Holds<b>${holds.length}</b></h6>${holds.map(hcard).join('')}</div>` : ''}</div></div>
       ${watchOn() ? watchPanelHTML() : ''}
+      ${t25() ? (() => { try{ return t25PanelHTML(adm); }catch(e){ return ''; } })() : ''}
     </div>`;
     return;
   }
@@ -10031,6 +10175,7 @@ async function storageKept(){ try{ return !!(navigator.storage && navigator.stor
 const BKSHIFT_KEY = `${KEY_PREFIX}.bkShiftNudge`;
 function shiftEndNudge(){
   if(!state || modalEl || launching || tabLocked) return;   // v434: computers too
+  if(wrapDefers()) return;   // v469: the 🌇 Before-you-leave checklist goes first — it has the backup button
   let end; try{ end = shiftEndDate(); }catch(e){ return; } const from = end.getTime() - 45 * 60e3, now = Date.now();
   if(now < from || now > end.getTime() + 4 * 3600e3) return;
   const tag = `${activeType}|${state.boardDate}`; try{ if(localStorage.getItem(BKSHIFT_KEY) === tag) return; }catch(e){}
@@ -10072,6 +10217,12 @@ function dbnEveNudge(force){
     [['Later'], ['Open Discharges', 'primary', () => { ui.tab = 'discharges'; saveUI(); renderChrome(); }]]);
 }
 setInterval(() => dbnEveNudge(), 60e3); document.addEventListener('visibilitychange', () => { if(!document.hidden) setTimeout(() => dbnEveNudge(), 4000); });
+function swingNudge(){ if(!state || t25() !== 'swing' || modalEl || launching || tabLocked || document.hidden) return; const n = new Date(); if(n.getHours() !== 21 || n.getMinutes() < 40) return;
+  const k = `${KEY_PREFIX}.swingNudge`; try{ if(localStorage.getItem(k) === activeType + '|' + todayISO()) return; localStorage.setItem(k, activeType + '|' + todayISO()); }catch(e){}
+  const L = state.admits.filter(a => a.date === state.boardDate && !(a.cells.signout && a.cells.signout.c)); if(!L.length) return;
+  modal(`<h3>🌆 Swing sign-out at 10 PM</h3><p>${L.length} admission${L.length === 1 ? '' : 's'} not signed out yet — sign each to the intern covering that team:</p><div class="dbnlist">${L.map(a => `<div class="dbnrow"><b>${esc(a.bed || '—')}</b><span class="muted">${esc(a.team || '')}</span><span>${esc(a.problem || '')}</span></div>`).join('')}</div>`,
+    [['Later'], ['Open Admissions', 'primary', () => { ui.tab = 'admits'; saveUI(); renderChrome(); }]]); }
+setInterval(() => swingNudge(), 60e3);
 setInterval(() => dbnNudge(), 60e3); document.addEventListener('visibilitychange', () => { if(!document.hidden) setTimeout(() => dbnNudge(), 3000); });
 /* v326: 🌙 night display — on automatically while you're on a night shift (or always / never, ⚙ Settings → Look) */
 function nightShiftNow(){ try{ const h = boardHours(); if(h.off) return false; const night = !!typeOf(activeType).night || /night|nf/i.test(h.label || '') || +String(h.start).split(':')[0] >= 15 || +String(h.start).split(':')[0] < 4; return night && onShiftNow(); }catch(e){ return false; } }
@@ -10226,6 +10377,7 @@ function toggleNA(cellEl){ const kind = cellEl.dataset.kind, id = cellEl.dataset
   const c = r.cells[col] || {}, isNA = c.t === 'N/A';
   if(cfg.type === 'check') setCell(kind, id, col, {t:isNA ? '' : 'N/A', s:''});
   else if(cfg.type === 'checkNote') setCell(kind, id, col, isNA ? {c:false, t:''} : {c:true, t:'N/A'});
+  else if(cfg.type === 'abx'){ if(!isNA && abxItems(c).length){ toast(`${cfg.h}: remove the antibiotics first`); return; } setCell(kind, id, col, {t:isNA ? '' : 'N/A', items:[], s:''}); }
   else if(cfg.type === 'gtt'){ if(!isNA && gttItems(c).length){ toast(`${cfg.h}: untick the drips first`); return; } setCell(kind, id, col, {t:isNA ? '' : 'N/A', items:[], s:''}); }
   else if(cfg.type === 'proc'){ if(!isNA && procItems(c).length){ toast(`${cfg.h}: remove the procedures first`); return; } setCell(kind, id, col, {t:isNA ? '' : 'N/A', items:[], d:''}); }
   else return;
@@ -10414,19 +10566,94 @@ function startLabel(ns, long){
 const kindChip = d => d ? `${(BASE[d.base] || BASE.day).icon} ${esc(d.label)}${d.roleLabel ? ' · ' + esc(d.roleLabel) : ''} · ${d.start}–${d.end}` : 'Off';
 function dayKindTxt(k, date){ const r = ROTS[k]; if(!r) return ''; const d = rotDay(r, date); return d ? kindChip(d) : 'Off'; }
 // Wrap up: what End Shift used to do, minus ending anything — sign-out, backup, carry it home. Nothing locks.
+// v469: 🌇 before you leave — loose ends pulled from the board
+function wrapItems(){ const T = typeOf(activeType); if(T.admitOnly && !watchOn()) return [];
+  const ps = state.patients.slice().sort(bedCmp), vis = k => COLMAP[k] && !colHidden(k), open = k => ps.filter(p => !isDone(colCfg(k), p.cells[k] || {})).map(p => ({p})), out = [];
+  let end = null; try{ end = shiftEndDate().getTime(); }catch(e){} const now = Date.now(), day = (() => { try{ return boardHours().base === 'day'; }catch(e){ return !T.night; } })();
+  if(day && vis('labord')) out.push({ic:'🧪', label:'Lab orders for tomorrow', col:'labord', list:open('labord')});
+  if(vis('handoff')) out.push({ic:'🤝', label:'Handoff not updated', col:'handoff', list:open('handoff')});
+  out.push({ic:'👩‍⚕️', label:'Admissions still to staff', col:'', go:'rounds', list:stfLeftList().map(p => ({p}))});
+  if(vis('cons')) out.push({ic:'📞', label:'Consults called — not seen yet', col:'cons', list:ps.flatMap(p => consWaiting(p).map(it => ({p, t:consShort(it.k)})))});
+  if(vis('abx')) out.push({ic:'💊', label:'Antibiotics to review', col:'abx', list:ps.flatMap(p => abxFlagged(p).map(it => ({p, t:`${abxShort(it.k)} — ${abxWhy(it)}`})))});
+  const td = liveTodos().filter(t => !t.done).sort(byDue), late = t => end && t.due && Date.parse(t.due) >= end, tdI = t => ({p:todoPatient(t), bed:todoWhere(t), t:`${t.due ? hhmmOf(t.due) + ' ' : ''}${t.text}`});
+  out.push({ic:'⏰', label:'To-dos still open', go:'todos', list:td.filter(t => !late(t)).map(tdI)});
+  out.push({ic:'🌙', label:'To-dos due after you leave — hand them off', go:'todos', list:td.filter(late).map(tdI)});
+  return out; }
+function wrapListHTML(){ const L = wrapItems(); if(!L.length) return ''; const n = L.reduce((x, r) => x + r.list.length, 0), ob = state.patients.reduce((x, p) => x + openCount(p), 0);
+  return `<div class="wulist"><div class="wuh">🌇 Before you leave ${n ? `<span class="wucnt">${n}</span>` : '<span class="wucnt ok">all clear ✓</span>'}</div>
+    ${L.map((r, i) => `<div class="wurow ${r.list.length ? 'wopen' : 'wok'}"><span class="wuic">${r.list.length ? r.ic : '✓'}</span><span class="wul">${esc(r.label)}${r.list.length ? ` <b>${r.list.length}</b>` : ''}</span>
+      ${r.list.length ? `<div class="wuchips">${r.list.slice(0, 24).map(x => `<button type="button" class="oschip" data-wj="${x.p ? x.p.id : ''}" data-wc="${r.col || ''}" data-wg="${r.go || ''}">${esc(x.p ? (x.p.bed || '—') : (x.bed || '—'))}${x.t ? ` <span class="muted">· ${esc(x.t)}</span>` : ''}</button>`).join('')}${r.list.length > 24 ? `<span class="muted small">+${r.list.length - 24} more</span>` : ''}</div>` : ''}</div>`).join('')}
+    ${ob ? `<button type="button" class="linkbtn" data-wg="outstanding" style="margin-top:6px">☐ ${ob} other box${ob === 1 ? '' : 'es'} still open across the board → Outstanding</button>` : ''}</div>`; }
+const WRAP_KEY = `${KEY_PREFIX}.wrapNudge`;
+function wrapNudge(){ if(!state || modalEl || launching || tabLocked || document.hidden || pop) return; if(state.boardDate !== todayISO() || !state.patients.length) return;
+  let end; try{ const h = boardHours(); if(h.off || h.base !== 'day') return; end = shiftEndDate().getTime(); }catch(e){ return; }
+  const now = Date.now(); if(now < end - 30 * 60e3 || now > end + 2 * 3600e3) return;
+  const tag = `${activeType}|${state.boardDate}`; try{ if(localStorage.getItem(WRAP_KEY) === tag) return; localStorage.setItem(WRAP_KEY, tag); }catch(e){}
+  if(!wrapItems().reduce((x, r) => x + r.list.length, 0)){ toast('🌇 End of the day — nothing left open ✓'); return; }   // (the backup reminder follows on its own)
+  try{ localStorage.setItem(BKSHIFT_KEY, tag); }catch(e){}   // this prompt carries the backup button, so the separate backup reminder stays quiet
+  wrapUp(); }
+// the checklist comes before the end-of-shift backup reminder on day boards
+function wrapDefers(){ try{ if(state.boardDate !== todayISO() || !state.patients.length) return false; const h = boardHours(); if(h.off || h.base !== 'day') return false; return localStorage.getItem(WRAP_KEY) !== `${activeType}|${state.boardDate}`; }catch(e){ return false; } }
+const wuBkDue = () => { const at = lastAnyBackup(); return !at || Date.now() - Date.parse(at) > 3 * 3600e3; };
+setInterval(() => { try{ wrapNudge(); }catch(e){} }, 60e3);
+document.addEventListener('visibilitychange', () => { if(!document.hidden) setTimeout(() => { try{ wrapNudge(); }catch(e){} }, 6000); });
+// the last working day of this rotation (for offering the block handoff sheet)
+function lastBlockDay(){ const r = ROTS[activeType]; if(!r || r.jeop || !r.days) return false; const ds = Object.keys(r.days).filter(d => r.days[d] && r.days[d].k !== 'off').sort(); return !!ds.length && ds[ds.length - 1] === state.boardDate; }
+/* v469: 📄 Block handoff sheet — one summary per patient for the senior taking over the list. Built from the board; nothing leaves the device until you copy or print it. */
+function bhPatient(p, opt){ const c = p.cells, has = k => COLMAP[k] && !colHidden(k), T = k => has(k) && c[k] ? String(c[k].t || '').trim() : '', L = [], add = (lab, v) => { if(v) L.push(`  ${lab}: ${v}`); };
+  const hd = hospDay(p), acu = acuOf(p);
+  const head = `${p.bed || '—'}${hd ? ` · HD ${hd}` : ''}${p.intern ? ` · ${p.intern}` : ''} — ${p.problem || 'problem not set'}${acu && acu !== 'Stable' ? ` [${acu}]` : ''}${p.status === 'Discharge' ? ' (discharging)' : p.status === 'New' ? ' (new today)' : ''}`;
+  const ev = c.edd && c.edd.t, dbn = (() => { try{ return isDbn(p) ? ' · DBN' : isDan(p) ? ' · DAN' : ''; }catch(e){ return ''; } })();
+  add('EDD', isISO(ev) ? `${idtEddTxt(p)}${c.edd.tent ? ' — tentative' : ''}${dbn}` : ev === 'Unknown' ? 'unknown' : 'not set');
+  add('Dispo', [T('dest'), T('services') && `services: ${T('services')}`, T('dispo'), has('medready') && c.medready.t && c.medready.t !== 'N/A' ? 'medically ready ✓' : ''].filter(Boolean).join(' · '));
+  { let bar = []; try{ const I = idtOf(p), skip = I.skip || []; bar = [...idtAuto(p).filter(x => !skip.includes(x)), ...(I.b || []), ...(I.other ? [I.other] : [])]; }catch(e){} add('Barriers', bar.join('; ')); }
+  if(isISO(ev) && daysBetween(state.boardDate, ev) <= 2 && daysBetween(state.boardDate, ev) >= 0){ try{ const m = dcReady(p).miss; add('Discharge prep', m.length ? 'waiting on ' + m.join(', ') : 'ready ✓'); }catch(e){} }
+  if(has('cons')){ const its = consSorted(c.cons), act = its.filter(i => !i.off), off = its.filter(i => i.off);
+    add('Consults', [act.map(i => `${consShort(i.k)}${i.st ? ' (' + (i.st === 'called' ? 'called ' + consCtTxt(i.ct) + ', not seen yet' : i.st === 'seen' ? 'seen, recs pending' : 'recs in') + ')' : ''}${isISO(i.d) ? ' last note ' + fmtShort(i.d) : ''}`).join('; '), off.length ? 'signed off: ' + off.map(i => consShort(i.k)).join(', ') : ''].filter(Boolean).join(' · ')); }
+  if(has('abx')) add('Antibiotics', abxSummary(c.abx));
+  if(has('avatar')) add('Lines / tubes', ldtActive(c.avatar || {}).map(it => `${ldtLabel(it)}${isISO(it.d) ? ' d' + ldtAge(it) : ''}`).join(', '));
+  if(has('gtt')){ try{ add('Drips', gttShown(c.gtt, p).map(i => i.k).join(', ')); }catch(e){} }
+  add('Diet / DVT ppx', [T('diet'), T('dvt') + (c.dvt && c.dvt.n ? ` (${c.dvt.n})` : '')].filter(x => x && x.trim()).join(' · '));
+  if(has('proc')) add('Procedures', procSorted(c.proc).filter(it => procWhen(it.d) !== 'past').map(it => `${String(it.t || '').trim() || 'Procedure'}${isISO(it.d) ? ' ' + procWhenTxt(it.d) : ''}`).join('; '));
+  add('PT / OT / SW', [T('pt') && `PT ${T('pt')}`, T('ot') && `OT ${T('ot')}`, T('sw') && `SW ${T('sw')}`].filter(Boolean).join(' · '));
+  if(has('fam')) add('Family', isISO(c.fam.t) ? `last updated ${fmtShort(c.fam.t)}` : c.fam.t === 'N/A' ? 'N/A' : '');
+  if(opt.todos){ const td = patientTodos(p.id); add('Open to-dos', td.map(t => `${t.text}${t.due ? ' (' + (String(t.due).slice(0, 10) === state.boardDate ? '' : fmtShort(String(t.due).slice(0, 10)) + ' ') + hhmmOf(t.due) + ')' : ''}`).join('; ')); }
+  if(opt.scratch && p.scratch) add('Notes', String(p.scratch).replace(/\s*\n\s*/g, ' / '));
+  return [head, ...L].join('\n'); }
+function bhText(opt){ const T = typeOf(activeType), ps = state.patients.slice().sort(bedCmp);
+  return `Block handoff — ${T.label}${state.settings.team ? ' · ' + state.settings.team : ''} · ${fmtNoYear(state.boardDate)} · ${ps.length} patient${ps.length === 1 ? '' : 's'}\n\n` + ps.map(p => bhPatient(p, opt)).join('\n\n'); }
+function blockHandoff(){ if(!state.patients.length){ toast('No patients on the census'); return; }
+  const opt = () => ({todos:!!($('#bhTd') || {checked:true}).checked, scratch:!!($('#bhScr') || {}).checked});
+  modal(`<h3>📄 Block handoff sheet</h3><p class="muted" style="margin-top:-4px">One summary per patient for the senior taking over your list — built from the board. Edit anything below before you copy or print. Bed numbers only; keep it free of names.</p>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;margin:6px 0"><label><input type="checkbox" id="bhTd" checked> Open to-dos</label><label><input type="checkbox" id="bhScr"> My scratchpad notes</label></div>
+    <textarea id="bhText" rows="20" spellcheck="false" style="width:100%;box-sizing:border-box;font:12.5px/1.45 ui-monospace,'SF Mono',Menlo,Consolas,monospace;white-space:pre-wrap">${esc(bhText({todos:true, scratch:false}))}</textarea>`,
+    [['Close'], ['🖨 Print', '', () => { const blocks = $('#bhText').value.split(/\n\s*\n/).map(x => x.trim()).filter(Boolean), now = new Date();
+        $('#printSheet').innerHTML = `<div class="phead"><div><b>Plexus</b> · ${esc(blocks[0] || 'Block handoff')}</div><div>Printed ${now.toLocaleDateString(undefined, {month:'short', day:'numeric'})} ${pad(now.getHours())}:${pad(now.getMinutes())} · v${APP_VERSION}</div></div>
+          <div class="pconf">Contains patient information — hand it to the receiving senior and shred it afterwards.</div>` + blocks.slice(1).map(b => { const [h, ...rest] = b.split('\n'); return `<div class="pbh"><b>${esc(h)}</b>${rest.length ? '\n' + esc(rest.join('\n')) : ''}</div>`; }).join('');
+        logAdd([{cat:'system', msg:'Printed the block handoff sheet'}]); setTimeout(() => window.print(), 30); return false; }],
+     ['📋 Copy', 'primary', () => { copyText($('#bhText').value); toast('Block handoff copied'); logAdd([{cat:'system', msg:'Copied the block handoff sheet'}]); return false; }]],
+    m => { m.classList.add('wide'); const re = () => { m.querySelector('#bhText').value = bhText(opt()); }; m.querySelector('#bhTd').addEventListener('change', re); m.querySelector('#bhScr').addEventListener('change', re); }); }
 function wrapUp(){
   const T = typeOf(activeType), h = boardHours();
   modal(`<h3>✓ Wrap up</h3><p><b>${esc(T.label)}</b> · ${esc(fmtNoYear(state.boardDate))} · ${esc(h.label)}${h.role ? ' · ' + esc(h.role) : ''}</p>
     <p class="muted">Nothing is ended or locked — you can keep charting here, at home, or tomorrow morning. The board moves on when you start the next day.</p>
+    ${(() => { try{ return wrapListHTML(); }catch(e){ return ''; } })()}
     <div class="wubtns">
+      ${state.patients.length && !T.admitOnly ? `<button class="btn ${lastBlockDay() ? 'primary' : ''}" data-wu="bh">📄 Block handoff sheet${lastBlockDay() ? ' <span class="small">· last day of this block</span>' : ' <span class="muted small">· for the senior taking over</span>'}</button>` : ''}
       ${T.tasks ? '<button class="btn" data-wu="sb">📋 Copy the night-task sign-back</button>' : ''}
       ${evOn() ? `<button class="btn" data-wu="ev">🌙 Overnight events${state.patients.some(p => evList(p).length) ? ` <span class="muted small">· ${state.patients.reduce((n, p) => n + evList(p).length, 0)} logged</span>` : ''}</button>` : ''}
       ${state.admits.some(a => a.date === state.boardDate) ? '<button class="btn" data-wu="so">📋 Copy the admissions sign-out</button>' : ''}
       <button class="btn" data-wu="pr">🖨 Print the board</button>
-      ${isTouch() ? `<button class="btn ${filesBackupDue() ? 'primary' : ''}" data-wu="fb">⬆ Back up to Files${filesBackupAt() ? ` <span class="muted small">· last ${esc(agoText(filesBackupAt()))}</span>` : ''}</button>` : `<button class="btn" data-wu="bk">⬇ Download a backup</button>
+      ${isTouch() ? `<button class="btn ${filesBackupDue() ? 'primary' : ''}" data-wu="fb">⬆ Back up to Files${filesBackupAt() ? ` <span class="muted small">· last ${esc(agoText(filesBackupAt()))}</span>` : ''}</button>` : `<button class="btn ${wuBkDue() ? 'primary' : ''}" data-wu="bk">⬇ Download a backup${lastAnyBackup() ? ` <span class="${wuBkDue() ? 'small' : 'muted small'}">· last ${esc(agoText(lastAnyBackup()))}</span>` : ' <span class="small">· none yet</span>'}</button>
       <button class="btn" data-wu="take">🧳 Take with me…</button>`}
     </div>`, [['Done', 'primary', () => logAdd([{cat:'shift', msg:`Wrapped up ${fmtNoYear(state.boardDate)}`}])]], m => {
-    m.addEventListener('click', e => { const b = e.target.closest('[data-wu]'); if(!b) return; const w = b.dataset.wu;
+    m.classList.add('wide');
+    m.addEventListener('click', e => { const j = e.target.closest('[data-wg], [data-wj]');
+      if(j){ const g = j.dataset.wg, id = j.dataset.wj, col = j.dataset.wc; closeModal();
+        if(g === 'outstanding') showOutstanding(); else if(g === 'todos') todoPanel(); else if(g === 'rounds' && id){ try{ localStorage.setItem(RFILT_KEY, 'staff'); }catch(err){} openRounds(id); }
+        else if(id && col){ if(ui.tab !== 'census') scGoTab('census'); jumpTo(id, col); } else if(id) jumpToPatient(id); return; }
+      const b = e.target.closest('[data-wu]'); if(!b) return; const w = b.dataset.wu;
+      if(w === 'bh'){ closeModal(); setTimeout(blockHandoff, 0); return; }
       if(w === 'sb'){ copyText(signBackText()); toast('Sign-back copied'); }
       else if(w === 'ev'){ closeModal(); setTimeout(evShowAll, 0); }
       else if(w === 'so'){ copyText(soText(state.boardDate)); toast('Sign-out copied'); }
@@ -10451,8 +10678,8 @@ function renderDayStrip(){
   const w = rotWorkDate(r), b = state.boardDate, out = [];
   for(let d = r.start, i = 0; d <= r.end && i < 120; d = addDays(d, 1), i++){
     const k = rotDay(r, d), dt = new Date(toUTC(d)), lab = dt.toLocaleDateString(undefined, {weekday:'short', timeZone:'UTC'}).slice(0, 2) + ' ' + dt.getUTCDate();
-    const ipt = k && k.base === 'day' && dt.getUTCDay() === 2 && iptBoard();
-    out.push(`<button type="button" class="sd ${k ? 'b-' + k.base : 'off'} ${ipt ? 'ipt' : ''} ${d === b && b !== w ? 'cur' : ''} ${d < w ? 'past' : ''} ${d === w ? 'today' : ''}" data-sd="${d}" title="${esc(fmtNoYear(d))} — ${k ? esc(k.label + (k.roleLabel ? ' · ' + k.roleLabel : '') + ' · ' + k.start + '–' + k.end) : 'Off'}${ipt ? ' · IPT 8–11 AM, then the hospital' : ''}${d === w ? ' · today' : ''}${d === b && b !== w ? ' · the board is still on this day' : ''}">${lab}<i>${k ? esc(k.roleLabel ? k.roleLabel.replace(/^Tisch |^Night /, '') : k.label) : 'Off'}</i>${ipt ? '<b class="sdipt">IPT</b>' : ''}</button>`);
+    const iptT = k && k.base === 'day' && dt.getUTCDay() === 2 && iptBoard(), ipt = iptT && !iptOff(d);
+    out.push(`<button type="button" class="sd ${k ? 'b-' + k.base : 'off'} ${ipt ? 'ipt' : ''} ${d === b && b !== w ? 'cur' : ''} ${d < w ? 'past' : ''} ${d === w ? 'today' : ''}" data-sd="${d}" title="${esc(fmtNoYear(d))} — ${k ? esc(k.label + (k.roleLabel ? ' · ' + k.roleLabel : '') + ' · ' + k.start + '–' + k.end) : 'Off'}${ipt ? ' · IPT 8–11 AM, then the hospital' : ''}${d === w ? ' · today' : ''}${d === b && b !== w ? ' · the board is still on this day' : ''}">${lab}<i>${k ? esc(k.roleLabel ? k.roleLabel.replace(/^Tisch |^Night /, '') : k.label) : 'Off'}</i>${ipt ? '<b class="sdipt">IPT</b>' : iptT ? '<b class="sdipt off" title="IPT switched off for this Tuesday">no IPT</b>' : ''}</button>`);
   }
   el.innerHTML = `<span class="sdname">${esc(r.icon || '')} ${esc(r.name)}</span><div class="sdrow">${out.join('')}</div><button type="button" class="btn sm" data-sdedit>Edit schedule</button>`;
 }
@@ -10464,7 +10691,7 @@ document.addEventListener('click', e => {
 function dayEdit(date){
   const r = ROTS[activeType]; if(!r) return;
   const cur = (r.days || {})[date] || {k:'off'}, kinds = Object.entries(r.kinds || {});
-  const tplOpts = SHIFT_TYPES.map(t => `<option value="${t.k}" ${cur.assign === t.k ? 'selected' : ''}>${esc(t.label)}</option>`).join('');
+  const tplOpts = SHIFT_TYPES.filter(t => t25ok(t.k, date)).map(t => `<option value="${t.k}" ${cur.assign === t.k ? 'selected' : ''}>${esc(t.label)}</option>`).join('');
   const kd = cur.k === 'custom' ? cur : (r.kinds || {})[cur.k] || {};
   modal(`<h3>${esc(fmtNoYear(date))} <span class="muted" style="font-weight:500">· ${esc(r.name)}</span></h3>
     <label class="f">This day is</label>
@@ -10473,8 +10700,10 @@ function dayEdit(date){
     <div id="dkCustom" ${cur.k === 'custom' ? '' : 'hidden'}><label class="f">Covering</label><select id="dkAssign">${tplOpts}</select>
       <div class="row" style="margin-top:6px;gap:8px"><label>From <input id="dkS" class="hhmm" value="${esc(kd.start || '07:00')}" size="5"></label><label>to <input id="dkE" class="hhmm" value="${esc(kd.end || '19:30')}" size="5"></label></div></div>
     ${(r.roles || []).length ? `<div id="dkRoleW" ${cur.k === 'off' ? 'hidden' : ''}><label class="f">Role</label><select id="dkRole"><option value="">—</option>${r.roles.map(x => `<option value="${x.k}" ${cur.role === x.k ? 'selected' : ''}>${esc(x.label)}${x.census ? '' : ' (admissions only)'}</option>`).join('')}</select></div>` : ''}
+    ${new Date(toUTC(date)).getUTCDay() === 2 && !isCritCare() ? `<label class="ndbk" style="display:block;margin-top:10px"><input type="checkbox" id="dkNoIpt" ${iptOff(date) ? 'checked' : ''}> No IPT this Tuesday <span class="muted">(holiday / cancelled — no quiet morning, and Rounds switches to PM at noon as usual)</span></label>` : ''}
     ${date === state.boardDate ? '<p class="muted small">This is the date the board is on now — the change applies straight away.</p>' : ''}`,
     [['Cancel'], ['Save', 'primary', () => {
+      if($('#dkNoIpt')){ const m = {...(state.settings.noIpt || {})}; if($('#dkNoIpt').checked) m[date] = 1; else delete m[date]; state.settings.noIpt = m; }
       const k = (document.querySelector('input[name="dk"]:checked') || {}).value || 'off';
       const d = {k}; if(k !== 'off' && $('#dkRole') && $('#dkRole').value) d.role = $('#dkRole').value;
       if(k === 'custom'){ const t = typeOf($('#dkAssign').value); d.assign = $('#dkAssign').value; d.label = t.label; d.base = t.kind === 'admit' ? 'admit' : t.kind === '24h' ? '24h' : t.kind === 'day' ? 'day' : 'night';
@@ -10486,7 +10715,7 @@ function dayEdit(date){
     }]], m => {
       m.querySelectorAll('input[name="dk"]').forEach(x => x.addEventListener('change', () => { const v = x.value;
         if($('#dkCustom')) $('#dkCustom').hidden = v !== 'custom'; if($('#dkRoleW')) $('#dkRoleW').hidden = v === 'off'; }));
-      const as = m.querySelector('#dkAssign'); if(as) as.addEventListener('change', () => { const t = typeOf(as.value), b = t.kind === 'admit' ? 'admit' : t.kind === '24h' ? '24h' : t.kind === 'day' ? 'day' : 'night', h = LEGACY_HOURS[b]; $('#dkS').value = h[0]; $('#dkE').value = h[1]; });
+      const as = m.querySelector('#dkAssign'); if(as) as.addEventListener('change', () => { const t = typeOf(as.value), b = t.kind === 'admit' ? 'admit' : t.kind === '24h' ? '24h' : t.kind === 'day' ? 'day' : 'night', h = t.hours || LEGACY_HOURS[b]; $('#dkS').value = h[0]; $('#dkE').value = h[1]; });
     });
 }
 // Morning (or the first open on a new date): offer to start today's workday
@@ -10503,7 +10732,7 @@ function rolloverPrompt(){
 const TYPE_HOURS = {'bv-wards-day':['07:00', '19:00'], 'bv-icu-day':['07:00', '19:00'], 'bv-icu-24':['07:00', '10:00'], 'bv-ccu-day':['07:00', '19:30'], 'bv-ccu-night':['19:30', '10:00'],
   'night-adm-bellevue':['18:00', '08:00'], 'day-wards':['07:00', '19:30'], 'night-med-tisch':['19:30', '09:30'], 'va-wards-day':['07:00', '19:30']};
 const typeBase = t => t.kind === 'admit' ? 'admit' : t.kind === '24h' ? '24h' : t.kind === 'day' ? 'day' : 'night';
-const typeHours = k => TYPE_HOURS[k] || LEGACY_HOURS[typeBase(typeOf(k))];
+const typeHours = k => TYPE_HOURS[k] || (SHIFT_TYPES.find(x => x.k === k) || {}).hours || LEGACY_HOURS[typeBase(typeOf(k))];
 function showPrnSetup(launchOpts){
   const def = typeOf(isRot(activeType) ? ROTS[activeType].tpl : activeType).k, tm = addDays(todayISO(), 1);
   modal(`<h3>Singular shift</h3><p class="muted">Covering a single shift for a co-resident, or a swap — it gets its own board for that date, separate from your rotations.</p>
@@ -10512,6 +10741,7 @@ function showPrnSetup(launchOpts){
     <label class="f">Covering for <span class="muted" style="font-weight:400">(optional — e.g. “Sam, swap for Jan 9”)</span></label><input id="prN" maxlength="60" style="width:100%">`,
     [['Cancel'], ['Create', 'primary', () => {
       const k = $('#prT').value, t = typeOf(k), d = $('#prD').value || tm, st = ($('#prS').value || '').trim(), en = ($('#prE').value || '').trim(), note = $('#prN').value.trim();
+      if(!t25ok(k, d)){ toast(`${t.label} is only available on or after Mon 1/25 — pick a date from then, or the current Tisch Wards (Night).`); return; }
       if(!/^\d\d:\d\d$/.test(st) || !/^\d\d:\d\d$/.test(en)){ toast('Hours as HH:MM, e.g. 18:00'); return false; }
       const id = 'p-' + uid();
       ROTS[id] = {id, prn:true, tplKey:'prn', name:`${t.label} · ${fmtNoYear(d)}`, note, site:t.site, tpl:k, icon:'◆', roles:[], start:d, end:d,
@@ -10573,8 +10803,8 @@ function showRotSetup(opts = {}){
     el.querySelectorAll('[data-ks]').forEach(i => { if(/^\d\d:\d\d$/.test(i.value)) R.kinds[i.dataset.ks].start = i.value; });
     el.querySelectorAll('[data-ke]').forEach(i => { if(/^\d\d:\d\d$/.test(i.value)) R.kinds[i.dataset.ke].end = i.value; }); };
   const jeopPick = d => { const cur = R.days[d];
-    modal(`<h3>${esc(fmtNoYear(d))} — covering</h3><select id="jpT" style="width:100%">${'<option value="">— Off —</option>' + SHIFT_TYPES.map(t => `<option value="${t.k}" ${cur && cur.assign === t.k ? 'selected' : ''}>${esc(t.label)}</option>`).join('')}</select>`,
-      [['Cancel'], ['OK', 'primary', () => { const v = $('#jpT').value; if(!v) delete R.days[d]; else { const t = typeOf(v), b = t.kind === 'admit' ? 'admit' : t.kind === '24h' ? '24h' : t.kind === 'day' ? 'day' : 'night', h = LEGACY_HOURS[b];
+    modal(`<h3>${esc(fmtNoYear(d))} — covering</h3><select id="jpT" style="width:100%">${'<option value="">— Off —</option>' + SHIFT_TYPES.filter(t => t25ok(t.k, d)).map(t => `<option value="${t.k}" ${cur && cur.assign === t.k ? 'selected' : ''}>${esc(t.label)}</option>`).join('')}</select>`,
+      [['Cancel'], ['OK', 'primary', () => { const v = $('#jpT').value; if(!v) delete R.days[d]; else { const t = typeOf(v), b = t.kind === 'admit' ? 'admit' : t.kind === '24h' ? '24h' : t.kind === 'day' ? 'day' : 'night', h = t.hours || LEGACY_HOURS[b];
         R.days[d] = {k:'custom', assign:v, label:t.label, base:b, start:h[0], end:h[1]}; } setTimeout(draw, 0); }]]); };
   el.onchange = e => { if(e.target.id === 'rsTpl'){ const t = rotTpl(e.target.value); Object.assign(R, {tplKey:t.k, name:t.label, site:t.site, tpl:t.tpl, icon:t.icon, fresh:!!t.fresh, jeop:!!t.jeop, roles:t.roles ? JSON.parse(JSON.stringify(t.roles)) : [], kinds:JSON.parse(JSON.stringify(t.kinds)), days:{}}); draw(); return; }
     if(e.target.dataset.cdrole){ const d = e.target.dataset.cdrole; if(R.days[d]){ if(e.target.value) R.days[d].role = e.target.value; else delete R.days[d].role; } return; }
@@ -10622,6 +10852,9 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:469, d:'2026-12-26', items:['📞 <b>Consult status</b>: each consult has a status button — tap through <b>Called</b> (stamps the time) → <b>Seen</b> → <b>Recs in</b>. A consult that’s been called but not seen shows 📞 in orange on the board, and is listed in Validation with how long it’s been. Entering a last-note date on or after the call marks it Seen.','💊 New <b>Abx</b> column (Standing, after DVT PPx): pick the antibiotic, start date and stop date (or tap 3d / 5d / 7d / 10d / 14d) and the board shows the day count — e.g. <b>CTX d3/5</b>. Orange on the last day, red past the stop date, and “d2/?” with a dashed line when there’s no stop date. All three are listed in Validation.','👪 New <b>Family</b> column (Standing, after OT): the date the family was last updated. Turns orange — and shows in Validation — after <b>3 days</b> (change it in ⚙ Settings → Thresholds), or says “Due” if nothing’s recorded by then. N/A if there’s no one to update.','🌇 <b>Before you leave</b>: ✓ Wrap up now opens with a checklist — lab orders for tomorrow, handoffs not updated, admissions still to staff, consults not seen, antibiotics to review, to-dos still open and to-dos due after you leave. Tap a bed to jump to it. It pops up on its own <b>30 minutes before your shift ends</b> (4:00 PM on short call, 7:00 PM on long call), once a day, only if something is open. It carries the backup button, so it replaces the separate end-of-shift backup reminder on day boards.','📄 <b>Block handoff sheet</b> (in ✓ Wrap up, ⚙ Settings → Data, or Ctrl+K “handoff sheet”): one summary per patient for the senior taking over — problems, EDD, dispo and barriers, consults, antibiotics, lines, procedures, PT/OT/SW, family, open to-dos. Edit it, then copy or print. It’s highlighted on the last day of a block.','📚 <b>No IPT</b> switch: tap a Tuesday on the shift strip and tick “No IPT this Tuesday”, or tap “No IPT today” in the Rounds banner. That day goes back to the normal schedule (PM at noon, usual pop-ups).','Abx and Family also appear in Rounds → At a glance. Neither counts toward a patient’s open boxes.','Fix: in the Consults pop-up, the first click on Done, a date or Signed off could be lost while the service list was open. It now registers the first time.']},
+  {v:468, d:'2026-12-25', items:['🔒 Safeguard: the four <b>Tisch “(from 1/25)”</b> boards only appear for dates <b>on or after Mon Jan 25, 2027</b>. Before then they aren’t offered when you set a Jeopardy / covering day or a singular shift, and any earlier date set to one falls back to the current Tisch Wards (Night).']},
+  {v:467, d:'2026-12-25', items:['🌆 <b>Tisch from 1/25</b> (for Jeopardy): four new boards to pick when you’re called in (Jeopardy → tap the date → Covering a shift…): <b>Swing Resident</b> (1–10 PM), <b>Night Captain</b>, <b>Float Resident</b> and <b>Sunday Resident Admitter</b>.','Swing: the Overview tracks your caps — own (5), the swing intern you staff (5, 3 by 5 PM) and total (10, 5 by 5 PM) — plus how many are signed out, with a reminder at 9:40 PM to sign each one out to the covering intern.','Night Captain: admissions + Hotspots, and a <b>hand-out</b> panel showing which floor interns have had their 1 tonight and who’s next up. Float Resident: admissions plus an <b>HCC12</b> cross-cover list where only Handoff counts. Sunday Admitter: admissions only.']},
   {v:466, d:'2026-12-24', items:['🔄 The real Plexus now matches the Sandbox exactly — it gains <b>Hotspots</b> on Night Captain nights, the morning <b>EDD reached → Discharge?</b> check, the <b>searchable consult dropdown</b>, and the Tisch Nights setup (Pulm / ID rosters, cross-cover census, night Rounds card).']},
   {v:465, d:'2026-12-25', items:['🌙 <b>Tisch Nights</b> (this block): ⚙ Settings → Team has <b>Tisch Pulm</b> and <b>Tisch ID</b> rosters (resident + interns). Each night’s Intern list fills itself from the role you’re on — Pulm / ID → that team; Captain / Float → both.','🌙 On a <b>Pulm or ID</b> night the census is a <b>cross-cover list</b>: daytime and standing boxes are hidden; Bed, Intern, HD, Problems, EDD and Disposition stay for context; only <b>SW</b> (night IDT rounds) and <b>Handoff</b> (for the day team) count as tasks. Rounds shows a single 🌙 Night card with those two, plus the IDT talking points.']},
   {v:464, d:'2026-12-25', items:['⚙ Settings → <b>Appearance</b> now has the <b>Theme</b> choice (Automatic / Light / Dark) and 🌙 Night display at the top — they used to be tucked under Board &amp; columns.']},
