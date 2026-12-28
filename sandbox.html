@@ -2272,7 +2272,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '480';
+const APP_VERSION = '481';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -3279,6 +3279,18 @@ function redo(){
   save(); renderAll(); toast('Redone');
 }
 // v456: a “Discharge — no labs” Lab Ord only stands while the patient is still going home today; otherwise it reopens
+// v481: status → Discharge turns an open Progress note into a Discharge note; completing a Discharge note marks the DC Summary Signed.
+//   Works on the change itself (prev → now), so anything you set by hand afterwards stays as you set it.
+function dcNoteSync(prev){ const nc = COLMAP.note, sc = COLMAP.dcsum, was = {}; ((prev && prev.patients) || []).forEach(q => { was[q.id] = q; });
+  const typ = [], sgn = [];
+  (state.patients || []).forEach(p => { const q = was[p.id], n = p.cells && p.cells.note; if(!n) return;
+    if(nc && hasOpts(nc.type) && optOf(nc, 'Discharge')){
+      if(p.status === 'Discharge' && q && q.status !== 'Discharge' && (!n.t || n.t === 'Progress') && n.s !== 'C'){ n.t = 'Discharge'; p.dcnAuto = 1; typ.push(p.bed || 'Patient'); }
+      else if(p.status !== 'Discharge' && q && q.status === 'Discharge' && p.dcnAuto){ if(n.t === 'Discharge' && n.s !== 'C' && optOf(nc, 'Progress')) n.t = 'Progress'; delete p.dcnAuto; } }
+    if(sc && sc.type === 'choice' && optOf(sc, 'Signed') && p.cells.dcsum){ const d = p.cells.dcsum, now = n.t === 'Discharge' && n.s === 'C', before = !!q && q.cells && q.cells.note && q.cells.note.t === 'Discharge' && q.cells.note.s === 'C';
+      if(now && !before && q && d.t !== 'Signed'){ p.dcsAuto = 'was:' + (d.t || ''); d.t = 'Signed'; sgn.push(p.bed || 'Patient'); }
+      else if(!now && before && p.dcsAuto){ if(d.t === 'Signed') d.t = String(p.dcsAuto).slice(4); delete p.dcsAuto; } } });
+  if(typ.length || sgn.length) setTimeout(() => toast([typ.length ? `📝 ${typ.join(', ')}: note type → Discharge` : '', sgn.length ? `✓ ${sgn.join(', ')}: DC Summary marked Signed` : ''].filter(Boolean).join(' · ')), 0); }
 function labDcSweep(){ const hit = (state.patients || []).filter(r => r.cells.labord && r.cells.labord.t === 'Discharge' && dcBucket(r) !== 'today');
   hit.forEach(r => { r.cells.labord.c = false; r.cells.labord.t = ''; });
   if(hit.length) setTimeout(() => toast(`🧪 ${hit.map(r => r.bed || 'Patient').join(', ')}: no longer going home today — Lab Ord is open again`), 0); }
@@ -3292,6 +3304,7 @@ function mutate(fn, {render=true, label=null, cat='system'} = {}){
   try{ syncAdmitNotes(); }catch(e){}
   try{ const got = autoPc(); if(got.length) setTimeout(() => toast(`${got.join(', ')}: pre-charted ✓ (AM boxes done)`), 0); }catch(e){}
   let prev = null; try{ prev = JSON.parse(before); }catch(e){}
+  try{ if(prev) dcNoteSync(prev); }catch(e){}   // v481
   if(prev) syncLinked(prev);
   try{ if(prev) carryTaskBeds(prev); }catch(e){}
   try{ syncLabTasks(prev); }catch(e){ console.warn('lab sync', e); }
@@ -11073,6 +11086,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:481, d:'2026-12-28', items:['📝 <b>Discharge note type</b>: when you change a patient’s status to <b>Discharge</b>, the Note box switches from Progress to <b>Discharge</b> by itself. (A Progress note you’ve already marked complete is left alone, and switching the status back puts an untouched note back to Progress.)','✓ <b>DC Summary</b>: marking a Discharge note <b>Complete</b> now marks <b>DC Summary → Signed</b> in the Discharges tab. Un-marking the note clears it again. You can still set either one by hand — a manual change is never overridden.']},
   {v:480, d:'2026-12-28', items:['💊 <b>Prophylaxis</b>: each antibiotic in the Abx pop-up has a <b>Prophylaxis</b> chip at the start of its “For” line. Tap it for a prophylactic antibiotic — it needs <b>no start or stop date</b>, and is never flagged for a missing stop date.','It reads <b>Bactrim ppx</b> on the board, “prophylaxis” on the Rounds pill, and “Bactrim (prophylaxis)” in the hover text, CSV and senior sign-out. Dates are optional: add a start to show “since 12/20”, or a stop date to get the usual day count and last-day reminder.','You can still link problems alongside it, and ✓ Completed / ⏹ Stopped / Escalate / Switch work as for any other antibiotic.']},
   {v:479, d:'2026-12-27', items:['📄 <b>Senior sign-out: the button appears on Overview from the last Monday of the block</b> (under the new-interns banner) and stays through the last day — so you can start it Monday and finish it Tuesday night.','It is a draft you build patient by patient, and everything you type is saved in the board, so it is in your backups, the data file and History. See the v477 notes below for how the editor works.']},
   {v:478, d:'2026-12-27', items:['Fix (antibiotics): marking a past antibiotic <b>⏹ Stopped</b> ignored the stop date you had entered and ended it today. Stopped and ✓ Completed now both end on your stop date when it is today or earlier.','A half-typed date — month and day with no year, or a two-digit year like 12/25/26 — used to count as blank without any sign, which also made a finished antibiotic run through today. The pop-up now says “stop date incomplete — needs the full year”, and won’t mark it finished until the date is whole.','A finished antibiotic now shows its whole range in the pop-up (e.g. 12/23 – 12/25) with the end date editable, so a wrong one is easy to spot and fix.']},
