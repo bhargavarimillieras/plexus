@@ -1448,6 +1448,7 @@ kbd{font:600 11px ui-monospace,Menlo,monospace;border:1px solid var(--line2);bor
 .sochg{grid-column:2;font-size:12px;color:var(--muted);border-left:3px solid #F9AB00;padding:2px 0 2px 8px;margin:2px 0}.sochg b{color:#B06000;font-weight:700}
 .soauto{grid-column:2;font-size:12px;color:var(--muted);border-left:3px solid var(--line2);padding:1px 0 1px 8px;margin:4px 0 2px}
 @media (max-width:760px){.so{grid-template-columns:1fr;height:auto}.solist{flex-direction:row;overflow:auto}.sosec{grid-template-columns:1fr}.sosec>label{grid-row:auto}.sosec textarea,.sosec input,.soauto{grid-column:1}}
+.bhview{height:min(60vh,640px);overflow:auto;border:1px solid var(--line2);border-radius:8px;padding:6px 14px 12px;background:var(--panel);color:var(--ink)}.bhview ul{padding-left:22px}.bhview li{margin:1px 0}
 .bhbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:6px 0}.bhbar .bhsp{flex:1}.bhleft{font-size:12.5px;font-weight:700;color:#B06000}.bhleft.ok{color:#1E7B34}
 .eddask{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;background:rgba(26,115,232,.08);border:1px solid #8AB4F8;border-radius:10px;padding:8px 12px;margin:0 0 10px;font-size:13.5px}
 .eddrow{display:grid;grid-template-columns:70px 1fr auto;grid-template-areas:"bed prob when" "btn btn btn";gap:4px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.eddrow>b{grid-area:bed}.eddprob{grid-area:prob}.eddwhen{grid-area:when;font-size:12px;font-weight:700;color:#1A73E8}.eddwhen.late{color:#D93025}.eddbtns{grid-area:btn;display:flex;gap:6px;flex-wrap:wrap}
@@ -2275,7 +2276,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '482';
+const APP_VERSION = '483';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -9667,7 +9668,8 @@ function cmdExec(fn, text, nav){
   const t = text.trim(); if(t){ cmdHist = [t, ...cmdHist.filter(x => x !== t)].slice(0, 50); try{ localStorage.setItem(`${KEY_PREFIX}.cmdHist`, JSON.stringify(cmdHist)); }catch(e){} }
   if(nav === undefined) nav = !!(cmdUI.plan && cmdUI.plan.nav);
   if(nav) cmdClose(false);
-  let msg = '', ok = true; try{ msg = fn() || ''; }catch(e){ msg = 'That command failed: ' + (e.message || e); ok = false; }
+  let msg = '', ok = true; const hadModal = !!modalEl; try{ msg = fn() || ''; }catch(e){ msg = 'That command failed: ' + (e.message || e); ok = false; }
+  if(ok && !hadModal && modalEl && !msg){ try{ cmdClose(false); }catch(e){} return; }
   if(nav){ if(msg) toast(msg, ok); return; }
   // terminal style: stay open, echo the command and its result, ready for the next one
   cmdUI.out.push({cmd:t, msg:msg || 'done', ok}); cmdUI.out = cmdUI.out.slice(-200);
@@ -10762,6 +10764,7 @@ document.addEventListener('click', e => { if(!state || !e.target.closest) return
    The board-derived lines are rebuilt every time (so LOS, antibiotic days, new admissions and discharges are always current); what the senior types is
    stored per patient in p.so — part of the board, so it is in every backup, the data file and History, and it leaves with the patient. */
 const BH_PH = /<<[^<>]*>>/g, bhFill = t => `<<FILL IN: ${t}>>`;
+const BH_B0 = '\uE000', BH_B1 = '\uE001', bhB = t => BH_B0 + t + BH_B1, bhStrip = t => String(t == null ? '' : t).replace(/[\uE000\uE001]/g, ''), bhMark = t => esc(t).replace(/\uE000/g, '<b>').replace(/\uE001/g, '</b>');
 const SO_F = ['int', 'pp', 'los', 'st', 'sum', 'notes', 'meds', 'ldt', 'cons', 'dispo', 'q', 'tasks'];
 const soX = p => (soOf(p).x && typeof soOf(p).x === 'object') ? soOf(p).x : {}, soHasX = (p, f) => Object.prototype.hasOwnProperty.call(soX(p), f);
 const soIntern = p => soVal(p, 'int').trim() || [p.intern || '', soVal(p, 'st').trim()].filter(Boolean).join('/');
@@ -10782,8 +10785,8 @@ function bhAuto(p, opt){ opt = opt || {}; const c = p.cells, has = k => COLMAP[k
       abxHist(it).forEach(h => rows.push([h.s || '', `${h.k} (${d2(h.s)}-${d2(h.xd)})`]));
       const px = it.px ? 'prophylaxis; ' : '';
       if(abxEnded(it)) rows.push([it.s || 'zz', `${it.k} (${px}${isISO(it.s) ? `${d2(it.s)}-${d2(it.xd)}; ` : ''}${it.x === 'done' ? 'completed' : 'stopped'}${isISO(it.s) ? '' : ' ' + d2(it.xd)})${pr}`]);
-      else if(it.px && !isISO(it.e)) rows.push([it.s || 'zz', `${it.k} (prophylaxis${isISO(it.s) ? `; ${d2(it.s)}-present` : ''})${pr}`]);
-      else { const d = abxDay(it), t = abxTot(it), cnt = d !== null && d >= 1 ? `day ${d}${t ? ' of ' + t : ''}` : ''; rows.push([it.s || '', `${it.k} (${px}${d2(it.s)}-present; ${[cnt, isISO(it.e) ? 'stop ' + fmtShort(it.e) : 'no stop date set'].filter(Boolean).join(', ')})${pr}`]); } });
+      else if(it.px && !isISO(it.e)) rows.push([it.s || 'zz', bhB(`${it.k} (prophylaxis${isISO(it.s) ? `; ${d2(it.s)}-present` : ''})${pr}`)]);
+      else { const d = abxDay(it), t = abxTot(it), cnt = d !== null && d >= 1 ? `day ${d}${t ? ' of ' + t : ''}` : ''; rows.push([it.s || '', bhB(`${it.k} (${px}${d2(it.s)}-present; ${[cnt, isISO(it.e) ? 'stop ' + fmtShort(it.e) : 'no stop date set'].filter(Boolean).join(', ')})${pr}`)]); } });
     rows.sort((x, y) => String(x[0]).localeCompare(String(y[0]))).forEach(r => A.meds.push(r[1])); }
   if(has('gtt')){ try{ gttShown(c.gtt, p).forEach(i => A.meds.push(/gtt|drip|infusion/i.test(i.k) ? i.k : `${i.k} gtt`)); }catch(e){} }
   if(T('dvt')) A.meds.push(`DVT ppx: ${T('dvt')}${c.dvt && c.dvt.n ? ` (${c.dvt.n})` : ''}`);
@@ -10797,7 +10800,10 @@ function bhAuto(p, opt){ opt = opt || {}; const c = p.cells, has = k => COLMAP[k
     if(isISO(ev) && daysBetween(state.boardDate, ev) <= 2 && daysBetween(state.boardDate, ev) >= 0){ try{ const m = dcReady(p).miss; D.push(`Discharge prep: ${m.length ? 'waiting on ' + m.join(', ') : 'ready'}`); }catch(e){} } }
   if(opt.todos !== false){ try{ A.tasks = patientTodos(p.id).map(t => `[] ${t.text}${t.due ? ' (' + (String(t.due).slice(0, 10) === state.boardDate ? '' : fmtShort(String(t.due).slice(0, 10)) + ' ') + hhmmOf(t.due) + ')' : ''}`); }catch(e){} }
   return A; }
-function bhPatient(p, opt){ const A = bhAuto(p, opt), L = [], u = f => soVal(p, f), sec = (lab, auto, f, box, none) => { const rows = soHasX(p, f) ? soBul(soX(p)[f], box) : [...auto.map(x => `   * ${x}`), ...soBul(u(f), box)]; L.push(`* ${lab}:`); (rows.length ? rows : none ? [`   * ${none}`] : []).forEach(x => L.push(x)); };
+function bhPatient(p, opt){ const A = bhAuto(p, opt), L = [], u = f => soVal(p, f), actAbx = (() => { try{ return COLMAP.abx && !colHidden('abx') ? abxAct(p.cells.abx).flatMap(i => [i.k, abxShort(i.k)]).filter(Boolean).map(x => x.toLowerCase()) : []; }catch(e){ return []; } })(),
+  sec = (lab, auto, f, box, none) => { let rows = soHasX(p, f) ? soBul(soX(p)[f], box) : [...auto.map(x => `   * ${x}`), ...soBul(u(f), box)];
+    if(f === 'meds' && soHasX(p, f) && actAbx.length) rows = rows.map(r => { const m = /^(\s*\* )(.*)$/.exec(r); if(!m) return r; const t = m[2].toLowerCase(); return actAbx.some(n => t === n || (t.startsWith(n) && /[\s(,:;]/.test(t.charAt(n.length)))) ? m[1] + bhB(m[2]) : r; });
+    L.push(`* ${lab}:`); (rows.length ? rows : none ? [`   * ${none}`] : []).forEach(x => L.push(x)); };
   L.push(`* ${soIntern(p).includes('/') ? 'Intern/Student' : 'Intern'}: ${soIntern(p) || bhFill('intern')}`);
   L.push(`* PP: ${u('pp').trim() || A.pp || bhFill('principal problem')}`); L.push(`* LOS: ${u('los').trim() || A.los || bhFill('length of stay')}`);
   L.push(`* Summary: ${u('sum').trim().replace(/\s*\n\s*/g, ' ') || bhFill('age/sex, PMH, presentation and why admitted')}`);
@@ -10812,9 +10818,9 @@ function bhHTML(text){ const out = [], st = []; const close = n => { while(st.le
     if(!m){ close(0); if(line.trim()) out.push(`<p style="margin:12px 0 2px"><b>${esc(line.trim())}</b></p>`); return; }
     const lvl = Math.floor(m[1].length / 3) + 1; close(lvl); while(st.length < lvl){ const last = out[out.length - 1] || '', inLi = st.length > 0 && last.endsWith('</li>'); if(inLi) out[out.length - 1] = last.slice(0, -5); out.push('<ul style="margin:0">'); st.push(inLi ? 1 : 0); }
     const mm = /^([^:<\[]{1,28}:)(\s.*|)$/.exec(m[2]); out.push(`<li>${lvl === 1 && mm ? `<b>${esc(mm[1])}</b>${esc(mm[2])}` : esc(m[2])}</li>`); });
-  close(0); return `<div style="font-family:Calibri,Arial,sans-serif;font-size:11pt">${out.join('')}</div>`; }
-async function bhCopy(text){ try{ if(navigator.clipboard && window.ClipboardItem){ await navigator.clipboard.write([new ClipboardItem({'text/plain':new Blob([text], {type:'text/plain'}), 'text/html':new Blob([bhHTML(text)], {type:'text/html'})})]); return true; } }catch(e){}
-  copyText(text); return false; }
+  close(0); return `<div style="font-family:Calibri,Arial,sans-serif;font-size:11pt">${out.join('').replace(/\uE000/g, '<b>').replace(/\uE001/g, '</b>')}</div>`; }
+async function bhCopy(text){ try{ if(navigator.clipboard && window.ClipboardItem){ await navigator.clipboard.write([new ClipboardItem({'text/plain':new Blob([bhStrip(text)], {type:'text/plain'}), 'text/html':new Blob([bhHTML(text)], {type:'text/html'})})]); return true; } }catch(e){}
+  copyText(bhStrip(text)); return false; }
 try{ localStorage.removeItem(`${KEY_PREFIX}.bhDraft`); }catch(e){}   // (v476's device-only draft — replaced by p.so)
 // offered from the last Monday of the block through its last day
 function signoutFrom(){ try{ const r = ROTS[activeType]; if(!r || r.jeop || r.fresh || !r.days) return null; const ds = Object.keys(r.days).filter(d => r.days[d] && r.days[d].k !== 'off').sort(); if(!ds.length) return null;
@@ -10845,9 +10851,9 @@ function soFormHTML(p){ const A = bhAuto(p, {todos:true}), ps = state.patients.s
     <div class="sotop">${top('int', 'Intern', dInt, 'Intern’s name', 2)}${top('pp', 'PP', A.pp, 'Principal problem', 4)}${top('los', 'LOS', A.los, 'e.g. 4D', 1)}</div>
     <div class="sosec"><label for="soSum">Summary</label><textarea id="soSum" data-sof="sum" rows="3" placeholder="Age/sex, PMH, presentation and why admitted">${esc(soVal(p, 'sum'))}</textarea></div>
     ${SO_SEC.map(([f, lab, ph, ak]) => { const au = ak ? A[ak] : [], rows = v => Math.min(10, Math.max(1, String(v || '').split('\n').length + (v ? 1 : 0)));
-      if(Object.prototype.hasOwnProperty.call(X, f)){ const cur = au.join('\n'), changed = Object.prototype.hasOwnProperty.call(XB, f) && XB[f] !== cur;
-        return `<div class="sosec"><label>${lab}</label><div class="soedited">Edited by you — this section no longer updates from the board. <button type="button" class="solnk" data-sorev="${f}" title="Throw away your edits to this section and show the board’s lines again">↺ Use board data again</button></div><textarea data-sox="${f}" rows="${rows(X[f])}" placeholder="One per line">${esc(X[f])}</textarea>${changed ? `<div class="sochg"><b>⚠ The board has changed since you edited this.</b> It now says:${au.length ? au.map(x => `<div>${esc(x)}</div>`).join('') : '<div>(nothing)</div>'}</div>` : ''}</div>`; }
-      return `<div class="sosec"><label>${lab}</label>${au.length ? `<div class="soauto" title="From the board — updates by itself"><button type="button" class="solnk soeditb" data-soedit="${f}" title="Change or delete these pre-filled lines">✎ Edit</button>${au.map(x => `<div>${esc(x)}</div>`).join('')}</div>` : ''}<textarea data-sof="${f}" rows="${rows(soVal(p, f))}" placeholder="${esc(ph)}">${esc(soVal(p, f))}</textarea></div>`; }).join('')}`; }
+      if(Object.prototype.hasOwnProperty.call(X, f)){ const cur = bhStrip(au.join('\n')), changed = Object.prototype.hasOwnProperty.call(XB, f) && bhStrip(XB[f]) !== cur;
+        return `<div class="sosec"><label>${lab}</label><div class="soedited">Edited by you — this section no longer updates from the board. <button type="button" class="solnk" data-sorev="${f}" title="Throw away your edits to this section and show the board’s lines again">↺ Use board data again</button></div><textarea data-sox="${f}" rows="${rows(X[f])}" placeholder="One per line">${esc(X[f])}</textarea>${changed ? `<div class="sochg"><b>⚠ The board has changed since you edited this.</b> It now says:${au.length ? au.map(x => `<div>${bhMark(x)}</div>`).join('') : '<div>(nothing)</div>'}</div>` : ''}</div>`; }
+      return `<div class="sosec"><label>${lab}</label>${au.length ? `<div class="soauto" title="From the board — updates by itself"><button type="button" class="solnk soeditb" data-soedit="${f}" title="Change or delete these pre-filled lines">✎ Edit</button>${au.map(x => `<div>${bhMark(x)}</div>`).join('')}</div>` : ''}<textarea data-sof="${f}" rows="${rows(soVal(p, f))}" placeholder="${esc(ph)}">${esc(soVal(p, f))}</textarea></div>`; }).join('')}`; }
 function soListHTML(){ return state.patients.slice().sort(bedCmp).map(p => { const st = { ...soOf(p), ...(soPend[p.id] || {}) }, k = String(st.sum || '').trim() ? 'done' : SO_F.some(f => String(st[f] || '').trim()) ? 'part' : 'none';
   return `<button type="button" class="sopt ${p.id === soCur ? 'on' : ''}" data-sop="${p.id}" title="${k === 'done' ? 'Summary written' : k === 'part' ? 'Started — no summary yet' : 'Not started'}"><i class="sodot ${k}"></i><b>${esc(p.bed || '—')}</b><span>${esc(p.problem || '')}</span></button>`; }).join(''); }
 function blockHandoff(pid){ if(!state.patients.length){ toast('No patients on the census'); return; }
@@ -10866,7 +10872,7 @@ function blockHandoff(pid){ if(!state.patients.length){ toast('No patients on th
       const refresh = focusSel => { soFlush(); const p = rowOf('p', soCur), y = form.scrollTop; form.innerHTML = soFormHTML(p); form.querySelectorAll('textarea').forEach(grow); form.scrollTop = y; list.innerHTML = soListHTML(); prog(); const f = focusSel && form.querySelector(focusSel); if(f){ f.focus(); try{ f.setSelectionRange(f.value.length, f.value.length); }catch(e){} } };
       form.addEventListener('click', e => { const b = e.target.closest('[data-sonav]'); if(b){ step(+b.dataset.sonav); return; }
         const ed = e.target.closest('[data-soedit]'), rv = e.target.closest('[data-sorev]');
-        if(ed){ const f = ed.dataset.soedit, p = rowOf('p', soCur), sec = SO_SEC.find(x => x[0] === f), au = (sec && sec[3] ? bhAuto(p, {todos:true})[sec[3]] : []) || [], add = ((form.querySelector(`[data-sof="${f}"]`) || {}).value || '').replace(/\s+$/, '');
+        if(ed){ const f = ed.dataset.soedit, p = rowOf('p', soCur), sec = SO_SEC.find(x => x[0] === f), au = ((sec && sec[3] ? bhAuto(p, {todos:true})[sec[3]] : []) || []).map(bhStrip), add = ((form.querySelector(`[data-sof="${f}"]`) || {}).value || '').replace(/\s+$/, '');
           soQueue(soCur, f, add); soQueue(soCur, 'x.' + f, [...au, ...(add ? [add] : [])].join('\n')); soQueue(soCur, 'xb.' + f, au.join('\n')); refresh(`[data-sox="${f}"]`); }
         else if(rv){ const f = rv.dataset.sorev; soQueue(soCur, 'x.' + f, null); soQueue(soCur, 'xb.' + f, null); refresh(`[data-sof="${f}"]`); } });
       form.addEventListener('input', e => { const t = e.target.closest('[data-sox]'); if(!t) return; grow(t); soQueue(soCur, 'x.' + t.dataset.sox, t.value.replace(/\s+$/, '')); });
@@ -10877,17 +10883,17 @@ function blockHandoff(pid){ if(!state.patients.length){ toast('No patients on th
       soStep = step; show(soCur); }); }
 let soStep = null;
 document.addEventListener('keydown', e => { if(e.altKey && (e.key === 'ArrowDown' || e.key === 'ArrowUp') && soStep && document.getElementById('soForm')){ e.preventDefault(); soStep(e.key === 'ArrowDown' ? 1 : -1); } });
-function blockHandoffPreview(){ const opt = () => ({todos:!!($('#bhTd') || {checked:true}).checked, scratch:!!($('#bhScr') || {}).checked});
-  modal(`<h3>📄 Senior sign-out — preview</h3><p class="muted" style="margin-top:-4px">This is what gets copied or printed. To change anything, go back to editing — this view isn’t editable, so nothing you’ve written can be lost here.</p>
+function blockHandoffPreview(){ const opt = () => ({todos:!!($('#bhTd') || {checked:true}).checked, scratch:!!($('#bhScr') || {}).checked}); let marked = bhText({todos:true, scratch:false});
+  modal(`<h3>📄 Senior sign-out — preview</h3><p class="muted" style="margin-top:-4px">This is what gets copied or printed — <b>active antibiotics are in bold</b>. To change anything, go back to editing; this view isn’t editable, so nothing you’ve written can be lost here.</p>
     <div class="bhbar"><label><input type="checkbox" id="bhTd" checked> Open to-dos from the board</label><label><input type="checkbox" id="bhScr"> My scratchpad notes</label><span class="bhsp"></span><span id="bhLeft" class="bhleft"></span></div>
-    <textarea id="bhText" rows="26" readonly spellcheck="false" style="width:100%;box-sizing:border-box;font:12.5px/1.45 ui-monospace,'SF Mono',Menlo,Consolas,monospace;white-space:pre-wrap">${esc(bhText({todos:true, scratch:false}))}</textarea>`,
-    [['◂ Back to editing', '', () => { setTimeout(() => blockHandoff(), 0); }], ['🖨 Print', '', () => { const blocks = $('#bhText').value.split(/\n\s*\n/).map(x => x.trim()).filter(Boolean), now = new Date();
-        $('#printSheet').innerHTML = `<div class="phead"><div><b>Plexus</b> · ${esc(blocks[0] || 'Senior sign-out')}</div><div>Printed ${now.toLocaleDateString(undefined, {month:'short', day:'numeric'})} ${pad(now.getHours())}:${pad(now.getMinutes())} · v${APP_VERSION}</div></div>
-          <div class="pconf">Contains patient information — hand it to the receiving senior and shred it afterwards.</div>` + blocks.slice(1).map(b => { const [h, ...rest] = b.split('\n'); return `<div class="pbh"><b>${esc(h)}</b>${rest.length ? '\n' + esc(rest.join('\n')) : ''}</div>`; }).join('');
+    <div id="bhView" class="bhview" tabindex="0">${bhHTML(marked)}</div><textarea id="bhText" readonly hidden>${esc(bhStrip(marked))}</textarea>`,
+    [['◂ Back to editing', '', () => { setTimeout(() => blockHandoff(), 0); }], ['🖨 Print', '', () => { const blocks = marked.split(/\n\s*\n/).map(x => x.trim()).filter(Boolean), now = new Date();
+        $('#printSheet').innerHTML = `<div class="phead"><div><b>Plexus</b> · ${esc(bhStrip(blocks[0] || 'Senior sign-out'))}</div><div>Printed ${now.toLocaleDateString(undefined, {month:'short', day:'numeric'})} ${pad(now.getHours())}:${pad(now.getMinutes())} · v${APP_VERSION}</div></div>
+          <div class="pconf">Contains patient information — hand it to the receiving senior and shred it afterwards.</div>` + blocks.slice(1).map(b => { const [h, ...rest] = b.split('\n'); return `<div class="pbh"><b>${esc(bhStrip(h))}</b>${rest.length ? '\n' + bhMark(rest.join('\n')) : ''}</div>`; }).join('');
         logAdd([{cat:'system', msg:'Printed the senior sign-out sheet'}]); setTimeout(() => window.print(), 30); return false; }],
-     ['📋 Copy', 'primary', () => { const t = $('#bhText').value, n = (t.match(BH_PH) || []).length; bhCopy(t).then(rich => toast(`Sign-out copied${rich ? ' with bullets' : ''}${n ? ` — ${n} summar${n === 1 ? 'y' : 'ies'} still to write` : ''}`)); logAdd([{cat:'system', msg:'Copied the senior sign-out sheet'}]); return false; }]],
-    m => { m.classList.add('wide', 'sowide'); const ta = m.querySelector('#bhText'), left = () => { const n = (ta.value.match(BH_PH) || []).length, el = m.querySelector('#bhLeft'); el.textContent = n ? `${n} still to fill in` : 'Nothing left to fill in ✓'; el.classList.toggle('ok', !n); };
-      const re = () => { ta.value = bhText(opt()); left(); }; m.querySelector('#bhTd').addEventListener('change', re); m.querySelector('#bhScr').addEventListener('change', re); left(); }); }
+     ['📋 Copy', 'primary', () => { const n = (bhStrip(marked).match(BH_PH) || []).length; bhCopy(marked).then(rich => toast(`Sign-out copied${rich ? ' with bullets and bold' : ' as plain text'}${n ? ` — ${n} summar${n === 1 ? 'y' : 'ies'} still to write` : ''}`)); logAdd([{cat:'system', msg:'Copied the senior sign-out sheet'}]); return false; }]],
+    m => { m.classList.add('wide', 'sowide'); const ta = m.querySelector('#bhText'), view = m.querySelector('#bhView'), left = () => { const n = (ta.value.match(BH_PH) || []).length, el = m.querySelector('#bhLeft'); el.textContent = n ? `${n} still to fill in` : 'Nothing left to fill in ✓'; el.classList.toggle('ok', !n); };
+      const re = () => { marked = bhText(opt()); ta.value = bhStrip(marked); view.innerHTML = bhHTML(marked); left(); }; m.querySelector('#bhTd').addEventListener('change', re); m.querySelector('#bhScr').addEventListener('change', re); left(); }); }
 function wrapUp(){
   const T = typeOf(activeType), h = boardHours();
   modal(`<h3>✓ Wrap up</h3><p><b>${esc(T.label)}</b> · ${esc(fmtNoYear(state.boardDate))} · ${esc(h.label)}${h.role ? ' · ' + esc(h.role) : ''}</p>
@@ -11107,6 +11113,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:483, d:'2026-12-29', items:['📄 Senior sign-out: <b>active antibiotics are now in bold</b> — in the preview, in what 📋 Copy pastes into an e-mail, and on the print-out. Finished antibiotics and earlier drugs in a chain stay in normal type.','The preview now shows the sign-out the way it will look once pasted (real bullets and bold) instead of a plain text box. Pasting somewhere that only takes plain text gives the same outline without the bold.','Fix: opening a window from the command bar (handoffsheet, wrapup, interns…) left the command bar sitting over the window’s buttons — it now closes itself.','In an Abx/Meds section you have edited yourself, a line is bold when it starts with the name of an antibiotic that is active on the board.']},
   {v:482, d:'2026-12-29', items:['📄 Senior sign-out: an <b>Intern</b> box now sits at the very top of each patient, pre-filled with the assigned intern (the Student box at the bottom is gone — type “Sam/Kelly” there if you want a student shown). Intern is also the first line of each patient in the finished sign-out.','<b>The pre-filled data is editable.</b> PP and LOS are boxes next to Intern. Every grey block of board lines has an <b>✎ Edit</b> link: it puts those lines into the text box so you can change or delete them.','An edited section stops updating from the board (so your wording isn’t overwritten). It is marked “Edited by you”, warns you if the board has changed since — showing what it says now — and <b>↺ Use board data again</b> puts it back. Clearing the Intern, PP or LOS box returns it to the board’s value.']},
   {v:481, d:'2026-12-28', items:['📝 <b>Discharge note type</b>: when you change a patient’s status to <b>Discharge</b>, the Note box switches from Progress to <b>Discharge</b> by itself. (A Progress note you’ve already marked complete is left alone, and switching the status back puts an untouched note back to Progress.)','✓ <b>DC Summary</b>: marking a Discharge note <b>Complete</b> now marks <b>DC Summary → Signed</b> in the Discharges tab. Un-marking the note clears it again. You can still set either one by hand — a manual change is never overridden.']},
   {v:480, d:'2026-12-28', items:['💊 <b>Prophylaxis</b>: each antibiotic in the Abx pop-up has a <b>Prophylaxis</b> chip at the start of its “For” line. Tap it for a prophylactic antibiotic — it needs <b>no start or stop date</b>, and is never flagged for a missing stop date.','It reads <b>Bactrim ppx</b> on the board, “prophylaxis” on the Rounds pill, and “Bactrim (prophylaxis)” in the hover text, CSV and senior sign-out. Dates are optional: add a start to show “since 12/20”, or a stop date to get the usual day count and last-day reminder.','You can still link problems alongside it, and ✓ Completed / ⏹ Stopped / Escalate / Switch work as for any other antibiotic.']},
