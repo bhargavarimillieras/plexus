@@ -2276,7 +2276,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '483';
+const APP_VERSION = '484';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -10765,7 +10765,7 @@ document.addEventListener('click', e => { if(!state || !e.target.closest) return
    stored per patient in p.so — part of the board, so it is in every backup, the data file and History, and it leaves with the patient. */
 const BH_PH = /<<[^<>]*>>/g, bhFill = t => `<<FILL IN: ${t}>>`;
 const BH_B0 = '\uE000', BH_B1 = '\uE001', bhB = t => BH_B0 + t + BH_B1, bhStrip = t => String(t == null ? '' : t).replace(/[\uE000\uE001]/g, ''), bhMark = t => esc(t).replace(/\uE000/g, '<b>').replace(/\uE001/g, '</b>');
-const SO_F = ['int', 'pp', 'los', 'st', 'sum', 'notes', 'meds', 'ldt', 'cons', 'dispo', 'q', 'tasks'];
+const SO_F = ['int', 'pp', 'los', 'st', 'sum', 'notes', 'meds', 'ldt', 'cons', 'dispo', 'q', 'tasks', 'gen'];
 const soX = p => (soOf(p).x && typeof soOf(p).x === 'object') ? soOf(p).x : {}, soHasX = (p, f) => Object.prototype.hasOwnProperty.call(soX(p), f);
 const soIntern = p => soVal(p, 'int').trim() || [p.intern || '', soVal(p, 'st').trim()].filter(Boolean).join('/');
 const soOf = p => (p && p.so && typeof p.so === 'object') ? p.so : {};
@@ -10808,7 +10808,7 @@ function bhPatient(p, opt){ const A = bhAuto(p, opt), L = [], u = f => soVal(p, 
   L.push(`* PP: ${u('pp').trim() || A.pp || bhFill('principal problem')}`); L.push(`* LOS: ${u('los').trim() || A.los || bhFill('length of stay')}`);
   L.push(`* Summary: ${u('sum').trim().replace(/\s*\n\s*/g, ' ') || bhFill('age/sex, PMH, presentation and why admitted')}`);
   sec('Notes', A.notes, 'notes'); sec('Abx/Meds', A.meds, 'meds'); sec('Lines/Drains/Tubes', A.ldt, 'ldt', false, 'None on the board'); sec('Consults', A.cons, 'cons', false, 'None on the board');
-  sec('Dispo', A.dispo, 'dispo'); sec('Questions', [], 'q', true); sec('Tasks', A.tasks, 'tasks', true);
+  sec('Dispo', A.dispo, 'dispo'); sec('Questions', [], 'q', true); sec('Tasks', A.tasks, 'tasks', true); if(u('gen').trim()) sec('General notes', [], 'gen');
   return [`${p.bed || 'Bed —'}`, ...L].join('\n'); }
 function bhText(opt){ const T = typeOf(activeType), ps = state.patients.slice().sort(bedCmp);
   return `Senior sign-out — ${T.label}${state.settings.team ? ' · ' + state.settings.team : ''} · ${fmtNoYear(state.boardDate)} · ${ps.length} patient${ps.length === 1 ? '' : 's'}\n\n` + ps.map(p => bhPatient(p, opt)).join('\n\n'); }
@@ -10843,7 +10843,7 @@ function soFlush(){ clearTimeout(soT); soT = null; const ids = Object.keys(soPen
   setTimeout(() => { if(!document.getElementById('soForm')){ try{ renderAll(); }catch(e){} } }, 80); }   // the window was closed mid-save → refresh the banner behind it
 function soQueue(id, f, v){ (soPend[id] = soPend[id] || {})[f] = v; clearTimeout(soT); soT = setTimeout(soFlush, 700); const el = document.getElementById('soSaved'); if(el) el.textContent = 'Saving…'; }
 let soCur = '';
-const SO_SEC = [['notes', 'Notes', 'Key events, results, what to watch for — one per line', 'notes'], ['meds', 'Abx/Meds', 'Other key meds with doses and dates — one per line', 'meds'], ['ldt', 'Lines/Drains/Tubes', 'Anything to add', 'ldt'], ['cons', 'Consults', 'Recs or details to add — start a line with a space for a sub-bullet', 'cons'], ['dispo', 'Dispo', 'Anything to add', 'dispo'], ['q', 'Questions', 'Open questions for the team — one per line, each becomes a [] box', null], ['tasks', 'Tasks', 'Tasks to hand over — one per line, each becomes a [] box', 'tasks']];
+const SO_SEC = [['notes', 'Notes', 'Key events, results, what to watch for — one per line', 'notes'], ['meds', 'Abx/Meds', 'Other key meds with doses and dates — one per line', 'meds'], ['ldt', 'Lines/Drains/Tubes', 'Anything to add', 'ldt'], ['cons', 'Consults', 'Recs or details to add — start a line with a space for a sub-bullet', 'cons'], ['dispo', 'Dispo', 'Anything to add', 'dispo'], ['q', 'Questions', 'Open questions for the team — one per line, each becomes a [] box', null], ['tasks', 'Tasks', 'Tasks to hand over — one per line, each becomes a [] box', 'tasks'], ['gen', 'General notes', 'Anything else for the next senior — one per line', null]];
 function soFormHTML(p){ const A = bhAuto(p, {todos:true}), ps = state.patients.slice().sort(bedCmp), i = ps.findIndex(x => x.id === p.id), X = soX(p), XB = (soOf(p).xb && typeof soOf(p).xb === 'object') ? soOf(p).xb : {};
   const dInt = [p.intern || '', soVal(p, 'st').trim()].filter(Boolean).join('/'), top = (f, lab, def, ph, w) => { const ov = soVal(p, f).trim(); return `<label class="sotopf" style="flex:${w}"><span>${lab}${ov && ov !== def ? ' <i class="soedit" title="Edited by you — clear the box to go back to the board’s value">edited</i>' : ''}</span><input type="text" data-sof="${f}" data-def="${esc(def)}" value="${esc(ov || def)}" placeholder="${esc(def || ph)}" autocomplete="off" spellcheck="false"></label>`; };
   return `<div class="sohead"><div><b class="sobed">${esc(p.bed || 'Bed —')}</b> <span class="muted small">${i + 1} of ${ps.length}</span></div>
@@ -11113,6 +11113,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:484, d:'2026-12-29', items:['📄 Senior sign-out: a <b>General notes</b> box at the bottom of each patient, after Tasks, for anything that doesn’t fit the other sections. Each line becomes a bullet (start a line with a space for a sub-bullet). It appears in the finished sign-out as its own “General notes” section, only for patients where you’ve written something.']},
   {v:483, d:'2026-12-29', items:['📄 Senior sign-out: <b>active antibiotics are now in bold</b> — in the preview, in what 📋 Copy pastes into an e-mail, and on the print-out. Finished antibiotics and earlier drugs in a chain stay in normal type.','The preview now shows the sign-out the way it will look once pasted (real bullets and bold) instead of a plain text box. Pasting somewhere that only takes plain text gives the same outline without the bold.','Fix: opening a window from the command bar (handoffsheet, wrapup, interns…) left the command bar sitting over the window’s buttons — it now closes itself.','In an Abx/Meds section you have edited yourself, a line is bold when it starts with the name of an antibiotic that is active on the board.']},
   {v:482, d:'2026-12-29', items:['📄 Senior sign-out: an <b>Intern</b> box now sits at the very top of each patient, pre-filled with the assigned intern (the Student box at the bottom is gone — type “Sam/Kelly” there if you want a student shown). Intern is also the first line of each patient in the finished sign-out.','<b>The pre-filled data is editable.</b> PP and LOS are boxes next to Intern. Every grey block of board lines has an <b>✎ Edit</b> link: it puts those lines into the text box so you can change or delete them.','An edited section stops updating from the board (so your wording isn’t overwritten). It is marked “Edited by you”, warns you if the board has changed since — showing what it says now — and <b>↺ Use board data again</b> puts it back. Clearing the Intern, PP or LOS box returns it to the board’s value.']},
   {v:481, d:'2026-12-28', items:['📝 <b>Discharge note type</b>: when you change a patient’s status to <b>Discharge</b>, the Note box switches from Progress to <b>Discharge</b> by itself. (A Progress note you’ve already marked complete is left alone, and switching the status back puts an untouched note back to Progress.)','✓ <b>DC Summary</b>: marking a Discharge note <b>Complete</b> now marks <b>DC Summary → Signed</b> in the Discharges tab. Un-marking the note clears it again. You can still set either one by hand — a manual change is never overridden.']},
