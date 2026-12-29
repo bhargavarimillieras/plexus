@@ -1443,6 +1443,9 @@ kbd{font:600 11px ui-monospace,Menlo,monospace;border:1px solid var(--line2);bor
 .sodot{width:9px;height:9px;border-radius:50%;border:1.5px solid #9aa0a6;box-sizing:border-box}.sodot.part{background:#F9AB00;border-color:#F9AB00}.sodot.done{background:#1E8E3E;border-color:#1E8E3E}
 .soform{overflow:auto;padding-right:4px}.sohead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;position:sticky;top:0;background:var(--panel);padding-bottom:6px;z-index:1}.sobed{font:700 15px ui-monospace,Menlo,Consolas,monospace}.sonav{display:inline-flex;gap:6px;flex:none}
 .sosec{display:grid;grid-template-columns:132px minmax(0,1fr);gap:2px 10px;align-items:start;margin:0 0 8px}.sosec>label{font-size:12.5px;font-weight:700;padding-top:6px;grid-row:1 / span 2}.sosec textarea,.sosec input{grid-column:2;width:100%;box-sizing:border-box;font-family:inherit;font-size:13.5px;line-height:1.4;resize:vertical}
+.sotop{display:flex;gap:10px;margin:0 0 10px}.sotopf{display:flex;flex-direction:column;gap:2px;min-width:0}.sotopf span{font-size:12px;font-weight:700}.sotopf input{width:100%;box-sizing:border-box;font-family:inherit;font-size:13.5px}.soedit{font-style:normal;font-weight:600;font-size:10.5px;color:#B06000;margin-left:4px}
+.solnk{font:inherit;font-size:11.5px;font-weight:700;color:#1A56DB;background:none;border:0;padding:0 2px;cursor:pointer;text-decoration:underline}.soauto .soeditb{float:right;margin-left:8px}.soedited{grid-column:2;font-size:11.5px;color:#B06000;margin:4px 0 2px}
+.sochg{grid-column:2;font-size:12px;color:var(--muted);border-left:3px solid #F9AB00;padding:2px 0 2px 8px;margin:2px 0}.sochg b{color:#B06000;font-weight:700}
 .soauto{grid-column:2;font-size:12px;color:var(--muted);border-left:3px solid var(--line2);padding:1px 0 1px 8px;margin:4px 0 2px}
 @media (max-width:760px){.so{grid-template-columns:1fr;height:auto}.solist{flex-direction:row;overflow:auto}.sosec{grid-template-columns:1fr}.sosec>label{grid-row:auto}.sosec textarea,.sosec input,.soauto{grid-column:1}}
 .bhbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:6px 0}.bhbar .bhsp{flex:1}.bhleft{font-size:12.5px;font-weight:700;color:#B06000}.bhleft.ok{color:#1E7B34}
@@ -2272,7 +2275,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '481';
+const APP_VERSION = '482';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -10759,10 +10762,12 @@ document.addEventListener('click', e => { if(!state || !e.target.closest) return
    The board-derived lines are rebuilt every time (so LOS, antibiotic days, new admissions and discharges are always current); what the senior types is
    stored per patient in p.so — part of the board, so it is in every backup, the data file and History, and it leaves with the patient. */
 const BH_PH = /<<[^<>]*>>/g, bhFill = t => `<<FILL IN: ${t}>>`;
-const SO_F = ['st', 'sum', 'notes', 'meds', 'ldt', 'cons', 'dispo', 'q', 'tasks'];
+const SO_F = ['int', 'pp', 'los', 'st', 'sum', 'notes', 'meds', 'ldt', 'cons', 'dispo', 'q', 'tasks'];
+const soX = p => (soOf(p).x && typeof soOf(p).x === 'object') ? soOf(p).x : {}, soHasX = (p, f) => Object.prototype.hasOwnProperty.call(soX(p), f);
+const soIntern = p => soVal(p, 'int').trim() || [p.intern || '', soVal(p, 'st').trim()].filter(Boolean).join('/');
 const soOf = p => (p && p.so && typeof p.so === 'object') ? p.so : {};
 const soVal = (p, f) => String(soOf(p)[f] || '');
-const soState = p => soVal(p, 'sum').trim() ? 'done' : SO_F.some(f => soVal(p, f).trim()) ? 'part' : 'none';
+const soState = p => soVal(p, 'sum').trim() ? 'done' : (SO_F.some(f => soVal(p, f).trim()) || Object.keys(soX(p)).length) ? 'part' : 'none';
 // what the user typed, one bullet per line; a line that starts with a space, tab or ">" becomes a sub-bullet; box → "[] " checkboxes
 const soBul = (v, box) => String(v || '').split('\n').map(x => x.replace(/\s+$/, '')).filter(x => x.trim()).map(l => { const sub = /^(\s+|>)/.test(l); let t = l.replace(/^[\s>]+/, '').replace(/^([*•·]|[-–—](?=\s))\s*/, '');
   if(box && !/^\[/.test(t)) t = '[] ' + t; return `${sub ? '      ' : '   '}* ${t}`; });
@@ -10792,9 +10797,9 @@ function bhAuto(p, opt){ opt = opt || {}; const c = p.cells, has = k => COLMAP[k
     if(isISO(ev) && daysBetween(state.boardDate, ev) <= 2 && daysBetween(state.boardDate, ev) >= 0){ try{ const m = dcReady(p).miss; D.push(`Discharge prep: ${m.length ? 'waiting on ' + m.join(', ') : 'ready'}`); }catch(e){} } }
   if(opt.todos !== false){ try{ A.tasks = patientTodos(p.id).map(t => `[] ${t.text}${t.due ? ' (' + (String(t.due).slice(0, 10) === state.boardDate ? '' : fmtShort(String(t.due).slice(0, 10)) + ' ') + hhmmOf(t.due) + ')' : ''}`); }catch(e){} }
   return A; }
-function bhPatient(p, opt){ const A = bhAuto(p, opt), L = [], u = f => soVal(p, f), sec = (lab, auto, f, box, none) => { const rows = [...auto.map(x => `   * ${x}`), ...soBul(u(f), box)]; L.push(`* ${lab}:`); (rows.length ? rows : none ? [`   * ${none}`] : []).forEach(x => L.push(x)); };
-  L.push(`* PP: ${A.pp || bhFill('principal problem')}`); L.push(`* LOS: ${A.los || bhFill('length of stay')}`);
-  L.push(`* Intern/Student: ${[A.intern, u('st').trim()].filter(Boolean).join('/') || bhFill('intern')}`);
+function bhPatient(p, opt){ const A = bhAuto(p, opt), L = [], u = f => soVal(p, f), sec = (lab, auto, f, box, none) => { const rows = soHasX(p, f) ? soBul(soX(p)[f], box) : [...auto.map(x => `   * ${x}`), ...soBul(u(f), box)]; L.push(`* ${lab}:`); (rows.length ? rows : none ? [`   * ${none}`] : []).forEach(x => L.push(x)); };
+  L.push(`* ${soIntern(p).includes('/') ? 'Intern/Student' : 'Intern'}: ${soIntern(p) || bhFill('intern')}`);
+  L.push(`* PP: ${u('pp').trim() || A.pp || bhFill('principal problem')}`); L.push(`* LOS: ${u('los').trim() || A.los || bhFill('length of stay')}`);
   L.push(`* Summary: ${u('sum').trim().replace(/\s*\n\s*/g, ' ') || bhFill('age/sex, PMH, presentation and why admitted')}`);
   sec('Notes', A.notes, 'notes'); sec('Abx/Meds', A.meds, 'meds'); sec('Lines/Drains/Tubes', A.ldt, 'ldt', false, 'None on the board'); sec('Consults', A.cons, 'cons', false, 'None on the board');
   sec('Dispo', A.dispo, 'dispo'); sec('Questions', [], 'q', true); sec('Tasks', A.tasks, 'tasks', true);
@@ -10823,23 +10828,31 @@ document.addEventListener('click', e => { const g = e.target.closest && e.target
 let soT = null; const soPend = {};
 function soFlush(){ clearTimeout(soT); soT = null; const ids = Object.keys(soPend); if(!ids.length) return; const ch = {}; ids.forEach(id => { ch[id] = soPend[id]; delete soPend[id]; });
   const first = rowOf('p', ids[0]);
-  mutate(() => { Object.keys(ch).forEach(id => { const q = rowOf('p', id); if(!q) return; const o = Object.assign({}, soOf(q), ch[id]); SO_F.forEach(f => { if(!String(o[f] || '').trim()) delete o[f]; }); if(Object.keys(o).length){ o.at = localISO(); q.so = o; } else delete q.so; }); }, {render:false, label:`Senior sign-out — ${(first && first.bed) || 'patient'}`, cat:'rounds'});
+  mutate(() => { Object.keys(ch).forEach(id => { const q = rowOf('p', id); if(!q) return; const o = Object.assign({}, soOf(q)), x = Object.assign({}, o.x || {}), xb = Object.assign({}, o.xb || {});
+      Object.keys(ch[id]).forEach(k => { const v = ch[id][k], m = /^(x|xb)\.(.+)$/.exec(k); if(!m){ o[k] = v; return; } const t = m[1] === 'x' ? x : xb; if(v === null || v === undefined) delete t[m[2]]; else t[m[2]] = String(v); });
+      Object.keys(xb).forEach(f => { if(!Object.prototype.hasOwnProperty.call(x, f)) delete xb[f]; });
+      SO_F.forEach(f => { if(!String(o[f] || '').trim()) delete o[f]; }); if(Object.keys(x).length) o.x = x; else delete o.x; if(Object.keys(xb).length) o.xb = xb; else delete o.xb; delete o.at;
+      if(Object.keys(o).length){ o.at = localISO(); q.so = o; } else delete q.so; }); }, {render:false, label:`Senior sign-out — ${(first && first.bed) || 'patient'}`, cat:'rounds'});
   const el = document.getElementById('soSaved'); if(el){ const t = new Date(); el.textContent = `Saved ${pad(t.getHours())}:${pad(t.getMinutes())} ✓`; }
   setTimeout(() => { if(!document.getElementById('soForm')){ try{ renderAll(); }catch(e){} } }, 80); }   // the window was closed mid-save → refresh the banner behind it
 function soQueue(id, f, v){ (soPend[id] = soPend[id] || {})[f] = v; clearTimeout(soT); soT = setTimeout(soFlush, 700); const el = document.getElementById('soSaved'); if(el) el.textContent = 'Saving…'; }
 let soCur = '';
 const SO_SEC = [['notes', 'Notes', 'Key events, results, what to watch for — one per line', 'notes'], ['meds', 'Abx/Meds', 'Other key meds with doses and dates — one per line', 'meds'], ['ldt', 'Lines/Drains/Tubes', 'Anything to add', 'ldt'], ['cons', 'Consults', 'Recs or details to add — start a line with a space for a sub-bullet', 'cons'], ['dispo', 'Dispo', 'Anything to add', 'dispo'], ['q', 'Questions', 'Open questions for the team — one per line, each becomes a [] box', null], ['tasks', 'Tasks', 'Tasks to hand over — one per line, each becomes a [] box', 'tasks']];
-function soFormHTML(p){ const A = bhAuto(p, {todos:true}), ps = state.patients.slice().sort(bedCmp), i = ps.findIndex(x => x.id === p.id);
-  return `<div class="sohead"><div><b class="sobed">${esc(p.bed || 'Bed —')}</b> <span class="muted">${esc(A.pp || 'problem not set')}</span><div class="muted small">LOS ${esc(A.los || '—')} · ${esc(A.intern || 'no intern')} · ${i + 1} of ${ps.length}</div></div>
+function soFormHTML(p){ const A = bhAuto(p, {todos:true}), ps = state.patients.slice().sort(bedCmp), i = ps.findIndex(x => x.id === p.id), X = soX(p), XB = (soOf(p).xb && typeof soOf(p).xb === 'object') ? soOf(p).xb : {};
+  const dInt = [p.intern || '', soVal(p, 'st').trim()].filter(Boolean).join('/'), top = (f, lab, def, ph, w) => { const ov = soVal(p, f).trim(); return `<label class="sotopf" style="flex:${w}"><span>${lab}${ov && ov !== def ? ' <i class="soedit" title="Edited by you — clear the box to go back to the board’s value">edited</i>' : ''}</span><input type="text" data-sof="${f}" data-def="${esc(def)}" value="${esc(ov || def)}" placeholder="${esc(def || ph)}" autocomplete="off" spellcheck="false"></label>`; };
+  return `<div class="sohead"><div><b class="sobed">${esc(p.bed || 'Bed —')}</b> <span class="muted small">${i + 1} of ${ps.length}</span></div>
       <span class="sonav"><button type="button" class="btn sm" data-sonav="-1" ${i <= 0 ? 'disabled' : ''} title="Previous patient (Alt/⌥ + ↑)">◂ Prev</button><button type="button" class="btn sm" data-sonav="1" ${i >= ps.length - 1 ? 'disabled' : ''} title="Next patient (Alt/⌥ + ↓)">Next ▸</button></span></div>
+    <div class="sotop">${top('int', 'Intern', dInt, 'Intern’s name', 2)}${top('pp', 'PP', A.pp, 'Principal problem', 4)}${top('los', 'LOS', A.los, 'e.g. 4D', 1)}</div>
     <div class="sosec"><label for="soSum">Summary</label><textarea id="soSum" data-sof="sum" rows="3" placeholder="Age/sex, PMH, presentation and why admitted">${esc(soVal(p, 'sum'))}</textarea></div>
-    ${SO_SEC.map(([f, lab, ph, ak]) => { const au = ak ? A[ak] : []; return `<div class="sosec"><label>${lab}</label>${au.length ? `<div class="soauto" title="From the board — updates by itself">${au.map(x => `<div>${esc(x)}</div>`).join('')}</div>` : ''}<textarea data-sof="${f}" rows="${soVal(p, f) ? Math.min(8, soVal(p, f).split('\n').length + 1) : 1}" placeholder="${esc(ph)}">${esc(soVal(p, f))}</textarea></div>`; }).join('')}
-    <div class="sosec"><label for="soSt">Student</label><input type="text" id="soSt" data-sof="st" value="${esc(soVal(p, 'st'))}" placeholder="Optional — shown as Intern/Student" autocomplete="off"></div>`; }
+    ${SO_SEC.map(([f, lab, ph, ak]) => { const au = ak ? A[ak] : [], rows = v => Math.min(10, Math.max(1, String(v || '').split('\n').length + (v ? 1 : 0)));
+      if(Object.prototype.hasOwnProperty.call(X, f)){ const cur = au.join('\n'), changed = Object.prototype.hasOwnProperty.call(XB, f) && XB[f] !== cur;
+        return `<div class="sosec"><label>${lab}</label><div class="soedited">Edited by you — this section no longer updates from the board. <button type="button" class="solnk" data-sorev="${f}" title="Throw away your edits to this section and show the board’s lines again">↺ Use board data again</button></div><textarea data-sox="${f}" rows="${rows(X[f])}" placeholder="One per line">${esc(X[f])}</textarea>${changed ? `<div class="sochg"><b>⚠ The board has changed since you edited this.</b> It now says:${au.length ? au.map(x => `<div>${esc(x)}</div>`).join('') : '<div>(nothing)</div>'}</div>` : ''}</div>`; }
+      return `<div class="sosec"><label>${lab}</label>${au.length ? `<div class="soauto" title="From the board — updates by itself"><button type="button" class="solnk soeditb" data-soedit="${f}" title="Change or delete these pre-filled lines">✎ Edit</button>${au.map(x => `<div>${esc(x)}</div>`).join('')}</div>` : ''}<textarea data-sof="${f}" rows="${rows(soVal(p, f))}" placeholder="${esc(ph)}">${esc(soVal(p, f))}</textarea></div>`; }).join('')}`; }
 function soListHTML(){ return state.patients.slice().sort(bedCmp).map(p => { const st = { ...soOf(p), ...(soPend[p.id] || {}) }, k = String(st.sum || '').trim() ? 'done' : SO_F.some(f => String(st[f] || '').trim()) ? 'part' : 'none';
   return `<button type="button" class="sopt ${p.id === soCur ? 'on' : ''}" data-sop="${p.id}" title="${k === 'done' ? 'Summary written' : k === 'part' ? 'Started — no summary yet' : 'Not started'}"><i class="sodot ${k}"></i><b>${esc(p.bed || '—')}</b><span>${esc(p.problem || '')}</span></button>`; }).join(''); }
 function blockHandoff(pid){ if(!state.patients.length){ toast('No patients on the census'); return; }
   const ps = () => state.patients.slice().sort(bedCmp); if(pid && rowOf('p', pid)) soCur = pid; if(!rowOf('p', soCur)) soCur = (ps().find(p => soState(p) !== 'done') || ps()[0]).id;
-  modal(`<h3>📄 Senior sign-out</h3><p class="muted" style="margin-top:-4px">Write it patient by patient. The grey lines come from the board and stay current; what you type is saved as you go — in the board, its backups and the data file — so you can close this and come back until you send it. Bed numbers only; keep it free of names.</p>
+  modal(`<h3>📄 Senior sign-out</h3><p class="muted" style="margin-top:-4px">Write it patient by patient. The grey lines come from the board and stay current (✎ Edit lets you change them); what you type is saved as you go — in the board, its backups and the data file — so you can close this and come back until you send it. Bed numbers only; keep it free of names.</p>
     <div class="sobar"><span id="soProg" class="bhprog"></span><span class="bhsp"></span><span id="soSaved" class="muted small"></span></div>
     <div class="so"><div class="solist" id="soList"></div><div class="soform" id="soForm"></div></div>`,
     [['Close', '', () => { soFlush(); try{ renderAll(); }catch(e){} }], ['Preview · copy · print ▸', 'primary', () => { soFlush(); setTimeout(blockHandoffPreview, 0); }]],
@@ -10850,8 +10863,16 @@ function blockHandoff(pid){ if(!state.patients.length){ toast('No patients on th
         const on = list.querySelector('.sopt.on'); if(on && !keepList) on.scrollIntoView({block:'nearest'}); const f = form.querySelector('#soSum'); if(f && !isTouch()) setTimeout(() => { f.focus(); f.setSelectionRange(f.value.length, f.value.length); }, 20); };
       const step = d => { const all = ps(), i = all.findIndex(p => p.id === soCur), n = all[i + d]; if(n) show(n.id); };
       list.addEventListener('click', e => { const b = e.target.closest('[data-sop]'); if(b) show(b.dataset.sop, true); });
-      form.addEventListener('click', e => { const b = e.target.closest('[data-sonav]'); if(b) step(+b.dataset.sonav); });
-      form.addEventListener('input', e => { const t = e.target.closest('[data-sof]'); if(!t) return; grow(t); soQueue(soCur, t.dataset.sof, t.value.replace(/\s+$/, '')); if(t.dataset.sof === 'sum'){ prog(); const d = list.querySelector('.sopt.on .sodot'); if(d) d.className = 'sodot ' + (t.value.trim() ? 'done' : 'part'); } });
+      const refresh = focusSel => { soFlush(); const p = rowOf('p', soCur), y = form.scrollTop; form.innerHTML = soFormHTML(p); form.querySelectorAll('textarea').forEach(grow); form.scrollTop = y; list.innerHTML = soListHTML(); prog(); const f = focusSel && form.querySelector(focusSel); if(f){ f.focus(); try{ f.setSelectionRange(f.value.length, f.value.length); }catch(e){} } };
+      form.addEventListener('click', e => { const b = e.target.closest('[data-sonav]'); if(b){ step(+b.dataset.sonav); return; }
+        const ed = e.target.closest('[data-soedit]'), rv = e.target.closest('[data-sorev]');
+        if(ed){ const f = ed.dataset.soedit, p = rowOf('p', soCur), sec = SO_SEC.find(x => x[0] === f), au = (sec && sec[3] ? bhAuto(p, {todos:true})[sec[3]] : []) || [], add = ((form.querySelector(`[data-sof="${f}"]`) || {}).value || '').replace(/\s+$/, '');
+          soQueue(soCur, f, add); soQueue(soCur, 'x.' + f, [...au, ...(add ? [add] : [])].join('\n')); soQueue(soCur, 'xb.' + f, au.join('\n')); refresh(`[data-sox="${f}"]`); }
+        else if(rv){ const f = rv.dataset.sorev; soQueue(soCur, 'x.' + f, null); soQueue(soCur, 'xb.' + f, null); refresh(`[data-sof="${f}"]`); } });
+      form.addEventListener('input', e => { const t = e.target.closest('[data-sox]'); if(!t) return; grow(t); soQueue(soCur, 'x.' + t.dataset.sox, t.value.replace(/\s+$/, '')); });
+      form.addEventListener('input', e => { const t = e.target.closest('[data-sof]'); if(!t) return; grow(t);
+        if(t.dataset.def !== undefined){ const v = t.value.trim(); soQueue(soCur, t.dataset.sof, v === t.dataset.def ? '' : v); if(t.dataset.sof === 'int') soQueue(soCur, 'st', v && v !== t.dataset.def ? '' : (soOf(rowOf('p', soCur)).st || '')); return; }
+        soQueue(soCur, t.dataset.sof, t.value.replace(/\s+$/, '')); if(t.dataset.sof === 'sum'){ prog(); const d = list.querySelector('.sopt.on .sodot'); if(d) d.className = 'sodot ' + (t.value.trim() ? 'done' : 'part'); } });
       form.addEventListener('focusout', e => { if(e.target.closest && e.target.closest('[data-sof]') && soT) soFlush(); });
       soStep = step; show(soCur); }); }
 let soStep = null;
@@ -11086,6 +11107,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:482, d:'2026-12-29', items:['📄 Senior sign-out: an <b>Intern</b> box now sits at the very top of each patient, pre-filled with the assigned intern (the Student box at the bottom is gone — type “Sam/Kelly” there if you want a student shown). Intern is also the first line of each patient in the finished sign-out.','<b>The pre-filled data is editable.</b> PP and LOS are boxes next to Intern. Every grey block of board lines has an <b>✎ Edit</b> link: it puts those lines into the text box so you can change or delete them.','An edited section stops updating from the board (so your wording isn’t overwritten). It is marked “Edited by you”, warns you if the board has changed since — showing what it says now — and <b>↺ Use board data again</b> puts it back. Clearing the Intern, PP or LOS box returns it to the board’s value.']},
   {v:481, d:'2026-12-28', items:['📝 <b>Discharge note type</b>: when you change a patient’s status to <b>Discharge</b>, the Note box switches from Progress to <b>Discharge</b> by itself. (A Progress note you’ve already marked complete is left alone, and switching the status back puts an untouched note back to Progress.)','✓ <b>DC Summary</b>: marking a Discharge note <b>Complete</b> now marks <b>DC Summary → Signed</b> in the Discharges tab. Un-marking the note clears it again. You can still set either one by hand — a manual change is never overridden.']},
   {v:480, d:'2026-12-28', items:['💊 <b>Prophylaxis</b>: each antibiotic in the Abx pop-up has a <b>Prophylaxis</b> chip at the start of its “For” line. Tap it for a prophylactic antibiotic — it needs <b>no start or stop date</b>, and is never flagged for a missing stop date.','It reads <b>Bactrim ppx</b> on the board, “prophylaxis” on the Rounds pill, and “Bactrim (prophylaxis)” in the hover text, CSV and senior sign-out. Dates are optional: add a start to show “since 12/20”, or a stop date to get the usual day count and last-day reminder.','You can still link problems alongside it, and ✓ Completed / ⏹ Stopped / Escalate / Switch work as for any other antibiotic.']},
   {v:479, d:'2026-12-27', items:['📄 <b>Senior sign-out: the button appears on Overview from the last Monday of the block</b> (under the new-interns banner) and stays through the last day — so you can start it Monday and finish it Tuesday night.','It is a draft you build patient by patient, and everything you type is saved in the board, so it is in your backups, the data file and History. See the v477 notes below for how the editor works.']},
