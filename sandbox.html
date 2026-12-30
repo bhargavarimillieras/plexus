@@ -1987,10 +1987,14 @@ body:has(#launch:not([hidden])) .scrim{z-index:300}
 .clday{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-top:10px;overflow:hidden}.clday.today{border-color:#1A73E8;box-shadow:0 0 0 2px rgba(26,115,232,.15)}.clday.past{opacity:.92}.clday>header{display:flex;align-items:baseline;gap:10px;padding:10px 16px 6px;flex-wrap:wrap}.clday>header h4{margin:0;font-size:15.5px}
 .clpc{font-size:11.5px;font-weight:700;color:var(--muted);border:1px dashed var(--line2);border-radius:999px;padding:1px 9px}.clpc.open{color:#1E7B34;border:1px solid #A8D5B5;background:#E6F4EA}
 .clses{padding:6px 16px 12px;border-top:1px solid var(--line)}.clses.none{padding-bottom:6px;opacity:.75}.clst{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 6px;font-size:13.5px}.clst .clchips{margin-left:auto}
-.cltab{width:100%;border-collapse:collapse;table-layout:fixed}.cltab th{font-size:11px;font-weight:700;color:var(--muted);text-align:left;padding:2px 4px}.cltab td{padding:2px 4px;vertical-align:middle}.cltab th.clt{width:84px}.cltab th.cln{width:170px}.cltab th.clc,.cltab td.clc{width:66px;text-align:center}.cltab th.cls{width:118px}.cltab th:last-child{width:30px}
-.cltab input.bad{outline:2px solid #D93025}.cltab input[type=text],.cltab select{width:100%;box-sizing:border-box;font-family:inherit;font-size:13.5px}.cltab input[type=checkbox]{width:18px;height:18px;cursor:pointer}.cltab td.na{color:var(--muted)}
-.clrow.alldone input[type=text]{background:#F1F8F3}.clrow.off input[data-clf="name"],.clrow.off input[data-clf="time"]{text-decoration:line-through;color:var(--muted)}.clad{margin-top:6px}.clempty{color:var(--muted);text-align:center;padding:40px 0}
-@media (prefers-color-scheme: dark){ .clchip.ok,.clpc.open{background:#173d24;border-color:#2f7a48;color:#9be3b0} .clchip.part{background:#3d3212;border-color:#7a6220;color:#f3d98b} .clchip.warn{background:#4a1c18;border-color:#8a3a33;color:#ffb4ab} .clrow.alldone input[type=text]{background:#14281b} }
+.clgrid{border:1px solid var(--line);border-radius:8px;overflow-x:auto;overflow-y:hidden;background:var(--panel)}table.cltab{width:100%;min-width:960px;table-layout:fixed}.cltab col.c-t{width:74px}.cltab col.c-n{width:190px}.cltab col.c-s{width:84px}.cltab col.c-st{width:122px}.cltab col.c-x{width:34px}
+.cltab thead th{position:static}.cltab thead tr.c th{height:26px}.cltab th:last-child,.cltab td:last-child{border-right:0}.cltab tbody tr:last-child td{border-bottom:1px solid var(--line)}.cltab tfoot td{border:0;height:28px;padding:0}
+.cltab td.clt input.cell{font:700 13px ui-monospace,'SF Mono',Menlo,Consolas,monospace;text-align:center;padding:0 4px}.cltab td.cln input.cell{font-weight:600}.cltab input.cell::placeholder{color:var(--muted);font-weight:400;opacity:.7}
+.cltab .tc{min-width:0;width:100%}.cltab .tc.clna{cursor:default;opacity:.55}.cltab .tc.dim{cursor:default}.cltab .tc.gonly .sglyph{font-size:15px}.cltab .tc.clbx.s-0:hover{background:rgba(52,168,83,.10)}.cltab .tc.clbx:focus{box-shadow:inset 0 0 0 2px var(--focus)}.cltab .tc.clbx.s-C:focus{box-shadow:inset 0 0 0 2px var(--panel),inset 0 0 0 4px var(--focus)}
+.cltab tbody tr:hover td{background:var(--hover)}.cltab tr.alldone td.clt,.cltab tr.alldone td.cln{background:#e3f4e7}.cltab tr.off td{background:var(--na-bg)}.cltab tr.off input.cell[data-clf="name"],.cltab tr.off input.cell[data-clf="time"]{text-decoration:line-through;color:var(--na-ink)}
+.cltab input.cell.bad{box-shadow:inset 0 0 0 2px #D93025}.cltab td.clx{text-align:center}.clxb{border:0;background:none;color:var(--muted);cursor:pointer;font-size:12px;width:100%;height:31px;opacity:.35}.cltab tr:hover .clxb,.clxb:focus{opacity:1}.clxb:hover{color:#B3261E}
+.cladd{border:0;background:none;color:var(--accent);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;padding:0 10px;height:28px}.cladd:hover{text-decoration:underline}.clempty{color:var(--muted);text-align:center;padding:40px 0}
+@media (prefers-color-scheme: dark){ .clchip.ok,.clpc.open{background:#173d24;border-color:#2f7a48;color:#9be3b0} .clchip.part{background:#3d3212;border-color:#7a6220;color:#f3d98b} .clchip.warn{background:#4a1c18;border-color:#8a3a33;color:#ffb4ab} .cltab tr.alldone td.clt,.cltab tr.alldone td.cln{background:#1f3a28} }
 #launch{position:fixed;inset:0;z-index:250;background:var(--bg);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:max(28px,env(safe-area-inset-top)) 16px 28px}
 #launch[hidden]{display:none}
 body.launching .app,body.launching .tbar,body.launching .fab,body.launching .toast{visibility:hidden}
@@ -2289,7 +2293,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '488';
+const APP_VERSION = '489';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -11151,23 +11155,27 @@ function clinicOpen(){ const today = todayISO(), o = {pc:0, staff:0, sign:0, res
   clinicDays().forEach(day => day.items.forEach(it => { if(it.kind === 'none') return; const rows = clRows(it.key).filter(r => (r.name || r.time) && clLive(r));
     if(it.kind === 'cont' && day.date >= today && day.date <= addDays(today, 14)){ o.pc += rows.filter(r => !r.pc).length; o.slots += Math.max(0, clSlots(it.s, it.kind) - clRows(it.key).filter(r => r.name || r.time).length); }
     rows.filter(r => r.visit).forEach(r => { if(!r.staff) o.staff++; if(!r.sign) o.sign++; if(!r.res) o.res++; }); })); return o; }
-const clRowHTML = (r, kind) => { const off = r && r.st;
-  return `<tr class="clrow ${off ? 'off' : ''} ${r && r.id && !clOpenSteps(r, kind).length && clLive(r) && (r.name || r.time) ? 'alldone' : ''}" ${r && r.id ? `data-clid="${r.id}"` : 'data-clnew'}>
-    <td><input type="text" inputmode="numeric" data-clf="time" value="${esc(clT(r && r.time))}" placeholder="${r && r.id ? '' : 'e.g. 920'}" maxlength="8" autocomplete="off" aria-label="Appointment time" title="Type 920 or 9:20 — in an afternoon session 120 means 1:20 PM"></td>
-    <td><input type="text" data-clf="name" value="${esc((r && r.name) || '')}" placeholder="${r && r.id ? '' : 'Last name'}" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="Last name"></td>
-    ${CL_STEPS.map(([f, lab]) => f === 'pc' && kind !== 'cont' ? '<td class="clc na" title="Assigned on the day — no pre-charting">—</td>' : `<td class="clc"><input type="checkbox" data-clf="${f}" ${r && r[f] ? 'checked' : ''} ${off ? 'disabled' : ''} aria-label="${lab}"></td>`).join('')}
-    <td><input type="text" data-clf="note" value="${esc((r && r.note) || '')}" placeholder="" autocomplete="off" aria-label="Note"></td>
-    <td><select data-clf="st" aria-label="Status"><option value="">Scheduled</option><option value="ns" ${r && r.st === 'ns' ? 'selected' : ''}>No-show</option><option value="cx" ${r && r.st === 'cx' ? 'selected' : ''}>Cancelled</option><option value="rs" ${r && r.st === 'rs' ? 'selected' : ''}>Rescheduled</option></select></td>
-    <td>${r && r.id ? '<button type="button" class="ib" data-cldel title="Remove this patient">✕</button>' : ''}</td></tr>`; };
+const CL_TIP = {pc:'Chart reviewed before the visit', visit:'Patient seen', staff:'Discussed with the attending', sign:'Note signed', res:'Results from the visit reviewed and acted on'};
+const clBox = (r, f, lab, kind, off) => { if(f === 'pc' && kind !== 'cont') return `<td><div class="tc gonly s-N clna" style="background:${SMAP.N.bg};color:${SMAP.N.fg}" title="${lab}: not applicable — assigned on the day, no pre-charting"><i class="sglyph" aria-hidden="true">${SMAP.N.g}</i></div></td>`;
+  const on = !!(r && r[f]); return `<td><div class="tc gonly clbx ${on ? 's-C' : 's-0'} ${off ? 'dim' : ''}" tabindex="0" role="checkbox" aria-checked="${on}" aria-label="${lab}" data-clbox="${f}" ${on ? `style="background:${SMAP.C.bg};color:${SMAP.C.fg}"` : ''} title="${lab}${on ? ' — done' + (isISO(r[f]) ? ' ' + fmtShort(r[f]) : '') + ' · click to undo' : ' — click when done'}">${on ? `<i class="sglyph" aria-hidden="true">${SMAP.C.g}</i>` : ''}</div></td>`; };
+const clRowHTML = (r, kind) => { const off = !!(r && r.st), done = !!(r && r.id && !clOpenSteps(r, kind).length && clLive(r) && (r.name || r.time));
+  return `<tr class="clrow ${off ? 'off' : ''} ${done ? 'alldone' : ''}" ${r && r.id ? `data-clid="${r.id}"` : 'data-clnew'}>
+    <td class="clt"><input class="cell" type="text" inputmode="numeric" data-clf="time" value="${esc(clT(r && r.time))}" placeholder="${r && r.id ? '' : 'time'}" maxlength="8" autocomplete="off" aria-label="Appointment time" title="Type 920 or 9:20 — in an afternoon session 120 means 1:20 PM"></td>
+    <td class="cln"><input class="cell" type="text" data-clf="name" value="${esc((r && r.name) || '')}" placeholder="${r && r.id ? '' : 'Last name'}" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="Last name"></td>
+    ${CL_STEPS.map(([f, lab]) => clBox(r, f, lab, kind, off)).join('')}
+    <td><input class="cell" type="text" data-clf="note" value="${esc((r && r.note) || '')}" autocomplete="off" aria-label="Note"></td>
+    <td><select class="cell" data-clf="st" aria-label="Status"><option value="">Scheduled</option><option value="ns" ${r && r.st === 'ns' ? 'selected' : ''}>No-show</option><option value="cx" ${r && r.st === 'cx' ? 'selected' : ''}>Cancelled</option><option value="rs" ${r && r.st === 'rs' ? 'selected' : ''}>Rescheduled</option></select></td>
+    <td class="clx">${r && r.id ? '<button type="button" class="clxb" data-cldel title="Remove this patient" aria-label="Remove this patient">✕</button>' : ''}</td></tr>`; };
 function clSesHTML(day, it){ const lab = `${it.s === 'am' ? '☀ Morning' : '🌤 Afternoon'} · <b>${esc(it.t)}</b>`;
   if(it.kind === 'none') return `<div class="clses none"><div class="clst"><span>${lab}</span><span class="muted small">no patients</span>${it.own ? `<button type="button" class="ib" data-clsdel="${day.date}|${it.oi}" title="Remove this session">✕</button>` : ''}</div></div>`;
   const rows = clRows(it.key).slice().sort((a, b) => String(a.time || '99').localeCompare(String(b.time || '99'))), filled = rows.filter(r => r.name || r.time), cap = clSlots(it.s, it.kind), blanks = Math.max(filled.length ? 0 : (it.kind === 'day' ? 1 : 0), cap - rows.length);
   const live = filled.filter(clLive), cnt = f => live.filter(r => r[f]).length, chips = !live.length ? `<span class="muted small">${it.kind === 'cont' ? `${cap} slots — add each patient as they’re booked` : 'add patients on the day — no pre-charting'}</span>`
     : CL_STEPS.filter(([f]) => !(f === 'pc' && it.kind !== 'cont')).map(([f, l]) => `<span class="clchip ${cnt(f) === live.length ? 'ok' : cnt(f) ? 'part' : ''}">${l} ${cnt(f)}/${live.length}</span>`).join('');
   return `<div class="clses" data-clkey="${it.key}" data-clkind="${it.kind}"><div class="clst"><span>${lab}</span><span class="clchips">${chips}</span>${it.own && !rows.length ? `<button type="button" class="ib" data-clsdel="${day.date}|${it.oi}" title="Remove this session">✕</button>` : ''}</div>
-    <table class="cltab"><thead><tr><th class="clt">Time</th><th class="cln">Last name</th>${CL_STEPS.map(([f, l, tt]) => `<th class="clc" title="${esc(tt)}">${l}</th>`).join('')}<th>Note</th><th class="cls">Status</th><th></th></tr></thead>
-      <tbody>${rows.map(r => clRowHTML(r, it.kind)).join('')}${Array.from({length:blanks}, () => clRowHTML(null, it.kind)).join('')}</tbody></table>
-    <button type="button" class="btn sm clad" data-cladd>＋ Add patient</button></div>`; }
+    <div class="clgrid"><table class="grid cltab"><colgroup><col class="c-t"><col class="c-n">${CL_STEPS.map(() => '<col class="c-s">').join('')}<col><col class="c-st"><col class="c-x"></colgroup>
+      <thead><tr class="c solo"><th class="l">Time</th><th class="l">Last name</th>${CL_STEPS.map(([f, l]) => `<th class="g-daily" title="${CL_TIP[f]}">${l}</th>`).join('')}<th class="l">Note</th><th class="l">Status</th><th></th></tr></thead>
+      <tbody>${rows.map(r => clRowHTML(r, it.kind)).join('')}${Array.from({length:blanks}, () => clRowHTML(null, it.kind)).join('')}</tbody>
+      <tfoot><tr><td colspan="${CL_STEPS.length + 5}"><button type="button" class="cladd" data-cladd>＋ Add patient</button></td></tr></tfoot></table></div></div>`; }
 function showClinic(opts = {}){
   closeModal(); try{ cmdClose(false); }catch(e){}
   launching = true; document.body.classList.add('launching'); launchKeys = null;
@@ -11196,19 +11204,22 @@ function showClinic(opts = {}){
   const rowObj = tr => { const ses = tr.closest('.clses'), key = ses.dataset.clkey; let r = tr.dataset.clid ? clRows(key).find(x => x.id === tr.dataset.clid) : null;
     if(!r){ r = {id:uid()}; (CLINIC.pts[key] = clRows(key).slice()).push(r); tr.dataset.clid = r.id; tr.removeAttribute('data-clnew'); const td = tr.lastElementChild; if(td && !td.querySelector('[data-cldel]')) td.innerHTML = '<button type="button" class="ib" data-cldel title="Remove this patient">✕</button>'; }
     return {r, key, kind:ses.dataset.clkind}; };
-  const edit = e => { const t = e.target.closest('[data-clf]'); if(!t) return; const tr = t.closest('tr.clrow'); if(!tr) return; const f = t.dataset.clf, isBox = t.type === 'checkbox';
-    if(tr.hasAttribute('data-clnew') && !isBox && !String(t.value).trim()) return;   // nothing typed in an empty slot yet
+  const edit = e => { const t = e.target.closest('[data-clf]'); if(!t) return; const tr = t.closest('tr.clrow'); if(!tr) return; const f = t.dataset.clf;
+    if(tr.hasAttribute('data-clnew') && !String(t.value).trim()) return;   // nothing typed in an empty slot yet
     const {r, key} = rowObj(tr);
-    if(isBox){ if(t.checked) r[f] = todayISO(); else delete r[f]; }
-    else if(f === 'time'){ if(e.type !== 'change'){ clinicSave(); return; } const v = clParseT(t.value, key.slice(-2)); t.classList.toggle('bad', v === null); if(v === null){ toast('That time isn’t clear — try 920 or 9:20'); return; } if(v) r.time = v; else delete r.time; t.value = clT(v); }
+    if(f === 'time'){ if(e.type !== 'change'){ clinicSave(); return; } const v = clParseT(t.value, key.slice(-2)); t.classList.toggle('bad', v === null); if(v === null){ toast('That time isn’t clear — try 920 or 9:20'); return; } if(v) r.time = v; else delete r.time; t.value = clT(v); }
     else { const v = f === 'name' ? t.value.replace(/\s+/g, ' ').trimStart() : t.value; if(v) r[f] = v; else delete r[f]; }
-    clinicSave(); if(isBox || f === 'st') setTimeout(() => draw(true), 0); };
-  el.oninput = e => { if(e.target.type === 'checkbox' || e.target.tagName === 'SELECT') return; edit(e); };
-  el.onchange = e => { const t = e.target; if(t.closest && t.closest('[data-clf]') && (t.type === 'checkbox' || t.tagName === 'SELECT' || t.dataset.clf === 'time')) edit(e); };
+    clinicSave(); if(f === 'st') setTimeout(() => draw(true), 0); };
+  const toggle = box => { const tr = box.closest('tr.clrow'); if(!tr || box.classList.contains('dim')) return; if(!tr.dataset.clid){ toast('Add the patient’s time or last name first'); const n = tr.querySelector('[data-clf="time"]'); if(n) n.focus(); return; }
+    const {r, key} = rowObj(tr), f = box.dataset.clbox; if(r[f]) delete r[f]; else r[f] = todayISO(); clinicSave(); const id = r.id; draw(true);
+    const nb = el.querySelector(`.clses[data-clkey="${key}"] tr[data-clid="${id}"] [data-clbox="${f}"]`); if(nb) nb.focus({preventScroll:true}); };
+  el.oninput = e => { if(e.target.tagName === 'SELECT') return; edit(e); };
+  el.onchange = e => { const t = e.target; if(t.closest && t.closest('[data-clf]') && (t.tagName === 'SELECT' || t.dataset.clf === 'time')) edit(e); };
   el.onclick = async e => { const q = x => e.target.closest(x);
+    const bx = q('[data-clbox]'); if(bx){ toggle(bx); return; }
     if(q('[data-clback]')){ clinicSave(true); el.hidden = true; if(opts.fromBoard){ launching = false; document.body.classList.remove('launching'); renderAll(); } else showLaunch(opts.launchOpts || {}); return; }
     const v = q('[data-clview]'); if(v){ view = v.dataset.clview; draw(); el.scrollTop = 0; return; }
-    if(q('[data-cladd]')){ const tb = q('.clses').querySelector('tbody'), tmp = document.createElement('tbody'); tmp.innerHTML = clRowHTML(null, q('.clses').dataset.clkind); const tr = tmp.firstElementChild; tb.appendChild(tr); tr.querySelector('[data-clf="time"]').focus(); return; }
+    if(q('[data-cladd]')){ const tb = q('.clses').querySelector('table.cltab > tbody'), tmp = document.createElement('tbody'); tmp.innerHTML = clRowHTML(null, q('.clses').dataset.clkind); const tr = tmp.firstElementChild; tb.appendChild(tr); tr.querySelector('[data-clf="time"]').focus(); return; }
     const d = q('[data-cldel]'); if(d){ const tr = d.closest('tr'), ses = d.closest('.clses'), key = ses.dataset.clkey, r = clRows(key).find(x => x.id === tr.dataset.clid); if(!r) return;
       if((r.name || r.note) && !(await askChoice(`<h3>Remove this patient?</h3><p><b>${esc(r.name || 'Patient')}</b>${r.time ? ' · ' + esc(r.time) : ''} — ${esc(fmtNoYear(key.split('|')[0]))}</p><p class="muted small">Their ticks and note go too. For a no-show or cancellation, use the Status box instead so the slot stays on record.</p>`, [['Cancel', '', false], ['Remove', 'danger', true]]))) return;
       CLINIC.pts[key] = clRows(key).filter(x => x.id !== r.id); if(!CLINIC.pts[key].length) delete CLINIC.pts[key]; clinicSave(true); draw(true); return; }
@@ -11220,7 +11231,12 @@ function showClinic(opts = {}){
         m => { m.querySelector('#clnT').addEventListener('change', ev => { m.querySelector('#clnO').hidden = ev.target.value !== '_'; if(ev.target.value === '_') m.querySelector('#clnO').focus(); }); }));
       if(!r) return; if(clinicDays().some(d => d.date === r.dt && d.items.some(i => i.s === r.s && i.kind !== 'none'))){ toast('There’s already a clinic session that half-day'); await askChoice(`<p style="margin:0">There’s already a clinic session on ${esc(fmtNoYear(r.dt))} ${r.s === 'am' ? 'morning' : 'afternoon'}.</p>`, [['OK', 'primary', true]]); return; }
       (CLINIC.extra[r.dt] = (CLINIC.extra[r.dt] || []).slice()).push({s:r.s, t:r.t}); clinicSave(true); if(r.dt < today && view === 'up') view = 'all'; draw(); const sec = el.querySelector(`[data-clday="${r.dt}"]`); if(sec) sec.scrollIntoView({block:'center'}); return; } };
-  el.onkeydown = e => { if(e.key === 'Enter' && e.target.closest && e.target.closest('tr.clrow') && e.target.tagName === 'INPUT' && e.target.type !== 'checkbox'){ e.preventDefault(); const tr = e.target.closest('tr'), nx = tr.nextElementSibling; const f = nx && nx.querySelector(`[data-clf="${e.target.dataset.clf}"]`); if(f) f.focus(); } };
+  launchKeys = e => { const t = e.target; if(el.hidden || !el.contains(t)) return;   // v489: while Clinic is open every key is held back from the board, so Clinic’s own keys are handled here
+    if(!t.closest) return; const bx = t.closest('[data-clbox]'), tr = t.closest('tr.clrow'); if(!tr) return;
+    if(bx && (e.key === ' ' || e.key === 'Enter')){ e.preventDefault(); toggle(bx); return; }
+    if(bx && /^Arrow/.test(e.key)){ e.preventDefault(); let nx = null; if(e.key === 'ArrowLeft' || e.key === 'ArrowRight'){ const all = [...tr.querySelectorAll('[data-clbox]')], i = all.indexOf(bx); nx = all[i + (e.key === 'ArrowRight' ? 1 : -1)]; }
+      else { const row = e.key === 'ArrowDown' ? tr.nextElementSibling : tr.previousElementSibling; nx = row && row.querySelector(`[data-clbox="${bx.dataset.clbox}"]`); } if(nx) nx.focus(); return; }
+    if(e.key === 'Enter' && t.tagName === 'INPUT'){ e.preventDefault(); const nx = tr.nextElementSibling, f = nx && nx.querySelector(`[data-clf="${t.dataset.clf}"]`); if(f) f.focus(); else t.blur(); } };
   draw(); if(opts.rot && ROTS[opts.rot]){ const sec = [...el.querySelectorAll('[data-clday]')].find(x => x.dataset.clday >= ROTS[opts.rot].start && x.dataset.clday <= ROTS[opts.rot].end); if(sec) setTimeout(() => sec.scrollIntoView({block:'start'}), 0); }
 }
 // Sandbox: a practice elective block with clinic days around today and made-up patients, so the Clinic area can be tried without real names
@@ -11278,6 +11294,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:489, d:'2026-12-30', items:['🩺 Clinic: the session tables now look and work like the <b>Census</b> — a grid of cells instead of text boxes and checkboxes. Type straight into Time, Last name and Note; click a step cell (Pre-Chart, Visit, Staff, Sign, Results) and it turns <b>green ✓</b>, click again to undo.','Keyboard: Space or Enter toggles the step cell you’re on, arrow keys move between step cells, Enter in a text cell moves down the column. A finished patient’s time and name turn green; a no-show row is greyed with the name struck through.']},
   {v:488, d:'2026-12-30', items:['🩺 <b>Clinic</b> (step 1 of 2): a new area for your continuity clinic, separate from the inpatient boards and the same all year. Open it from the <b>🩺 Clinic</b> button on the launch screen, from any Elective or Ambulatory block, or by typing <b>clinic</b> in the command bar.','It lists your clinic sessions from Amion (mornings = 3 slots, afternoons = 4). For each patient: appointment time, last name, and five ticks — <b>Pre-Chart, Visit, Staff, Sign, Results</b> — plus a note and a status (no-show, cancelled, rescheduled).','Walk In, Lipid and Pre-Op sessions have no Pre-Chart tick: add those patients on the day with ＋ Add patient. Sessions that aren’t on Amion can be added with ＋ Add a clinic session. Didactics, admin, conference and wellness half-days are shown without patient rows.','The top strip shows the next clinic, when its pre-charting opens (2 weeks before), and what is still to pre-chart, staff, sign or follow up. Past clinics stay under Upcoming until everything is ticked.','Clinic is saved in your data file and in every full backup. It holds last names, so the same rule applies as for the boards: NYU devices and NYU OneDrive only.']},
   {v:487, d:'2026-12-30', items:['🗓 <b>Elective and Ambulatory blocks</b> can now be on the launch screen as rotations, so the list shows your whole year. They read <b>“No shifts scheduled”</b> in grey under the dates and have no board to open yet. (Add them with a setup file, or ＋ New rotation → Elective / Ambulatory.)','<b>Jeopardy</b> blocks also read “No shifts scheduled” until you add one. If you’re called in: open the Jeopardy block → Edit schedule → tap the date and pick the shift you’re covering; or use <b>＋ Singular shift</b> for a one-off shift on its own board.']},
   {v:486, d:'2026-12-30', items:['🔁 <b>Schedule changed (e.g. a block swap)?</b> Loading a rotation setup file can now <b>update</b> rotations you already have and <b>remove</b> ones you no longer have, as well as add new ones. It shows the full list — add, update, remove, left alone — before anything changes.','<b>Patient data is never touched.</b> A rotation whose board holds patients, admissions, to-dos or history can’t be removed and can’t change its type (its dates and shifts can still be updated); the board you have open can’t be removed.','Load it from the launch screen as before (switch board → load a setup file). Claude can make the update file from an Amion screenshot.']},
