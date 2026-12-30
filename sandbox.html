@@ -2066,6 +2066,7 @@ body.touch .shiftlbl{font-size:17px}
 .lhsub b{color:#e7ecf4}
 .lrm{min-width:0;display:flex;flex-direction:column}
 .lrn{font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lnosh{display:block;font-size:12px;color:#9aa0a6;font-style:italic;margin-top:1px}.lnosh.hero{color:#8fa0b8;font-size:13px;margin-top:4px}
 .lrs{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
 .lrst{font-size:12.5px;font-weight:600;border-radius:999px;padding:3px 10px;white-space:nowrap;background:var(--head);color:var(--muted)}
 .lrst.live{background:#e3f4e8;color:#156b2e}.lrst.soon{background:var(--info-bg);color:var(--info-ink)}.lrst.off{background:var(--warn-bg);color:var(--warn-ink)}
@@ -2276,7 +2277,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '486';
+const APP_VERSION = '487';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -2414,6 +2415,8 @@ const ROT_TEMPLATES = [
   {k:'tisch-nights', label:'Tisch Nights', site:'tisch', tpl:'night-med-tisch', icon:'🌙', fresh:true, kinds:{night:{label:'Night', base:'night', start:'19:30', end:'09:30'}},
     roles:[{k:'captain', label:'Night Captain', census:false}, {k:'float', label:'Float', census:false}, {k:'id', label:'Tisch ID', census:true}, {k:'pulm', label:'Tisch Pulm', census:true}]},
   {k:'va-days', label:'VA Wards (Days)', site:'va', tpl:'va-wards-day', icon:'🏥', kinds:{long:{label:'Long', base:'day', start:'07:00', end:'19:30'}, short:{label:'Short', base:'day', start:'07:00', end:'16:30'}}},
+  {k:'elective', label:'Elective', site:'bellevue', tpl:'day-wards', icon:'📚', fresh:true, noBoard:true, kinds:{}},
+  {k:'amb', label:'Ambulatory', site:'bellevue', tpl:'day-wards', icon:'🩺', fresh:true, noBoard:true, kinds:{}},
   {k:'jeopardy', label:'Jeopardy (Back-Up Call)', site:'bellevue', tpl:'day-wards', icon:'🚨', fresh:true, jeop:true, kinds:{}},
 ];
 const rotTpl = k => ROT_TEMPLATES.find(t => t.k === k);
@@ -3101,8 +3104,10 @@ function importSettings(pkg, fname){
   if(boards[activeType]) mutate(() => { state.settings = Object.assign(clone(boards[activeType]), {shiftType:activeType}); state = normalize(state); }, {label:`Applied settings from ${fname}`});
   toast(`Settings applied to ${n} board(s) — patients unchanged`, true);
 }
+const rotNoBoard = k => !!(ROTS[k] && ROTS[k].noBoard);
 function switchBoard(k){
   if(k === activeType) return;
+  if(rotNoBoard(k)){ toast('That block has no board to open'); return; }
   const from = state; save();
   activeType = k; try{ localStorage.setItem(TYPE_KEY, k); }catch(e){}
   let next = null;
@@ -10581,16 +10586,19 @@ function showLaunch(opts = {}){
     const w = rotWorkDate(r), kd = rotDay(r, w);
     if(r.start > today){ const f = nextWork(r, r.start); return {txt:`Starts ${fmtNoYear(f || r.start)}${f && full ? ' · ' + dayKindTxt(k, f) : ''}`, cls:'soon'}; }
     if(r.end < today) return {txt:`Ended ${fmtNoYear(r.end)}`, cls:'mute'};
+    if(!r.prn && !rotWorkdays(r).length) return {txt:r.jeop ? 'On back-up call' : 'This block', cls:'off'};
     if(kd) return {txt:`Today · ${kindChip(kd)}`, cls:'live'};
     const nx = nextWork(r, addDays(w, 1)); return {txt:`Off today${nx ? ` · next ${fmtNoYear(nx)} · ${dayKindTxt(k, nx)}` : ''}`, cls:'off'}; };
   const counts = k => { const i = boardInfo(k); return i.cls === 's-empty' ? '' : [i.n && `${i.n} pt${i.n === 1 ? '' : 's'}`, i.a && `${i.a} adm`, i.t && `${i.t} task${i.t === 1 ? '' : 's'}`].filter(Boolean).join(' · '); };
   const sub = k => { const r = ROTS[k]; if(!r) return typeKindTxt(typeOf(k));
     if(r.prn) return `${r.kinds.shift.start}–${r.kinds.shift.end}${r.note ? ' · ' + r.note : ''}`;
-    const n = rotWorkdays(r).length; return `${fmtNoYear(r.start)} – ${fmtNoYear(r.end)} · ${r.jeop ? 'back-up call' : n + ' shift' + (n === 1 ? '' : 's')}`; };
+    const n = rotWorkdays(r).length; return `${fmtNoYear(r.start)} – ${fmtNoYear(r.end)}${r.jeop ? ' · back-up call' + (n ? ` · ${n} covered shift${n === 1 ? '' : 's'}` : '') : n ? ` · ${n} shift${n === 1 ? '' : 's'}` : ''}`; };
+  const nosh = k => { const r = ROTS[k]; return !!r && !r.prn && !rotWorkdays(r).length; };   // v487
+  const noshHTML = k => nosh(k) ? '<span class="lnosh">No shifts scheduled</span>' : '';
   const row = k => { const T = typeOf(k), r = ROTS[k], st = status(k), c = counts(k);
     return `<button type="button" class="lrow ${k === sel ? 'on' : ''}" data-lk="${k}">
       <span class="lblkw">${rotBlock(r) ? `<i>BLOCK</i><span class="lblk" title="Block ${rotBlock(r)}">${rotBlock(r)}</span>` : ''}</span><span class="lri">${esc(r ? (r.icon || '🗓') : T.icon)}</span>
-      <span class="lrm"><span class="lrn">${esc(T.label)}${r && r.prn ? '<i class="ltag sg">SINGULAR</i>' : ''}${k === activeType ? '<i class="ltag last">LAST USED</i>' : ''}</span><span class="lrs">${esc(sub(k))}</span></span>
+      <span class="lrm"><span class="lrn">${esc(T.label)}${r && r.prn ? '<i class="ltag sg">SINGULAR</i>' : ''}${k === activeType ? '<i class="ltag last">LAST USED</i>' : ''}</span><span class="lrs">${esc(sub(k))}</span>${noshHTML(k)}</span>
       <span class="lrst ${st.cls}">${st.txt}</span>
       <span class="lrc">${esc(c)}</span><span class="lrx">›</span></button>`; };
   const panel = (title, ids, extra = '') => ids.length ? `<section class="lpanel"><header><h4>${title}</h4><span class="n">${ids.length}</span>${extra}</header>${ids.map(row).join('')}</section>` : '';
@@ -10619,10 +10627,10 @@ function showLaunch(opts = {}){
         <div class="lhtop"><span class="brandname">PLEXUS</span>${SANDBOX ? '<span class="lsbx">SANDBOX</span>' : ''}<span class="lclock">${now.toLocaleDateString([], {weekday:'short', month:'short', day:'numeric'})} · <b>${pad(now.getHours())}:${pad(now.getMinutes())}</b></span></div>
         <div class="lhmain">
           <div class="lhl"><div class="lgreet">${kicker(sel)}</div>
-            ${okSel ? `<div class="lhname">${rotBlock(ROTS[sel]) ? `<span class="lhblk"><i>BLOCK</i>${rotBlock(ROTS[sel])}</span>` : ''}<span>${esc(ROTS[sel] ? (ROTS[sel].icon || '') : T.icon)}</span><span>${esc(T.label)}</span></div><div class="lhsub">${esc(sub(sel))}</div>
+            ${okSel ? `<div class="lhname">${rotBlock(ROTS[sel]) ? `<span class="lhblk"><i>BLOCK</i>${rotBlock(ROTS[sel])}</span>` : ''}<span>${esc(ROTS[sel] ? (ROTS[sel].icon || '') : T.icon)}</span><span>${esc(T.label)}</span></div><div class="lhsub">${esc(sub(sel))}</div>${nosh(sel) ? `<div class="lnosh hero">No shifts scheduled${rotNoBoard(sel) ? ' — nothing to open for this block' : ROTS[sel].jeop ? ' — open it and use Edit schedule to add a shift you’re called in for, or use ＋ Singular shift' : ''}</div>` : ''}
               <div class="lhst"><span class="lhpill ${st.cls}">${st.txt}</span>${c ? `<span class="lhc">${esc(c)}</span>` : ''}</div>` : '<div class="lhname">Pick a board</div>'}</div>
           <div class="lhr">${opts.switching ? `<button type="button" class="btn ghost" data-lback>← Back to ${esc(typeOf(activeType).label)}</button>` : ''}
-            <button type="button" class="btn lgo" data-lgo ${okSel ? '' : 'disabled'}>${cont ? 'Continue' : 'Open'} →</button></div>
+            <button type="button" class="btn lgo" data-lgo ${okSel && !rotNoBoard(sel) ? '' : 'disabled'}>${rotNoBoard(sel) ? 'No board' : (cont ? 'Continue' : 'Open') + ' →'}</button></div>
         </div>
       </div>
       ${body}
@@ -10647,7 +10655,7 @@ function showLaunch(opts = {}){
     else if(e.key === 'Escape' && opts.switching){ e.preventDefault(); sel = activeType; go(); }
   };
   const go = () => {
-    const k = sel; if(!knownBoard(k)) return;
+    const k = sel; if(!knownBoard(k) || rotNoBoard(k)) return;
     el.hidden = true; launching = false; document.body.classList.remove('launching'); launchKeys = null;
     if(k !== activeType) switchBoard(k);
     else { ui.tab = 'overview'; saveUI(); renderAll(); }
@@ -11028,7 +11036,7 @@ function rotNewId(){ return 'r-' + uid(); }
 function showRotSetup(opts = {}){
   const editing = opts.edit && ROTS[opts.edit] ? JSON.parse(JSON.stringify(ROTS[opts.edit])) : null;
   const t0 = editing ? null : rotTpl(opts.tpl || 'bv-ccu');
-  let R = editing || {id:rotNewId(), tplKey:t0.k, name:t0.label, site:t0.site, tpl:t0.tpl, icon:t0.icon, fresh:!!t0.fresh, jeop:!!t0.jeop, roles:t0.roles ? JSON.parse(JSON.stringify(t0.roles)) : [],
+  let R = editing || {id:rotNewId(), tplKey:t0.k, name:t0.label, site:t0.site, tpl:t0.tpl, icon:t0.icon, fresh:!!t0.fresh, jeop:!!t0.jeop, noBoard:!!t0.noBoard, roles:t0.roles ? JSON.parse(JSON.stringify(t0.roles)) : [],
     kinds:JSON.parse(JSON.stringify(t0.kinds)), start:todayISO(), end:addDays(todayISO(), 13), days:{}, createdAt:new Date().toISOString()};
   closeModal(); try{ cmdClose(false); }catch(e){}
   launching = true; document.body.classList.add('launching');
@@ -11063,7 +11071,7 @@ function showRotSetup(opts = {}){
           <div class="rscount muted">${Object.entries(cnt).map(([l, n]) => `${esc(l)} ${n}`).join(' · ')}</div>
         </div>
       </div>
-      <div class="lfoot"><button type="button" class="btn" data-rscancel>${editing ? 'Cancel' : '← Back'}</button><span class="muted" style="font-size:12.5px">${R.jeop ? 'Tap a date to add a covered shift' : 'Tap a date: Off → ' + kindKeys().map(k => esc(R.kinds[k].label)).join(' → ')}</span>
+      <div class="lfoot"><button type="button" class="btn" data-rscancel>${editing ? 'Cancel' : '← Back'}</button><span class="muted" style="font-size:12.5px">${R.jeop ? 'Tap a date to add a covered shift' : !kindKeys().length ? 'No shifts on this kind of block — just set the dates' : 'Tap a date: Off → ' + kindKeys().map(k => esc(R.kinds[k].label)).join(' → ')}</span>
         <button type="button" class="btn primary lgo" data-rsgo>${editing ? 'Save schedule' : 'Create rotation →'}</button></div></div>`;
   };
   const readForm = () => { const n = el.querySelector('#rsName'); if(n) R.name = n.value.trim() || R.name;
@@ -11075,7 +11083,7 @@ function showRotSetup(opts = {}){
     modal(`<h3>${esc(fmtNoYear(d))} — covering</h3><select id="jpT" style="width:100%">${'<option value="">— Off —</option>' + SHIFT_TYPES.filter(t => t25ok(t.k, d)).map(t => `<option value="${t.k}" ${cur && cur.assign === t.k ? 'selected' : ''}>${esc(t.label)}</option>`).join('')}</select>`,
       [['Cancel'], ['OK', 'primary', () => { const v = $('#jpT').value; if(!v) delete R.days[d]; else { const t = typeOf(v), b = t.kind === 'admit' ? 'admit' : t.kind === '24h' ? '24h' : t.kind === 'day' ? 'day' : 'night', h = t.hours || LEGACY_HOURS[b];
         R.days[d] = {k:'custom', assign:v, label:t.label, base:b, start:h[0], end:h[1]}; } setTimeout(draw, 0); }]]); };
-  el.onchange = e => { if(e.target.id === 'rsTpl'){ const t = rotTpl(e.target.value); Object.assign(R, {tplKey:t.k, name:t.label, site:t.site, tpl:t.tpl, icon:t.icon, fresh:!!t.fresh, jeop:!!t.jeop, roles:t.roles ? JSON.parse(JSON.stringify(t.roles)) : [], kinds:JSON.parse(JSON.stringify(t.kinds)), days:{}}); draw(); return; }
+  el.onchange = e => { if(e.target.id === 'rsTpl'){ const t = rotTpl(e.target.value); Object.assign(R, {tplKey:t.k, name:t.label, site:t.site, tpl:t.tpl, icon:t.icon, fresh:!!t.fresh, jeop:!!t.jeop, noBoard:!!t.noBoard, roles:t.roles ? JSON.parse(JSON.stringify(t.roles)) : [], kinds:JSON.parse(JSON.stringify(t.kinds)), days:{}}); draw(); return; }
     if(e.target.dataset.cdrole){ const d = e.target.dataset.cdrole; if(R.days[d]){ if(e.target.value) R.days[d].role = e.target.value; else delete R.days[d].role; } return; }
     readForm(); draw(); };
   el.onclick = e => {
@@ -11089,6 +11097,7 @@ function showRotSetup(opts = {}){
       ROTS[R.id] = R; rotSave(); dfQueue();
       el.hidden = true; launching = false; document.body.classList.remove('launching'); launchKeys = null;
       if(editing){ logAdd([{cat:'shift', msg:`Edited the schedule of ${R.name}`}]); state.settings.shift = typeOf(activeType).night ? 'night' : 'day'; save(); renderAll(); toast('Schedule saved'); }
+      else if(R.noBoard){ logAdd([{cat:'shift', msg:`Created rotation ${R.name}`}]); showLaunch(opts.launchOpts || {}); return; }
       else { switchBoard(R.id); const fd = rotWorkdays(R)[0]; if(fd && !state.patients.length) mutate(() => { state.boardDate = fd <= todayISO() ? (rotWorkDate(R) >= fd ? rotWorkDate(R) : fd) : fd; state.settings.shift = typeOf(activeType).night ? 'night' : 'day'; }, {label:`Created rotation ${R.name}`, cat:'shift'});
         toast(`${R.name} created`); }
       while(launchQ.length){ try{ launchQ.shift()(); }catch(err){ console.error(err); } }
@@ -11104,7 +11113,7 @@ function rotFilePick(){
 // v486: a setup file can also UPDATE rotations that are already here (same id) and REMOVE ones you no longer have ({remove:[ids]}) — for a block swap.
 //   Patient data is never touched: a rotation whose board holds anything can't be removed or change its type, and the open board can't be removed.
 function rotBoardCount(id){ try{ const b = id === activeType ? state : JSON.parse(localStorage.getItem(storeKeyFor(id)) || 'null'); if(!b) return 0; return ((b.patients || []).length + (b.admits || []).length + (b.todos || []).length + (b.archive || []).length); }catch(e){ return 1; } }
-const ROT_F = ['name', 'tplKey', 'site', 'tpl', 'icon', 'fresh', 'jeop', 'block', 'start', 'end', 'days', 'kinds', 'roles', 'note'];
+const ROT_F = ['name', 'tplKey', 'site', 'tpl', 'icon', 'fresh', 'jeop', 'noBoard', 'clinic', 'block', 'start', 'end', 'days', 'kinds', 'roles', 'note'];
 const rotSame = (x, y) => { const nz = v => (v == null || v === false || v === '' || (typeof v === 'object' && !Object.keys(v).length)) ? null : v; return ROT_F.every(f => JSON.stringify(nz(x[f])) === JSON.stringify(nz(y[f]))); };
 async function rotImport(txt, fname){
   // messages are hidden behind the launch screen, so there they are shown as a small dialog instead
@@ -11143,6 +11152,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:487, d:'2026-12-30', items:['🗓 <b>Elective and Ambulatory blocks</b> can now be on the launch screen as rotations, so the list shows your whole year. They read <b>“No shifts scheduled”</b> in grey under the dates and have no board to open yet. (Add them with a setup file, or ＋ New rotation → Elective / Ambulatory.)','<b>Jeopardy</b> blocks also read “No shifts scheduled” until you add one. If you’re called in: open the Jeopardy block → Edit schedule → tap the date and pick the shift you’re covering; or use <b>＋ Singular shift</b> for a one-off shift on its own board.']},
   {v:486, d:'2026-12-30', items:['🔁 <b>Schedule changed (e.g. a block swap)?</b> Loading a rotation setup file can now <b>update</b> rotations you already have and <b>remove</b> ones you no longer have, as well as add new ones. It shows the full list — add, update, remove, left alone — before anything changes.','<b>Patient data is never touched.</b> A rotation whose board holds patients, admissions, to-dos or history can’t be removed and can’t change its type (its dates and shifts can still be updated); the board you have open can’t be removed.','Load it from the launch screen as before (switch board → load a setup file). Claude can make the update file from an Amion screenshot.']},
   {v:485, d:'2026-12-29', items:['📅 <b>Last BM can’t be a future date</b>, and <b>EDD can’t be a past date</b> (the board’s day or later only). The date pickers grey out the days that aren’t allowed, and a date typed, pasted or entered from the command bar that breaks the rule is refused with a message — the box keeps what it had.','Dates already on the board are left as they are: an EDD that has come and gone still shows, and still prompts the usual “EDD reached” check.']},
   {v:484, d:'2026-12-29', items:['📄 Senior sign-out: a <b>General notes</b> box at the bottom of each patient, after Tasks, for anything that doesn’t fit the other sections. Each line becomes a bullet (start a line with a space for a sub-bullet). It appears in the finished sign-out as its own “General notes” section, only for patients where you’ve written something.']},
