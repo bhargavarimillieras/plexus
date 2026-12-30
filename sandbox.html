@@ -2313,7 +2313,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '491';
+const APP_VERSION = '492';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -8855,6 +8855,8 @@ function applyAll(pkg){
   if(pkg.activeType && knownBoard(pkg.activeType)){ activeType = pkg.activeType; try{ localStorage.setItem(TYPE_KEY, activeType); }catch(e){} }
   state = load(); afterLoad(); loadLog(); undoStack.length = 0; redoStack.length = 0; ui.tab = typeOf(activeType).tab; saveUI(); try{ localStorage.setItem(storeKeyFor(activeType), JSON.stringify(state)); }catch(e){}   // the tidied-up board, so the browser copy matches the screen
   try{ localStorage.setItem(LOCAL_SAVED_KEY, pkg.savedAt || new Date().toISOString()); }catch(e){}
+  try{ const pend = rotPendGet(), n = rotPendApply(); if(n){ setTimeout(() => { try{ dfQueue(); }catch(e){} }, 1500);   // v492: this file was saved before your setup file was loaded — put those rotations back and save them into it
+      setTimeout(() => { try{ toast(`📄 Re-applied ${pend && pend.file ? pend.file : 'your setup file'} — ${n} rotation change${n === 1 ? '' : 's'} put back into this data file`); }catch(e){} }, 3800); } }catch(e){ console.error(e); }
   renderAll();
 }
 let dfTimer = null, dfWriting = false, dfAgain = false;
@@ -8864,7 +8866,7 @@ async function dfWrite(){
   if(dfWriting){ dfAgain = true; return; }
   dfWriting = true;
   if(!(await dfConflictCheck())){ dfWriting = false; dfAgain = false; return; }
-  try{ const pkg = collectAll(), w = await DF.handle.createWritable(); await w.write(JSON.stringify(pkg)); await w.close(); DF.status = 'ok'; DF.savedAt = pkg.savedAt; DF.err = '';
+  try{ const pkg = collectAll(), w = await DF.handle.createWritable(); await w.write(JSON.stringify(pkg)); await w.close(); DF.status = 'ok'; DF.savedAt = pkg.savedAt; DF.err = ''; rotPendClear();
     try{ DF.lastMod = (await DF.handle.getFile()).lastModified; }catch(e){} }
   catch(e){ DF.status = (e && e.name === 'NotAllowedError') ? 'needs' : 'error'; DF.err = (e && (e.message || e.name)) || String(e); }
   dfWriting = false; renderBackupInd(); renderDfBanner();
@@ -11369,6 +11371,16 @@ function rotFilePick(){
 }
 // v486: a setup file can also UPDATE rotations that are already here (same id) and REMOVE ones you no longer have ({remove:[ids]}) — for a block swap.
 //   Patient data is never touched: a rotation whose board holds anything can't be removed or change its type, and the open board can't be removed.
+const ROT_PEND_KEY = `${KEY_PREFIX}.rotPending`;   // v492: the last setup-file change, kept until a data file has been saved with it (14 days at most)
+const rotPendGet = () => { try{ const p = JSON.parse(localStorage.getItem(ROT_PEND_KEY) || 'null'); if(p && p.at && Date.now() - Date.parse(p.at) < 14 * 86400000) return p; }catch(e){} return null; };
+const rotPendClear = () => { try{ localStorage.removeItem(ROT_PEND_KEY); }catch(e){} };
+function rotPendAdd(rots, remove, fname){ const p = rotPendGet() || {rots:[], remove:[]}, by = {}; (p.rots || []).concat(rots).forEach(r => { if(r && r.id) by[r.id] = JSON.parse(JSON.stringify(r)); }); remove.forEach(id => delete by[id]);
+  const rm = [...new Set((p.remove || []).concat(remove))].filter(id => !by[id]); try{ localStorage.setItem(ROT_PEND_KEY, JSON.stringify({at:new Date().toISOString(), file:fname || p.file || '', rots:Object.values(by), remove:rm})); }catch(e){} }
+function rotPendApply(){ const p = rotPendGet(); if(!p){ rotPendClear(); return 0; } let n = 0;   // returns how many rotations it had to put back
+  (p.rots || []).forEach(r => { if(!r || !r.id) return; const cur = ROTS[r.id]; if(cur && rotSame(cur, r)) return; if(cur && rotBoardCount(r.id) && r.tplKey && cur.tplKey && r.tplKey !== cur.tplKey) return; ROTS[r.id] = Object.assign({days:{}, kinds:{}, roles:[]}, cur || {}, JSON.parse(JSON.stringify(r))); n++; });
+  (p.remove || []).forEach(id => { if(ROTS[id] && id !== activeType && !rotBoardCount(id)){ delete ROTS[id]; n++; } });
+  if(!n){ rotPendClear(); return 0; }   // the file that just opened already has all of it
+  rotSave(); return n; }
 function rotBoardCount(id){ try{ const b = id === activeType ? state : JSON.parse(localStorage.getItem(storeKeyFor(id)) || 'null'); if(!b) return 0; return ((b.patients || []).length + (b.admits || []).length + (b.todos || []).length + (b.archive || []).length); }catch(e){ return 1; } }
 const ROT_F = ['name', 'tplKey', 'site', 'tpl', 'icon', 'fresh', 'jeop', 'noBoard', 'clinic', 'block', 'start', 'end', 'days', 'kinds', 'roles', 'note'];
 const rotSame = (x, y) => { const nz = v => (v == null || v === false || v === '' || (typeof v === 'object' && !Object.keys(v).length)) ? null : v; return ROT_F.every(f => JSON.stringify(nz(x[f])) === JSON.stringify(nz(y[f]))); };
@@ -11398,7 +11410,8 @@ async function rotImport(txt, fname){
   fresh.forEach(r => { ROTS[r.id] = Object.assign({days:{}, kinds:{}, roles:[]}, r); });
   upd.forEach(([c, r]) => { const o = Object.assign({}, c); ROT_F.forEach(f => { if(r[f] === undefined) delete o[f]; else o[f] = JSON.parse(JSON.stringify(r[f])); }); o.days = o.days || {}; o.kinds = o.kinds || {}; o.roles = o.roles || []; o.updatedAt = new Date().toISOString(); ROTS[c.id] = o; });
   rem.forEach(r => { delete ROTS[r.id]; try{ localStorage.removeItem(storeKeyFor(r.id)); localStorage.removeItem(logKeyFor(r.id)); }catch(e){} });
-  rotSave(); if(upd.some(([c]) => c.id === activeType)){ try{ state.settings.shift = typeOf(activeType).night ? 'night' : 'day'; save(); }catch(e){} } dfQueue();
+  rotSave(); if(upd.some(([c]) => c.id === activeType)){ try{ state.settings.shift = typeOf(activeType).night ? 'night' : 'day'; save(); }catch(e){} }
+  rotPendAdd(fresh.map(r => ROTS[r.id]).concat(upd.map(([c]) => ROTS[c.id])), rem.map(r => r.id), fname); dfQueue();   // v492: kept until a data file is saved with it, so opening the data file afterwards can’t undo it
   const sum = [fresh.length && `${fresh.length} added`, upd.length && `${upd.length} updated`, rem.length && `${rem.length} removed`].filter(Boolean).join(', ');
   logAdd([{cat:'shift', msg:`Rotations from ${fname}: ${sum}`}]); const done = `Rotations: ${sum}${kept.length ? ` · ${kept.length} left as ${kept.length === 1 ? 'it is' : 'they are'}` : ''}.`;
   showLaunch($('#launch [data-lback]') ? {switching:true} : {}); say(done);
@@ -11409,6 +11422,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:492, d:'2026-12-30', items:['Fixed: rotations added from a <b>setup file</b> disappeared if you opened your data file afterwards — the data file still held the old schedule and replaced them. Plexus now remembers the setup file and puts those rotations back into whichever data file you open next, then saves them into it. The order no longer matters.']},
   {v:491, d:'2026-12-30', items:['📥 InBasket now has a <b>My patients</b> row at the top for tasks on your own patients — always there, not just on coverage blocks. When adding a task, pick <b>Mine</b> or a co-resident. You can drag a task between your row and theirs.','The tab is now just “InBasket”. Striping for non-coverage days applies only to co-residents’ rows.']},
   {v:490, d:'2026-12-30', items:['📥 New in Clinic: <b>InBasket coverage</b> — a second tab beside Clinic sessions. A week grid with one row per co-resident you cover and one column per day; each task shows the patient’s last name and what’s needed. The first time, type the first names of who you cover.','<b>＋ Add task</b> (or the ＋ in any square): pick whose patient, type the last name, tap a task chip — Results Review, Patient Message — or type your own, and pick the day. “Add &amp; another” keeps the window open for the next one. Typed a new kind of task? “Keep as a chip” saves it for next time.','<b>Drag</b> a task to another day or another row to move it (with Undo). Click the circle to mark it done; click the task to edit or delete. Unfinished tasks from earlier weeks collect in a red <b>Earlier</b> column so nothing drops off. The number beside each day is how many are still open, to help spread them out.','Coverage follows your Elective and Ambulatory blocks: other days are striped, and the bar says when coverage ends or next begins. The InBasket tab shows a red count when tasks are due. Everything is saved in your data file and full backups.','Fixed: short messages inside Clinic (like “that time isn’t clear”) were hidden — they show now.']},
   {v:489, d:'2026-12-30', items:['🩺 Clinic: the session tables now look and work like the <b>Census</b> — a grid of cells instead of text boxes and checkboxes. Type straight into Time, Last name and Note; click a step cell (Pre-Chart, Visit, Staff, Sign, Results) and it turns <b>green ✓</b>, click again to undo.','Keyboard: Space or Enter toggles the step cell you’re on, arrow keys move between step cells, Enter in a text cell moves down the column. A finished patient’s time and name turn green; a no-show row is greyed with the name struck through.']},
