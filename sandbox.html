@@ -1979,6 +1979,18 @@ body.launching .scrim{z-index:300}
 /* questions and messages raised from the start screen (open a data file, restore…) must sit above it, not behind it */
 body:has(#launch:not([hidden])) .scrim{z-index:300}
 .toast{z-index:320 !important}
+#clinic{position:fixed;inset:0;z-index:250;background:var(--bg);overflow:auto;padding:max(20px,env(safe-area-inset-top)) 16px 28px}#clinic[hidden]{display:none}body.privon #clinic{visibility:hidden}
+.clbox{width:min(1120px,100%);margin:0 auto}.clhead{display:flex;align-items:center;gap:12px;margin-bottom:12px}.clhead h2{margin:0;font-size:22px}.clhead .sp,.clbar .sp{flex:1}
+.clsum{display:flex;gap:22px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px}.clsum>div{display:flex;flex-direction:column;gap:2px;min-width:0}.clsum b{font-size:15.5px}.clsum .clopen{margin-left:auto}
+.clchips{display:inline-flex;gap:5px;flex-wrap:wrap;align-items:center}.clchip{font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--bg);border:1px solid var(--line);color:var(--muted);white-space:nowrap}.clchip.ok{background:#E6F4EA;border-color:#A8D5B5;color:#1E7B34}.clchip.part{background:#FEF7E0;border-color:#F3D98B;color:#8A5A00}.clchip.warn{background:#FCE8E6;border-color:#F0B4AE;color:#B3261E}
+.clbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 4px}.clblk{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:18px 2px 6px}.clblk .muted{font-weight:600;text-transform:none;letter-spacing:0}
+.clday{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-top:10px;overflow:hidden}.clday.today{border-color:#1A73E8;box-shadow:0 0 0 2px rgba(26,115,232,.15)}.clday.past{opacity:.92}.clday>header{display:flex;align-items:baseline;gap:10px;padding:10px 16px 6px;flex-wrap:wrap}.clday>header h4{margin:0;font-size:15.5px}
+.clpc{font-size:11.5px;font-weight:700;color:var(--muted);border:1px dashed var(--line2);border-radius:999px;padding:1px 9px}.clpc.open{color:#1E7B34;border:1px solid #A8D5B5;background:#E6F4EA}
+.clses{padding:6px 16px 12px;border-top:1px solid var(--line)}.clses.none{padding-bottom:6px;opacity:.75}.clst{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 6px;font-size:13.5px}.clst .clchips{margin-left:auto}
+.cltab{width:100%;border-collapse:collapse;table-layout:fixed}.cltab th{font-size:11px;font-weight:700;color:var(--muted);text-align:left;padding:2px 4px}.cltab td{padding:2px 4px;vertical-align:middle}.cltab th.clt{width:84px}.cltab th.cln{width:170px}.cltab th.clc,.cltab td.clc{width:66px;text-align:center}.cltab th.cls{width:118px}.cltab th:last-child{width:30px}
+.cltab input.bad{outline:2px solid #D93025}.cltab input[type=text],.cltab select{width:100%;box-sizing:border-box;font-family:inherit;font-size:13.5px}.cltab input[type=checkbox]{width:18px;height:18px;cursor:pointer}.cltab td.na{color:var(--muted)}
+.clrow.alldone input[type=text]{background:#F1F8F3}.clrow.off input[data-clf="name"],.clrow.off input[data-clf="time"]{text-decoration:line-through;color:var(--muted)}.clad{margin-top:6px}.clempty{color:var(--muted);text-align:center;padding:40px 0}
+@media (prefers-color-scheme: dark){ .clchip.ok,.clpc.open{background:#173d24;border-color:#2f7a48;color:#9be3b0} .clchip.part{background:#3d3212;border-color:#7a6220;color:#f3d98b} .clchip.warn{background:#4a1c18;border-color:#8a3a33;color:#ffb4ab} .clrow.alldone input[type=text]{background:#14281b} }
 #launch{position:fixed;inset:0;z-index:250;background:var(--bg);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:max(28px,env(safe-area-inset-top)) 16px 28px}
 #launch[hidden]{display:none}
 body.launching .app,body.launching .tbar,body.launching .fab,body.launching .toast{visibility:hidden}
@@ -2277,7 +2289,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '487';
+const APP_VERSION = '488';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -8802,7 +8814,7 @@ function collectAll(){
   allBoardIds().forEach(k => { try{
     if(k === activeType){ boards[k] = JSON.parse(JSON.stringify(state)); logs[k] = actLog.slice(); return; }   // the open board straight from memory
     const b = localStorage.getItem(storeKeyFor(k)); if(b) boards[k] = JSON.parse(b); const l = localStorage.getItem(logKeyFor(k)); if(l) logs[k] = JSON.parse(l); }catch(e){} });
-  return {kind:'wardsMatrixData', appVersion:APP_VERSION, edition:EDITION, savedAt:new Date().toISOString(), writer:TAB_ID, activeType, boards, logs, rotations:JSON.parse(JSON.stringify(ROTS)), shortcuts:scOverrides, colWidths:ui.colW || {}};
+  return {kind:'wardsMatrixData', appVersion:APP_VERSION, edition:EDITION, savedAt:new Date().toISOString(), writer:TAB_ID, activeType, boards, logs, rotations:JSON.parse(JSON.stringify(ROTS)), clinic:JSON.parse(JSON.stringify(CLINIC)), shortcuts:scOverrides, colWidths:ui.colW || {}};
 }
 const pkgPatients = pkg => Object.values(pkg.boards || {}).reduce((n, b) => n + ((b && b.patients) || []).length, 0);
 function localHasData(){ return allBoardIds().some(k => { try{ const b = JSON.parse(localStorage.getItem(storeKeyFor(k)) || 'null'); return b && ((b.patients || []).length || (b.admits || []).length || (b.todos || []).length || (b.archive || []).length); }catch(e){ return false; } }); }
@@ -8813,6 +8825,7 @@ function applyAll(pkg){
   if(pkg.rotations && typeof pkg.rotations === 'object'){ Object.keys(ROTS).forEach(k => ids.push(k)); ROTS = JSON.parse(JSON.stringify(pkg.rotations)); rotSave(); Object.keys(ROTS).forEach(k => ids.push(k)); }
   [...new Set(ids)].forEach(k => { try{ if(pkg.boards && pkg.boards[k]) localStorage.setItem(storeKeyFor(k), JSON.stringify(pkg.boards[k])); else localStorage.removeItem(storeKeyFor(k));
     if(pkg.logs && pkg.logs[k]) localStorage.setItem(logKeyFor(k), JSON.stringify(pkg.logs[k])); }catch(e){} });
+  if(pkg.clinic && typeof pkg.clinic === 'object'){ CLINIC = Object.assign(clBlank(), JSON.parse(JSON.stringify(pkg.clinic))); try{ localStorage.setItem(CLINIC_KEY, JSON.stringify(CLINIC)); }catch(e){} }   // v488 (a file from before Clinic leaves this device's clinic notes alone)
   if(pkg.shortcuts && typeof pkg.shortcuts === 'object'){ scOverrides = pkg.shortcuts; try{ localStorage.setItem(SC_KEY, JSON.stringify(scOverrides)); }catch(e){} }
   if(pkg.colWidths && typeof pkg.colWidths === 'object'){ ui.colW = pkg.colWidths; saveUI(); widthCSS(); }
   if(pkg.activeType && knownBoard(pkg.activeType)){ activeType = pkg.activeType; try{ localStorage.setItem(TYPE_KEY, activeType); }catch(e){} }
@@ -9357,7 +9370,7 @@ function cmdParse(input){
     interns:['🔁 Intern handover — move each intern’s list to the new intern', () => { internHandover(); return ''; }], internhandover:['🔁 Intern handover — move each intern’s list to the new intern', () => { internHandover(); return ''; }], newinterns:['🔁 Intern handover — move each intern’s list to the new intern', () => { internHandover(); return ''; }],
     handoffsheet:['📄 Senior sign-out sheet — a summary per patient for the next senior', () => { blockHandoff(); return ''; }], blockhandoff:['📄 Senior sign-out sheet — a summary per patient for the next senior', () => { blockHandoff(); return ''; }],
     noipt:['📚 IPT on / off for today', () => { const d = todayISO(), off = !iptOff(d); iptSet(d, off); try{ renderDayStrip(); if(rounds.open) renderRounds(); }catch(e){} return off ? 'IPT switched off for today' : 'IPT back on for today'; }],
-    endshift:['Wrap up — sign-out, print, backup', () => { wrapUp(); return ''; }], wrapup:['Wrap up — sign-out, print, backup', () => { wrapUp(); return ''; }], schedule:['Edit this rotation’s schedule', () => { if(!isRot(activeType)) return 'This board has no schedule'; showRotSetup({edit:activeType}); return ''; }]};
+    endshift:['Wrap up — sign-out, print, backup', () => { wrapUp(); return ''; }], wrapup:['Wrap up — sign-out, print, backup', () => { wrapUp(); return ''; }], clinic:['🩺 Clinic — sessions, pre-charting and visit checklist', () => { showClinic({fromBoard:true}); return ''; }], schedule:['Edit this rotation’s schedule', () => { if(!isRot(activeType)) return 'This board has no schedule'; showRotSetup({edit:activeType}); return ''; }]};
   if(simple[v] && !rest.length) return {html:simple[v][0], run:simple[v][1], nav:['events','validate','full','rounds','newshift','endshift','start','precharting','wrapup','schedule','print','hide','lock','whatsnew','changes','take','leaving','tidy'].includes(v)};
   if(v === 'admit' || v === 'hold'){
     const hold = v === 'hold';
@@ -10594,7 +10607,7 @@ function showLaunch(opts = {}){
     if(r.prn) return `${r.kinds.shift.start}–${r.kinds.shift.end}${r.note ? ' · ' + r.note : ''}`;
     const n = rotWorkdays(r).length; return `${fmtNoYear(r.start)} – ${fmtNoYear(r.end)}${r.jeop ? ' · back-up call' + (n ? ` · ${n} covered shift${n === 1 ? '' : 's'}` : '') : n ? ` · ${n} shift${n === 1 ? '' : 's'}` : ''}`; };
   const nosh = k => { const r = ROTS[k]; return !!r && !r.prn && !rotWorkdays(r).length; };   // v487
-  const noshHTML = k => nosh(k) ? '<span class="lnosh">No shifts scheduled</span>' : '';
+  const clN = k => clRotCount(ROTS[k]), noshHTML = k => nosh(k) ? `<span class="lnosh">No shifts scheduled${clN(k) ? ` · ${clN(k)} clinic session${clN(k) === 1 ? '' : 's'}` : ''}</span>` : '';
   const row = k => { const T = typeOf(k), r = ROTS[k], st = status(k), c = counts(k);
     return `<button type="button" class="lrow ${k === sel ? 'on' : ''}" data-lk="${k}">
       <span class="lblkw">${rotBlock(r) ? `<i>BLOCK</i><span class="lblk" title="Block ${rotBlock(r)}">${rotBlock(r)}</span>` : ''}</span><span class="lri">${esc(r ? (r.icon || '🗓') : T.icon)}</span>
@@ -10620,17 +10633,17 @@ function showLaunch(opts = {}){
       body = `${panel('Now', nowR.map(r => r.id))}${panel('Singular shifts', Pnow.map(r => r.id))}${panel('Coming up', up.map(r => r.id))}${panel('Earlier', [...past, ...Ppast].map(r => r.id))}
         ${!R.length && !P.length ? '<section class="lpanel lempty"><b>Nothing on this computer yet.</b><br>Already have a data file (e.g. from OneDrive)? <b>📂 Open my data file…</b> — it brings your rotations and boards with it, so there’s no setup file to load.<br><span class="muted">Starting from scratch? <b>Load a setup file…</b> made from your Amion schedule, or <b>＋ New rotation</b>. For a single one-off shift, <b>＋ Singular shift</b>.</span></section>' : ''}
         ${panel('Older boards', L, '<span class="lph">from before rotations · shown until they’re empty</span>')}
-        <div class="lact"><button type="button" class="btn ${R.length || P.length ? '' : 'primary'}" data-ldf title="Pick up where you left off: your data file brings your rotations, boards and settings with it, and saves back to it as you work">📂 Open my data file…</button><span class="sp"></span><button type="button" class="btn" data-lnew>＋ New rotation</button><button type="button" class="btn" data-lprn>＋ Singular shift</button><button type="button" class="btn" data-lfile>Load a setup file…</button></div>`;
+        <div class="lact"><button type="button" class="btn ${R.length || P.length ? '' : 'primary'}" data-ldf title="Pick up where you left off: your data file brings your rotations, boards and settings with it, and saves back to it as you work">📂 Open my data file…</button><button type="button" class="btn" data-lclinic title="Clinic sessions and pre-charting for the whole year">🩺 Clinic</button><span class="sp"></span><button type="button" class="btn" data-lnew>＋ New rotation</button><button type="button" class="btn" data-lprn>＋ Singular shift</button><button type="button" class="btn" data-lfile>Load a setup file…</button></div>`;
     }
     el.innerHTML = `<div class="lbox">
       <div class="lhero">
         <div class="lhtop"><span class="brandname">PLEXUS</span>${SANDBOX ? '<span class="lsbx">SANDBOX</span>' : ''}<span class="lclock">${now.toLocaleDateString([], {weekday:'short', month:'short', day:'numeric'})} · <b>${pad(now.getHours())}:${pad(now.getMinutes())}</b></span></div>
         <div class="lhmain">
           <div class="lhl"><div class="lgreet">${kicker(sel)}</div>
-            ${okSel ? `<div class="lhname">${rotBlock(ROTS[sel]) ? `<span class="lhblk"><i>BLOCK</i>${rotBlock(ROTS[sel])}</span>` : ''}<span>${esc(ROTS[sel] ? (ROTS[sel].icon || '') : T.icon)}</span><span>${esc(T.label)}</span></div><div class="lhsub">${esc(sub(sel))}</div>${nosh(sel) ? `<div class="lnosh hero">No shifts scheduled${rotNoBoard(sel) ? ' — nothing to open for this block' : ROTS[sel].jeop ? ' — open it and use Edit schedule to add a shift you’re called in for, or use ＋ Singular shift' : ''}</div>` : ''}
+            ${okSel ? `<div class="lhname">${rotBlock(ROTS[sel]) ? `<span class="lhblk"><i>BLOCK</i>${rotBlock(ROTS[sel])}</span>` : ''}<span>${esc(ROTS[sel] ? (ROTS[sel].icon || '') : T.icon)}</span><span>${esc(T.label)}</span></div><div class="lhsub">${esc(sub(sel))}</div>${nosh(sel) ? `<div class="lnosh hero">No shifts scheduled${rotNoBoard(sel) ? (clRotCount(ROTS[sel]) ? ` · ${clRotCount(ROTS[sel])} clinic sessions — opens the Clinic area` : ' — opens the Clinic area') : ROTS[sel].jeop ? ' — open it and use Edit schedule to add a shift you’re called in for, or use ＋ Singular shift' : ''}</div>` : ''}
               <div class="lhst"><span class="lhpill ${st.cls}">${st.txt}</span>${c ? `<span class="lhc">${esc(c)}</span>` : ''}</div>` : '<div class="lhname">Pick a board</div>'}</div>
           <div class="lhr">${opts.switching ? `<button type="button" class="btn ghost" data-lback>← Back to ${esc(typeOf(activeType).label)}</button>` : ''}
-            <button type="button" class="btn lgo" data-lgo ${okSel && !rotNoBoard(sel) ? '' : 'disabled'}>${rotNoBoard(sel) ? 'No board' : (cont ? 'Continue' : 'Open') + ' →'}</button></div>
+            <button type="button" class="btn lgo" data-lgo ${okSel ? '' : 'disabled'}>${rotNoBoard(sel) ? '🩺 Open clinic' : (cont ? 'Continue' : 'Open')} →</button></div>
         </div>
       </div>
       ${body}
@@ -10641,6 +10654,7 @@ function showLaunch(opts = {}){
   el.onchange = null;
   el.onclick = e => {
     const c = e.target.closest('[data-lk]'); if(c){ sel = c.dataset.lk; draw(); if(e.detail === 2) go(); return; }
+    if(e.target.closest('[data-lclinic]')){ showClinic({launchOpts:opts}); return; }
     if(e.target.closest('[data-lnew]')){ showRotSetup({launchOpts:opts}); return; }
     if(e.target.closest('[data-lprn]')){ showPrnSetup(opts); return; }
     if(e.target.closest('[data-lfile]')){ rotFilePick(); return; }
@@ -10655,7 +10669,7 @@ function showLaunch(opts = {}){
     else if(e.key === 'Escape' && opts.switching){ e.preventDefault(); sel = activeType; go(); }
   };
   const go = () => {
-    const k = sel; if(!knownBoard(k) || rotNoBoard(k)) return;
+    const k = sel; if(!knownBoard(k)) return; if(rotNoBoard(k)){ showClinic({rot:k, launchOpts:opts}); return; }
     el.hidden = true; launching = false; document.body.classList.remove('launching'); launchKeys = null;
     if(k !== activeType) switchBoard(k);
     else { ui.tab = 'overview'; saveUI(); renderAll(); }
@@ -11105,6 +11119,118 @@ function showRotSetup(opts = {}){
   };
   draw();
 }
+/* v488: 🩺 Clinic — one area for the whole year, separate from the inpatient boards (clinic patients and pre-charting don't follow shifts or blocks).
+   Step 1: the clinic sessions (from the rotations' Amion clinic days, plus any you add) and a checklist per patient: Pre-Chart · Visit · Staff · Sign · Results.
+   Stored on its own (CLINIC), saved to the data file and every full backup. Patients are a last name + appointment time. */
+const CLINIC_KEY = `${KEY_PREFIX}.clinic`, clBlank = () => ({v:1, pts:{}, extra:{}});
+let CLINIC = (() => { try{ const o = JSON.parse(localStorage.getItem(CLINIC_KEY) || 'null'); if(o && typeof o === 'object') return Object.assign(clBlank(), o); }catch(e){} return clBlank(); })();
+let clSaveT = null;
+function clinicSave(now){ CLINIC.at = new Date().toISOString(); const w = () => { clSaveT = null; try{ localStorage.setItem(CLINIC_KEY, JSON.stringify(CLINIC)); }catch(e){} try{ dfQueue(); }catch(e){} const el = document.getElementById('clSaved'); if(el){ const t = new Date(); el.textContent = `Saved ${pad(t.getHours())}:${pad(t.getMinutes())} ✓`; } };
+  clearTimeout(clSaveT); if(now) w(); else { clSaveT = setTimeout(w, 400); const el = document.getElementById('clSaved'); if(el) el.textContent = 'Saving…'; } }
+const CL_STEPS = [['pc', 'Pre-Chart', 'Pre-charted in Epic before the visit'], ['visit', 'Visit', 'Patient seen'], ['staff', 'Staff', 'Staffed with the attending'], ['sign', 'Sign', 'Note signed'], ['res', 'Results', 'Result management — labs / imaging from this visit reviewed and acted on']];
+const CL_TYPES = ['BH Continuity', 'BH New', 'BH Walk In Clinic', 'Lipid Clinic', 'BH Pre-Op Clinic'];
+// cont: your own scheduled patients, pre-chartable · day: patients assigned on the day (no pre-charting) · none: no patients (didactics, admin, conference, wellness)
+const clKind = t => /continuity|\bnew\b/i.test(t) ? 'cont' : /walk.?in|lipid|pre.?op|clinic/i.test(t) ? 'day' : 'none';
+const clSlots = (s, kind) => kind !== 'cont' ? 0 : s === 'am' ? 3 : 4;
+const clT = t => { const m = /^(\d\d):(\d\d)$/.exec(t || ''); return m ? `${(+m[1] % 12) || 12}:${m[2]}` : (t || ''); };
+const clParseT = (v, s) => { const raw = String(v || '').trim().toLowerCase(); if(!raw) return ''; const d = raw.replace(/[^0-9]/g, ''); if(!d || d.length > 4) return null;
+  let h = d.length <= 2 ? +d : +d.slice(0, d.length - 2), m = d.length <= 2 ? 0 : +d.slice(-2); if(h > 23 || m > 59) return null;
+  if(/p/.test(raw) && h < 12) h += 12; else if(/a/.test(raw) && h === 12) h = 0; else if(!/[ap]/.test(raw) && s === 'pm' && h >= 1 && h <= 7) h += 12;   // 1:20 in an afternoon session is 13:20
+  return `${pad(h)}:${pad(m)}`; };
+const clRows = key => (CLINIC.pts && Array.isArray(CLINIC.pts[key])) ? CLINIC.pts[key] : [];
+const clLive = r => !r.st;   // not a no-show / cancellation
+const clOpenSteps = (r, kind) => !clLive(r) ? [] : CL_STEPS.filter(([f]) => !(f === 'pc' && kind !== 'cont') && !r[f]).map(([f]) => f);
+function clinicDays(){ const by = {}, add = (d, arr, rot, own) => { if(!isISO(d) || !Array.isArray(arr)) return; const day = by[d] = by[d] || {date:d, rot:null, items:[]}; if(rot && !day.rot) day.rot = rot;
+    arr.forEach((x, i) => { if(x && x.t) day.items.push({s:x.s === 'pm' ? 'pm' : 'am', t:String(x.t), own:!!own, oi:own ? i : -1}); }); };
+  Object.values(ROTS).forEach(r => Object.entries(r.clinic || {}).forEach(([d, arr]) => add(d, arr, r, false)));
+  Object.entries(CLINIC.extra || {}).forEach(([d, arr]) => add(d, arr, null, true));
+  return Object.values(by).sort((a, b) => a.date.localeCompare(b.date)).map(day => { if(!day.rot) day.rot = Object.values(ROTS).find(r => !r.prn && r.start <= day.date && r.end >= day.date) || null;
+    day.items.sort((a, b) => (a.s === b.s ? 0 : a.s === 'am' ? -1 : 1)); day.items.forEach(it => { it.kind = clKind(it.t); it.key = `${day.date}|${it.s}`; }); return day; }); }
+const clRotCount = r => Object.values((r && r.clinic) || {}).reduce((n, arr) => n + (Array.isArray(arr) ? arr.filter(x => x && clKind(x.t) !== 'none').length : 0), 0);
+function clinicOpen(){ const today = todayISO(), o = {pc:0, staff:0, sign:0, res:0, slots:0};   // what still needs doing, across every session
+  clinicDays().forEach(day => day.items.forEach(it => { if(it.kind === 'none') return; const rows = clRows(it.key).filter(r => (r.name || r.time) && clLive(r));
+    if(it.kind === 'cont' && day.date >= today && day.date <= addDays(today, 14)){ o.pc += rows.filter(r => !r.pc).length; o.slots += Math.max(0, clSlots(it.s, it.kind) - clRows(it.key).filter(r => r.name || r.time).length); }
+    rows.filter(r => r.visit).forEach(r => { if(!r.staff) o.staff++; if(!r.sign) o.sign++; if(!r.res) o.res++; }); })); return o; }
+const clRowHTML = (r, kind) => { const off = r && r.st;
+  return `<tr class="clrow ${off ? 'off' : ''} ${r && r.id && !clOpenSteps(r, kind).length && clLive(r) && (r.name || r.time) ? 'alldone' : ''}" ${r && r.id ? `data-clid="${r.id}"` : 'data-clnew'}>
+    <td><input type="text" inputmode="numeric" data-clf="time" value="${esc(clT(r && r.time))}" placeholder="${r && r.id ? '' : 'e.g. 920'}" maxlength="8" autocomplete="off" aria-label="Appointment time" title="Type 920 or 9:20 — in an afternoon session 120 means 1:20 PM"></td>
+    <td><input type="text" data-clf="name" value="${esc((r && r.name) || '')}" placeholder="${r && r.id ? '' : 'Last name'}" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="Last name"></td>
+    ${CL_STEPS.map(([f, lab]) => f === 'pc' && kind !== 'cont' ? '<td class="clc na" title="Assigned on the day — no pre-charting">—</td>' : `<td class="clc"><input type="checkbox" data-clf="${f}" ${r && r[f] ? 'checked' : ''} ${off ? 'disabled' : ''} aria-label="${lab}"></td>`).join('')}
+    <td><input type="text" data-clf="note" value="${esc((r && r.note) || '')}" placeholder="" autocomplete="off" aria-label="Note"></td>
+    <td><select data-clf="st" aria-label="Status"><option value="">Scheduled</option><option value="ns" ${r && r.st === 'ns' ? 'selected' : ''}>No-show</option><option value="cx" ${r && r.st === 'cx' ? 'selected' : ''}>Cancelled</option><option value="rs" ${r && r.st === 'rs' ? 'selected' : ''}>Rescheduled</option></select></td>
+    <td>${r && r.id ? '<button type="button" class="ib" data-cldel title="Remove this patient">✕</button>' : ''}</td></tr>`; };
+function clSesHTML(day, it){ const lab = `${it.s === 'am' ? '☀ Morning' : '🌤 Afternoon'} · <b>${esc(it.t)}</b>`;
+  if(it.kind === 'none') return `<div class="clses none"><div class="clst"><span>${lab}</span><span class="muted small">no patients</span>${it.own ? `<button type="button" class="ib" data-clsdel="${day.date}|${it.oi}" title="Remove this session">✕</button>` : ''}</div></div>`;
+  const rows = clRows(it.key).slice().sort((a, b) => String(a.time || '99').localeCompare(String(b.time || '99'))), filled = rows.filter(r => r.name || r.time), cap = clSlots(it.s, it.kind), blanks = Math.max(filled.length ? 0 : (it.kind === 'day' ? 1 : 0), cap - rows.length);
+  const live = filled.filter(clLive), cnt = f => live.filter(r => r[f]).length, chips = !live.length ? `<span class="muted small">${it.kind === 'cont' ? `${cap} slots — add each patient as they’re booked` : 'add patients on the day — no pre-charting'}</span>`
+    : CL_STEPS.filter(([f]) => !(f === 'pc' && it.kind !== 'cont')).map(([f, l]) => `<span class="clchip ${cnt(f) === live.length ? 'ok' : cnt(f) ? 'part' : ''}">${l} ${cnt(f)}/${live.length}</span>`).join('');
+  return `<div class="clses" data-clkey="${it.key}" data-clkind="${it.kind}"><div class="clst"><span>${lab}</span><span class="clchips">${chips}</span>${it.own && !rows.length ? `<button type="button" class="ib" data-clsdel="${day.date}|${it.oi}" title="Remove this session">✕</button>` : ''}</div>
+    <table class="cltab"><thead><tr><th class="clt">Time</th><th class="cln">Last name</th>${CL_STEPS.map(([f, l, tt]) => `<th class="clc" title="${esc(tt)}">${l}</th>`).join('')}<th>Note</th><th class="cls">Status</th><th></th></tr></thead>
+      <tbody>${rows.map(r => clRowHTML(r, it.kind)).join('')}${Array.from({length:blanks}, () => clRowHTML(null, it.kind)).join('')}</tbody></table>
+    <button type="button" class="btn sm clad" data-cladd>＋ Add patient</button></div>`; }
+function showClinic(opts = {}){
+  closeModal(); try{ cmdClose(false); }catch(e){}
+  launching = true; document.body.classList.add('launching'); launchKeys = null;
+  const lz = $('#launch'); if(lz) lz.hidden = true;
+  let el = $('#clinic'); if(!el){ el = document.createElement('div'); el.id = 'clinic'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Clinic'); document.body.appendChild(el); } el.hidden = false;
+  let view = opts.view || 'up'; const today = todayISO();
+  const hasOpen = day => day.items.some(it => it.kind !== 'none' && clRows(it.key).some(r => (r.name || r.time) && clLive(r) && r.visit && (!r.sign || !r.staff || !r.res)));
+  const draw = keep => { const y = el.scrollTop, all = clinicDays(), o = clinicOpen();
+    const days = view === 'all' ? all : view === 'past' ? all.filter(d => d.date < today).reverse() : all.filter(d => d.date >= today || hasOpen(d));
+    const next = all.find(d => d.date >= today && d.items.some(i => i.kind !== 'none')), nd = next ? daysBetween(today, next.date) : null, opens = next ? addDays(next.date, -14) : '';
+    let lastRot = '';
+    el.innerHTML = `<div class="clbox">
+      <div class="clhead"><span class="brandname">PLEXUS</span>${SANDBOX ? '<span class="lsbx">SANDBOX</span>' : ''}<h2>🩺 Clinic</h2><span class="sp"></span><span id="clSaved" class="muted small"></span><button type="button" class="btn" data-clback>← Boards</button></div>
+      <div class="clsum">${next ? `<div><span class="muted small">NEXT CLINIC</span><b>${esc(fmtNoYear(next.date))}</b><span class="muted">${nd === 0 ? 'today' : nd === 1 ? 'tomorrow' : 'in ' + nd + ' days'} · ${next.items.filter(i => i.kind !== 'none').map(i => `${i.s === 'am' ? 'AM' : 'PM'} ${esc(i.t)}`).join(' · ')}</span></div>
+          <div><span class="muted small">PRE-CHARTING</span><b>${opens <= today ? 'Open now' : 'Opens ' + esc(fmtNoYear(opens))}</b><span class="muted">2 weeks before the visit</span></div>` : '<div><b>No clinic sessions yet</b><span class="muted">Load a setup file made from Amion, or add a session below.</span></div>'}
+        <div class="clopen"><span class="muted small">STILL TO DO</span><span class="clchips">${[['pc', 'to pre-chart'], ['staff', 'to staff'], ['sign', 'to sign'], ['res', 'results']].map(([f, l]) => `<span class="clchip ${o[f] ? 'warn' : 'ok'}">${o[f]} ${l}</span>`).join('')}${o.slots ? `<span class="clchip">${o.slots} open slot${o.slots === 1 ? '' : 's'} in the next 2 weeks</span>` : ''}</span></div></div>
+      <div class="clbar"><div class="seg sm"><button type="button" data-clview="up" class="${view === 'up' ? 'on' : ''}" title="Today onward, plus earlier clinics with something still to staff, sign or follow up">Upcoming</button><button type="button" data-clview="past" class="${view === 'past' ? 'on' : ''}">Past</button><button type="button" data-clview="all" class="${view === 'all' ? 'on' : ''}">All</button></div>
+        <span class="sp"></span><span class="muted small">Morning = 3 slots · Afternoon = 4 slots · last name + appointment time</span><button type="button" class="btn sm" data-clnewses>＋ Add a clinic session</button></div>
+      ${days.length ? days.map(day => { const rk = day.rot ? day.rot.id : '', head = rk !== lastRot ? `<div class="clblk">${day.rot ? `${rotBlock(day.rot) ? 'Block ' + esc(rotBlock(day.rot)) + ' · ' : ''}${esc(day.rot.name)} <span class="muted">· ${esc(fmtNoYear(day.rot.start))} – ${esc(fmtNoYear(day.rot.end))}</span>` : 'Added by you'}</div>` : ''; lastRot = rk;
+          const pcs = day.items.some(i => i.kind === 'cont'), op = addDays(day.date, -14), dn = daysBetween(today, day.date);
+          return `${head}<section class="clday ${day.date === today ? 'today' : day.date < today ? 'past' : ''}" data-clday="${day.date}"><header><h4>${esc(fmtNoYear(day.date))}</h4><span class="muted small">${dn === 0 ? 'today' : dn === 1 ? 'tomorrow' : dn > 0 ? 'in ' + dn + ' days' : -dn + ' day' + (dn === -1 ? '' : 's') + ' ago'}</span>
+            ${pcs && day.date >= today ? `<span class="clpc ${op <= today ? 'open' : ''}">${op <= today ? 'Pre-charting open' : 'Pre-charting opens ' + esc(fmtNoYear(op))}</span>` : ''}</header>${day.items.map(it => clSesHTML(day, it)).join('')}</section>`; }).join('')
+        : `<div class="clempty">${view === 'past' ? 'No past clinics.' : 'Nothing coming up. Past clinics are under “Past”.'}</div>`}
+      <div class="lver">Plexus v${APP_VERSION}${SANDBOX ? ' · Sandbox — test data only' : ''} · Clinic is saved in your data file and full backups</div></div>`;
+    if(keep) el.scrollTop = y; };
+  const rowObj = tr => { const ses = tr.closest('.clses'), key = ses.dataset.clkey; let r = tr.dataset.clid ? clRows(key).find(x => x.id === tr.dataset.clid) : null;
+    if(!r){ r = {id:uid()}; (CLINIC.pts[key] = clRows(key).slice()).push(r); tr.dataset.clid = r.id; tr.removeAttribute('data-clnew'); const td = tr.lastElementChild; if(td && !td.querySelector('[data-cldel]')) td.innerHTML = '<button type="button" class="ib" data-cldel title="Remove this patient">✕</button>'; }
+    return {r, key, kind:ses.dataset.clkind}; };
+  const edit = e => { const t = e.target.closest('[data-clf]'); if(!t) return; const tr = t.closest('tr.clrow'); if(!tr) return; const f = t.dataset.clf, isBox = t.type === 'checkbox';
+    if(tr.hasAttribute('data-clnew') && !isBox && !String(t.value).trim()) return;   // nothing typed in an empty slot yet
+    const {r, key} = rowObj(tr);
+    if(isBox){ if(t.checked) r[f] = todayISO(); else delete r[f]; }
+    else if(f === 'time'){ if(e.type !== 'change'){ clinicSave(); return; } const v = clParseT(t.value, key.slice(-2)); t.classList.toggle('bad', v === null); if(v === null){ toast('That time isn’t clear — try 920 or 9:20'); return; } if(v) r.time = v; else delete r.time; t.value = clT(v); }
+    else { const v = f === 'name' ? t.value.replace(/\s+/g, ' ').trimStart() : t.value; if(v) r[f] = v; else delete r[f]; }
+    clinicSave(); if(isBox || f === 'st') setTimeout(() => draw(true), 0); };
+  el.oninput = e => { if(e.target.type === 'checkbox' || e.target.tagName === 'SELECT') return; edit(e); };
+  el.onchange = e => { const t = e.target; if(t.closest && t.closest('[data-clf]') && (t.type === 'checkbox' || t.tagName === 'SELECT' || t.dataset.clf === 'time')) edit(e); };
+  el.onclick = async e => { const q = x => e.target.closest(x);
+    if(q('[data-clback]')){ clinicSave(true); el.hidden = true; if(opts.fromBoard){ launching = false; document.body.classList.remove('launching'); renderAll(); } else showLaunch(opts.launchOpts || {}); return; }
+    const v = q('[data-clview]'); if(v){ view = v.dataset.clview; draw(); el.scrollTop = 0; return; }
+    if(q('[data-cladd]')){ const tb = q('.clses').querySelector('tbody'), tmp = document.createElement('tbody'); tmp.innerHTML = clRowHTML(null, q('.clses').dataset.clkind); const tr = tmp.firstElementChild; tb.appendChild(tr); tr.querySelector('[data-clf="time"]').focus(); return; }
+    const d = q('[data-cldel]'); if(d){ const tr = d.closest('tr'), ses = d.closest('.clses'), key = ses.dataset.clkey, r = clRows(key).find(x => x.id === tr.dataset.clid); if(!r) return;
+      if((r.name || r.note) && !(await askChoice(`<h3>Remove this patient?</h3><p><b>${esc(r.name || 'Patient')}</b>${r.time ? ' · ' + esc(r.time) : ''} — ${esc(fmtNoYear(key.split('|')[0]))}</p><p class="muted small">Their ticks and note go too. For a no-show or cancellation, use the Status box instead so the slot stays on record.</p>`, [['Cancel', '', false], ['Remove', 'danger', true]]))) return;
+      CLINIC.pts[key] = clRows(key).filter(x => x.id !== r.id); if(!CLINIC.pts[key].length) delete CLINIC.pts[key]; clinicSave(true); draw(true); return; }
+    const sd = q('[data-clsdel]'); if(sd){ const [dt, i] = sd.dataset.clsdel.split('|'); const arr = (CLINIC.extra[dt] || []).slice(); arr.splice(+i, 1); if(arr.length) CLINIC.extra[dt] = arr; else delete CLINIC.extra[dt]; clinicSave(true); draw(true); return; }
+    if(q('[data-clnewses]')){ const r = await new Promise(res => modal(`<h3>Add a clinic session</h3><p class="muted" style="margin-top:-4px">For a session that isn’t on your Amion schedule — a Lipid or Pre-Op clinic, a swap, an extra session.</p>
+        <div class="row" style="gap:10px;flex-wrap:wrap"><label>Date <input type="date" id="clnD" value="${today}"></label><label>When <select id="clnS"><option value="am">Morning (3 slots)</option><option value="pm">Afternoon (4 slots)</option></select></label></div>
+        <label class="f">Clinic</label><select id="clnT" style="width:100%">${CL_TYPES.map(t => `<option>${esc(t)}</option>`).join('')}<option value="_">Other…</option></select><input id="clnO" maxlength="40" placeholder="Name of the session" style="width:100%;margin-top:6px" hidden>`,
+        [['Cancel', '', () => res(null)], ['Add', 'primary', () => { const dt = $('#clnD').value, t = $('#clnT').value === '_' ? $('#clnO').value.trim() : $('#clnT').value; if(!isISO(dt) || !t) return false; res({dt, s:$('#clnS').value, t}); }]],
+        m => { m.querySelector('#clnT').addEventListener('change', ev => { m.querySelector('#clnO').hidden = ev.target.value !== '_'; if(ev.target.value === '_') m.querySelector('#clnO').focus(); }); }));
+      if(!r) return; if(clinicDays().some(d => d.date === r.dt && d.items.some(i => i.s === r.s && i.kind !== 'none'))){ toast('There’s already a clinic session that half-day'); await askChoice(`<p style="margin:0">There’s already a clinic session on ${esc(fmtNoYear(r.dt))} ${r.s === 'am' ? 'morning' : 'afternoon'}.</p>`, [['OK', 'primary', true]]); return; }
+      (CLINIC.extra[r.dt] = (CLINIC.extra[r.dt] || []).slice()).push({s:r.s, t:r.t}); clinicSave(true); if(r.dt < today && view === 'up') view = 'all'; draw(); const sec = el.querySelector(`[data-clday="${r.dt}"]`); if(sec) sec.scrollIntoView({block:'center'}); return; } };
+  el.onkeydown = e => { if(e.key === 'Enter' && e.target.closest && e.target.closest('tr.clrow') && e.target.tagName === 'INPUT' && e.target.type !== 'checkbox'){ e.preventDefault(); const tr = e.target.closest('tr'), nx = tr.nextElementSibling; const f = nx && nx.querySelector(`[data-clf="${e.target.dataset.clf}"]`); if(f) f.focus(); } };
+  draw(); if(opts.rot && ROTS[opts.rot]){ const sec = [...el.querySelectorAll('[data-clday]')].find(x => x.dataset.clday >= ROTS[opts.rot].start && x.dataset.clday <= ROTS[opts.rot].end); if(sec) setTimeout(() => sec.scrollIntoView({block:'start'}), 0); }
+}
+// Sandbox: a practice elective block with clinic days around today and made-up patients, so the Clinic area can be tried without real names
+if(SANDBOX){ try{ if(localStorage.getItem(`${KEY_PREFIX}.clinicDemo`) !== '1'){ const t = todayISO(), A = x => ({s:'am', t:x}), P = x => ({s:'pm', t:x});
+  ROTS['r-practice-elective'] = {id:'r-practice-elective', tplKey:'elective', name:'Practice Elective', site:'bellevue', tpl:'day-wards', icon:'📚', fresh:true, noBoard:true, practice:true, start:addDays(t, -4), end:addDays(t, 9), kinds:{}, roles:[], days:{},
+    clinic:{[addDays(t, -3)]:[P('BH Continuity')], [addDays(t, 1)]:[A('Program Time')], [addDays(t, 2)]:[A('BH Continuity'), P('BH Continuity')], [addDays(t, 6)]:[A('BH Continuity'), P('BH Walk In Clinic')], [addDays(t, 8)]:[A('Admin'), P('BH Continuity')]}, note:'Fake block for practising the Clinic area', createdAt:new Date().toISOString()};
+  rotSave(); if(!Object.keys(CLINIC.pts || {}).length){ const mk = (time, name, o) => Object.assign({id:uid(), time, name}, o || {});
+    CLINIC.pts[`${addDays(t, -3)}|pm`] = [mk('13:20', 'Sample', {pc:t, visit:t, staff:t, sign:t, res:t}), mk('14:00', 'Testcase', {pc:t, visit:t, staff:t, note:'A1c pending'}), mk('14:40', 'Placeholder', {pc:t, st:'ns'}), mk('15:20', 'Mockley', {pc:t, visit:t, staff:t, sign:t})];
+    CLINIC.pts[`${addDays(t, 2)}|am`] = [mk('09:00', 'Exampleton', {pc:t}), mk('09:40', 'Demo')]; CLINIC.pts[`${addDays(t, 2)}|pm`] = [mk('13:20', 'Fakename')]; localStorage.setItem(CLINIC_KEY, JSON.stringify(CLINIC)); }
+  localStorage.setItem(`${KEY_PREFIX}.clinicDemo`, '1'); } }catch(e){ console.error(e); } }
 // setup files: {kind:'plexusRotations', rotations:[…]} — made by Claude from an Amion screenshot, or exported from another device
 function rotFilePick(){
   const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json';
@@ -11152,6 +11278,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:488, d:'2026-12-30', items:['🩺 <b>Clinic</b> (step 1 of 2): a new area for your continuity clinic, separate from the inpatient boards and the same all year. Open it from the <b>🩺 Clinic</b> button on the launch screen, from any Elective or Ambulatory block, or by typing <b>clinic</b> in the command bar.','It lists your clinic sessions from Amion (mornings = 3 slots, afternoons = 4). For each patient: appointment time, last name, and five ticks — <b>Pre-Chart, Visit, Staff, Sign, Results</b> — plus a note and a status (no-show, cancelled, rescheduled).','Walk In, Lipid and Pre-Op sessions have no Pre-Chart tick: add those patients on the day with ＋ Add patient. Sessions that aren’t on Amion can be added with ＋ Add a clinic session. Didactics, admin, conference and wellness half-days are shown without patient rows.','The top strip shows the next clinic, when its pre-charting opens (2 weeks before), and what is still to pre-chart, staff, sign or follow up. Past clinics stay under Upcoming until everything is ticked.','Clinic is saved in your data file and in every full backup. It holds last names, so the same rule applies as for the boards: NYU devices and NYU OneDrive only.']},
   {v:487, d:'2026-12-30', items:['🗓 <b>Elective and Ambulatory blocks</b> can now be on the launch screen as rotations, so the list shows your whole year. They read <b>“No shifts scheduled”</b> in grey under the dates and have no board to open yet. (Add them with a setup file, or ＋ New rotation → Elective / Ambulatory.)','<b>Jeopardy</b> blocks also read “No shifts scheduled” until you add one. If you’re called in: open the Jeopardy block → Edit schedule → tap the date and pick the shift you’re covering; or use <b>＋ Singular shift</b> for a one-off shift on its own board.']},
   {v:486, d:'2026-12-30', items:['🔁 <b>Schedule changed (e.g. a block swap)?</b> Loading a rotation setup file can now <b>update</b> rotations you already have and <b>remove</b> ones you no longer have, as well as add new ones. It shows the full list — add, update, remove, left alone — before anything changes.','<b>Patient data is never touched.</b> A rotation whose board holds patients, admissions, to-dos or history can’t be removed and can’t change its type (its dates and shifts can still be updated); the board you have open can’t be removed.','Load it from the launch screen as before (switch board → load a setup file). Claude can make the update file from an Amion screenshot.']},
   {v:485, d:'2026-12-29', items:['📅 <b>Last BM can’t be a future date</b>, and <b>EDD can’t be a past date</b> (the board’s day or later only). The date pickers grey out the days that aren’t allowed, and a date typed, pasted or entered from the command bar that breaks the rule is refused with a message — the box keeps what it had.','Dates already on the board are left as they are: an EDD that has come and gone still shows, and still prompts the usual “EDD reached” check.']},
@@ -11752,7 +11879,7 @@ if(!tabLocked) showLaunch({boot:true});
 { const tryWN = n => { if(modalEl || tabLocked || (SANDBOX && !(() => { try{ return localStorage.getItem(SEEN_KEY); }catch(e){ return ''; } })())){ if(SANDBOX && !modalEl && !tabLocked){ try{ localStorage.setItem(SEEN_KEY, APP_VERSION); }catch(e){} return; } if(n < 20) setTimeout(() => tryWN(n + 1), 1500); return; } whatsNewBoot(); };
   whenLaunched(() => setTimeout(() => tryWN(0), 600)); }
 // test hook for the automated checks (sandbox only)
-if(SANDBOX) window.__wmTest = {onShiftNow, boardHours, shiftStartDate, shiftEndDate, hourlyNudge, nightRoundsNow, nightRoundsAvail, rFocus, isIcuBoard, workChunks, syncLabTasks, labTokHM, get BKF(){ return BKF; }, ABK, autoBackup, idbGetK, backupsModal, settings, setDirty(v){ abkDirty = v; }, switchBoard, showLaunch, get launching(){ return launching; }, get rots(){ return ROTS; }, typeOf, addDays, renderAll, shiftStartDate, shiftEndDate, dayGo(d){ mutate(() => { state.boardDate = d; }); }, get state(){ return state; }, get activeType(){ return activeType; }, get actLog(){ return actLog; }, mutate, tidyScan, collectAll, ADMIT_COLMAP, ADMIT_PHASES, DC_KEYS, SHIFT_TYPES};
+if(SANDBOX) window.__wmTest = {onShiftNow, boardHours, shiftStartDate, shiftEndDate, hourlyNudge, nightRoundsNow, nightRoundsAvail, rFocus, isIcuBoard, workChunks, syncLabTasks, labTokHM, get BKF(){ return BKF; }, ABK, autoBackup, idbGetK, backupsModal, settings, setDirty(v){ abkDirty = v; }, switchBoard, showLaunch, get launching(){ return launching; }, get rots(){ return ROTS; }, typeOf, addDays, renderAll, shiftStartDate, shiftEndDate, dayGo(d){ mutate(() => { state.boardDate = d; }); }, get state(){ return state; }, get activeType(){ return activeType; }, get actLog(){ return actLog; }, mutate, tidyScan, collectAll, applyAll, ADMIT_COLMAP, ADMIT_PHASES, DC_KEYS, SHIFT_TYPES};
 setTimeout(() => { try{ const bad = runDiagnostics().filter(r => r.lvl === 'fail'); if(bad.length) toast(`Self-check found ${bad.length} problem${bad.length===1?'':'s'}: ${bad[0].title} — see Settings → Run self-check`); }catch(e){} }, 1500);
 })();
 </script>
