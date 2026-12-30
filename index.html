@@ -2276,7 +2276,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '485';
+const APP_VERSION = '486';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -11101,19 +11101,41 @@ function rotFilePick(){
   const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json';
   inp.onchange = () => { const f = inp.files[0]; if(f) f.text().then(tx => rotImport(tx, f.name)).catch(() => toast('Couldn’t read that file')); }; inp.click();
 }
+// v486: a setup file can also UPDATE rotations that are already here (same id) and REMOVE ones you no longer have ({remove:[ids]}) — for a block swap.
+//   Patient data is never touched: a rotation whose board holds anything can't be removed or change its type, and the open board can't be removed.
+function rotBoardCount(id){ try{ const b = id === activeType ? state : JSON.parse(localStorage.getItem(storeKeyFor(id)) || 'null'); if(!b) return 0; return ((b.patients || []).length + (b.admits || []).length + (b.todos || []).length + (b.archive || []).length); }catch(e){ return 1; } }
+const ROT_F = ['name', 'tplKey', 'site', 'tpl', 'icon', 'fresh', 'jeop', 'block', 'start', 'end', 'days', 'kinds', 'roles', 'note'];
+const rotSame = (x, y) => { const nz = v => (v == null || v === false || v === '' || (typeof v === 'object' && !Object.keys(v).length)) ? null : v; return ROT_F.every(f => JSON.stringify(nz(x[f])) === JSON.stringify(nz(y[f]))); };
 async function rotImport(txt, fname){
-  let pkg; try{ pkg = JSON.parse(txt); }catch(e){ toast('That isn’t a rotation setup file'); return; }
-  if(pkg && pkg.kind === 'wardsMatrixData'){ toast('That’s your data file, not a setup file — use 📂 Open my data file… so your changes save back to it'); return; }
-  const list = pkg && pkg.kind === 'plexusRotations' && Array.isArray(pkg.rotations) ? pkg.rotations : null;
-  if(!list || !list.length){ toast('That isn’t a rotation setup file'); return; }
-  const fresh = list.filter(r => r && r.id && r.name && !ROTS[r.id]), dup = list.length - fresh.length;
-  const go = await askChoice(`<h3>📄 ${esc(fname)}</h3><p>${fresh.length ? `Add <b>${fresh.length}</b> rotation${fresh.length === 1 ? '' : 's'}:` : 'Every rotation in this file is already here.'}</p>
-    <ul class="rsl">${fresh.map(r => `<li>${esc(r.icon || '')} <b>${esc(r.name)}</b> <span class="muted">· ${esc(fmtNoYear(r.start))} – ${esc(fmtNoYear(r.end))} · ${rotWorkdays(r).length} workdays</span></li>`).join('')}</ul>
-    ${dup ? `<p class="muted small">${dup} already here — left as they are.</p>` : ''}`, fresh.length ? [['Cancel', '', false], ['Add', 'primary', true]] : [['OK', 'primary', false]]);
+  // messages are hidden behind the launch screen, so there they are shown as a small dialog instead
+  const say = m => launching ? askChoice(`<p style="margin:0">${esc(m)}</p>`, [['OK', 'primary', true]]) : (toast(m), Promise.resolve());
+  let pkg; try{ pkg = JSON.parse(txt); }catch(e){ say('That isn’t a rotation setup file.'); return; }
+  if(pkg && pkg.kind === 'wardsMatrixData'){ say('That’s your data file, not a setup file — use 📂 Open my data file… so your changes save back to it.'); return; }
+  const ok = pkg && pkg.kind === 'plexusRotations' && (Array.isArray(pkg.rotations) || Array.isArray(pkg.remove));
+  const list = ok && Array.isArray(pkg.rotations) ? pkg.rotations.filter(r => r && r.id && r.name) : [], remIds = ok && Array.isArray(pkg.remove) ? [...new Set(pkg.remove.filter(x => typeof x === 'string'))] : [];
+  if(!ok || (!list.length && !remIds.length)){ say('That isn’t a rotation setup file.'); return; }
+  const fresh = list.filter(r => !ROTS[r.id]), upd = [], kept = [], rem = []; let same = 0;
+  list.filter(r => ROTS[r.id]).forEach(r => { const cur = ROTS[r.id]; if(rotSame(cur, r)){ same++; return; }
+    const n = rotBoardCount(r.id); if(n && r.tplKey && cur.tplKey && r.tplKey !== cur.tplKey) kept.push([cur, `its board has data, so it can’t change from ${rotTpl(cur.tplKey) ? rotTpl(cur.tplKey).label : cur.tplKey} to ${rotTpl(r.tplKey) ? rotTpl(r.tplKey).label : r.tplKey}`]); else upd.push([cur, r, n]); });
+  remIds.filter(id => ROTS[id] && !list.some(r => r.id === id)).forEach(id => { const cur = ROTS[id], n = rotBoardCount(id);
+    if(n) kept.push([cur, `its board still has data (${n} item${n === 1 ? '' : 's'}) — not removed`]); else if(id === activeType) kept.push([cur, 'it’s the board that’s open — open another rotation first, then load this file again']); else rem.push(cur); });
+  const span = r => `${esc(fmtNoYear(r.start))} – ${esc(fmtNoYear(r.end))} · ${rotWorkdays(r).length} workdays`, li = (r, extra) => `<li>${esc(r.icon || '')} <b>${esc(r.name)}</b> <span class="muted">· ${extra}</span></li>`, any = fresh.length + upd.length + rem.length;
+  const go = await askChoice(`<h3>📄 ${esc(fname)}</h3>
+    ${fresh.length ? `<p><b>Add ${fresh.length}</b> rotation${fresh.length === 1 ? '' : 's'}:</p><ul class="rsl">${fresh.map(r => li(r, span(r))).join('')}</ul>` : ''}
+    ${upd.length ? `<p><b>Update ${upd.length}</b> — new schedule:</p><ul class="rsl">${upd.map(([c, r, n]) => li(Object.assign({}, c, r), `${span(Object.assign({}, c, r))} <i>(was ${esc(fmtNoYear(c.start))} – ${esc(fmtNoYear(c.end))})</i>${n ? ' · its patients stay as they are' : ''}`)).join('')}</ul>` : ''}
+    ${rem.length ? `<p><b>Remove ${rem.length}</b> — empty boards only:</p><ul class="rsl">${rem.map(r => li(r, span(r))).join('')}</ul>` : ''}
+    ${kept.length ? `<p><b>Left as ${kept.length === 1 ? 'it is' : 'they are'}:</b></p><ul class="rsl">${kept.map(([r, why]) => li(r, esc(why))).join('')}</ul>` : ''}
+    ${!any && !kept.length ? '<p>Every rotation in this file is already here, with the same schedule.</p>' : ''}
+    ${same && (any || kept.length) ? `<p class="muted small">${same} already here with the same schedule — left as ${same === 1 ? 'it is' : 'they are'}.</p>` : ''}
+    ${any ? '<p class="muted small">No patient data is changed by this. Download a backup first if you want a copy of the schedule as it is now.</p>' : ''}`, any ? [['Cancel', '', false], ['Apply', 'primary', true]] : [['OK', 'primary', false]]);
   if(!go) return;
-  fresh.forEach(r => { ROTS[r.id] = Object.assign({days:{}, kinds:{}, roles:[]}, r); }); rotSave(); dfQueue();
-  logAdd([{cat:'shift', msg:`Added ${fresh.length} rotation(s) from ${fname}`}]); toast(`${fresh.length} rotation${fresh.length === 1 ? '' : 's'} added`);
-  showLaunch($('#launch [data-lback]') ? {switching:true} : {});
+  fresh.forEach(r => { ROTS[r.id] = Object.assign({days:{}, kinds:{}, roles:[]}, r); });
+  upd.forEach(([c, r]) => { const o = Object.assign({}, c); ROT_F.forEach(f => { if(r[f] === undefined) delete o[f]; else o[f] = JSON.parse(JSON.stringify(r[f])); }); o.days = o.days || {}; o.kinds = o.kinds || {}; o.roles = o.roles || []; o.updatedAt = new Date().toISOString(); ROTS[c.id] = o; });
+  rem.forEach(r => { delete ROTS[r.id]; try{ localStorage.removeItem(storeKeyFor(r.id)); localStorage.removeItem(logKeyFor(r.id)); }catch(e){} });
+  rotSave(); if(upd.some(([c]) => c.id === activeType)){ try{ state.settings.shift = typeOf(activeType).night ? 'night' : 'day'; save(); }catch(e){} } dfQueue();
+  const sum = [fresh.length && `${fresh.length} added`, upd.length && `${upd.length} updated`, rem.length && `${rem.length} removed`].filter(Boolean).join(', ');
+  logAdd([{cat:'shift', msg:`Rotations from ${fname}: ${sum}`}]); const done = `Rotations: ${sum}${kept.length ? ` · ${kept.length} left as ${kept.length === 1 ? 'it is' : 'they are'}` : ''}.`;
+  showLaunch($('#launch [data-lback]') ? {switching:true} : {}); say(done);
 }
 function rotExport(){
   const pkg = {kind:'plexusRotations', appVersion:APP_VERSION, exportedAt:new Date().toISOString(), rotations:Object.values(ROTS)};
@@ -11121,6 +11143,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:486, d:'2026-12-30', items:['🔁 <b>Schedule changed (e.g. a block swap)?</b> Loading a rotation setup file can now <b>update</b> rotations you already have and <b>remove</b> ones you no longer have, as well as add new ones. It shows the full list — add, update, remove, left alone — before anything changes.','<b>Patient data is never touched.</b> A rotation whose board holds patients, admissions, to-dos or history can’t be removed and can’t change its type (its dates and shifts can still be updated); the board you have open can’t be removed.','Load it from the launch screen as before (switch board → load a setup file). Claude can make the update file from an Amion screenshot.']},
   {v:485, d:'2026-12-29', items:['📅 <b>Last BM can’t be a future date</b>, and <b>EDD can’t be a past date</b> (the board’s day or later only). The date pickers grey out the days that aren’t allowed, and a date typed, pasted or entered from the command bar that breaks the rule is refused with a message — the box keeps what it had.','Dates already on the board are left as they are: an EDD that has come and gone still shows, and still prompts the usual “EDD reached” check.']},
   {v:484, d:'2026-12-29', items:['📄 Senior sign-out: a <b>General notes</b> box at the bottom of each patient, after Tasks, for anything that doesn’t fit the other sections. Each line becomes a bullet (start a line with a space for a sub-bullet). It appears in the finished sign-out as its own “General notes” section, only for patients where you’ve written something.']},
   {v:483, d:'2026-12-29', items:['📄 Senior sign-out: <b>active antibiotics are now in bold</b> — in the preview, in what 📋 Copy pastes into an e-mail, and on the print-out. Finished antibiotics and earlier drugs in a chain stay in normal type.','The preview now shows the sign-out the way it will look once pasted (real bullets and bold) instead of a plain text box. Pasting somewhere that only takes plain text gives the same outline without the bold.','Fix: opening a window from the command bar (handoffsheet, wrapup, interns…) left the command bar sitting over the window’s buttons — it now closes itself.','In an Abx/Meds section you have edited yourself, a line is bold when it starts with the name of an antibiotic that is active on the board.']},
