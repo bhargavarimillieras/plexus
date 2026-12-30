@@ -2341,7 +2341,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '499';
+const APP_VERSION = '500';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -6933,7 +6933,7 @@ function renderShiftPill(){
   el.title = h.off ? 'No shift scheduled on this date — you can still chart' : `${h.label}${h.role ? ' · ' + h.role : ''} · ${h.start}–${h.end}${isRot(activeType) ? ' — click to change this date' : ''}`;
   const es = $('#endShiftBtn'), ns = $('#newDayBtn'), nx = nextStart();
   if(es){ es.disabled = false; es.textContent = '✓ Wrap up'; es.title = 'Copy the sign-out, print, back up — nothing is ended or locked'; }
-  if(ns){ ns.hidden = !nx; ns.disabled = false; ns.textContent = nx ? (nx.now ? `▶ ${startLabel(nx)}` : nx.date === addDays(todayISO(), 1) ? '▶ Pre-chart tomorrow' : `▶ Pre-chart ${fmtShort(nx.date)}`) : ''; ns.title = nx ? `${startLabel(nx, true)} — clears the daily columns, New → Existing, saves ${fmtNoYear(state.boardDate)} to History` : ''; ns.classList.toggle('now', !!(nx && nx.now)); }
+  if(ns){ ns.hidden = !nx; ns.disabled = false; ns.textContent = nx ? (() => { const sl = startLabel(nx); return /for tonight$/.test(sl) ? '▶ Pre-chart for tonight' : /tomorrow night$/.test(sl) ? '▶ Pre-chart tomorrow night' : /^Start tonight/.test(sl) ? '▶ Start tonight' : nx.now ? `▶ ${sl}` : nx.date === addDays(todayISO(), 1) ? '▶ Pre-chart tomorrow' : `▶ Pre-chart ${fmtShort(nx.date)}`; })() : ''; ns.title = nx ? `${startLabel(nx, true)} — clears the daily columns, New → Existing, saves ${fmtNoYear(state.boardDate)} to History` : ''; ns.classList.toggle('now', !!(nx && nx.now)); }
 }
 function shiftPillClick(){
   if(isRot(activeType)){ dayEdit(state.boardDate); return; }
@@ -10837,6 +10837,12 @@ function nextStart(){
 }
 function startLabel(ns, long){
   if(!ns) return ''; const t = todayISO();
+  const nk = (() => { try{ const r = ROTS[activeType], k = r ? rotDay(r, ns.date) : null; return k && crossesMidnight(k) ? k : null; }catch(e){ return null; } })();
+  if(nk){ const n = new Date(), hm = `${pad(n.getHours())}:${pad(n.getMinutes())}`;   // a night shift: you pre-chart during the day for the shift that starts that evening
+    if(ns.date === t) return hm < nk.start ? 'Start pre-charting for tonight' : (long ? `Start tonight — ${fmtNoYear(ns.date)}` : 'Start tonight');
+    if(ns.now || ns.date < t) return long ? `Start tonight — ${fmtNoYear(ns.date)}` : 'Start tonight';
+    if(ns.date === addDays(t, 1)) return 'Start pre-charting for tomorrow night';
+    return `Start pre-charting for ${fmtNoYear(ns.date)}`; }
   if(ns.now || ns.date <= t) return long ? `Start today — ${fmtNoYear(ns.date)}` : `Start today`;
   if(ns.date === addDays(t, 1)) return 'Start pre-charting for tomorrow';
   return `Start pre-charting for ${fmtNoYear(ns.date)}`;
@@ -11601,6 +11607,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:500, d:'2026-12-30', items:['Night boards: the button at the top right now names the night it’s for. During the day before a night shift it reads <b>Pre-chart for tonight</b>; once the shift has started, <b>Start tonight</b>; and for the following night, <b>Pre-chart tomorrow night</b>. Day boards are unchanged.']},
   {v:499, d:'2026-12-30', items:['Housestaff teams tonight: changing the census, <b>DC / transfers</b> or <b>pre-assigned</b> now updates the row’s “As of” time — and the earlier numbers are kept.','A <b>history</b> button (the clock with the arrow) at the end of each row shows that team’s earlier breakdowns tonight, each with its time, newest first — plus the last entry from earlier nights. Changes made within two minutes of each other count as one entry; clicking the stamp to re-check adds a “re-checked” line.']},
   {v:498, d:'2026-12-30', items:['Housestaff teams tonight: a new <b>Extra admissions tonight</b> line under the table — you as Night Captain, plus the <b>Float Resident</b> on Monday nights and the <b>Float Intern</b> on Tuesday nights. Pick who it is from your night team. They cover no team, so they have no census row.']},
   {v:497, d:'2026-12-30', items:['Housestaff teams tonight: the <b>caps are fixed</b> — 16 for Gen Med 7, Gen Med 8 and TK ID; 14 for Gen Med 9 and TK Pulm. The 14 / 16 switch is gone.']},
