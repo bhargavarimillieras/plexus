@@ -2341,7 +2341,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '501';
+const APP_VERSION = '503';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -2789,6 +2789,23 @@ const isDietMod = x => DIET_MODS.some(m => m.toLowerCase() === String(x).trim().
 function dietParse(t){ const parts = String(t || '').split(' + ').map(x => x.trim()).filter(Boolean);
   return {base:parts.filter(x => !isDietMod(x)).join(' + '), mods:DIET_MODS.filter(m => parts.some(x => x.toLowerCase() === m.toLowerCase()))}; }
 const dietJoin = (base, mods) => [base, ...DIET_MODS.filter(m => mods.includes(m))].filter(Boolean).join(' + ');
+/* v503: when DVT PPx becomes HELD — from the census box, the Admissions tile, the keyboard or the command bar — ask “SCDs?”.
+   The answer is kept on the cell (scd: 'y' | 'n'), shared by an admission and its census row, and dropped when DVT PPx stops being HELD. */
+const dvtHeld = c => !!c && /^held$/i.test(String(c.t || '').trim());
+const dvtScdTxt = c => dvtHeld(c) && c.scd ? (c.scd === 'y' ? 'SCDs' : 'no SCDs') : '';
+function dvtScdAsk(kind, id){ const r = rowOf(kind, id); if(!r || !r.cells.dvt || !dvtHeld(r.cells.dvt) || modalEl) return;
+  const set = v => mutate(() => { const x = rowOf(kind, id); if(!x || !x.cells.dvt) return; x.cells.dvt.scd = v; const o = kind === 'a' ? patientOfAdmit(x) : admitOf(x); if(o && o.cells.dvt && dvtHeld(o.cells.dvt)) o.cells.dvt.scd = v; }, {label:`${r.bed || (kind === 'a' ? 'Admission' : 'Patient')}: DVT PPx held — ${v === 'y' ? 'SCDs on' : 'no SCDs'}`});
+  let kd = null; const off = () => { if(kd){ document.removeEventListener('keydown', kd, true); kd = null; } };
+  modal(`<h3>SCDs?</h3><p style="margin-top:-2px">DVT PPx is <b>HELD</b> for <b>${esc(r.bed || 'this patient')}</b>. Mechanical prophylaxis (SCDs) on?</p><p class="muted small" style="margin-bottom:0">Press <b>Y</b> or <b>N</b>. Pick HELD again later to change the answer.</p>`,
+    [['Not sure yet', '', off], ['No SCDs', '', () => { off(); set('n'); }], ['Yes — SCDs on', 'primary', () => { off(); set('y'); }]],
+    m => { kd = e => { if(!document.body.contains(m)){ off(); return; } const k = String(e.key || '').toLowerCase(); if(k !== 'y' && k !== 'n') return; e.preventDefault(); e.stopPropagation(); off(); closeModal(); set(k); }; document.addEventListener('keydown', kd, true); }); }
+function dvtHeldHook(prev){ const pP = new Map((prev.patients || []).map(x => [x.id, x])), aP = new Map((prev.admits || []).map(x => [x.id, x])), ask = [], seen = new Set();
+  const tidy = r => { const c = r.cells && r.cells.dvt; if(c && c.scd && !dvtHeld(c)) delete c.scd; };
+  (state.patients || []).forEach(tidy); (state.admits || []).forEach(tidy);
+  (state.admits || []).forEach(a => { const p = patientOfAdmit(a), ac = a.cells.dvt, pc = p && p.cells.dvt; if(!ac || !pc || !dvtHeld(ac) || !dvtHeld(pc)) return; if(ac.scd && !pc.scd) pc.scd = ac.scd; else if(pc.scd && !ac.scd) ac.scd = pc.scd; });   // one answer for the pair
+  (state.patients || []).forEach(p => { const c = p.cells.dvt, q = pP.get(p.id); if(c && dvtHeld(c) && !c.scd && q && !dvtHeld(q.cells && q.cells.dvt)){ ask.push(['p', p.id]); seen.add(p.id); } });
+  (state.admits || []).forEach(a => { const c = a.cells.dvt, q = aP.get(a.id), p = patientOfAdmit(a); if(c && dvtHeld(c) && !c.scd && q && !dvtHeld(q.cells && q.cells.dvt) && !(p && seen.has(p.id))) ask.push(['a', a.id]); });
+  if(ask.length === 1) setTimeout(() => { try{ dvtScdAsk(ask[0][0], ask[0][1]); }catch(e){ console.error(e); } }, 0); }   // one patient at a time — a paste or fill-down that sets several doesn't open a stack of prompts
 function syncLinked(prev){
   const pPrev = new Map((prev.patients||[]).map(p => [p.id, p])), aPrev = new Map((prev.admits||[]).map(a => [a.id, a]));
   state.admits.forEach(a => {
@@ -3386,6 +3403,7 @@ function mutate(fn, {render=true, label=null, cat='system'} = {}){
   try{ if(prev) dateRuleSync(prev); }catch(e){}   // v485
   try{ if(prev) dcNoteSync(prev); }catch(e){}   // v481
   if(prev) syncLinked(prev);
+  try{ if(prev) dvtHeldHook(prev); }catch(e){ console.error(e); }   // v503
   try{ if(prev) carryTaskBeds(prev); }catch(e){}
   try{ syncLabTasks(prev); }catch(e){ console.warn('lab sync', e); }
   try{ pruneTodoAlerts(); }catch(e){}
@@ -4302,6 +4320,7 @@ function cellHTML0(cell, col, kind, id, ri, ci, ro){
   if(PTOT.has(col.k) && isISO(cell.d)) txt = (txt ? txt + ' · ' : 'Seen ') + fmtShort(cell.d);
   if(PTOT.has(col.k)){ const xl = ptDecl(cell), xd = xl[xl.length - 1]; if(xd && !(isISO(cell.d) && cell.d >= xd)) txt = (txt ? txt + ' · ' : '') + 'Declined ' + fmtShort(xd); }
   if(col.type === 'choice' && txt){ const o = optOf(col, col.k === 'diet' ? dietParse(txt).base : PTOT.has(col.k) ? cell.t : txt); if(o && o.color) ocls = `oc oc-${o.color}`; }   // v448: PT/OT colour comes from the rec, not the “· seen 12/21” text
+  if(col.k === 'dvt' && dvtScdTxt(cell)) txt = `${txt} · ${dvtScdTxt(cell)}`;   // v503 (after the colour is looked up from the plain value)
   const cnote = NOTE_CHOICE.has(col.k) && cell.n ? cell.n : '';
   const title = statusy ? [col.h, st ? st.label : 'Not started', cell.t ? `— ${cell.t}` : ''].join(' ') : `${col.h}${cell.t ? ': '+cell.t : ''}${cnote ? ' — ' + cnote : ''}`;
   if(col.type === 'check' || col.type === 'checkNote') txt = '';
@@ -4310,6 +4329,7 @@ function cellHTML0(cell, col, kind, id, ri, ci, ro){
   const cls = `tc s-${(statusy && cell.s)||'0'} ${ocls} t-${col.type} ${col.size||''} ${glyph && !txt ? 'gonly' : ''}`;
   return `<div class="${cls}" style="${style}" ${ro ? '' : 'tabindex="0"'} data-kind="${kind}" data-id="${id}" data-col="${col.k}" data-ri="${ri}" data-ci="${ci}" title="${esc(title)}">${col.type === 'checkNote' ? `<span class="cnwrap">${cell.c && cell.t === 'N/A' ? '<span class="box na" data-box="1">N/A</span>' : cell.c && cell.t === 'Lab holiday' ? '<span class="box na hol" data-box="1" title="Lab holiday — no labs planned">🏖 Holiday</span>' : cell.c && cell.t === 'Discharge' && col.k === 'labord' ? '<span class="box na hol" data-box="1" title="Discharge today — no labs">🏠 Discharge</span>' : `<span class="box ${cell.c?'on':''}" data-box="1">${cell.c?'✓':''}</span>${cell.t ? `<span class="cntimes">${esc(cell.t)}</span>` : ''}`}</span>` : col.type === 'check' ? (cell.t === 'N/A' ? '<span class="box na">N/A</span>' : `<span class="box ${cell.t?'on':''}">${cell.t?'✓':''}</span>`) : `${glyph}<span class="txt">${esc(txt)}</span>`}</div>`;
 }
+const admTeam0 = () => (ROTS[activeType] || {}).tplKey === 'tisch-nights' && !t25() ? '' : state.settings.team;   // v502
 function selHTML(field, val, opts, {blank=true, cls='cell', ro=false, kind, id} = {}){
   const list = [...opts]; if(val && !list.includes(val)) list.unshift(val);
   return `<select class="${cls}" data-field="${field}" data-kind="${kind}" data-id="${id}" ${ro?'disabled':''}>${blank?'<option value=""></option>':''}${list.map(o => `<option${o===val?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
@@ -4989,13 +5009,13 @@ function admitCtl(a, k){
   const list = admitOpts(k, v);
   const o = optOf(cfg, aDiet(k) ? dietParse(v).base : v);
   // v348: a colored tile like the census status cells — tap for numbered choices, or type 1–${list.length} while it's focused
-  return `<td class="${v === 'N/A' ? 'na' : o && o.color ? 'oc oc-'+o.color : ''}" style="min-width:${cfg.from ? 128 : 112}px"><button type="button" class="atile" data-field="acell:${k}" data-kind="a" data-id="${a.id}" data-apick="${k}" title="${esc(cfg.h)}: ${esc(v || 'not set')} — tap to change, or type 1–${list.length}">${v ? esc(v) : '<span class="atph">—</span>'}</button></td>`;
+  return `<td class="${v === 'N/A' ? 'na' : o && o.color ? 'oc oc-'+o.color : ''}" style="min-width:${cfg.from ? 128 : 112}px"><button type="button" class="atile" data-field="acell:${k}" data-kind="a" data-id="${a.id}" data-apick="${k}" title="${esc(cfg.h)}: ${esc(v || 'not set')}${k === 'dvt' && dvtScdTxt(a.cells[k]) ? ' · ' + dvtScdTxt(a.cells[k]) : ''} — tap to change, or type 1–${list.length}">${v ? esc(v) + (k === 'dvt' && dvtScdTxt(a.cells[k]) ? ' · ' + dvtScdTxt(a.cells[k]) : '') : '<span class="atph">—</span>'}</button></td>`;
 }
 const OC_HEX = {green:'#34A853', yellow:'#FBBC04', orange:'#FB8C00', red:'#EA4335', blue:'#4285F4', purple:'#9900FF', teal:'#12B5CB', pink:'#E91E63', grey:'#9AA0A6', gray:'#9AA0A6'};
 // v438: Admissions Diet uses the Census Diet list exactly — same core diets (no extra N/A), same modifiers (Kosher, Halal…)
 const aDiet = k => (ADMIT_COLMAP[k] || {}).from === 'diet';
 const aCur = (k, v) => aDiet(k) ? dietParse(v).base : v;
-function admitPick(id, k, label){ const r = rowOf('a', id); if(!r) return; admitSet(id, k, aDiet(k) && label ? dietJoin(label, dietParse(r.cells[k].t).mods) : label); }
+function admitPick(id, k, label){ const r = rowOf('a', id); if(!r) return; if(k === 'dvt' && /^held$/i.test(label || '') && dvtHeld(r.cells[k])){ setTimeout(() => dvtScdAsk('a', id), 0); return; } admitSet(id, k, aDiet(k) && label ? dietJoin(label, dietParse(r.cells[k].t).mods) : label); }
 function admitOpts(k, v){ const cfg = admitCfg(k), cur = aCur(k, v), list = aDiet(k) ? cfg.opts.map(o => o.label) : withNA(cfg.opts.map(o => o.label)); if(cur && !list.includes(cur)) list.unshift(cur); return list.map(x => { const o = optOf(cfg, x); return {label:x, hex:x === 'N/A' ? '#999999' : o && o.color ? (OC_HEX[o.color] || '#9AA0A6') : '#9AA0A6'}; }); }
 function admitSet(id, k, val){ const r = rowOf('a', id); if(!r || (r.cells[k].t || '') === val) return; const from = ADMIT_COLMAP[k].from;
   mutate(() => { r.cells[k].t = val; const p = patientOfAdmit(r); if(from && p) p.cells[from].t = val; }, {label:`${r.bed || 'Admission'}: ${ADMIT_COLMAP[k].h} → ${val || 'cleared'}`}); }
@@ -5126,7 +5146,7 @@ function renderAdmits(){
       h += `<td style="padding:0 6px;white-space:nowrap">${a.bed ? `<button class="flag todo ${ov ? 'over' : so ? 'soon' : ''} ${em ? 'emergent' : ''}" data-act="admtasks" data-bed="${esc(a.bed)}" title="${mine.length ? mine.map(t => (t.due ? hhmmOf(t.due) + ' ' : '') + t.text).join('\n') + '\n(click to open Tasks)' : 'Add a task for this bed'}">${mine.length ? `${em ? '‼ ' : ''}⏰ ${mine.length}${ov ? ` · ${ov} overdue` : ''}` : '+ task'}</button>` : '<span class="muted small">add a bed</span>'}</td>`; }
     const onCensus = patientOfAdmit(a), archived = !onCensus && state.archive.some(p => p.id === a.patientId);
     h += `<td style="padding:0 6px;white-space:nowrap">${onCensus && onCensus.ama && onCensus.ama.fromAdmitOnly ? '<span class="muted" style="font-size:12px">AMA (Discharges)</span>' : onCensus ? '<span class="flag info">On census</span>' : hold ? '<span class="muted" style="font-size:12px">Moonlighter hold</span>' : typeOf(activeType).admitOnly ? '<span class="muted" style="font-size:12px">Admitting shift</span>' : archived ? '<span class="flag" style="background:var(--head);color:var(--muted)">Left hospital</span>' : `<button class="btn sm" data-act="tocensus" data-id="${a.id}">Add to census →</button>`}</td>`;
-    h += admitCtl(a, 'signout') + `<td>${inp('team','text',110)}</td></tr>`;
+    h += admitCtl(a, 'signout') + ((ROTS[activeType] || {}).tplKey === 'tisch-nights' && !t25() ? `<td style="min-width:124px">${selHTML('team', TL_ORDER.includes(a.team) || a.team !== state.settings.team ? a.team : '', TL_ORDER, {kind:'a', id:a.id})}</td></tr>` : `<td>${inp('team','text',110)}</td></tr>`);   // v502
   });
   $('#admitGrid').innerHTML = h + `</tbody></table>`;
   addCommentIcons();
@@ -5650,7 +5670,7 @@ function openPop(cellEl, focusEditor=false){
     if(b.dataset.o !== undefined && PTOT.has(col.k)){ const od = el.querySelector('.opts'); if(od && od.dataset.multi === '1'){ let L = JSON.parse(od.dataset.sel || '[]'); const o = b.dataset.o;
       L = L.includes(o) ? L.filter(x => x !== o) : [...L, o]; od.dataset.sel = JSON.stringify(L); od.querySelectorAll('.optbtn').forEach(x => x.classList.toggle('on', L.includes(x.dataset.o))); return; } }
     if(b.dataset.o !== undefined){ const dm = el.querySelector('.dmods'), pd = el.querySelector('[data-ptd]'); const patch = {t:dm ? dietJoin(b.dataset.o, dietParse(dm.dataset.val).mods) : b.dataset.o};
-      if(pd) patch.d = isISO(pd.value) ? pd.value : ''; const pxw = el.querySelector('.ptdecl'); if(pxw) patch.x = JSON.parse(pxw.dataset.x || '[]'); const cno = el.querySelector('[data-cnote]'); if(cno) patch.n = cno.value.trim(); finish(patch); return; }
+      if(pd) patch.d = isISO(pd.value) ? pd.value : ''; const pxw = el.querySelector('.ptdecl'); if(pxw) patch.x = JSON.parse(pxw.dataset.x || '[]'); const cno = el.querySelector('[data-cnote]'); if(cno) patch.n = cno.value.trim(); const reask = col.k === 'dvt' && /^held$/i.test(b.dataset.o) && dvtHeld((rowOf(kind, id) || {cells:{}}).cells.dvt); finish(patch); if(reask) setTimeout(() => dvtScdAsk(kind, id), 0); return; }
     if(b.hasAttribute('data-clear')){ finish(edEl ? {s:'', t:edEl.value} : {s:''}); return; }
     if(b.dataset.pday !== undefined) return;
     if(b.hasAttribute('data-clearval') && col.type === 'scratch'){ const sc = el.querySelector('[data-scr]'); if(sc) sc.value = ''; closePop(true); return; }   // Clear empties the scratchpad
@@ -6789,7 +6809,7 @@ function addIncoming(){ const id = uid(); mutate(() => { (state.incoming = state
 function incArrive(id, who){ const r = rowOf('i', id); if(!r) return; const t = new Date(), hm = `${pad(t.getHours())}:${pad(t.getMinutes())}`;
   mutate(() => { const q = rowOf('i', id); if(!q) return;
     const seq = Math.max(0, ...state.admits.filter(x => x.date === state.boardDate && !isHold(x)).map(x => x.seq || 0)) + 1;
-    const a = {id:uid(), seq, createdAt:t.toISOString(), date:state.boardDate, bed:q.unk ? '' : (q.bed || ''), intern:who || '', problem:q.problem || '', origin:q.origin || '', method:q.method || '', team:state.settings.team, timeIn:hm, arrived:hm, timeOut:'', cells:blankCells(ADMIT_COLS), fromOsh:q.osh || '', fromBed:q.fromBed || '', chartReviewed:!!q.chart, handoffRcvd:q.handoff || ''};
+    const a = {id:uid(), seq, createdAt:t.toISOString(), date:state.boardDate, bed:q.unk ? '' : (q.bed || ''), intern:who || '', problem:q.problem || '', origin:q.origin || '', method:q.method || '', team:admTeam0(), timeIn:hm, arrived:hm, timeOut:'', cells:blankCells(ADMIT_COLS), fromOsh:q.osh || '', fromBed:q.fromBed || '', chartReviewed:!!q.chart, handoffRcvd:q.handoff || ''};
     state.admits.push(a); let np = null; if(!typeOf(activeType).admitOnly){ np = stfAuto(newPatientFromAdmit(a)); state.patients.push(np); }
     state.todos.filter(t => t.inc === id).forEach(t => { t.aid = a.id; if(np){ t.pid = np.id; t.bed = ''; } });
     state.incoming = state.incoming.filter(x => x.id !== id); }, {label:`${r.unk || !r.bed ? 'Incoming patient' : r.bed} arrived — moved to Admissions`});
@@ -6811,7 +6831,7 @@ function addAdmitNow(who){
   const t = new Date();
   mutate(() => {
     const seq = Math.max(0, ...state.admits.filter(x => x.date === state.boardDate && !isHold(x)).map(x => x.seq || 0)) + 1;
-    const a = {id:uid(), seq, createdAt:t.toISOString(), date:state.boardDate, bed:'', intern:who || '', problem:'', origin:'', method:'', team:state.settings.team, timeIn:`${pad(t.getHours())}:${pad(t.getMinutes())}`, timeOut:'', cells:blankCells(ADMIT_COLS)};
+    const a = {id:uid(), seq, createdAt:t.toISOString(), date:state.boardDate, bed:'', intern:who || '', problem:'', origin:'', method:'', team:admTeam0(), timeIn:`${pad(t.getHours())}:${pad(t.getMinutes())}`, timeOut:'', cells:blankCells(ADMIT_COLS)};
     state.admits.push(a); if(!typeOf(activeType).admitOnly) state.patients.push(stfAuto(newPatientFromAdmit(a)));
   });
   toast((typeOf(activeType).admitOnly ? 'New admission logged' : 'New admit added — it’s on the census too') + (who ? ` · assigned to ${assignLbl(who)}` : ''));
@@ -9513,7 +9533,7 @@ function cmdParse(input){
           if(hold){ const seq = Math.max(0, ...state.admits.filter(x => x.date === d && isHold(x)).map(x => x.seq || 0)) + 1;
             state.admits.push({id, seq, hold:true, mlBy:from, date:d, bed, intern:'', problem, origin:'', method:'', team:'', timeIn:hm, timeOut:'', cells:blankCells(ADMIT_COLS)}); return; }
           const seq = Math.max(0, ...state.admits.filter(x => x.date === d && !isHold(x)).map(x => x.seq || 0)) + 1;
-          const a = {id, seq, createdAt:t.toISOString(), date:d, bed, intern:'', problem, origin:'', method:'', team:state.settings.team, timeIn:hm, timeOut:'', cells:blankCells(ADMIT_COLS)};
+          const a = {id, seq, createdAt:t.toISOString(), date:d, bed, intern:'', problem, origin:'', method:'', team:admTeam0(), timeIn:hm, timeOut:'', cells:blankCells(ADMIT_COLS)};
           state.admits.push(a); if(!typeOf(activeType).admitOnly) state.patients.push(stfAuto(newPatientFromAdmit(a)));
         });
         scGoTab('admits'); if(ui.admitView === 'open'){ ui.admitView = 'today'; saveUI(); renderAdmits(); }
@@ -10955,7 +10975,7 @@ function bhAuto(p, opt){ opt = opt || {}; const c = p.cells, has = k => COLMAP[k
       else { const d = abxDay(it), t = abxTot(it), cnt = d !== null && d >= 1 ? `day ${d}${t ? ' of ' + t : ''}` : ''; rows.push([it.s || '', bhB(`${it.k} (${px}${d2(it.s)}-present; ${[cnt, isISO(it.e) ? 'stop ' + fmtShort(it.e) : 'no stop date set'].filter(Boolean).join(', ')})${pr}`)]); } });
     rows.sort((x, y) => String(x[0]).localeCompare(String(y[0]))).forEach(r => A.meds.push(r[1])); }
   if(has('gtt')){ try{ gttShown(c.gtt, p).forEach(i => A.meds.push(/gtt|drip|infusion/i.test(i.k) ? i.k : `${i.k} gtt`)); }catch(e){} }
-  if(T('dvt')) A.meds.push(`DVT ppx: ${T('dvt')}${c.dvt && c.dvt.n ? ` (${c.dvt.n})` : ''}`);
+  if(T('dvt')) A.meds.push(`DVT ppx: ${T('dvt')}${dvtScdTxt(c.dvt) ? ', ' + (c.dvt.scd === 'y' ? 'SCDs on' : 'no SCDs') : ''}${c.dvt && c.dvt.n ? ` (${c.dvt.n})` : ''}`);
   if(has('avatar')){ try{ A.ldt = ldtActive(c.avatar || {}).map(it => `${ldtLabel(it)}${isISO(it.d) ? ' (d' + ldtAge(it) + ')' : ''}`); }catch(e){} }
   if(has('cons')) A.cons = consSorted(c.cons).map(i => `${i.k}${i.off ? ' (signed off)' : i.st ? ' (' + (i.st === 'called' ? 'called ' + consCtTxt(i.ct) + ', not seen yet' : i.st === 'seen' ? 'seen, recs pending' : 'recs in') + ')' : ''}${!i.off && isISO(i.d) ? ' - last note ' + fmtShort(i.d) : ''}`);
   { const D = A.dispo, dbn = (() => { try{ return isDbn(p) ? ' · DBN' : isDan(p) ? ' · DAN' : ''; }catch(e){ return ''; } })();
@@ -11606,6 +11626,8 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:503, d:'2026-12-30', items:['DVT PPx → <b>HELD</b> now asks <b>“SCDs?”</b> (mechanical prophylaxis) — the same prompt whether you set it on the census or on the Admissions tab, by click, number key or command bar. Answer with the buttons or press Y / N.','The box then reads <b>HELD · SCDs</b> or <b>HELD · no SCDs</b> on both screens, and the answer is shared between an admission and its census row. Pick HELD again to change the answer; switching to anything else clears it. The senior sign-out sheet picks it up too.']},
+  {v:502, d:'2026-12-30', items:['Admissions on a Tisch Nights board: the <b>Team</b> column is now a dropdown — Gen Med 7, Gen Med 8, Gen Med 9, TK ID, TK Pulm. A new admission starts blank so you pick the team; anything else you already typed there is kept as its own choice. Other boards (such as Bellevue night admitting) still take free text.']},
   {v:501, d:'2026-12-30', items:['Housestaff teams tonight — <b>the maths changed</b>. The Epic list for a team already includes pre-assigned patients who haven’t reached the floor, so they were being counted twice. The first number is now labelled <b>Epic list</b> (type the count exactly as Epic shows it), and Plexus works out <b>On floor</b> = Epic list − pre-assigned.','<b>Open spots</b> = cap − (on floor − DC / transfers), and <b>Unassigned</b> = open spots − pre-assigned. The columns now run in that order: Epic list → Pre-assigned → On floor → DC / transfers → Open spots → Unassigned. Numbers you already typed are kept and re-worked with the new maths, in the history window too.']},
   {v:500, d:'2026-12-30', items:['Night boards: the button at the top right now names the night it’s for. During the day before a night shift it reads <b>Pre-chart for tonight</b>; once the shift has started, <b>Start tonight</b>; and for the following night, <b>Pre-chart tomorrow night</b>. Day boards are unchanged.']},
   {v:499, d:'2026-12-30', items:['Housestaff teams tonight: changing the census, <b>DC / transfers</b> or <b>pre-assigned</b> now updates the row’s “As of” time — and the earlier numbers are kept.','A <b>history</b> button (the clock with the arrow) at the end of each row shows that team’s earlier breakdowns tonight, each with its time, newest first — plus the last entry from earlier nights. Changes made within two minutes of each other count as one entry; clicking the stamp to re-check adds a “re-checked” line.']},
