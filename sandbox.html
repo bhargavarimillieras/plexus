@@ -2042,6 +2042,16 @@ table.ibtab{width:100%;min-width:980px;table-layout:fixed}.ibtab col.c-w{width:1
 .tlwhos{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:10px}.tlextra{margin-top:8px}.tlfsel{border:1px solid var(--line2);border-radius:6px;background:var(--panel);color:var(--ink);font:inherit;font-weight:600;font-size:12.5px;padding:1px 4px;max-width:180px}.tlfsel.empty{color:var(--muted);font-weight:400}.tlwho{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12.5px;background:var(--bg)}.tlwho .muted{font-size:11.5px}
 .tlwho i{font-style:normal;font-weight:700;font-size:11px;border-radius:999px;padding:1px 7px}.tlwho i.pre{background:#e7e9fd;color:#2f3aa8}.tlwho i.more{background:#e3f4e7;color:#1e7b34}.tlwho i.none{background:var(--na-bg);color:var(--na-ink)}
 @media (prefers-color-scheme: dark){ .tlwho i.pre{background:#1f2448;color:#aab3ff}.tlwho i.more{background:#1f3a28;color:#8fd6a3} }
+.stfview{flex:1;min-height:0;overflow:auto;padding:12px 16px 18px}.nsbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.nsbar .seg i,.nsbadge{font-style:normal;font-size:10.5px;font-weight:800;margin-left:4px;padding:1px 6px;border-radius:999px;background:rgba(127,135,150,.22)}#tabs button .nsbadge{background:#D93025;color:#fff}
+.nswrap{border:1px solid var(--line);border-radius:8px;overflow-x:auto;overflow-y:hidden;background:var(--panel);max-width:1500px}table.nstab{width:100%;min-width:1060px;table-layout:fixed}.nstab col.c-n{width:40px}.nstab col.c-b{width:104px}.nstab col.c-p{width:168px}.nstab col.c-t{width:128px}.nstab col.c-s{width:94px}.nstab col.c-k{width:50px}.nstab col.c-x{width:36px}
+.nstab thead th{position:static}.nstab thead tr.c th{height:26px}.nstab th:last-child,.nstab td:last-child{border-right:0}.nstab tbody tr:last-child td{border-bottom:0}.nstab td.nsn{text-align:center;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.nstab td.nsb input.cell{font:700 13.5px ui-monospace,'SF Mono',Menlo,Consolas,monospace}.nstab input.cell::placeholder{color:var(--muted);font-weight:400;opacity:.7}.nstab select.cell{font-weight:600}.nstab select.cell.empty{color:var(--muted);font-weight:400}
+.nstab td.nsst{padding:0}.nsbx{display:block;width:100%;height:31px;border:0;background:none;color:#1e7b34;font-size:16px;font-weight:800;cursor:pointer;padding:0}.nsbx:hover{background:rgba(52,168,83,.10)}.nsbx.on{background:#e3f4e7}.nsbx:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--focus)}
+.nstab td.nsnt,.nstab td.nsx{padding:0;text-align:center}.nsnb{border:0;background:none;cursor:pointer;width:100%;height:31px;padding:0;color:var(--muted);display:inline-flex;align-items:center;justify-content:center}.nsnb:hover{background:var(--hover)}.nsnb .scrico{width:20px;height:20px}
+.nstab td.nsx button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:12px;width:100%;height:31px;opacity:.35}.nstab tr:hover td.nsx button,.nstab td.nsx button:focus{opacity:1}.nstab td.nsx button:hover{color:#B3261E}
+.nstab tr.alldone td.nsn,.nstab tr.alldone td.nsb{background:#e3f4e7}.nstab tr.nsdate td{background:var(--head);font-weight:800;font-size:12px;padding:0 10px;height:26px;text-align:left}.nstab td.nsempty{color:var(--muted);text-align:center;padding:22px 0;height:auto}.nstab tr[data-nsnew] td{background:color-mix(in srgb,var(--head) 45%,var(--panel))}.nshelp{margin:8px 2px 0;max-width:1100px}
+@media (prefers-color-scheme: dark){ .nsbx{color:#8fd6a3}.nsbx.on,.nstab tr.alldone td.nsn,.nstab tr.alldone td.nsb{background:#1f3a28} }
+html[data-night] .nsbx{color:#8fd6a3}html[data-night] .nsbx.on,html[data-night] .nstab tr.alldone td.nsn,html[data-night] .nstab tr.alldone td.nsb{background:#16291c}
 @media (prefers-color-scheme: dark){ .clchip.ok,.clpc.open{background:#173d24;border-color:#2f7a48;color:#9be3b0} .clchip.part{background:#3d3212;border-color:#7a6220;color:#f3d98b} .clchip.warn{background:#4a1c18;border-color:#8a3a33;color:#ffb4ab} .cltab tr.alldone td.clt,.cltab tr.alldone td.cln{background:#1f3a28} }
 #launch{position:fixed;inset:0;z-index:250;background:var(--bg);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:max(28px,env(safe-area-inset-top)) 16px 28px}
 #launch[hidden]{display:none}
@@ -2160,6 +2170,7 @@ body.touch .lrow{padding:14px 16px}
       <button data-tab="tasks" hidden>Tasks</button>
       <button data-tab="census">Census</button>
       <button data-tab="admits">Admissions</button>
+      <button data-tab="staffing" hidden>Staffing</button>
       <button data-tab="discharges">Discharges</button>
       <button data-tab="transfers">Transfers</button>
       <button data-tab="history" title="History &amp; Archive">History<span class="tabx"> &amp; Archive</span></button>
@@ -2240,6 +2251,9 @@ body.touch .lrow{padding:14px 16px}
       </div>
       </div>
     </section>
+
+    <!-- STAFFING (Tisch Nights, v506) -->
+    <section class="view" id="view-staffing"><div id="stfView" class="stfview"></div></section>
 
     <!-- ADMITS -->
     <section class="view" id="view-admits">
@@ -2341,7 +2355,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '505';
+const APP_VERSION = '506';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -5396,6 +5410,80 @@ document.addEventListener('click', e => { if(!e.target.closest) return;
 document.addEventListener('keydown', e => { const t = e.target.closest && e.target.closest('#tlPanel input[data-tl]'); if(!t) return; if(e.key !== 'Enter' && e.key !== 'ArrowDown' && e.key !== 'ArrowUp'){ e.stopPropagation(); return; }   // board shortcuts stay out of these boxes
   e.preventDefault(); e.stopPropagation(); const f = t.dataset.tl.slice(t.dataset.tl.lastIndexOf('|') + 1), col = [...document.querySelectorAll('#tlPanel [data-tl]')].filter(x => x.dataset.tl.endsWith('|' + f)), nx = col[col.indexOf(t) + (e.key === 'ArrowUp' ? -1 : 1)];
   if(nx){ nx.focus(); try{ nx.select(); }catch(err){} } else t.blur(); }, true);
+/* v506: Tisch Nights — the Staffing tab. The interns' overnight admissions that a resident has to staff (usually the Night Captain).
+   state.nstaff = [{id, d:<board date>, at, bed, prob, intern, team, res, pc, st, vis, note, noteAt}] — bed + problem only, no names */
+const nsOn = () => (ROTS[activeType] || {}).tplKey === 'tisch-nights' && !t25();
+const NS_STEPS = [['pc', 'Pre-Chart', 'You’ve read up on the patient before the intern presents'], ['st', 'Staff', 'The intern has presented and the plan is agreed'], ['vis', 'Visit', 'The resident has physically laid eyes on the patient']];
+const nsRows = () => Array.isArray(state.nstaff) ? state.nstaff : [];
+const nsTonight = () => nsRows().filter(r => r.d === state.boardDate);
+const nsCover = () => { const day = (((state.teamLoad || {}).days || {})[state.boardDate]) || {}, m = {}; TL_ORDER.forEach(t => { if(day[t] && day[t].cov) m[t] = day[t].cov; }); return m; };   // team → tonight's night cover, from Housestaff teams tonight
+const nsHM = iso => { const t = new Date(iso); return !iso || isNaN(t) ? '' : `${pad(t.getHours())}:${pad(t.getMinutes())}`; };
+let nsView = 'all', nsWhen = 'now';
+function staffingHTML(){ const N = tlNight(), now = nsWhen === 'now', pool = now ? nsTonight() : nsRows().filter(r => r.d < state.boardDate).sort((a, b) => b.d.localeCompare(a.d) || String(a.at).localeCompare(String(b.at)));
+  const rows = pool.filter(r => nsView === 'todo' ? !r.st : nsView === 'mine' ? r.res === ME : true), cnt = f => pool.filter(r => r[f]).length, n = pool.length;
+  const opt = (v, cur, lab) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(lab || v)}</option>`, og = (lab, arr, cur) => arr.length ? `<optgroup label="${lab}">${arr.map(x => opt(x, cur)).join('')}</optgroup>` : '';
+  const fl = (((((state.teamLoad || {}).days || {})[state.boardDate] || {})['@float']) || {}).cov || '', resList = [...new Set([...N.res, ...(fl ? [fl] : [])])];
+  const selI = r => { const c = r ? r.intern || '' : ''; return `<select class="cell ${c ? '' : 'empty'}" data-sf="intern" aria-label="Intern"><option value=""></option>${og('Night interns', N.ints, c)}${og('Night residents', N.res, c)}${c && !N.ints.includes(c) && !N.res.includes(c) ? opt(c, c) : ''}<option value="__edit">✎ Edit the night team…</option></select>`; };
+  const selT = r => { const c = r ? r.team || '' : ''; return `<select class="cell ${c ? '' : 'empty'}" data-sf="team" aria-label="Team"><option value=""></option>${TL_ORDER.map(x => opt(x, c)).join('')}${c && !TL_ORDER.includes(c) ? opt(c, c) : ''}</select>`; };
+  const selR = r => { const c = r ? r.res || '' : ''; return `<select class="cell ${c ? '' : 'empty'}" data-sf="res" aria-label="Staffing resident"><option value=""></option>${opt(ME, c, ME + ' (you)')}${og('Night residents', resList.filter(x => x !== ME), c)}${c && c !== ME && !resList.includes(c) ? opt(c, c) : ''}<option value="__edit">✎ Edit the night team…</option></select>`; };
+  const tr = (r, i) => { const done = !!(r && NS_STEPS.every(([f]) => r[f]));
+    return `<tr class="nsrow ${done ? 'alldone' : ''}" ${r ? `data-nsid="${r.id}"` : 'data-nsnew'}><td class="nsn">${r ? i + 1 : '<span class="muted">＋</span>'}</td>
+      <td class="nsb"><input class="cell" type="text" data-sf="bed" value="${esc(r ? r.bed || '' : '')}" placeholder="${r ? '' : 'Bed'}" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Bed"></td>
+      <td><input class="cell" type="text" data-sf="prob" value="${esc(r ? r.prob || '' : '')}" placeholder="${r ? '' : 'Problem'}" maxlength="90" autocomplete="off" aria-label="Problem"></td>
+      <td>${selI(r)}</td><td>${selT(r)}</td><td>${selR(r)}</td>
+      ${NS_STEPS.map(([f, l]) => `<td class="nsst"><button type="button" class="nsbx ${r && r[f] ? 'on' : ''}" data-sbox="${f}" aria-pressed="${!!(r && r[f])}" aria-label="${l}" title="${l}${r && r[f] ? ' — done ' + nsHM(r[f]) + ' · click to undo' : ' — click when done'}">${r && r[f] ? '✓' : ''}</button></td>`).join('')}
+      <td class="nsnt"><button type="button" class="nsnb" data-snote title="${r && r.note ? esc('Note: ' + (r.note.length > 200 ? r.note.slice(0, 200) + '…' : r.note)) : 'Note — empty. Click to write.'}" aria-label="Note">${SCR_SVG(!!(r && r.note))}</button></td>
+      <td class="nsx">${r ? '<button type="button" data-sdel title="Remove this admission from Staffing" aria-label="Remove">✕</button>' : ''}</td></tr>`; };
+  let body = '', lastD = '';
+  rows.forEach((r, i) => { if(!now && r.d !== lastD){ lastD = r.d; body += `<tr class="nsdate"><td colspan="11">${esc(fmtNoYear(r.d))}</td></tr>`; } body += tr(r, now ? i : rows.filter(x => x.d === r.d).indexOf(r)); });
+  if(now && nsView === 'all') body += tr(null, 0);
+  if(!rows.length && !(now && nsView === 'all')) body += `<tr><td colspan="11" class="nsempty">${now ? (nsView === 'todo' ? 'Everything here has been staffed.' : 'Nothing assigned to you.') : 'Nothing from earlier nights.'}</td></tr>`;
+  const byRes = {}; pool.forEach(r => { const k = r.res || 'no resident yet'; byRes[k] = (byRes[k] || 0) + 1; });
+  const chip = (f, l) => `<span class="clchip ${n && cnt(f) === n ? 'ok' : cnt(f) ? 'part' : ''}">${l} ${cnt(f)}/${n}</span>`;
+  return `<div class="nsbar"><div class="seg sm" role="group" aria-label="Which night"><button type="button" data-nswhen="now" class="${now ? 'on' : ''}">Tonight</button><button type="button" data-nswhen="old" class="${now ? '' : 'on'}">Earlier nights</button></div>
+      <div class="seg sm" role="group" aria-label="Show"><button type="button" data-nsview="all" class="${nsView === 'all' ? 'on' : ''}">All <i>${n}</i></button><button type="button" data-nsview="todo" class="${nsView === 'todo' ? 'on' : ''}">To staff <i>${n - cnt('st')}</i></button><button type="button" data-nsview="mine" class="${nsView === 'mine' ? 'on' : ''}">Mine <i>${pool.filter(r => r.res === ME).length}</i></button></div>
+      ${n ? `<span class="clchips">${chip('pc', 'Pre-charted')}${chip('st', 'Staffed')}${chip('vis', 'Seen')}</span><span class="muted small">${Object.entries(byRes).map(([k, v]) => `${esc(k)} ${v}`).join(' · ')}</span>` : ''}
+      <span class="sp" style="flex:1"></span><button type="button" class="btn sm" data-nsteam title="The residents and interns on nights with you">✎ Night team</button>${now ? '<button type="button" class="btn sm primary" data-sadd>＋ Add admission</button>' : ''}</div>
+    <div class="nswrap"><table class="grid nstab"><colgroup><col class="c-n"><col class="c-b"><col><col class="c-p"><col class="c-t"><col class="c-p"><col class="c-s"><col class="c-s"><col class="c-s"><col class="c-k"><col class="c-x"></colgroup>
+      <thead><tr class="c solo"><th>#</th><th class="l">Bed</th><th class="l">Problem</th><th class="l" title="The intern who admitted the patient">Intern</th><th class="l" title="The housestaff team the admission is going to">Team</th><th class="l" title="The resident who is staffing this admission">Staffing resident</th>${NS_STEPS.map(([f, l, t]) => `<th class="g-daily" title="${esc(t)}">${l}</th>`).join('')}<th title="Note">📝</th><th></th></tr></thead>
+      <tbody>${body}</tbody></table></div>
+    <div class="muted small nshelp">${now ? 'One line per overnight admission an intern needs to staff — type the bed in the last row to add one. Picking the intern fills in the team they’re covering tonight (and the other way round). Beds and problems only, no names.' : 'Admissions from earlier nights on this board, newest night first. Kept for 14 days.'}</div>`; }
+function renderStaffing(){ const v = document.getElementById('stfView'); if(!v) return; if(!nsOn()){ v.innerHTML = ''; return; } v.innerHTML = staffingHTML(); }
+function nsRepaint(){ const v = document.getElementById('stfView'); if(!v) return; const F = 'input,select,button', a = document.activeElement, i = a && v.contains(a) ? [...v.querySelectorAll(F)].indexOf(a) : -1, y = v.scrollTop; v.innerHTML = staffingHTML(); v.scrollTop = y;
+  if(i >= 0){ const n = v.querySelectorAll(F)[i]; if(n){ n.focus({preventScroll:true}); if(n.tagName === 'INPUT') try{ n.select(); }catch(e){} } } nsBadge(); }
+function nsBadge(){ const b = document.querySelector('#tabs button[data-tab="staffing"]'); if(!b) return; const on = nsOn(); b.hidden = !on; if(!on) return; const left = nsTonight().filter(r => !r.st).length; b.innerHTML = `Staffing${left ? ` <i class="nsbadge" title="${left} still to staff">${left}</i>` : ''}`; }
+function nsEdit(id, fn, label){ mutate(() => { if(!Array.isArray(state.nstaff)) state.nstaff = []; let r = id ? state.nstaff.find(x => x.id === id) : null;
+    if(!r && !id){ const role = ((rotDay(ROTS[activeType] || {}, state.boardDate) || {}).role || ''); r = {id:uid(), d:state.boardDate, at:new Date().toISOString()}; if(role === 'captain') r.res = ME; state.nstaff.push(r); }   // a new line; the Night Captain staffs by default
+    if(r) fn(r); const cut = addDays(state.boardDate, -14); state.nstaff = state.nstaff.filter(x => x.d >= cut && Object.keys(x).some(k => !['id', 'd', 'at', 'res'].includes(k) && x[k])); }, {render:false, label, cat:'shift'}); setTimeout(nsRepaint, 0); }
+function nsNote(id){ const r = nsRows().find(x => x.id === id); if(!r) return;
+  modal(`<h3>📝 ${esc(r.bed || 'Admission')} — note</h3>${r.noteAt ? `<p class="muted small" style="margin-top:-4px">Last edited ${esc(scrWhen(r.noteAt))}</p>` : ''}<textarea id="nsNoteT" rows="6" style="width:100%" placeholder="Anything to remember about staffing this admission — what to re-check, what you told the intern…">${esc(r.note || '')}</textarea><p class="muted small" style="margin-bottom:0">No names or identifiers.</p>`,
+    [['Cancel', ''], ['Clear', '', () => nsEdit(id, x => { delete x.note; delete x.noteAt; }, `Staffing · ${r.bed || 'admission'}: note cleared`)], ['Save', 'primary', () => { const t = $('#nsNoteT').value.trim(); nsEdit(id, x => { if(t){ x.note = t; x.noteAt = new Date().toISOString(); } else { delete x.note; delete x.noteAt; } }, `Staffing · ${r.bed || 'admission'}: note`); }]]);
+  setTimeout(() => { const t = $('#nsNoteT'); if(t){ t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }, 0); }
+document.addEventListener('change', e => { const t = e.target.closest && e.target.closest('#stfView [data-sf]'); if(!t) return; const tr = t.closest('tr'), f = t.dataset.sf, id = tr.dataset.nsid || '';
+  if(t.value === '__edit'){ const r0 = nsRows().find(x => x.id === id); t.value = r0 ? r0[f] || '' : ''; tlNightEdit(); return; }
+  let v = String(t.value || '').trim().replace(/\s+/g, ' '); if(f === 'bed') v = v.toUpperCase(); if(!id && !v) return;
+  const lab = {bed:'bed', prob:'problem', intern:'intern', team:'team', res:'staffing resident'}[f];
+  nsEdit(id, r => { if(v) r[f] = v; else delete r[f]; const cov = nsCover();
+      if(f === 'intern' && v && !r.team){ const ts = TL_ORDER.filter(x => cov[x] === v); if(ts.length === 1) r.team = ts[0]; }   // the team that intern is covering tonight
+      if(f === 'team' && v && !r.intern && cov[v] && tlNight().ints.includes(cov[v])) r.intern = cov[v]; },
+    `Staffing · ${(f === 'bed' ? v : (nsRows().find(x => x.id === id) || {}).bed) || 'new admission'}: ${lab} ${v || 'cleared'}`); });
+document.addEventListener('click', e => { if(!e.target.closest) return; const v = e.target.closest('#stfView'); if(!v) return; const q = x => e.target.closest(x), tr = q('tr.nsrow'), id = tr ? tr.dataset.nsid || '' : '';
+  const w = q('[data-nswhen]'); if(w){ nsWhen = w.dataset.nswhen; if(nsWhen !== 'now' && nsView === 'todo') nsView = 'all'; renderStaffing(); return; }
+  const vw = q('[data-nsview]'); if(vw){ nsView = vw.dataset.nsview; renderStaffing(); return; }
+  if(q('[data-nsteam]')){ tlNightEdit(); return; }
+  if(q('[data-sadd]')){ nsView = 'all'; nsWhen = 'now'; renderStaffing(); const i = document.querySelector('#stfView tr[data-nsnew] [data-sf="bed"]'); if(i){ i.scrollIntoView({block:'nearest'}); i.focus(); } return; }
+  const bx = q('[data-sbox]'); if(bx){ if(!id){ toast('Type the bed first'); const i = tr.querySelector('[data-sf="bed"]'); if(i) i.focus(); return; } const f = bx.dataset.sbox, r = nsRows().find(x => x.id === id), l = (NS_STEPS.find(x => x[0] === f) || [])[1];
+    nsEdit(id, x => { if(x[f]) delete x[f]; else x[f] = new Date().toISOString(); }, `Staffing · ${r.bed || 'admission'}: ${l} ${r[f] ? 'undone' : '✓'}`); return; }
+  if(q('[data-snote]')){ if(!id){ toast('Type the bed first'); return; } nsNote(id); return; }
+  if(q('[data-sdel]') && id){ const r = nsRows().find(x => x.id === id); mutate(() => { state.nstaff = nsRows().filter(x => x.id !== id); }, {render:false, label:`Staffing · ${r.bed || 'admission'} removed`, cat:'shift'}); setTimeout(nsRepaint, 0); toast(`Removed ${r.bed || 'the admission'} from Staffing`, true); } });
+document.addEventListener('keydown', e => { const t = e.target; if(!t.closest || !t.closest('#stfView')) return; const tr = t.closest('tr.nsrow'); if(!tr || e.ctrlKey || e.metaKey || e.altKey) return;
+  const inp = t.tagName === 'INPUT', bx = t.classList && t.classList.contains('nsbx');
+  if(inp && !['Enter', 'ArrowDown', 'ArrowUp', 'Escape'].includes(e.key)){ e.stopPropagation(); return; }   // board shortcuts stay out of these boxes
+  if(e.key === 'Escape'){ if(inp) t.blur(); return; }
+  if(inp || bx){ const key = inp ? `[data-sf="${t.dataset.sf}"]` : `[data-sbox="${t.dataset.sbox}"]`;
+    if(e.key === 'Enter' && bx) return;   // the button's own click
+    if(e.key === 'ArrowDown' || e.key === 'ArrowUp' || (e.key === 'Enter' && inp)){ e.preventDefault(); e.stopPropagation(); let r2 = e.key === 'ArrowUp' ? tr.previousElementSibling : tr.nextElementSibling; while(r2 && !r2.classList.contains('nsrow')) r2 = e.key === 'ArrowUp' ? r2.previousElementSibling : r2.nextElementSibling; const n = r2 && r2.querySelector(key); if(n) n.focus(); else if(inp) t.blur(); return; }
+    if(bx && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')){ e.preventDefault(); e.stopPropagation(); const all = [...tr.querySelectorAll('.nsbx')], n = all[all.indexOf(t) + (e.key === 'ArrowRight' ? 1 : -1)]; if(n) n.focus(); } } }, true);
 function watchPanelHTML(){ const P = state.patients.filter(p => p.bed || p.problem), done = p => WREV.filter(([k]) => !colHidden(k) && (p.cells[k] || {}).s).length, of = WREV.filter(([k]) => !colHidden(k)).length;
   const chip = (p, k, l) => { const c = p.cells[k] || {}, st = c.s ? stOf(k, c.s) : null; return `<span class="wchip ${c.s ? 'on' : ''}" title="${esc(l)}${c.t ? ': ' + esc(c.t) : ''}" style="${st ? `--wc:${st.bg}` : ''}">${esc(l)}${c.s ? ` <b>${esc(st ? st.label : c.s)}</b>` : ''}</span>`; };
   return `<div class="hp s12"><div class="hph"><h4>Hotspot Watch Panel</h4><span class="n">${P.length}</span><span class="muted small">patients on the interns’ lists you’re keeping an eye on tonight</span><a href="#" data-ovgo="census">Hotspots →</a></div>
@@ -5442,6 +5530,7 @@ function renderChromeInner(){
   renderBackupInd();
   { /* v291: the Tasks tab shows on every board — day shifts too (night-only extras still key off .tasks) */ $('#tabs button[data-tab="tasks"]').hidden = false; document.body.classList.add('has-tasks'); }
   if(ui.tab !== 'tasks' && typeof tkFullOn === 'function' && tkFullOn()) exitTkFull();
+  try{ nsBadge(); if(ui.tab === 'staffing' && !nsOn()){ ui.tab = 'overview'; saveUI(); } }catch(e){ console.error(e); }   // v506: the Staffing tab is only on Tisch Nights boards
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === ui.tab));
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === `view-${ui.tab}`));
   if(ui.tab === 'overview') try{ renderOverview(); }catch(e){ console.error(e); }
@@ -5452,6 +5541,7 @@ let lastFocus = null;
 function renderAll(){
   try{ tnApply(); }catch(e){}
   renderChrome(); renderOverview(); renderCensus(); renderAdmits(); renderDischarges(); renderTransfers(); renderHistory(); renderRounds(); renderTasks();
+  try{ const sv = document.getElementById('stfView'); if(sv && !(sv.contains(document.activeElement) && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName) && document.activeElement.value !== document.activeElement.defaultValue)) renderStaffing(); }catch(e){ console.error(e); }   // v506 (never over a half-typed box)
   if(lastFocus){
     const el = (rounds.open ? $('#roundsBody') : document).querySelector(`.tc[data-kind="${lastFocus.kind}"][data-id="${lastFocus.id}"][data-col="${lastFocus.col}"]`);
     if(el) el.focus({preventScroll:true});
@@ -9284,7 +9374,7 @@ const CMD_YES = new Set(['complete','completed','done','yes','y','ok','check','c
 const CMD_NO = new Set(['undo','no','n','clear','uncheck','untick','off','remove','notdone','false','undone','unmark']);
 const CMD_TABS = {census:['census'], overview:['census'], board:['census'], cen:['census'], admits:['admits'], admit:['admits'], admissions:['admits'], admission:['admits'],
   discharges:['discharges'], discharge:['discharges'], dc:['discharges'], transfers:['transfers'], transfer:['transfers'], xfer:['transfers'],
-  overview:['overview'], ov:['overview'], home:['overview'], hub:['overview'], dashboard:['overview'], tasks:['tasks'], task:['tasks'], todo:['tasks'], todos:['tasks'], history:['history'], archive:['history','__archive'], analytics:['history','__analytics'], stats:['history','__analytics'], log:['history','__log'], activity:['history','__log'], past:['history','__past'], pastshifts:['history','__past'], files:['history','__past']};
+  staffing:['staffing'], staff:['staffing'], overview:['overview'], ov:['overview'], home:['overview'], hub:['overview'], dashboard:['overview'], tasks:['tasks'], task:['tasks'], todo:['tasks'], todos:['tasks'], history:['history'], archive:['history','__archive'], analytics:['history','__analytics'], stats:['history','__analytics'], log:['history','__log'], activity:['history','__log'], past:['history','__past'], pastshifts:['history','__past'], files:['history','__past']};
 // extra names for Admissions columns and fields
 const CMD_A_ALIAS = {ed:'edcourse', course:'edcourse', edc:'edcourse', pl:'problist', problems:'problist', problemlist:'problist', meds:'medadm', medadmission:'medadm', adm:'medadm',
   mr:'medrec', medsrec:'medrec', labs:'labord', laborders:'labord', lab:'labord', so:'signout', signedout:'signout', signoff:'signout', vis:'visit', see:'visit',
@@ -11628,6 +11718,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:506, d:'2026-12-31', items:['🌙 New <b>Staffing</b> tab on Tisch Nights boards, beside Admissions — one line per overnight admission an intern needs to staff. Each line has the <b>bed</b>, the <b>problem</b>, the <b>intern</b>, the <b>team</b>, the <b>staffing resident</b>, three boxes to tick — <b>Pre-Chart</b>, <b>Staff</b>, <b>Visit</b> (you’ve laid eyes on the patient) — and a 📝 sticky note.','Type the bed in the last row to add an admission. Interns and residents come from your <b>Night team</b>; teams are the five housestaff teams. On a Night Captain night the staffing resident starts as you. Picking the intern fills in the team they’re covering tonight, and the other way round.','The tab shows a red count of admissions still to staff. Filters: <b>All</b>, <b>To staff</b>, <b>Mine</b>. <b>Earlier nights</b> keeps the last 14 nights. Enter or ↓ moves down a column; ← → move between the tick boxes. Everything is saved with the board, in your data file and backups.']},
   {v:505, d:'2026-12-31', items:['Clinic: appointment times now show <b>AM</b> or <b>PM</b> — 9:20 AM, 1:45 PM — in the session tables, the Today tab and a patient’s history. You can still type just 920 or 145; Plexus adds the AM / PM from the session.']},
   {v:504, d:'2026-12-30', items:['DVT PPx: SCDs are the same thing as the existing <b>Mechanical PPX</b> choice, so the “SCDs?” prompt after HELD now uses it. <b>Yes</b> changes the box to Mechanical PPX; <b>No</b> leaves it as HELD (shown as “HELD · no SCDs”). Anything you already answered “SCDs on” switches to Mechanical PPX the next time you change something on the board.']},
   {v:503, d:'2026-12-30', items:['DVT PPx → <b>HELD</b> now asks <b>“SCDs?”</b> (mechanical prophylaxis) — the same prompt whether you set it on the census or on the Admissions tab, by click, number key or command bar. Answer with the buttons or press Y / N.','The box then reads <b>HELD · SCDs</b> or <b>HELD · no SCDs</b> on both screens, and the answer is shared between an admission and its census row. Pick HELD again to change the answer; switching to anything else clears it. The senior sign-out sheet picks it up too.']},
