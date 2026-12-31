@@ -1987,7 +1987,7 @@ body:has(#launch:not([hidden])) .scrim{z-index:300}
 .clday{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-top:10px;overflow:hidden}.clday.today{border-color:#1A73E8;box-shadow:0 0 0 2px rgba(26,115,232,.15)}.clday.past{opacity:.92}.clday>header{display:flex;align-items:baseline;gap:10px;padding:10px 16px 6px;flex-wrap:wrap}.clday>header h4{margin:0;font-size:15.5px}
 .clpc{font-size:11.5px;font-weight:700;color:var(--muted);border:1px dashed var(--line2);border-radius:999px;padding:1px 9px}.clpc.open{color:#1E7B34;border:1px solid #A8D5B5;background:#E6F4EA}
 .clses{padding:6px 16px 12px;border-top:1px solid var(--line)}.clses.none{padding-bottom:6px;opacity:.75}.clst{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 6px;font-size:13.5px}.clst .clchips{margin-left:auto}
-.clgrid{border:1px solid var(--line);border-radius:8px;overflow-x:auto;overflow-y:hidden;background:var(--panel)}table.cltab{width:100%;min-width:960px;table-layout:fixed}.cltab col.c-t{width:74px}.cltab col.c-n{width:190px}.cltab col.c-s{width:92px}.cltab col.c-st{width:122px}.cltab col.c-x{width:34px}
+.clgrid{border:1px solid var(--line);border-radius:8px;overflow-x:auto;overflow-y:hidden;background:var(--panel)}table.cltab{width:100%;min-width:960px;table-layout:fixed}.cltab col.c-t{width:92px}.cltab col.c-n{width:190px}.cltab col.c-s{width:92px}.cltab col.c-st{width:122px}.cltab col.c-x{width:34px}
 .cltab thead th{position:static}.cltab thead tr.c th{height:26px}.cltab th:last-child,.cltab td:last-child{border-right:0}.cltab tbody tr:last-child td{border-bottom:1px solid var(--line)}.cltab tfoot td{border:0;height:28px;padding:0}
 .cltab td.clt input.cell{font:700 13px ui-monospace,'SF Mono',Menlo,Consolas,monospace;text-align:center;padding:0 4px}.cltab td.cln input.cell{font-weight:600}.cltab input.cell::placeholder{color:var(--muted);font-weight:400;opacity:.7}
 .cltab .tc{min-width:0;width:100%}.cltab .tc.clna{cursor:default;opacity:.55}.cltab .tc.dim{cursor:default}.cltab .tc.gonly .sglyph{font-size:15px}.cltab .tc.clbx.s-0:hover{background:rgba(52,168,83,.10)}.cltab .tc.clbx:focus{box-shadow:inset 0 0 0 2px var(--focus)}.cltab .tc.clbx.s-C:focus{box-shadow:inset 0 0 0 2px var(--panel),inset 0 0 0 4px var(--focus)}
@@ -2341,7 +2341,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'portable';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '504';
+const APP_VERSION = '505';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -11290,7 +11290,7 @@ const CL_TYPES = ['BH Continuity', 'BH New', 'BH Walk In Clinic', 'Lipid Clinic'
 // cont: your own scheduled patients, pre-chartable · day: patients assigned on the day (no pre-charting) · none: no patients (didactics, admin, conference, wellness)
 const clKind = t => /continuity|\bnew\b/i.test(t) ? 'cont' : /walk.?in|lipid|pre.?op|clinic/i.test(t) ? 'day' : 'none';
 const clSlots = (s, kind) => kind !== 'cont' ? 0 : s === 'am' ? 3 : 4;
-const clT = t => { const m = /^(\d\d):(\d\d)$/.exec(t || ''); return m ? `${(+m[1] % 12) || 12}:${m[2]}` : (t || ''); };
+const clT = t => { const m = /^(\d\d):(\d\d)$/.exec(t || ''); return m ? `${(+m[1] % 12) || 12}:${m[2]} ${+m[1] < 12 ? 'AM' : 'PM'}` : (t || ''); };   // v505: with AM / PM
 const clParseT = (v, s) => { const raw = String(v || '').trim().toLowerCase(); if(!raw) return ''; const d = raw.replace(/[^0-9]/g, ''); if(!d || d.length > 4) return null;
   let h = d.length <= 2 ? +d : +d.slice(0, d.length - 2), m = d.length <= 2 ? 0 : +d.slice(-2); if(h > 23 || m > 59) return null;
   if(/p/.test(raw) && h < 12) h += 12; else if(/a/.test(raw) && h === 12) h = 0; else if(!/[ap]/.test(raw) && s === 'pm' && h >= 1 && h <= 7) h += 12;   // 1:20 in an afternoon session is 13:20
@@ -11326,7 +11326,7 @@ const clBox = (r, f, lab, kind, off, nx) => { if(f === 'pc' && kind !== 'cont') 
   const on = !!(r && r[f]); return `<td><div class="tc gonly clbx ${on ? 's-C' : 's-0'} ${off ? 'dim' : ''} ${nx && !on ? 'nx' : ''}" tabindex="0" role="checkbox" aria-checked="${on}" aria-label="${lab}" data-clbox="${f}" ${on ? `style="background:${SMAP.C.bg};color:${SMAP.C.fg}"` : ''} title="${lab}${on ? ' — done' + (isISO(r[f]) ? ' ' + fmtShort(r[f]) : '') + ' · click to undo' : nx ? ' — the next step · click when done' : ' — click when done'}">${on ? `<i class="sglyph" aria-hidden="true">${SMAP.C.g}</i>` : nx ? '<i class="clnx" aria-hidden="true">next</i>' : ''}</div></td>`; };
 const clRowHTML = (r, kind, isToday) => { const off = !!(r && r.st), nxf = isToday && r && r.id && (r.name || r.time) ? (clOpenSteps(r, kind)[0] || '') : '', hn = r && r.name ? (clIdx[clNameKey(r.name)] || 0) : 0, done = !!(r && r.id && !clOpenSteps(r, kind).length && clLive(r) && (r.name || r.time));
   return `<tr class="clrow ${off ? 'off' : ''} ${done ? 'alldone' : ''}" ${r && r.id ? `data-clid="${r.id}"` : 'data-clnew'}>
-    <td class="clt"><input class="cell" type="text" inputmode="numeric" data-clf="time" value="${esc(clT(r && r.time))}" placeholder="${r && r.id ? '' : 'time'}" maxlength="8" autocomplete="off" aria-label="Appointment time" title="Type 920 or 9:20 — in an afternoon session 120 means 1:20 PM"></td>
+    <td class="clt"><input class="cell" type="text" inputmode="numeric" data-clf="time" value="${esc(clT(r && r.time))}" placeholder="${r && r.id ? '' : 'time'}" maxlength="9" autocomplete="off" aria-label="Appointment time" title="Type 920 or 9:20 — in an afternoon session 120 means 1:20 PM"></td>
     <td class="cln"><input class="cell" type="text" data-clf="name" value="${esc((r && r.name) || '')}" placeholder="${r && r.id ? '' : 'Last name'}" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="Last name">${hn > 1 ? `<button type="button" class="clhx" data-clhist="${esc(r.name)}" title="${esc(r.name)} appears ${hn} times in Clinic — see the visits and InBasket tasks together" aria-label="See everything for ${esc(r.name)}">${hn}</button>` : ''}</td>
     ${CL_STEPS.map(([f, lab]) => clBox(r, f, lab, kind, off, f === nxf)).join('')}
     <td><input class="cell" type="text" data-clf="note" value="${esc((r && r.note) || '')}" autocomplete="off" aria-label="Note"></td>
@@ -11628,6 +11628,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:505, d:'2026-12-31', items:['Clinic: appointment times now show <b>AM</b> or <b>PM</b> — 9:20 AM, 1:45 PM — in the session tables, the Today tab and a patient’s history. You can still type just 920 or 145; Plexus adds the AM / PM from the session.']},
   {v:504, d:'2026-12-30', items:['DVT PPx: SCDs are the same thing as the existing <b>Mechanical PPX</b> choice, so the “SCDs?” prompt after HELD now uses it. <b>Yes</b> changes the box to Mechanical PPX; <b>No</b> leaves it as HELD (shown as “HELD · no SCDs”). Anything you already answered “SCDs on” switches to Mechanical PPX the next time you change something on the board.']},
   {v:503, d:'2026-12-30', items:['DVT PPx → <b>HELD</b> now asks <b>“SCDs?”</b> (mechanical prophylaxis) — the same prompt whether you set it on the census or on the Admissions tab, by click, number key or command bar. Answer with the buttons or press Y / N.','The box then reads <b>HELD · SCDs</b> or <b>HELD · no SCDs</b> on both screens, and the answer is shared between an admission and its census row. Pick HELD again to change the answer; switching to anything else clears it. The senior sign-out sheet picks it up too.']},
   {v:502, d:'2026-12-30', items:['Admissions on a Tisch Nights board: the <b>Team</b> column is now a dropdown — Gen Med 7, Gen Med 8, Gen Med 9, TK ID, TK Pulm. A new admission starts blank so you pick the team; anything else you already typed there is kept as its own choice. Other boards (such as Bellevue night admitting) still take free text.']},
