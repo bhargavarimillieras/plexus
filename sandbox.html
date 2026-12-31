@@ -2341,7 +2341,7 @@ body.touch .lrow{padding:14px 16px}
 const EDITION = 'sandbox';
 const SANDBOX = EDITION === 'sandbox';
 const KEY_PREFIX = SANDBOX ? 'wardsMatrixSandbox' : 'wardsMatrix';   // separate storage so the two files never overwrite each other
-const APP_VERSION = '503';
+const APP_VERSION = '504';
 const APP_UPDATED = '2026-11-17';
 const STORE_KEY = `${KEY_PREFIX}.v1`;
 const UI_KEY = `${KEY_PREFIX}.ui.v1`;
@@ -2793,14 +2793,16 @@ const dietJoin = (base, mods) => [base, ...DIET_MODS.filter(m => mods.includes(m
    The answer is kept on the cell (scd: 'y' | 'n'), shared by an admission and its census row, and dropped when DVT PPx stops being HELD. */
 const dvtHeld = c => !!c && /^held$/i.test(String(c.t || '').trim());
 const dvtScdTxt = c => dvtHeld(c) && c.scd ? (c.scd === 'y' ? 'SCDs' : 'no SCDs') : '';
+const dvtMech = () => { try{ const o = (colCfg('dvt').opts || []).find(x => /mechanical|scd/i.test(x.label)); return o ? o.label : 'Mechanical PPX'; }catch(e){ return 'Mechanical PPX'; } };   // v504: SCDs are recorded as the Mechanical PPX choice
 function dvtScdAsk(kind, id){ const r = rowOf(kind, id); if(!r || !r.cells.dvt || !dvtHeld(r.cells.dvt) || modalEl) return;
-  const set = v => mutate(() => { const x = rowOf(kind, id); if(!x || !x.cells.dvt) return; x.cells.dvt.scd = v; const o = kind === 'a' ? patientOfAdmit(x) : admitOf(x); if(o && o.cells.dvt && dvtHeld(o.cells.dvt)) o.cells.dvt.scd = v; }, {label:`${r.bed || (kind === 'a' ? 'Admission' : 'Patient')}: DVT PPx held — ${v === 'y' ? 'SCDs on' : 'no SCDs'}`});
+  const set = v => mutate(() => { const x = rowOf(kind, id); if(!x || !x.cells.dvt) return; const o = kind === 'a' ? patientOfAdmit(x) : admitOf(x), both = [x.cells.dvt].concat(o && o.cells.dvt && dvtHeld(o.cells.dvt) ? [o.cells.dvt] : []);
+      both.forEach(c => { if(v === 'y'){ c.t = dvtMech(); delete c.scd; } else c.scd = 'n'; }); }, {label:`${r.bed || (kind === 'a' ? 'Admission' : 'Patient')}: DVT PPx ${v === 'y' ? '→ ' + dvtMech() + ' (SCDs on)' : 'held — no SCDs'}`});
   let kd = null; const off = () => { if(kd){ document.removeEventListener('keydown', kd, true); kd = null; } };
-  modal(`<h3>SCDs?</h3><p style="margin-top:-2px">DVT PPx is <b>HELD</b> for <b>${esc(r.bed || 'this patient')}</b>. Mechanical prophylaxis (SCDs) on?</p><p class="muted small" style="margin-bottom:0">Press <b>Y</b> or <b>N</b>. Pick HELD again later to change the answer.</p>`,
-    [['Not sure yet', '', off], ['No SCDs', '', () => { off(); set('n'); }], ['Yes — SCDs on', 'primary', () => { off(); set('y'); }]],
+  modal(`<h3>SCDs?</h3><p style="margin-top:-2px">DVT PPx is <b>HELD</b> for <b>${esc(r.bed || 'this patient')}</b>. Mechanical prophylaxis (SCDs) on?</p><p class="muted small" style="margin-bottom:0">Press <b>Y</b> or <b>N</b>. Yes changes the box to <b>${esc(dvtMech())}</b>; No leaves it as HELD.</p>`,
+    [['Not sure yet', '', off], ['No — stay HELD', '', () => { off(); set('n'); }], [`Yes — ${dvtMech()}`, 'primary', () => { off(); set('y'); }]],
     m => { kd = e => { if(!document.body.contains(m)){ off(); return; } const k = String(e.key || '').toLowerCase(); if(k !== 'y' && k !== 'n') return; e.preventDefault(); e.stopPropagation(); off(); closeModal(); set(k); }; document.addEventListener('keydown', kd, true); }); }
 function dvtHeldHook(prev){ const pP = new Map((prev.patients || []).map(x => [x.id, x])), aP = new Map((prev.admits || []).map(x => [x.id, x])), ask = [], seen = new Set();
-  const tidy = r => { const c = r.cells && r.cells.dvt; if(c && c.scd && !dvtHeld(c)) delete c.scd; };
+  const tidy = r => { const c = r.cells && r.cells.dvt; if(!c || !c.scd) return; if(dvtHeld(c) && c.scd === 'y'){ c.t = dvtMech(); delete c.scd; } else if(!dvtHeld(c)) delete c.scd; };   // v504: an earlier “HELD · SCDs” becomes Mechanical PPX
   (state.patients || []).forEach(tidy); (state.admits || []).forEach(tidy);
   (state.admits || []).forEach(a => { const p = patientOfAdmit(a), ac = a.cells.dvt, pc = p && p.cells.dvt; if(!ac || !pc || !dvtHeld(ac) || !dvtHeld(pc)) return; if(ac.scd && !pc.scd) pc.scd = ac.scd; else if(pc.scd && !ac.scd) ac.scd = pc.scd; });   // one answer for the pair
   (state.patients || []).forEach(p => { const c = p.cells.dvt, q = pP.get(p.id); if(c && dvtHeld(c) && !c.scd && q && !dvtHeld(q.cells && q.cells.dvt)){ ask.push(['p', p.id]); seen.add(p.id); } });
@@ -11626,6 +11628,7 @@ function rotExport(){
 }
 
 const CHANGELOG = [
+  {v:504, d:'2026-12-30', items:['DVT PPx: SCDs are the same thing as the existing <b>Mechanical PPX</b> choice, so the “SCDs?” prompt after HELD now uses it. <b>Yes</b> changes the box to Mechanical PPX; <b>No</b> leaves it as HELD (shown as “HELD · no SCDs”). Anything you already answered “SCDs on” switches to Mechanical PPX the next time you change something on the board.']},
   {v:503, d:'2026-12-30', items:['DVT PPx → <b>HELD</b> now asks <b>“SCDs?”</b> (mechanical prophylaxis) — the same prompt whether you set it on the census or on the Admissions tab, by click, number key or command bar. Answer with the buttons or press Y / N.','The box then reads <b>HELD · SCDs</b> or <b>HELD · no SCDs</b> on both screens, and the answer is shared between an admission and its census row. Pick HELD again to change the answer; switching to anything else clears it. The senior sign-out sheet picks it up too.']},
   {v:502, d:'2026-12-30', items:['Admissions on a Tisch Nights board: the <b>Team</b> column is now a dropdown — Gen Med 7, Gen Med 8, Gen Med 9, TK ID, TK Pulm. A new admission starts blank so you pick the team; anything else you already typed there is kept as its own choice. Other boards (such as Bellevue night admitting) still take free text.']},
   {v:501, d:'2026-12-30', items:['Housestaff teams tonight — <b>the maths changed</b>. The Epic list for a team already includes pre-assigned patients who haven’t reached the floor, so they were being counted twice. The first number is now labelled <b>Epic list</b> (type the count exactly as Epic shows it), and Plexus works out <b>On floor</b> = Epic list − pre-assigned.','<b>Open spots</b> = cap − (on floor − DC / transfers), and <b>Unassigned</b> = open spots − pre-assigned. The columns now run in that order: Epic list → Pre-assigned → On floor → DC / transfers → Open spots → Unassigned. Numbers you already typed are kept and re-worked with the new maths, in the history window too.']},
